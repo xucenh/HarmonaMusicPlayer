@@ -32,6 +32,12 @@ Android music player built with Jetpack Compose in the newest Google Material De
 - Artwork is size-bucketed: 192 px `Thumbnail` for list/mini bar, 768 px `Large` for the player. Decoding is capped at 3 concurrent loads and deferred while the library list scrolls (`canLoad`).
 - R8 `packageScope` includes app + `androidx.**` + `kotlinx.**`. `kotlin.**` stays out: R8 vertical merging of Kotlin stdlib facades produces an `IllegalAccessError` in release.
 
+## Release
+
+- Version lives in `app/build.gradle.kts` (`versionName`, e.g. `0.1.0-beta`; bump `versionCode` each release). Git tags use `v<versionName>`.
+- Release APK is signed with `keystore.properties` (repo root, gitignored): `storeFile`, `storePassword`, `keyAlias`, `keyPassword`. The keystore itself lives outside the repo (`~/.android/harmona-release.keystore`). Without the file, release builds fall back to debug signing.
+- GitHub release asset name: `Harmona-<versionName>.apk`.
+
 ## Checks
 
 ```sh
