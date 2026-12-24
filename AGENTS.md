@@ -32,6 +32,14 @@ Android music player built with Jetpack Compose in the newest Google Material De
 - Artwork is size-bucketed: 192 px `Thumbnail` for list/mini bar, 768 px `Large` for the player. Decoding is capped at 3 concurrent loads and deferred while the library list scrolls (`canLoad`).
 - R8 `packageScope` includes app + `androidx.**` + `kotlinx.**`. `kotlin.**` stays out: R8 vertical merging of Kotlin stdlib facades produces an `IllegalAccessError` in release.
 
+## Version control
+
+- `main` is always releasable. Do work on short-lived branches (`feat/…`, `fix/…`, `perf/…`) and merge back to `main` before a release.
+- Conventional Commits: `type(scope): summary` — `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `chore`. One logical change per commit; body says what and why.
+- Never commit `keystore.properties`, keystores, `local.properties`, build output, or IDE user files; they stay in `.gitignore`.
+- Cutting a release is a single commit on `main` (version bump + changelog/docs), annotated tag `v<versionName>` on that commit, then push `main` and the tag per [Release](#release).
+- Beta versions carry a `-beta` suffix in `versionName` and tag (e.g. `v0.1.0-beta`); release them as GitHub pre-releases.
+
 ## Release
 
 - Version lives in `app/build.gradle.kts` (`versionName`, e.g. `0.1.0-beta`; bump `versionCode` each release). Git tags use `v<versionName>`.
