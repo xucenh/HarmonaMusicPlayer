@@ -1,0 +1,4 @@
+# AOT-compile Harmona's own composables, lambdas and playback code at install time.
+# Without this, ART has to JIT-compile them during the first scroll, which shows up as
+# 20ms-70ms main-thread stalls even in an R8-optimized release build.
+HSPLcom/xucenh/harmona/**->**(**)**

@@ -1,0 +1,126 @@
+package com.xucenh.harmona.ui
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.xucenh.harmona.ui.library.LibraryScreen
+import com.xucenh.harmona.ui.player.MiniPlayerBar
+import com.xucenh.harmona.ui.player.PlayerOverlay
+
+@Composable
+fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
+    val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var playerExpanded by rememberSaveable { mutableStateOf(false) }
+    var permissionDenied by rememberSaveable { mutableStateOf(false) }
+
+    val audioPermission = remember {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Manifest.permission.READ_MEDIA_AUDIO
+        } else {
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        permissionDenied = !granted
+        if (granted) viewModel.refreshLibrary()
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.onResume()
+    }
+
+    val currentSong = uiState.playback.currentSong
+    LaunchedEffect(currentSong?.id) {
+        if (currentSong == null) playerExpanded = false
+    }
+
+    val songs = (uiState.library as? LibraryUiState.Ready)?.songs.orEmpty()
+
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            LibraryScreen(
+                state = uiState.library,
+                sort = uiState.sort,
+                currentSongId = currentSong?.id,
+                permissionDenied = permissionDenied,
+                onSongClick = { index -> if (index in songs.indices) viewModel.play(songs, index) },
+                onSortSelected = viewModel::selectSort,
+                onRequestPermission = { permissionLauncher.launch(audioPermission) },
+                onOpenSettings = { openAppSettings(context) },
+                onRefresh = viewModel::refreshLibrary,
+            )
+
+            AnimatedVisibility(
+                visible = currentSong != null,
+                enter = slideInVertically { it } + fadeIn(),
+                exit = slideOutVertically { it } + fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            ) {
+                currentSong?.let { song ->
+                    MiniPlayerBar(
+                        song = song,
+                        isPlaying = uiState.playback.isPlaying,
+                        onTogglePlay = viewModel::togglePlayPause,
+                        onExpand = { playerExpanded = true },
+                    )
+                }
+            }
+
+            PlayerOverlay(
+                visible = playerExpanded && currentSong != null,
+                song = currentSong,
+                playback = uiState.playback,
+                onTogglePlay = viewModel::togglePlayPause,
+                onNext = viewModel::next,
+                onPrevious = viewModel::previous,
+                onSeek = viewModel::seekTo,
+                onCollapse = { playerExpanded = false },
+            )
+        }
+    }
+}
+
+private fun openAppSettings(context: Context) {
+    val intent = Intent(
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        Uri.fromParts("package", context.packageName, null),
+    )
+    context.startActivity(intent)
+}

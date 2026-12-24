@@ -1,0 +1,33 @@
+package com.xucenh.harmona.data
+
+enum class SortField { Title, Artist, Album, NewlyAdded }
+
+data class LibrarySort(
+    val field: SortField = SortField.Title,
+    val ascending: Boolean = true,
+) {
+    /** Selects [field], or flips the direction when it is already active. */
+    fun select(field: SortField): LibrarySort =
+        if (field == this.field) copy(ascending = !ascending) else defaultFor(field)
+
+    companion object {
+        fun defaultFor(field: SortField): LibrarySort =
+            LibrarySort(field = field, ascending = field != SortField.NewlyAdded)
+    }
+}
+
+fun List<Song>.sortFor(sort: LibrarySort): List<Song> {
+    val comparator = when (sort.field) {
+        SortField.Title -> compareBy(String.CASE_INSENSITIVE_ORDER, Song::title)
+            .thenBy { it.id }
+        SortField.Artist -> compareBy(String.CASE_INSENSITIVE_ORDER, Song::artist)
+            .thenBy(String.CASE_INSENSITIVE_ORDER, Song::title)
+            .thenBy { it.id }
+        SortField.Album -> compareBy(String.CASE_INSENSITIVE_ORDER, Song::album)
+            .thenBy(String.CASE_INSENSITIVE_ORDER, Song::title)
+            .thenBy { it.id }
+        SortField.NewlyAdded -> compareBy(Song::dateAddedSeconds)
+            .thenBy { it.id }
+    }
+    return sortedWith(if (sort.ascending) comparator else comparator.reversed())
+}

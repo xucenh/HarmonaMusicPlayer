@@ -1,0 +1,44 @@
+<resources>
+    <string name="app_name">Harmona</string>
+
+    <string name="library_title">Library</string>
+    <plurals name="library_song_count">
+        <item quantity="one">%1$d song on this device</item>
+        <item quantity="other">%1$d songs on this device</item>
+    </plurals>
+
+    <string name="sort_by_title">Title</string>
+    <string name="sort_by_artist">Artist</string>
+    <string name="sort_by_album">Album</string>
+    <string name="sort_newly_added">Newly added</string>
+    <string name="sort_ascending">Ascending</string>
+    <string name="sort_descending">Descending</string>
+
+    <string name="unknown_title">Unknown title</string>
+    <string name="unknown_artist">Unknown artist</string>
+    <string name="unknown_album">Unknown album</string>
+
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_next">Next</string>
+    <string name="action_previous">Previous</string>
+    <string name="action_collapse_player">Close player</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_allow_access">Allow access</string>
+    <string name="action_open_settings">Open settings</string>
+
+    <string name="now_playing">Now playing</string>
+    <string name="album_art_description">Album artwork</string>
+    <string name="loading_library">Loading library</string>
+
+    <string name="permission_title">Bring in your music</string>
+    <string name="permission_body">Harmona plays audio files stored on this device. Nothing leaves your phone.</string>
+    <string name="permission_denied">Music access is off. Turn it on to see your songs.</string>
+
+    <string name="empty_title">No music yet</string>
+    <string name="empty_body">Copy audio files onto this device, then refresh your library.</string>
+
+    <string name="library_error_title">Couldn\'t load your library</string>
+    <string name="library_error_body">Something went wrong while reading your audio files.</string>
+</resources>

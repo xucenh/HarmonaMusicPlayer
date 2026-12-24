@@ -1,0 +1,260 @@
+package com.xucenh.harmona.ui
+
+import android.Manifest
+import android.app.Application
+import android.content.ComponentName
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.xucenh.harmona.data.LibrarySort
+import com.xucenh.harmona.data.MusicLibrary
+import com.xucenh.harmona.data.Song
+import com.xucenh.harmona.data.SortField
+import com.xucenh.harmona.data.sortFor
+import com.xucenh.harmona.playback.PlaybackService
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+sealed interface LibraryUiState {
+    data object Loading : LibraryUiState
+    data object PermissionRequired : LibraryUiState
+    data class Ready(val songs: List<Song>) : LibraryUiState
+    data object Error : LibraryUiState
+}
+
+data class PlaybackUiState(
+    val currentSong: Song? = null,
+    val isPlaying: Boolean = false,
+    val positionMs: Long = 0L,
+    val durationMs: Long = 0L,
+    val hasNext: Boolean = false,
+)
+
+data class HarmonaUiState(
+    val library: LibraryUiState = LibraryUiState.Loading,
+    val playback: PlaybackUiState = PlaybackUiState(),
+    val sort: LibrarySort = LibrarySort(),
+)
+
+class HarmonaViewModel(application: Application) : AndroidViewModel(application) {
+    private val _uiState = MutableStateFlow(HarmonaUiState())
+    val uiState: StateFlow<HarmonaUiState> = _uiState.asStateFlow()
+
+    private val songsById = mutableMapOf<Long, Song>()
+    private var allSongs: List<Song> = emptyList()
+    private var controller: MediaController? = null
+    private var releaseController: (() -> Unit)? = null
+    private var pendingPlay: Pair<List<Song>, Int>? = null
+    private var libraryJob: Job? = null
+
+    private val playerListener = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) {
+            updatePlaybackState(player)
+        }
+    }
+
+    init {
+        connectToPlayback()
+        refreshLibrary()
+        viewModelScope.launch {
+            while (isActive) {
+                controller?.let { if (it.isPlaying) updatePlaybackState(it) }
+                delay(POSITION_POLL_MS)
+            }
+        }
+    }
+
+    fun hasAudioPermission(): Boolean {
+        val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Manifest.permission.READ_MEDIA_AUDIO
+        } else {
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+        return ContextCompat.checkSelfPermission(getApplication(), permission) ==
+            PackageManager.PERMISSION_GRANTED
+    }
+
+    fun onResume() {
+        if (!hasAudioPermission() || _uiState.value.library is LibraryUiState.PermissionRequired) {
+            refreshLibrary()
+        }
+    }
+
+    fun refreshLibrary() {
+        if (!hasAudioPermission()) {
+            _uiState.update { it.copy(library = LibraryUiState.PermissionRequired) }
+            return
+        }
+        libraryJob?.cancel()
+        libraryJob = viewModelScope.launch {
+            if (_uiState.value.library !is LibraryUiState.Ready) {
+                _uiState.update { it.copy(library = LibraryUiState.Loading) }
+            }
+            val result = try {
+                Result.success(MusicLibrary.load(getApplication()))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+            result.fold(
+                onSuccess = { songs ->
+                    allSongs = songs
+                    songsById.clear()
+                    songs.forEach { songsById[it.id] = it }
+                    _uiState.update { state ->
+                        state.copy(
+                            library = LibraryUiState.Ready(songs.sortFor(state.sort)),
+                            playback = state.playback.copy(
+                                currentSong = state.playback.currentSong?.let { songsById[it.id] },
+                            ),
+                        )
+                    }
+                    controller?.let(::updatePlaybackState)
+                },
+                onFailure = {
+                    _uiState.update { it.copy(library = LibraryUiState.Error) }
+                },
+            )
+        }
+    }
+
+    fun selectSort(field: SortField) {
+        _uiState.update { state ->
+            val sort = state.sort.select(field)
+            val library = (state.library as? LibraryUiState.Ready)
+                ?.let { LibraryUiState.Ready(allSongs.sortFor(sort)) }
+                ?: state.library
+            state.copy(sort = sort, library = library)
+        }
+    }
+
+    fun play(songs: List<Song>, index: Int) {
+        if (index !in songs.indices) return
+        val player = controller
+        if (player == null) {
+            pendingPlay = songs to index
+            return
+        }
+        player.setMediaItems(songs.map { it.toMediaItem() }, index, 0L)
+        player.prepare()
+        player.play()
+    }
+
+    fun togglePlayPause() {
+        val player = controller ?: return
+        when {
+            player.playbackState == Player.STATE_ENDED -> {
+                player.seekTo(0L)
+                player.play()
+            }
+            player.isPlaying || player.playWhenReady -> player.pause()
+            else -> player.play()
+        }
+    }
+
+    fun next() {
+        val player = controller ?: return
+        if (player.hasNextMediaItem()) player.seekToNextMediaItem()
+    }
+
+    fun previous() {
+        val player = controller ?: return
+        if (player.currentPosition > RESTART_THRESHOLD_MS || !player.hasPreviousMediaItem()) {
+            player.seekTo(0L)
+        } else {
+            player.seekToPreviousMediaItem()
+        }
+    }
+
+    fun seekTo(positionMs: Long) {
+        val player = controller ?: return
+        player.seekTo(positionMs.coerceAtLeast(0L))
+        updatePlaybackState(player)
+    }
+
+    private fun connectToPlayback() {
+        val app = getApplication<Application>()
+        val sessionToken = SessionToken(app, ComponentName(app, PlaybackService::class.java))
+        val future = MediaController.Builder(app, sessionToken).buildAsync()
+        releaseController = { MediaController.releaseFuture(future) }
+        future.addListener(
+            {
+                val connected = runCatching { future.get() }.getOrNull() ?: return@addListener
+                controller = connected
+                connected.addListener(playerListener)
+                pendingPlay?.let { (songs, index) ->
+                    pendingPlay = null
+                    play(songs, index)
+                }
+                updatePlaybackState(connected)
+            },
+            ContextCompat.getMainExecutor(app),
+        )
+    }
+
+    private fun updatePlaybackState(player: Player) {
+        val mediaId = player.currentMediaItem?.mediaId?.toLongOrNull()
+        val currentSong = mediaId?.let(songsById::get)
+            ?: _uiState.value.playback.currentSong?.takeIf { it.id == mediaId }
+        val isPlaying = player.playWhenReady &&
+            player.playbackState != Player.STATE_ENDED &&
+            player.playbackState != Player.STATE_IDLE
+        val durationMs = player.duration.takeIf { it != C.TIME_UNSET && it > 0L }
+            ?: currentSong?.durationMs
+            ?: 0L
+        val positionMs = player.currentPosition.coerceIn(0L, durationMs)
+        _uiState.update { state ->
+            state.copy(
+                playback = PlaybackUiState(
+                    currentSong = currentSong,
+                    isPlaying = isPlaying,
+                    positionMs = positionMs,
+                    durationMs = durationMs,
+                    hasNext = player.hasNextMediaItem(),
+                ),
+            )
+        }
+    }
+
+    override fun onCleared() {
+        controller?.removeListener(playerListener)
+        controller = null
+        releaseController?.invoke()
+        releaseController = null
+    }
+
+    private fun Song.toMediaItem(): MediaItem {
+        val metadata = MediaMetadata.Builder()
+            .setTitle(title)
+            .setArtist(artist)
+            .setAlbumTitle(album)
+            .apply { artworkUri?.let(::setArtworkUri) }
+            .build()
+        return MediaItem.Builder()
+            .setMediaId(id.toString())
+            .setUri(contentUri)
+            .setMediaMetadata(metadata)
+            .build()
+    }
+
+    private companion object {
+        const val POSITION_POLL_MS = 250L
+        const val RESTART_THRESHOLD_MS = 3_000L
+    }
+}

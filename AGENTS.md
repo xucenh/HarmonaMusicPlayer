@@ -1,0 +1,42 @@
+# Harmona
+
+Android music player built with Jetpack Compose in the newest Google Material Design: **Material 3 Expressive**.
+
+## Project facts
+
+- Single module `:app`, package `com.xucenh.harmona`.
+- Kotlin 2.2.10, Jetpack Compose (BOM `2026.02.01`), AGP 9.5.3, compileSdk/targetSdk 37, minSdk 24.
+- Entry point: `app/src/main/java/com/xucenh/harmona/MainActivity.kt`.
+- Theme: `app/src/main/java/com/xucenh/harmona/ui/theme/` (`HarmonaTheme`).
+- R8 keep rules: `app/src/main/keepRules/rules.keep`.
+- Version catalog: `gradle/libs.versions.toml`.
+
+## Design rules: Material 3 Expressive
+
+- Use Material 3 components from `androidx.compose.material3`. Material 2 and platform `android.widget` widgets are out.
+- Prefer the Expressive surface: `MaterialExpressiveTheme` with an expressive `MotionScheme`, expressive shapes, typography, and token sets, and M3 Expressive components where they fit (button groups, loading indicators, floating toolbars, split buttons, expressive FABs, etc.). Opt in with `@OptIn(ExperimentalMaterial3ExpressiveApi::class)` when an API is still experimental.
+- Theme everything through `HarmonaTheme` (dynamic color on Android 12+, fallback schemes otherwise). Colors, typography, and shapes come from `MaterialTheme` tokens; literals stay in `ui/theme/`.
+- Every screen is edge-to-edge (`enableEdgeToEdge`) and consumes `Scaffold` / `WindowInsets` padding.
+- Motion follows Material motion tokens, not ad-hoc durations or easing.
+
+## Conventions
+
+- One screen = one composable plus a stateless content composable and a `@Preview`; hoist state out of content composables.
+- UI text lives in `app/src/main/res/values/strings.xml`.
+- Add dependencies in `gradle/libs.versions.toml`, reference via `libs.*`.
+
+## Performance
+
+- Judge scroll smoothness on a release build; debug Compose is several times slower on device (no R8, no AOT profile, debug checks).
+- Baseline profile `app/src/main/baselineProfiles/baseline-prof.txt` covers `com.xucenh.harmona/**`. Without it ART JIT-compiles app composables during the first scroll (20–70 ms main-thread stalls).
+- Artwork is size-bucketed: 192 px `Thumbnail` for list/mini bar, 768 px `Large` for the player. Decoding is capped at 3 concurrent loads and deferred while the library list scrolls (`canLoad`).
+- R8 `packageScope` includes app + `androidx.**` + `kotlinx.**`. `kotlin.**` stays out: R8 vertical merging of Kotlin stdlib facades produces an `IllegalAccessError` in release.
+
+## Checks
+
+```sh
+./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest
+./gradlew :app:lintDebug
+./gradlew :app:assembleRelease   # for performance checks
+```
