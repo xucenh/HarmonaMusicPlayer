@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -16,6 +17,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,6 +28,8 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -33,7 +38,6 @@ import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,14 +52,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -82,6 +90,7 @@ fun PlayerOverlay(
     onCollapse: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var liked by rememberSaveable(song?.id) { mutableStateOf(false) }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val heightPx = with(LocalDensity.current) { maxHeight.toPx() }
         val scope = rememberCoroutineScope()
@@ -142,11 +151,13 @@ fun PlayerOverlay(
                     PlayerContent(
                         song = current,
                         playback = playback,
+                        liked = liked,
                         onTogglePlay = onTogglePlay,
                         onNext = onNext,
                         onPrevious = onPrevious,
                         onToggleShuffle = onToggleShuffle,
                         onCycleRepeat = onCycleRepeat,
+                        onToggleLike = { liked = !liked },
                         onSeek = onSeek,
                         onCollapse = onCollapse,
                     )
@@ -161,11 +172,13 @@ fun PlayerOverlay(
 private fun PlayerContent(
     song: Song,
     playback: PlaybackUiState,
+    liked: Boolean,
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     onToggleShuffle: () -> Unit,
     onCycleRepeat: () -> Unit,
+    onToggleLike: () -> Unit,
     onSeek: (Long) -> Unit,
     onCollapse: () -> Unit,
 ) {
@@ -256,85 +269,127 @@ private fun PlayerContent(
             )
         }
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(16.dp))
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier
+                .fillMaxWidth(0.9f)
+                .align(Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ModeButton(
-                icon = Icons.Rounded.Shuffle,
-                contentDescription = stringResource(
-                    if (playback.shuffleEnabled) R.string.action_shuffle_on else R.string.action_shuffle_off,
-                ),
-                active = playback.shuffleEnabled,
-                onClick = onToggleShuffle,
-            )
-            ModeButton(
-                icon = if (playback.repeatMode == RepeatMode.Track) {
-                    Icons.Rounded.RepeatOne
-                } else {
-                    Icons.Rounded.Repeat
-                },
-                contentDescription = stringResource(
-                    when (playback.repeatMode) {
-                        RepeatMode.Off -> R.string.action_repeat_off
-                        RepeatMode.List -> R.string.action_repeat_list
-                        RepeatMode.Track -> R.string.action_repeat_track
-                    },
-                ),
-                active = playback.repeatMode != RepeatMode.Off,
-                onClick = onCycleRepeat,
-            )
-        }
-        Spacer(Modifier.height(4.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val smallShapes = IconButtonDefaults.shapes(
+            val buttonShapes = IconButtonDefaults.shapes(
                 shape = CircleShape,
                 pressedShape = MaterialTheme.shapes.large,
             )
-            val playShapes = IconButtonDefaults.shapes(
-                shape = CircleShape,
-                pressedShape = MaterialTheme.shapes.extraLarge,
+            val tonalColors = IconButtonDefaults.filledTonalIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             )
+            val playColors = IconButtonDefaults.filledTonalIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.tertiary,
+                contentColor = MaterialTheme.colorScheme.onTertiary,
+            )
+            val buttonModifier = Modifier.weight(1f).aspectRatio(99f / 78f)
             FilledTonalIconButton(
                 onClick = onPrevious,
-                shapes = smallShapes,
-                modifier = Modifier.size(72.dp),
+                shapes = buttonShapes,
+                colors = tonalColors,
+                modifier = buttonModifier,
             ) {
                 Icon(
                     imageVector = Icons.Rounded.SkipPrevious,
                     contentDescription = stringResource(R.string.action_previous),
-                    modifier = Modifier.size(36.dp),
+                    modifier = Modifier.size(28.dp),
                 )
             }
-            FilledIconButton(
+            FilledTonalIconButton(
                 onClick = onTogglePlay,
-                shapes = playShapes,
-                modifier = Modifier.size(96.dp),
+                shapes = buttonShapes,
+                colors = playColors,
+                modifier = buttonModifier,
             ) {
                 Icon(
                     imageVector = if (playback.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                     contentDescription = stringResource(
                         if (playback.isPlaying) R.string.action_pause else R.string.action_play,
                     ),
-                    modifier = Modifier.size(48.dp),
+                    modifier = Modifier.size(32.dp),
                 )
             }
             FilledTonalIconButton(
                 onClick = onNext,
-                shapes = smallShapes,
+                shapes = buttonShapes,
+                colors = tonalColors,
                 enabled = playback.hasNext,
-                modifier = Modifier.size(72.dp),
+                modifier = buttonModifier,
             ) {
                 Icon(
                     imageVector = Icons.Rounded.SkipNext,
                     contentDescription = stringResource(R.string.action_next),
-                    modifier = Modifier.size(36.dp),
+                    modifier = Modifier.size(28.dp),
+                )
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth(0.82f)
+                .height(64.dp)
+                .align(Alignment.CenterHorizontally),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxSize().padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                SegmentButton(
+                    icon = Icons.Rounded.Shuffle,
+                    contentDescription = stringResource(
+                        if (playback.shuffleEnabled) R.string.action_shuffle_on else R.string.action_shuffle_off,
+                    ),
+                    active = playback.shuffleEnabled,
+                    onClick = onToggleShuffle,
+                    shape = RoundedCornerShape(
+                        topStart = 28.dp,
+                        bottomStart = 28.dp,
+                        topEnd = 4.dp,
+                        bottomEnd = 4.dp,
+                    ),
+                    modifier = Modifier.weight(1f),
+                )
+                SegmentButton(
+                    icon = if (playback.repeatMode == RepeatMode.Track) {
+                        Icons.Rounded.RepeatOne
+                    } else {
+                        Icons.Rounded.Repeat
+                    },
+                    contentDescription = stringResource(
+                        when (playback.repeatMode) {
+                            RepeatMode.Off -> R.string.action_repeat_off
+                            RepeatMode.List -> R.string.action_repeat_list
+                            RepeatMode.Track -> R.string.action_repeat_track
+                        },
+                    ),
+                    active = playback.repeatMode != RepeatMode.Off,
+                    onClick = onCycleRepeat,
+                    shape = RoundedCornerShape(4.dp),
+                    modifier = Modifier.weight(1f),
+                )
+                SegmentButton(
+                    icon = if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    contentDescription = stringResource(
+                        if (liked) R.string.action_unlike else R.string.action_like,
+                    ),
+                    active = liked,
+                    onClick = onToggleLike,
+                    shape = RoundedCornerShape(
+                        topStart = 4.dp,
+                        bottomStart = 4.dp,
+                        topEnd = 28.dp,
+                        bottomEnd = 28.dp,
+                    ),
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
@@ -343,36 +398,37 @@ private fun PlayerContent(
 }
 
 @Composable
-private fun ModeButton(
+private fun SegmentButton(
     icon: ImageVector,
     contentDescription: String,
     active: Boolean,
     onClick: () -> Unit,
+    shape: Shape,
+    modifier: Modifier = Modifier,
 ) {
-    FilledTonalIconButton(
-        onClick = onClick,
-        shapes = IconButtonDefaults.shapes(
-            shape = CircleShape,
-            pressedShape = MaterialTheme.shapes.large,
-        ),
-        colors = IconButtonDefaults.filledTonalIconButtonColors(
-            containerColor = if (active) {
-                MaterialTheme.colorScheme.secondaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerHigh
-            },
-            contentColor = if (active) {
-                MaterialTheme.colorScheme.onSecondaryContainer
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        ),
-        modifier = Modifier.size(48.dp),
+    val containerColor = if (active) {
+        MaterialTheme.colorScheme.tertiary
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val contentColor = if (active) {
+        MaterialTheme.colorScheme.onTertiary
+    } else {
+        MaterialTheme.colorScheme.tertiary
+    }
+    Box(
+        modifier = modifier
+            .fillMaxHeight()
+            .clip(shape)
+            .background(containerColor)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            modifier = Modifier.size(24.dp),
+            tint = contentColor,
+            modifier = Modifier.size(22.dp),
         )
     }
 }

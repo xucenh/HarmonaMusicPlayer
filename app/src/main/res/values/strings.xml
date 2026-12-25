@@ -27,6 +27,8 @@
     <string name="action_repeat_off">Repeat off</string>
     <string name="action_repeat_list">Repeat list</string>
     <string name="action_repeat_track">Repeat track</string>
+    <string name="action_like">Like</string>
+    <string name="action_unlike">Unlike</string>
     <string name="action_collapse_player">Close player</string>
     <string name="action_refresh">Refresh</string>
     <string name="action_retry">Retry</string>

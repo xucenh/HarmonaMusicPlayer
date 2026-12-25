@@ -23,7 +23,7 @@
 - Like must toggle its icon/active segment, survive collapse/reopen and rotation for the same song, and reset when the current song changes.
 - Shuffle/repeat icons and content descriptions must remain accurate across all modes.
 - Narrow screens (360 dp) must keep the three transport pills and three segments tappable without clipping.
-- Disabled Next must remain visually disabled inside the new `tertiaryContainer`/`secondaryContainer` palette.
+- Disabled Next must remain visually disabled inside the new `primary`/`tertiary` palette.
 
 ## Task 1: Redesign player bottom controls
 
@@ -50,10 +50,10 @@ Declare `var liked by rememberSaveable(song?.id) { mutableStateOf(false) }` at t
 
 - Remove the mode row above transport and `ModeButton`.
 - Render the transport row at 90% width, centered, with `Arrangement.spacedBy(10.dp)`: three `FilledTonalIconButton`s with `Modifier.weight(1f).aspectRatio(99f / 78f)` and `IconButtonDefaults.shapes(shape = CircleShape, pressedShape = MaterialTheme.shapes.large)`.
-  - Previous: default tonal colors, 28 dp icon, `action_previous`.
-  - Play/pause: `containerColor = tertiaryContainer`, `contentColor = onTertiaryContainer`, 32 dp icon, existing play/pause description.
-  - Next: default tonal colors, 28 dp icon, `enabled = playback.hasNext`.
-- After a 20 dp gap, render the utility capsule at 82% width, centered, 64 dp tall, `CircleShape`, `surfaceContainerLowest`, with 4 dp padding and 4 dp gaps. Each segment is 56 dp tall and clipped to its rounded shape (`28.dp` outer corners, `4.dp` inner corners), uses `surfaceContainerHigh` + `tertiary` when inactive and `tertiaryContainer` + `onTertiaryContainer` when active, and has a 22 dp icon:
+  - Previous: `primary`/`onPrimary` colors, 28 dp icon, `action_previous`.
+  - Play/pause: `tertiary`/`onTertiary` colors, 32 dp icon, existing play/pause description.
+  - Next: `primary`/`onPrimary` colors, 28 dp icon, `enabled = playback.hasNext`.
+- After a 20 dp gap, render the utility capsule at 82% width, centered, 64 dp tall, `CircleShape`, `surfaceContainerLowest`, with 4 dp padding and 4 dp gaps. Each segment is 56 dp tall and clipped to its rounded shape (`28.dp` outer corners, `4.dp` inner corners), uses `surfaceContainerHigh` + `tertiary` when inactive and `tertiary` + `onTertiary` when active, and has a 22 dp icon:
   - Shuffle: active from `playback.shuffleEnabled`.
   - Repeat: `RepeatOne` when `Track`, else `Repeat`; active when not `Off`.
   - Like: `FavoriteBorder` when off, `Favorite` when on; descriptions `action_like`/`action_unlike`.

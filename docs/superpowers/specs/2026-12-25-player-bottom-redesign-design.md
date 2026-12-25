@@ -8,7 +8,7 @@ Restyle the bottom of the fullscreen player to match the provided reference: thr
 
 ## Goals
 
-- Replace the round prev/play/next buttons with wide pill-shaped tonal buttons (prev/next in `secondaryContainer`, play in `tertiaryContainer`).
+- Replace the round prev/play/next buttons with wide pill-shaped buttons (prev/next in `primary`, play in `tertiary`).
 - Move shuffle and repeat below the transport row and add a heart/like segment in a three-part capsule.
 - Like is a visual-only per-song toggle for now: no storage, backend, or library filter.
 - Keep Material 3 Expressive shapes, theme tokens, localized strings, and accessibility descriptions.
@@ -32,8 +32,8 @@ Restyle the bottom of the fullscreen player to match the provided reference: thr
 
 ## Design
 
-- Transport row: centered, 90% of content width, three equal-weight buttons with a 99:78 aspect ratio. Shape is `CircleShape` (capsule on the wide rect) with the existing expressive pressed shape. Prev/next use default `FilledTonalIconButton` (`secondaryContainer`/`onSecondaryContainer`); play uses `tertiaryContainer`/`onTertiaryContainer`. Icons are 28 dp (prev/next) and 32 dp (play); Next keeps `enabled = playback.hasNext`.
-- Utility capsule: centered, 82% of content width, 64 dp tall, `CircleShape`, `surfaceContainerLowest`; 4 dp inner padding and 4 dp gaps. Three 56 dp segments: outer segments have 28 dp outer corners and 4 dp inner corners; middle has 4 dp corners. Inactive segments: `surfaceContainerHigh` with `tertiary` icon. Active segments: `tertiaryContainer` with `onTertiaryContainer` icon. Icons are 22 dp.
+- Transport row: centered, 90% of content width, three equal-weight buttons with a 99:78 aspect ratio. Shape is `CircleShape` (capsule on the wide rect) with the existing expressive pressed shape. Prev/next use `primary`/`onPrimary`; play uses `tertiary`/`onTertiary`. Icons are 28 dp (prev/next) and 32 dp (play); Next keeps `enabled = playback.hasNext`.
+- Utility capsule: centered, 82% of content width, 64 dp tall, `CircleShape`, `surfaceContainerLowest`; 4 dp inner padding and 4 dp gaps. Three 56 dp segments: outer segments have 28 dp outer corners and 4 dp inner corners; middle has 4 dp corners. Inactive segments: `surfaceContainerHigh` with `tertiary` icon. Active segments: `tertiary` with `onTertiary` icon. Icons are 22 dp.
   - Shuffle: `Icons.Rounded.Shuffle`, active when `playback.shuffleEnabled`, existing `action_shuffle_on/off` descriptions, calls `onToggleShuffle`.
   - Repeat: `Icons.Rounded.RepeatOne` for `RepeatMode.Track`, otherwise `Icons.Rounded.Repeat`; active when mode is not `Off`; existing repeat descriptions; calls `onCycleRepeat`.
   - Like: `Icons.Rounded.FavoriteBorder` when off, `Icons.Rounded.Favorite` when on; descriptions `action_like`/`action_unlike`.
