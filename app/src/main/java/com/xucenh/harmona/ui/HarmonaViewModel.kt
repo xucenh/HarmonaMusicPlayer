@@ -20,6 +20,7 @@ import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.SortField
 import com.xucenh.harmona.data.sortFor
 import com.xucenh.harmona.playback.PlaybackService
+import com.xucenh.harmona.playback.RepeatMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -43,6 +44,8 @@ data class PlaybackUiState(
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
     val hasNext: Boolean = false,
+    val shuffleEnabled: Boolean = false,
+    val repeatMode: RepeatMode = RepeatMode.Off,
 )
 
 data class HarmonaUiState(
@@ -168,6 +171,16 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun toggleShuffle() {
+        val player = controller ?: return
+        player.shuffleModeEnabled = !player.shuffleModeEnabled
+    }
+
+    fun cycleRepeatMode() {
+        val player = controller ?: return
+        player.repeatMode = RepeatMode.fromPlayerMode(player.repeatMode).next().toPlayerMode()
+    }
+
     fun next() {
         val player = controller ?: return
         if (player.hasNextMediaItem()) player.seekToNextMediaItem()
@@ -227,6 +240,8 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
                     positionMs = positionMs,
                     durationMs = durationMs,
                     hasNext = player.hasNextMediaItem(),
+                    shuffleEnabled = player.shuffleModeEnabled,
+                    repeatMode = RepeatMode.fromPlayerMode(player.repeatMode),
                 ),
             )
         }
