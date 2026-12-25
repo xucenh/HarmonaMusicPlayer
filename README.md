@@ -2,7 +2,7 @@
 
 A local Android music player built with Jetpack Compose in **Material 3 Expressive**.
 
-> **0.2.0-beta** — early beta. Expect rough edges.
+> **0.2.1-beta** — early beta. Expect rough edges.
 
 <p>
   <img src="docs/screenshots/library.png" alt="Library screen with view tabs, sort controls, and mini player" width="240">
@@ -25,7 +25,7 @@ A local Android music player built with Jetpack Compose in **Material 3 Expressi
 
 ## Install
 
-Download `Harmona-0.2.0-beta.apk` from [Releases](../../releases), open it on your phone, and allow installing from this source when prompted.
+Download `Harmona-0.2.1-beta.apk` from [Releases](../../releases), open it on your phone, and allow installing from this source when prompted.
 
 - Requires **Android 7.0 (API 24)** or newer.
 - On first launch, tap **Allow access** so Harmona can read the audio files on your device. Harmona has no internet permission.
