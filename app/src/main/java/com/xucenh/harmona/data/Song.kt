@@ -7,6 +7,7 @@ data class Song(
     val title: String,
     val artist: String,
     val album: String,
+    val genre: String,
     val albumId: Long,
     val durationMs: Long,
     val dateAddedSeconds: Long,

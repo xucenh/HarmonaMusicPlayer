@@ -5,6 +5,20 @@
         <item quantity="one">%1$d song on this device</item>
         <item quantity="other">%1$d songs on this device</item>
     </plurals>
+    <string name="library_title">Library</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">No favorites yet</string>
+    <string name="library_no_favorites_body">Tap the heart while a song plays to save it here.</string>
+    <string name="library_no_playlists_title">No playlists yet</string>
+    <string name="library_no_playlists_body">Playlists on this device will show up here.</string>
     <string name="library_view_tracks">Tracks</string>
     <string name="library_view_albums">Albums</string>
     <string name="library_view_artists">Artists</string>
@@ -35,6 +49,8 @@
     <string name="unknown_title">Unknown title</string>
     <string name="unknown_artist">Unknown artist</string>
     <string name="unknown_album">Unknown album</string>
+    <string name="unknown_genre">Unknown genre</string>
+    <string name="various_artists">Various artists</string>
 
     <string name="action_play">Play</string>
     <string name="action_pause">Pause</string>

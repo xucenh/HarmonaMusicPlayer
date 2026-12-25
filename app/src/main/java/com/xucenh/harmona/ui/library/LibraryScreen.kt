@@ -18,10 +18,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.ArrowDownward
@@ -50,6 +52,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.ToggleButtonSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -72,12 +75,21 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xucenh.harmona.R
+import com.xucenh.harmona.data.AlbumCollection
+import com.xucenh.harmona.data.ArtistCollection
+import com.xucenh.harmona.data.GenreCollection
 import com.xucenh.harmona.data.LibrarySort
+import com.xucenh.harmona.data.Playlist
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.SortField
+import com.xucenh.harmona.data.toAlbums
+import com.xucenh.harmona.data.toArtists
+import com.xucenh.harmona.data.toGenres
 import com.xucenh.harmona.ui.LibraryUiState
+import com.xucenh.harmona.ui.components.AlbumArt
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -86,8 +98,9 @@ fun LibraryScreen(
     state: LibraryUiState,
     sort: LibrarySort,
     currentSongId: Long?,
+    likedSongIds: Set<Long>,
     permissionDenied: Boolean,
-    onSongClick: (Int) -> Unit,
+    onSongClick: (List<Song>, Int) -> Unit,
     onSortSelected: (SortField) -> Unit,
     onShufflePlay: () -> Unit,
     onSearchClick: () -> Unit,
@@ -165,10 +178,12 @@ fun LibraryScreen(
                         }
                     }
                 } else {
-                    SongList(
+                    LibraryContent(
                         songs = state.songs,
+                        playlists = state.playlists,
                         sort = sort,
                         currentSongId = currentSongId,
+                        likedSongIds = likedSongIds,
                         onSongClick = onSongClick,
                         onSortSelected = onSortSelected,
                         onShufflePlay = onShufflePlay,
@@ -222,7 +237,7 @@ private fun LibraryHeader(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = stringResource(view.labelRes),
+                        text = stringResource(R.string.library_title),
                         style = MaterialTheme.typography.displaySmallEmphasized,
                         modifier = Modifier.weight(1f),
                     )
@@ -288,6 +303,7 @@ private fun ViewTabs(
                 checked = view == selected,
                 onCheckedChange = { onViewSelected(view) },
                 buttonSize = ToggleButtonSize.ExtraSmall,
+                shapes = PillToggleButtonShapes,
                 icon = {
                     Icon(
                         imageVector = view.icon,
@@ -300,6 +316,12 @@ private fun ViewTabs(
         }
     }
 }
+
+private val PillToggleButtonShapes = ToggleButtonShapes(
+    shape = CircleShape,
+    pressedShape = CircleShape,
+    checkedShape = CircleShape,
+)
 
 private val LibraryView.icon: ImageVector
     get() = when (this) {
@@ -331,11 +353,13 @@ private enum class LibraryView {
 }
 
 @Composable
-private fun SongList(
+private fun LibraryContent(
     songs: List<Song>,
+    playlists: List<Playlist>,
     sort: LibrarySort,
     currentSongId: Long?,
-    onSongClick: (Int) -> Unit,
+    likedSongIds: Set<Long>,
+    onSongClick: (List<Song>, Int) -> Unit,
     onSortSelected: (SortField) -> Unit,
     onShufflePlay: () -> Unit,
     onSearchClick: () -> Unit,
@@ -343,34 +367,339 @@ private fun SongList(
 ) {
     val listState = rememberLazyListState()
     var selectedView by rememberSaveable { mutableStateOf(LibraryView.Tracks) }
-    LaunchedEffect(sort) {
+    LaunchedEffect(sort, selectedView) {
         listState.scrollToItem(0)
     }
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize().systemBarsPadding(),
-        contentPadding = PaddingValues(bottom = 128.dp),
+    val albums = remember(songs, sort) {
+        songs.toAlbums().sortedFor(
+            sort = sort,
+            name = { album ->
+                if (sort.field == SortField.Artist) album.artists.joinToString(", ") else album.name
+            },
+            newest = { it.newestAddedSeconds },
+        )
+    }
+    val artists = remember(songs, sort) {
+        songs.toArtists().sortedFor(
+            sort = sort,
+            name = { it.name },
+            newest = { it.newestAddedSeconds },
+        )
+    }
+    val genres = remember(songs, sort) {
+        songs.toGenres().sortedFor(
+            sort = sort,
+            name = { it.name },
+            newest = { it.newestAddedSeconds },
+        )
+    }
+    val sortedPlaylists = remember(playlists, sort) {
+        playlists.sortedFor(
+            sort = sort,
+            name = { it.name },
+            newest = { it.dateAddedSeconds },
+        )
+    }
+    val favorites = remember(songs, likedSongIds) {
+        songs.filter { it.id in likedSongIds }
+    }
+
+    Column(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
+        LibraryHeader(
+            view = selectedView,
+            onViewSelected = { selectedView = it },
+            songCount = songs.size,
+            sort = sort,
+            onSortSelected = onSortSelected,
+            onShufflePlay = onShufflePlay,
+            onSearchClick = onSearchClick,
+            searchBarModifier = searchBarModifier,
+        )
+        when {
+            selectedView == LibraryView.Favorite && favorites.isEmpty() -> {
+                LibraryEmptyMessage(
+                    icon = Icons.Rounded.Favorite,
+                    title = stringResource(R.string.library_no_favorites_title),
+                    body = stringResource(R.string.library_no_favorites_body),
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                )
+            }
+
+            selectedView == LibraryView.Playlists && sortedPlaylists.isEmpty() -> {
+                LibraryEmptyMessage(
+                    icon = Icons.Rounded.QueueMusic,
+                    title = stringResource(R.string.library_no_playlists_title),
+                    body = stringResource(R.string.library_no_playlists_body),
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                )
+            }
+
+            else -> {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    contentPadding = PaddingValues(bottom = 128.dp),
+                ) {
+                    when (selectedView) {
+                        LibraryView.Tracks -> itemsIndexed(
+                            songs,
+                            key = { _, song -> "track-${song.id}" },
+                        ) { index, song ->
+                            SongRow(
+                                song = song,
+                                isCurrent = song.id == currentSongId,
+                                canLoadArtwork = { !listState.isScrollInProgress },
+                                onClick = { onSongClick(songs, index) },
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                            )
+                        }
+
+                        LibraryView.Albums -> items(
+                            albums,
+                            key = { "album-${it.id}-${it.name}" },
+                        ) { album ->
+                            AlbumRow(
+                                album = album,
+                                canLoadArtwork = { !listState.isScrollInProgress },
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                            )
+                        }
+
+                        LibraryView.Artists -> items(
+                            artists,
+                            key = { "artist-${it.name}" },
+                        ) { artist ->
+                            ArtistRow(
+                                artist = artist,
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                            )
+                        }
+
+                        LibraryView.Genre -> items(
+                            genres,
+                            key = { "genre-${it.name}" },
+                        ) { genre ->
+                            GenreRow(
+                                genre = genre,
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                            )
+                        }
+
+                        LibraryView.Playlists -> items(
+                            sortedPlaylists,
+                            key = { "playlist-${it.id}" },
+                        ) { playlist ->
+                            PlaylistRow(
+                                playlist = playlist,
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                            )
+                        }
+
+                        LibraryView.Favorite -> itemsIndexed(
+                            favorites,
+                            key = { _, song -> "favorite-${song.id}" },
+                        ) { index, song ->
+                            SongRow(
+                                song = song,
+                                isCurrent = song.id == currentSongId,
+                                canLoadArtwork = { !listState.isScrollInProgress },
+                                onClick = { onSongClick(favorites, index) },
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun <T> List<T>.sortedFor(
+    sort: LibrarySort,
+    name: (T) -> String,
+    newest: (T) -> Long,
+): List<T> {
+    val byName = compareBy(String.CASE_INSENSITIVE_ORDER, name)
+    val comparator = if (sort.field == SortField.NewlyAdded) {
+        compareBy<T>(newest).then(byName)
+    } else {
+        byName
+    }
+    return sortedWith(if (sort.ascending) comparator else comparator.reversed())
+}
+
+@Composable
+private fun collectionSongCount(count: Int): String =
+    pluralStringResource(R.plurals.library_collection_song_count, count, count)
+
+@Composable
+private fun collectionAlbumCount(count: Int): String =
+    pluralStringResource(R.plurals.library_collection_album_count, count, count)
+
+@Composable
+private fun CollectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMediumEmphasized,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+private fun CollectionSubtitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+private fun AlbumRow(
+    album: AlbumCollection,
+    canLoadArtwork: () -> Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        item(key = "header") {
-            LibraryHeader(
-                view = selectedView,
-                onViewSelected = { selectedView = it },
-                songCount = songs.size,
-                sort = sort,
-                onSortSelected = onSortSelected,
-                onShufflePlay = onShufflePlay,
-                onSearchClick = onSearchClick,
-                searchBarModifier = searchBarModifier,
+        AlbumArt(
+            song = album.songs.first(),
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.size(56.dp),
+            iconSize = 26.dp,
+            canLoad = canLoadArtwork,
+        )
+        Spacer(Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            CollectionTitle(album.name)
+            Spacer(Modifier.height(2.dp))
+            CollectionSubtitle(
+                text = album.artists.singleOrNull() ?: stringResource(R.string.various_artists),
             )
         }
-        itemsIndexed(songs, key = { _, song -> song.id }) { index, song ->
-            SongRow(
-                song = song,
-                isCurrent = song.id == currentSongId,
-                canLoadArtwork = { !listState.isScrollInProgress },
-                onClick = { onSongClick(index) },
-                modifier = Modifier.padding(horizontal = 12.dp),
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = collectionSongCount(album.songCount),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun ArtistRow(
+    artist: ArtistCollection,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(56.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = artist.name.trim().take(1).uppercase(),
+                style = MaterialTheme.typography.titleLargeEmphasized,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            CollectionTitle(artist.name)
+            Spacer(Modifier.height(2.dp))
+            CollectionSubtitle(
+                text = stringResource(
+                    R.string.library_artist_summary,
+                    collectionSongCount(artist.songCount),
+                    collectionAlbumCount(artist.albumCount),
+                ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun GenreRow(
+    genre: GenreCollection,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(56.dp)
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.secondaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Category,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(26.dp),
+            )
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            CollectionTitle(genre.name)
+            Spacer(Modifier.height(2.dp))
+            CollectionSubtitle(collectionSongCount(genre.songCount))
+        }
+    }
+}
+
+@Composable
+private fun PlaylistRow(
+    playlist: Playlist,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(56.dp)
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.tertiaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.QueueMusic,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                modifier = Modifier.size(26.dp),
+            )
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            CollectionTitle(playlist.name)
+            Spacer(Modifier.height(2.dp))
+            CollectionSubtitle(collectionSongCount(playlist.songCount))
         }
     }
 }
@@ -545,34 +874,59 @@ private fun StateMessage(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Box(
-            modifier = Modifier
-                .size(112.dp)
-                .clip(MaterialTheme.shapes.extraExtraLarge)
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(48.dp),
-            )
-        }
-        Spacer(Modifier.height(24.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineSmallEmphasized,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = body,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+        StateMessageContent(icon = icon, title = title, body = body)
         Spacer(Modifier.height(24.dp))
         actions()
     }
+}
+
+@Composable
+private fun LibraryEmptyMessage(
+    icon: ImageVector,
+    title: String,
+    body: String,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.padding(horizontal = 40.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        StateMessageContent(icon = icon, title = title, body = body)
+    }
+}
+
+@Composable
+private fun StateMessageContent(
+    icon: ImageVector,
+    title: String,
+    body: String,
+) {
+    Box(
+        modifier = Modifier
+            .size(112.dp)
+            .clip(MaterialTheme.shapes.extraExtraLarge)
+            .background(MaterialTheme.colorScheme.primaryContainer),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.size(48.dp),
+        )
+    }
+    Spacer(Modifier.height(24.dp))
+    Text(
+        text = title,
+        style = MaterialTheme.typography.headlineSmallEmphasized,
+        textAlign = TextAlign.Center,
+    )
+    Spacer(Modifier.height(8.dp))
+    Text(
+        text = body,
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
 }

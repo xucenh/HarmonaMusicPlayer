@@ -1,0 +1,67 @@
+package com.xucenh.harmona.data
+
+import java.util.Locale
+
+data class AlbumCollection(
+    val id: Long,
+    val name: String,
+    val artists: List<String>,
+    val songs: List<Song>,
+) {
+    val songCount: Int get() = songs.size
+    val newestAddedSeconds: Long get() = songs.maxOfOrNull { it.dateAddedSeconds } ?: 0L
+}
+
+data class ArtistCollection(
+    val name: String,
+    val songs: List<Song>,
+    val albumCount: Int,
+) {
+    val songCount: Int get() = songs.size
+    val newestAddedSeconds: Long get() = songs.maxOfOrNull { it.dateAddedSeconds } ?: 0L
+}
+
+data class GenreCollection(
+    val name: String,
+    val songs: List<Song>,
+) {
+    val songCount: Int get() = songs.size
+    val newestAddedSeconds: Long get() = songs.maxOfOrNull { it.dateAddedSeconds } ?: 0L
+}
+
+data class Playlist(
+    val id: Long,
+    val name: String,
+    val songCount: Int,
+    val dateAddedSeconds: Long,
+)
+
+fun List<Song>.toAlbums(): List<AlbumCollection> =
+    groupBy(::albumKey).values.map { songs ->
+        AlbumCollection(
+            id = songs.first().albumId,
+            name = songs.first().album,
+            artists = songs.map { it.artist }.distinct(),
+            songs = songs,
+        )
+    }
+
+fun List<Song>.toArtists(): List<ArtistCollection> =
+    groupBy { it.artist.lowercase(Locale.ROOT) }.values.map { songs ->
+        ArtistCollection(
+            name = songs.first().artist,
+            songs = songs,
+            albumCount = songs.map(::albumKey).distinct().size,
+        )
+    }
+
+fun List<Song>.toGenres(): List<GenreCollection> =
+    groupBy { it.genre.lowercase(Locale.ROOT) }.values.map { songs ->
+        GenreCollection(
+            name = songs.first().genre,
+            songs = songs,
+        )
+    }
+
+private fun albumKey(song: Song): String =
+    if (song.albumId > 0L) "id:${song.albumId}" else "name:${song.album.lowercase(Locale.ROOT)}"

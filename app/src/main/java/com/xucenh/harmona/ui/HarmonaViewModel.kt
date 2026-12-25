@@ -18,6 +18,7 @@ import com.xucenh.harmona.data.LibrarySort
 import com.xucenh.harmona.data.LikedSongsDatabase
 import com.xucenh.harmona.data.LikedSongsRepository
 import com.xucenh.harmona.data.MusicLibrary
+import com.xucenh.harmona.data.Playlist
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.SortField
 import com.xucenh.harmona.data.sortFor
@@ -37,7 +38,10 @@ import kotlinx.coroutines.launch
 sealed interface LibraryUiState {
     data object Loading : LibraryUiState
     data object PermissionRequired : LibraryUiState
-    data class Ready(val songs: List<Song>) : LibraryUiState
+    data class Ready(
+        val songs: List<Song>,
+        val playlists: List<Playlist> = emptyList(),
+    ) : LibraryUiState
     data object Error : LibraryUiState
 }
 
@@ -129,13 +133,17 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
                 Result.failure(e)
             }
             result.fold(
-                onSuccess = { songs ->
+                onSuccess = { loaded ->
+                    val songs = loaded.songs
                     allSongs = songs
                     songsById.clear()
                     songs.forEach { songsById[it.id] = it }
                     _uiState.update { state ->
                         state.copy(
-                            library = LibraryUiState.Ready(songs.sortFor(state.sort)),
+                            library = LibraryUiState.Ready(
+                                songs = songs.sortFor(state.sort),
+                                playlists = loaded.playlists,
+                            ),
                             playback = state.playback.copy(
                                 currentSong = state.playback.currentSong?.let { songsById[it.id] },
                             ),
@@ -154,7 +162,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         _uiState.update { state ->
             val sort = state.sort.select(field)
             val library = (state.library as? LibraryUiState.Ready)
-                ?.let { LibraryUiState.Ready(allSongs.sortFor(sort)) }
+                ?.let { it.copy(songs = allSongs.sortFor(sort)) }
                 ?: state.library
             state.copy(sort = sort, library = library)
         }
