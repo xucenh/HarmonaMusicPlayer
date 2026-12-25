@@ -64,7 +64,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.Song
@@ -72,6 +71,7 @@ import com.xucenh.harmona.playback.RepeatMode
 import com.xucenh.harmona.ui.PlaybackUiState
 import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.components.ArtworkSize
+import com.xucenh.harmona.ui.components.MarqueeText
 import com.xucenh.harmona.ui.formatDuration
 import kotlinx.coroutines.launch
 
@@ -222,19 +222,15 @@ private fun PlayerContent(
             )
         }
 
-        Text(
+        MarqueeText(
             text = song.title,
             style = MaterialTheme.typography.headlineSmallEmphasized,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(4.dp))
-        Text(
+        MarqueeText(
             text = song.artist,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(12.dp))
 
