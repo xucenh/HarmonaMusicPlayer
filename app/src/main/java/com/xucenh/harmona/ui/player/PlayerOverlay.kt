@@ -407,14 +407,14 @@ private fun SegmentButton(
     modifier: Modifier = Modifier,
 ) {
     val containerColor = if (active) {
-        MaterialTheme.colorScheme.tertiary
+        MaterialTheme.colorScheme.primary
     } else {
         MaterialTheme.colorScheme.surfaceContainerHigh
     }
     val contentColor = if (active) {
-        MaterialTheme.colorScheme.onTertiary
+        MaterialTheme.colorScheme.onPrimary
     } else {
-        MaterialTheme.colorScheme.tertiary
+        MaterialTheme.colorScheme.onSurfaceVariant
     }
     Box(
         modifier = modifier

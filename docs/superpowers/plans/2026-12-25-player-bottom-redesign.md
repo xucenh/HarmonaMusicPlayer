@@ -53,7 +53,7 @@ Declare `var liked by rememberSaveable(song?.id) { mutableStateOf(false) }` at t
   - Previous: `primary`/`onPrimary` colors, 28 dp icon, `action_previous`.
   - Play/pause: `tertiary`/`onTertiary` colors, 32 dp icon, existing play/pause description.
   - Next: `primary`/`onPrimary` colors, 28 dp icon, `enabled = playback.hasNext`.
-- After a 20 dp gap, render the utility capsule at 82% width, centered, 64 dp tall, `CircleShape`, `surfaceContainerLowest`, with 4 dp padding and 4 dp gaps. Each segment is 56 dp tall and clipped to its rounded shape (`28.dp` outer corners, `4.dp` inner corners), uses `surfaceContainerHigh` + `tertiary` when inactive and `tertiary` + `onTertiary` when active, and has a 22 dp icon:
+- After a 20 dp gap, render the utility capsule at 82% width, centered, 64 dp tall, `CircleShape`, `surfaceContainerLowest`, with 4 dp padding and 4 dp gaps. Each segment is 56 dp tall and clipped to its rounded shape (`28.dp` outer corners, `4.dp` inner corners), uses `surfaceContainerHigh` + `onSurfaceVariant` when inactive and `primary` + `onPrimary` when active, and has a 22 dp icon:
   - Shuffle: active from `playback.shuffleEnabled`.
   - Repeat: `RepeatOne` when `Track`, else `Repeat`; active when not `Off`.
   - Like: `FavoriteBorder` when off, `Favorite` when on; descriptions `action_like`/`action_unlike`.
