@@ -32,6 +32,12 @@ Android music player built with Jetpack Compose in the newest Google Material De
 - **Dialogs use the app surface pattern.** Do not use stock `AlertDialog` layouts. A custom `Dialog` with `usePlatformDefaultWidth = false` wraps a `Surface(shape = MaterialTheme.shapes.extraLargeIncreased, color = surfaceContainerHigh, tonalElevation = 6.dp)` with 24 dp padding; title uses `headlineSmallEmphasized`; text fields are pill-shaped (`MaterialTheme.shapes.extraLarge`, `surfaceContainerHighest` so it sits lighter than the dialog surface in dark theme, transparent indicators, auto-focus + keyboard, IME Done); actions are a full-width row of equal-weight pill buttons (`FilledTonalButton` cancel + filled `Button` confirm) with `labelLargeEmphasized` text. Example: `NewPlaylistDialog`.
 - **Library structure.** The Library title header is fixed; view tabs are fully rounded pill toggles; each tab renders its own list (Tracks, Albums, Artists, Genre, Playlists, Favorite). Rows without a destination stay non-clickable; album/artist/genre/playlist rows open their detail views. On the Playlists tab the header's Shuffle pill is replaced by a "+ New" pill for creating a playlist.
 
+## Library data (MediaStore)
+
+- **Version-gate MediaStore APIs.** New Android versions use the newer query path; old phones use the compatible fallback. Never ship one path that only works on new devices.
+- **Android 11+ (API 30+)** queries the audio table directly, including the `genre` column (`MediaStore.Audio.AudioColumns.GENRE`). If an OEM provider still rejects it with `IllegalArgumentException`, fall back to the legacy path.
+- **Android 10 and older (API < 30)** omit `genre` from the audio projection — MediaProvider throws `Invalid column genre` and the whole library fails to load. Build the song id → genre map from `MediaStore.Audio.Genres` plus `MediaStore.Audio.Genres.Members` (`audio_id`) instead, defaulting missing genres to `R.string.unknown_genre`. Genre enrichment is best-effort and must never fail the song query.
+
 ## Conventions
 
 - One screen = one composable plus a stateless content composable and a `@Preview`; hoist state out of content composables.

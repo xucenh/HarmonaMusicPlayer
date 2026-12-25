@@ -1,8 +1,10 @@
 package com.xucenh.harmona.data
 
+import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.provider.MediaStore
 import androidx.core.net.toUri
 import com.xucenh.harmona.R
@@ -13,17 +15,43 @@ object MusicLibrary {
     private val albumArtBaseUri: Uri = "content://media/external/audio/albumart".toUri()
 
     suspend fun load(context: Context): List<Song> = withContext(Dispatchers.IO) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                // Android 11+ MediaProvider exposes `genre` on the audio table.
+                loadSongs(context, includeGenreColumn = true, genreBySongId = null)
+            } catch (_: IllegalArgumentException) {
+                // Some OEM providers still reject the column; use the legacy path.
+                loadLegacy(context)
+            }
+        } else {
+            // Android 10 and older reject `genre` in the audio projection
+            // ("Invalid column genre"), so use the separate genre tables.
+            loadLegacy(context)
+        }
+    }
+
+    private fun loadLegacy(context: Context): List<Song> {
+        val genreBySongId = loadGenresBySongId(context.contentResolver)
+        return loadSongs(context, includeGenreColumn = false, genreBySongId = genreBySongId)
+    }
+
+    private fun loadSongs(
+        context: Context,
+        includeGenreColumn: Boolean,
+        genreBySongId: Map<Long, String>?,
+    ): List<Song> {
         val resolver = context.contentResolver
-        val projection = arrayOf(
-            MediaStore.Audio.Media._ID,
-            MediaStore.Audio.Media.TITLE,
-            MediaStore.Audio.Media.ARTIST,
-            MediaStore.Audio.Media.ALBUM,
-            MediaStore.Audio.AudioColumns.GENRE,
-            MediaStore.Audio.Media.ALBUM_ID,
-            MediaStore.Audio.Media.DURATION,
-            MediaStore.Audio.Media.DATE_ADDED,
-        )
+        val unknownGenre = context.getString(R.string.unknown_genre)
+        val projection = buildList {
+            add(MediaStore.Audio.Media._ID)
+            add(MediaStore.Audio.Media.TITLE)
+            add(MediaStore.Audio.Media.ARTIST)
+            add(MediaStore.Audio.Media.ALBUM)
+            if (includeGenreColumn) add(MediaStore.Audio.AudioColumns.GENRE)
+            add(MediaStore.Audio.Media.ALBUM_ID)
+            add(MediaStore.Audio.Media.DURATION)
+            add(MediaStore.Audio.Media.DATE_ADDED)
+        }.toTypedArray()
         val songs = mutableListOf<Song>()
         resolver.query(
             MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
@@ -36,7 +64,11 @@ object MusicLibrary {
             val titleColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
             val artistColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
             val albumColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
-            val genreColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.AudioColumns.GENRE)
+            val genreColumn = if (includeGenreColumn) {
+                cursor.getColumnIndexOrThrow(MediaStore.Audio.AudioColumns.GENRE)
+            } else {
+                -1
+            }
             val albumIdColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
             val durationColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             val dateAddedColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
@@ -44,12 +76,17 @@ object MusicLibrary {
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idColumn)
                 val albumId = cursor.getLong(albumIdColumn)
+                val genre = if (includeGenreColumn) {
+                    cursor.getString(genreColumn).orUnknown(unknownGenre)
+                } else {
+                    genreBySongId?.get(id) ?: unknownGenre
+                }
                 songs += Song(
                     id = id,
                     title = cursor.getString(titleColumn).orUnknown(context.getString(R.string.unknown_title)),
                     artist = cursor.getString(artistColumn).orUnknown(context.getString(R.string.unknown_artist)),
                     album = cursor.getString(albumColumn).orUnknown(context.getString(R.string.unknown_album)),
-                    genre = cursor.getString(genreColumn).orUnknown(context.getString(R.string.unknown_genre)),
+                    genre = genre,
                     albumId = albumId,
                     durationMs = cursor.getLong(durationColumn).coerceAtLeast(0L),
                     dateAddedSeconds = cursor.getLong(dateAddedColumn),
@@ -60,7 +97,55 @@ object MusicLibrary {
                 )
             }
         }
-        songs
+        return songs
+    }
+
+    private fun loadGenresBySongId(resolver: ContentResolver): Map<Long, String> {
+        val genreBySongId = HashMap<Long, String>()
+        try {
+            val genres = mutableListOf<Pair<Long, String>>()
+            resolver.query(
+                MediaStore.Audio.Genres.EXTERNAL_CONTENT_URI,
+                arrayOf(MediaStore.Audio.Genres._ID, MediaStore.Audio.Genres.NAME),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Genres._ID)
+                val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Genres.NAME)
+                while (cursor.moveToNext()) {
+                    val genreId = cursor.getLong(idColumn)
+                    val name = cursor.getString(nameColumn)
+                    if (genreId <= 0L || name.isNullOrBlank() || name == MediaStore.UNKNOWN_STRING) continue
+                    genres += genreId to name
+                }
+            }
+            genres.sortBy { it.second.lowercase() }
+            for ((genreId, name) in genres) {
+                try {
+                    val membersUri = MediaStore.Audio.Genres.Members.getContentUri("external", genreId)
+                    resolver.query(
+                        membersUri,
+                        arrayOf(MediaStore.Audio.Genres.Members.AUDIO_ID),
+                        null,
+                        null,
+                        null,
+                    )?.use { members ->
+                        val audioIdColumn = members.getColumnIndexOrThrow(
+                            MediaStore.Audio.Genres.Members.AUDIO_ID,
+                        )
+                        while (members.moveToNext()) {
+                            genreBySongId.putIfAbsent(members.getLong(audioIdColumn), name)
+                        }
+                    }
+                } catch (_: Exception) {
+                    // Keep loading the remaining genres if one entry is malformed.
+                }
+            }
+        } catch (_: Exception) {
+            // Genres are optional metadata; never fail the whole library load.
+        }
+        return genreBySongId
     }
 
     private fun String?.orUnknown(fallback: String): String =
