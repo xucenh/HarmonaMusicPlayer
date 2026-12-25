@@ -110,6 +110,8 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                 onTogglePlay = viewModel::togglePlayPause,
                 onNext = viewModel::next,
                 onPrevious = viewModel::previous,
+                onToggleShuffle = viewModel::toggleShuffle,
+                onCycleRepeat = viewModel::cycleRepeatMode,
                 onSeek = viewModel::seekTo,
                 onCollapse = { playerExpanded = false },
             )

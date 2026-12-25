@@ -22,6 +22,11 @@
     <string name="action_pause">Pause</string>
     <string name="action_next">Next</string>
     <string name="action_previous">Previous</string>
+    <string name="action_shuffle_on">Shuffle on</string>
+    <string name="action_shuffle_off">Shuffle off</string>
+    <string name="action_repeat_off">Repeat off</string>
+    <string name="action_repeat_list">Repeat list</string>
+    <string name="action_repeat_track">Repeat track</string>
     <string name="action_collapse_player">Close player</string>
     <string name="action_refresh">Refresh</string>
     <string name="action_retry">Retry</string>

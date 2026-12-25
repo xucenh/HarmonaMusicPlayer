@@ -14,7 +14,7 @@ A local Android music player built with Jetpack Compose in **Material 3 Expressi
 - **Local library** — reads audio indexed by Android MediaStore (no folder picker, no cloud).
 - **Sorting** — by Title, Artist, Album, or Newly added; tap the active tab to flip the direction.
 - **Mini player → fullscreen player** — a persistent bar at the bottom; tap it and it expands into the full player. Drag down, press Back, or tap the chevron to collapse.
-- **Playback controls** — play/pause, next/previous, seek bar with elapsed/total time.
+- **Playback controls** — play/pause, next/previous, seek bar with elapsed/total time, shuffle, repeat list, and repeat track.
 - **Background playback** — Media3 `MediaSessionService` with a media notification and lock-screen controls.
 - **Album art** — thumbnails in the list, large artwork on the player, decoded off the main thread and deferred while scrolling.
 
@@ -45,5 +45,4 @@ Release signing reads `keystore.properties` from the repo root (`storeFile`, `st
 ## Known beta limitations
 
 - Flat song list only (no albums/artists/playlists/search yet).
-- No queue management UI or shuffle/repeat.
 - Playback state is not persisted across process death.

@@ -28,6 +28,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.RepeatOne
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.FilledIconButton
@@ -50,6 +53,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -57,6 +61,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.Song
+import com.xucenh.harmona.playback.RepeatMode
 import com.xucenh.harmona.ui.PlaybackUiState
 import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.components.ArtworkSize
@@ -71,6 +76,8 @@ fun PlayerOverlay(
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
+    onToggleShuffle: () -> Unit,
+    onCycleRepeat: () -> Unit,
     onSeek: (Long) -> Unit,
     onCollapse: () -> Unit,
     modifier: Modifier = Modifier,
@@ -138,6 +145,8 @@ fun PlayerOverlay(
                         onTogglePlay = onTogglePlay,
                         onNext = onNext,
                         onPrevious = onPrevious,
+                        onToggleShuffle = onToggleShuffle,
+                        onCycleRepeat = onCycleRepeat,
                         onSeek = onSeek,
                         onCollapse = onCollapse,
                     )
@@ -155,6 +164,8 @@ private fun PlayerContent(
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
+    onToggleShuffle: () -> Unit,
+    onCycleRepeat: () -> Unit,
     onSeek: (Long) -> Unit,
     onCollapse: () -> Unit,
 ) {
@@ -245,7 +256,38 @@ private fun PlayerContent(
             )
         }
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ModeButton(
+                icon = Icons.Rounded.Shuffle,
+                contentDescription = stringResource(
+                    if (playback.shuffleEnabled) R.string.action_shuffle_on else R.string.action_shuffle_off,
+                ),
+                active = playback.shuffleEnabled,
+                onClick = onToggleShuffle,
+            )
+            ModeButton(
+                icon = if (playback.repeatMode == RepeatMode.Track) {
+                    Icons.Rounded.RepeatOne
+                } else {
+                    Icons.Rounded.Repeat
+                },
+                contentDescription = stringResource(
+                    when (playback.repeatMode) {
+                        RepeatMode.Off -> R.string.action_repeat_off
+                        RepeatMode.List -> R.string.action_repeat_list
+                        RepeatMode.Track -> R.string.action_repeat_track
+                    },
+                ),
+                active = playback.repeatMode != RepeatMode.Off,
+                onClick = onCycleRepeat,
+            )
+        }
+        Spacer(Modifier.height(4.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
@@ -297,6 +339,41 @@ private fun PlayerContent(
             }
         }
         Spacer(Modifier.height(20.dp))
+    }
+}
+
+@Composable
+private fun ModeButton(
+    icon: ImageVector,
+    contentDescription: String,
+    active: Boolean,
+    onClick: () -> Unit,
+) {
+    FilledTonalIconButton(
+        onClick = onClick,
+        shapes = IconButtonDefaults.shapes(
+            shape = CircleShape,
+            pressedShape = MaterialTheme.shapes.large,
+        ),
+        colors = IconButtonDefaults.filledTonalIconButtonColors(
+            containerColor = if (active) {
+                MaterialTheme.colorScheme.secondaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            },
+            contentColor = if (active) {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        ),
+        modifier = Modifier.size(48.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(24.dp),
+        )
     }
 }
 
