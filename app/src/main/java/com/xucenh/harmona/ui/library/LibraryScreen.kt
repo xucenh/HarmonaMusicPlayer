@@ -1,7 +1,6 @@
 package com.xucenh.harmona.ui.library
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,17 +23,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
@@ -44,22 +44,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.LibrarySort
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.SortField
 import com.xucenh.harmona.ui.LibraryUiState
-import com.xucenh.harmona.ui.components.AlbumArt
-import com.xucenh.harmona.ui.formatDuration
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -70,6 +66,7 @@ fun LibraryScreen(
     permissionDenied: Boolean,
     onSongClick: (Int) -> Unit,
     onSortSelected: (SortField) -> Unit,
+    onSearchClick: () -> Unit,
     onRequestPermission: () -> Unit,
     onOpenSettings: () -> Unit,
     onRefresh: () -> Unit,
@@ -149,6 +146,7 @@ fun LibraryScreen(
                         currentSongId = currentSongId,
                         onSongClick = onSongClick,
                         onSortSelected = onSortSelected,
+                        onSearchClick = onSearchClick,
                     )
                 }
             }
@@ -163,6 +161,7 @@ private fun SongList(
     currentSongId: Long?,
     onSongClick: (Int) -> Unit,
     onSortSelected: (SortField) -> Unit,
+    onSearchClick: () -> Unit,
 ) {
     val listState = rememberLazyListState()
     LaunchedEffect(sort) {
@@ -186,6 +185,8 @@ private fun SongList(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(14.dp))
+                SearchEntryButton(onClick = onSearchClick)
+                Spacer(Modifier.height(12.dp))
                 SortTabs(sort = sort, onSortSelected = onSortSelected)
             }
         }
@@ -195,6 +196,37 @@ private fun SongList(
                 isCurrent = song.id == currentSongId,
                 canLoadArtwork = { !listState.isScrollInProgress },
                 onClick = { onSongClick(index) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SearchEntryButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Search,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(22.dp),
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = stringResource(R.string.search_hint),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -255,84 +287,6 @@ private val SortField.labelRes: Int
         SortField.Album -> R.string.sort_by_album
         SortField.NewlyAdded -> R.string.sort_newly_added
     }
-
-@Composable
-private fun SongRow(
-    song: Song,
-    isCurrent: Boolean,
-    canLoadArtwork: () -> Boolean,
-    onClick: () -> Unit,
-) {
-    val containerColor = if (isCurrent) {
-        MaterialTheme.colorScheme.secondaryContainer
-    } else {
-        Color.Transparent
-    }
-    val contentColor = if (isCurrent) {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp)
-            .clip(MaterialTheme.shapes.largeIncreased)
-            .background(containerColor)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AlbumArt(
-            song = song,
-            shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.size(56.dp),
-            iconSize = 26.dp,
-            canLoad = canLoadArtwork,
-        )
-        Spacer(Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = song.title,
-                style = MaterialTheme.typography.titleMediumEmphasized,
-                color = contentColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = song.artist,
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (isCurrent) {
-                    MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (isCurrent) {
-            Spacer(Modifier.width(8.dp))
-            Icon(
-                imageVector = Icons.Rounded.Equalizer,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-        Spacer(Modifier.width(10.dp))
-        Text(
-            text = formatDuration(song.durationMs),
-            style = MaterialTheme.typography.labelMedium,
-            color = if (isCurrent) {
-                MaterialTheme.colorScheme.onSecondaryContainer
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        )
-    }
-}
 
 @Composable
 private fun StateMessage(

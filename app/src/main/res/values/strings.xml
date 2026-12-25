@@ -7,6 +7,17 @@
         <item quantity="other">%1$d songs on this device</item>
     </plurals>
 
+    <string name="search_hint">Search songs</string>
+    <string name="search_field_placeholder">Search songs, artists, or albums</string>
+    <string name="search_prompt_title">Search your library</string>
+    <string name="search_prompt_body">Find songs by title, artist, or album.</string>
+    <string name="search_empty_title">No songs found</string>
+    <string name="search_empty_body">Try a different title, artist, or album.</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d result</item>
+        <item quantity="other">%1$d results</item>
+    </plurals>
+
     <string name="sort_by_title">Title</string>
     <string name="sort_by_artist">Artist</string>
     <string name="sort_by_album">Album</string>
@@ -30,6 +41,8 @@
     <string name="action_like">Like</string>
     <string name="action_unlike">Unlike</string>
     <string name="action_collapse_player">Close player</string>
+    <string name="action_back">Back</string>
+    <string name="action_clear_search">Clear search</string>
     <string name="action_refresh">Refresh</string>
     <string name="action_retry">Retry</string>
     <string name="action_allow_access">Allow access</string>

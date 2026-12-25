@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.xucenh.harmona.ui.library.LibraryScreen
+import com.xucenh.harmona.ui.library.SearchScreen
 import com.xucenh.harmona.ui.player.MiniPlayerBar
 import com.xucenh.harmona.ui.player.PlayerOverlay
 
@@ -44,6 +45,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var playerExpanded by rememberSaveable { mutableStateOf(false) }
     var permissionDenied by rememberSaveable { mutableStateOf(false) }
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
 
     val audioPermission = remember {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -68,21 +70,38 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
         if (currentSong == null) playerExpanded = false
     }
 
-    val songs = (uiState.library as? LibraryUiState.Ready)?.songs.orEmpty()
+    val readyLibrary = uiState.library as? LibraryUiState.Ready
+    val songs = readyLibrary?.songs.orEmpty()
+
+    LaunchedEffect(readyLibrary == null) {
+        if (readyLibrary == null) searchOpen = false
+    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Box(modifier = Modifier.fillMaxSize()) {
-            LibraryScreen(
-                state = uiState.library,
-                sort = uiState.sort,
-                currentSongId = currentSong?.id,
-                permissionDenied = permissionDenied,
-                onSongClick = { index -> if (index in songs.indices) viewModel.play(songs, index) },
-                onSortSelected = viewModel::selectSort,
-                onRequestPermission = { permissionLauncher.launch(audioPermission) },
-                onOpenSettings = { openAppSettings(context) },
-                onRefresh = viewModel::refreshLibrary,
-            )
+            if (searchOpen && readyLibrary != null) {
+                SearchScreen(
+                    songs = readyLibrary.songs,
+                    currentSongId = currentSong?.id,
+                    onSongClick = { resultSongs, index ->
+                        viewModel.play(resultSongs, index)
+                    },
+                    onBack = { searchOpen = false },
+                )
+            } else {
+                LibraryScreen(
+                    state = uiState.library,
+                    sort = uiState.sort,
+                    currentSongId = currentSong?.id,
+                    permissionDenied = permissionDenied,
+                    onSongClick = { index -> if (index in songs.indices) viewModel.play(songs, index) },
+                    onSortSelected = viewModel::selectSort,
+                    onSearchClick = { searchOpen = true },
+                    onRequestPermission = { permissionLauncher.launch(audioPermission) },
+                    onOpenSettings = { openAppSettings(context) },
+                    onRefresh = viewModel::refreshLibrary,
+                )
+            }
 
             AnimatedVisibility(
                 visible = currentSong != null,

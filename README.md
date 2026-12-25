@@ -13,6 +13,7 @@ A local Android music player built with Jetpack Compose in **Material 3 Expressi
 
 - **Local library** — reads audio indexed by Android MediaStore (no folder picker, no cloud).
 - **Sorting** — by Title, Artist, Album, or Newly added; tap the active tab to flip the direction.
+- **Search** — search button below the Library header opens a dedicated search screen; filters songs by title, artist, or album.
 - **Mini player → fullscreen player** — a persistent bar at the bottom; tap it and it expands into the full player. Drag down, press Back, or tap the chevron to collapse.
 - **Playback controls** — play/pause, next/previous, seek bar with elapsed/total time, shuffle, repeat list, and repeat track.
 - **Liked songs** — tap the heart in the player to like or unlike a song; likes are saved locally and restored on restart.
@@ -45,6 +46,6 @@ Release signing reads `keystore.properties` from the repo root (`storeFile`, `st
 
 ## Known beta limitations
 
-- Flat song list only (no albums/artists/playlists/search yet).
+- Flat song list only (no albums/artists/playlists yet).
 - No liked-songs list or filter yet.
 - Playback state is not persisted across process death.
