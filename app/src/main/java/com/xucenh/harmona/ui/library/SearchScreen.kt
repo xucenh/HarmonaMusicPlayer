@@ -53,10 +53,13 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.search
+
+internal val SearchFieldHeight = 56.dp
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -65,6 +68,7 @@ fun SearchScreen(
     currentSongId: Long?,
     onSongClick: (List<Song>, Int) -> Unit,
     onBack: () -> Unit,
+    searchBarModifier: Modifier = Modifier,
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -106,11 +110,20 @@ fun SearchScreen(
             TextField(
                 value = query,
                 onValueChange = { query = it },
-                modifier = Modifier.weight(1f).focusRequester(focusRequester),
+                modifier = Modifier
+                    .weight(1f)
+                    .then(searchBarModifier)
+                    .height(SearchFieldHeight)
+                    .focusRequester(focusRequester),
                 singleLine = true,
                 shape = MaterialTheme.shapes.extraLarge,
                 placeholder = {
-                    Text(stringResource(R.string.search_field_placeholder))
+                    Text(
+                        text = stringResource(R.string.search_field_placeholder),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 },
                 leadingIcon = {
                     Icon(imageVector = Icons.Rounded.Search, contentDescription = null)

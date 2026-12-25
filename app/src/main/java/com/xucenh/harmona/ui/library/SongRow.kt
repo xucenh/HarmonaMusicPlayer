@@ -32,6 +32,7 @@ internal fun SongRow(
     isCurrent: Boolean,
     canLoadArtwork: () -> Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val containerColor = if (isCurrent) {
         MaterialTheme.colorScheme.secondaryContainer
@@ -44,7 +45,7 @@ internal fun SongRow(
         MaterialTheme.colorScheme.onSurface
     }
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
             .clip(MaterialTheme.shapes.largeIncreased)

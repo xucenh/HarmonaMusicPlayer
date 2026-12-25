@@ -67,6 +67,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private var controller: MediaController? = null
     private var releaseController: (() -> Unit)? = null
     private var pendingPlay: Pair<List<Song>, Int>? = null
+    private var pendingShufflePlay: List<Song>? = null
     private var libraryJob: Job? = null
     private val likedSongsRepository = LikedSongsRepository(
         LikedSongsDatabase.getInstance(application).likedSongsDao(),
@@ -163,10 +164,37 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         if (index !in songs.indices) return
         val player = controller
         if (player == null) {
+            pendingShufflePlay = null
             pendingPlay = songs to index
             return
         }
         player.setMediaItems(songs.map { it.toMediaItem() }, index, 0L)
+        player.prepare()
+        player.play()
+    }
+
+    fun shufflePlay(songs: List<Song>) {
+        if (songs.isEmpty()) return
+        val player = controller
+        if (player == null) {
+            pendingPlay = null
+            pendingShufflePlay = songs
+            return
+        }
+        startShufflePlay(player, songs)
+    }
+
+    private fun startShufflePlay(player: Player, songs: List<Song>) {
+        val currentId = player.currentMediaItem?.mediaId?.toLongOrNull()
+        val candidates = if (songs.size > 1 && currentId != null) {
+            songs.filter { it.id != currentId }
+        } else {
+            songs
+        }
+        val index = songs.indexOf(candidates.random())
+        player.shuffleModeEnabled = true
+        player.setMediaItems(songs.map { it.toMediaItem() }, index, 0L)
+        player.seekTo(index, 0L)
         player.prepare()
         player.play()
     }
@@ -232,6 +260,10 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
                 pendingPlay?.let { (songs, index) ->
                     pendingPlay = null
                     play(songs, index)
+                }
+                pendingShufflePlay?.let { songs ->
+                    pendingShufflePlay = null
+                    startShufflePlay(connected, songs)
                 }
                 updatePlaybackState(connected)
             },

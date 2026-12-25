@@ -8,11 +8,15 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.BoundsTransform
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -28,6 +32,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -77,30 +82,59 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
         if (readyLibrary == null) searchOpen = false
     }
 
+    val motionScheme = MaterialTheme.motionScheme
+    val searchBarShape = MaterialTheme.shapes.extraLarge
+
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Box(modifier = Modifier.fillMaxSize()) {
-            if (searchOpen && readyLibrary != null) {
-                SearchScreen(
-                    songs = readyLibrary.songs,
-                    currentSongId = currentSong?.id,
-                    onSongClick = { resultSongs, index ->
-                        viewModel.play(resultSongs, index)
+            SharedTransitionLayout(modifier = Modifier.fillMaxSize()) {
+                val searchBarState = rememberSharedContentState(key = "librarySearchBar")
+                AnimatedContent(
+                    targetState = searchOpen && readyLibrary != null,
+                    transitionSpec = {
+                        fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
+                            fadeOut(motionScheme.defaultEffectsSpec())
                     },
-                    onBack = { searchOpen = false },
-                )
-            } else {
-                LibraryScreen(
-                    state = uiState.library,
-                    sort = uiState.sort,
-                    currentSongId = currentSong?.id,
-                    permissionDenied = permissionDenied,
-                    onSongClick = { index -> if (index in songs.indices) viewModel.play(songs, index) },
-                    onSortSelected = viewModel::selectSort,
-                    onSearchClick = { searchOpen = true },
-                    onRequestPermission = { permissionLauncher.launch(audioPermission) },
-                    onOpenSettings = { openAppSettings(context) },
-                    onRefresh = viewModel::refreshLibrary,
-                )
+                    label = "librarySearch",
+                    modifier = Modifier.fillMaxSize(),
+                ) { showSearch ->
+                    val searchBarModifier = Modifier
+                        .sharedBounds(
+                            sharedContentState = searchBarState,
+                            animatedVisibilityScope = this@AnimatedContent,
+                            boundsTransform = BoundsTransform { _, _ ->
+                                motionScheme.defaultSpatialSpec()
+                            },
+                            zIndexInOverlay = 1f,
+                        )
+                        .clip(searchBarShape)
+                    if (showSearch) {
+                        SearchScreen(
+                            songs = readyLibrary?.songs.orEmpty(),
+                            currentSongId = currentSong?.id,
+                            onSongClick = { resultSongs, index ->
+                                viewModel.play(resultSongs, index)
+                            },
+                            onBack = { searchOpen = false },
+                            searchBarModifier = searchBarModifier,
+                        )
+                    } else {
+                        LibraryScreen(
+                            state = uiState.library,
+                            sort = uiState.sort,
+                            currentSongId = currentSong?.id,
+                            permissionDenied = permissionDenied,
+                            onSongClick = { index -> if (index in songs.indices) viewModel.play(songs, index) },
+                            onSortSelected = viewModel::selectSort,
+                            onShufflePlay = { viewModel.shufflePlay(songs) },
+                            onSearchClick = { searchOpen = true },
+                            onRequestPermission = { permissionLauncher.launch(audioPermission) },
+                            onOpenSettings = { openAppSettings(context) },
+                            onRefresh = viewModel::refreshLibrary,
+                            searchBarModifier = searchBarModifier,
+                        )
+                    }
+                }
             }
 
             AnimatedVisibility(

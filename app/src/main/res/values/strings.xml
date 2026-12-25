@@ -1,11 +1,16 @@
 <resources>
     <string name="app_name">Harmona</string>
 
-    <string name="library_title">Library</string>
     <plurals name="library_song_count">
         <item quantity="one">%1$d song on this device</item>
         <item quantity="other">%1$d songs on this device</item>
     </plurals>
+    <string name="library_view_tracks">Tracks</string>
+    <string name="library_view_albums">Albums</string>
+    <string name="library_view_artists">Artists</string>
+    <string name="library_view_genre">Genre</string>
+    <string name="library_view_playlists">Playlists</string>
+    <string name="library_view_favorite">Favorite</string>
 
     <string name="search_hint">Search songs</string>
     <string name="search_field_placeholder">Search songs, artists, or albums</string>
@@ -18,10 +23,12 @@
         <item quantity="other">%1$d results</item>
     </plurals>
 
+    <string name="shuffle_label">Shuffle</string>
     <string name="sort_by_title">Title</string>
     <string name="sort_by_artist">Artist</string>
     <string name="sort_by_album">Album</string>
     <string name="sort_newly_added">Newly added</string>
+    <string name="sort_sheet_title">Sort by</string>
     <string name="sort_ascending">Ascending</string>
     <string name="sort_descending">Descending</string>
 
