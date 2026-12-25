@@ -46,6 +46,26 @@ Android music player built with Jetpack Compose in the newest Google Material De
 - Release APK is signed with `keystore.properties` (repo root, gitignored): `storeFile`, `storePassword`, `keyAlias`, `keyPassword`. The keystore itself lives outside the repo (`~/.android/harmona-release.keystore`). Without the file, release builds fall back to debug signing.
 - GitHub release asset name: `Harmona-<versionName>.apk`.
 
+## Emulator (agents)
+
+- **Agents must launch and test Harmona on the emulator using `./emulator.sh` from the repo root.** Do not call `$ANDROID_HOME/emulator/emulator`, `avdmanager`, or Android Studio's Device Manager directly, and do not create or hand-edit AVDs.
+- The script creates/reuses the low-resource AVD `harmona` (720×1280, 2 cores, SwiftShader GPU, 2048 MB requested guest RAM — the API 37 image raises it to its 4096 MB minimum) and runs it inside a systemd user scope capped at `MemoryHigh=5G` / `MemoryMax=6G`. This machine has ~15 GiB RAM; launching the emulator any other way has frozen the desktop or aborted QEMU in its hang detector.
+- Typical agent flow:
+
+```sh
+./emulator.sh --headless &                    # omit --headless for a visible window
+adb wait-for-device
+until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
+./gradlew :app:assembleDebug
+adb -s emulator-5554 install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s emulator-5554 shell am start -n com.xucenh.harmona/.MainActivity
+adb -s emulator-5554 logcat -d | grep -E 'com.xucenh.harmona|AndroidRuntime'
+adb -s emulator-5554 emu kill                 # always stop the emulator when done
+```
+
+- Flags: `--headless` (no window, for scripted checks), `--recreate` (rebuild AVD config + wipe data), `--gpu host` (hardware GPU fallback; higher host RSS here), `--avd NAME` (launch another AVD with the same low-memory flags), `--no-limit` (disable the systemd memory cap), `--wipe-data` (reset guest data). `--help` lists all options.
+- Cold boot takes ~20–35 s (`-no-snapshot`). Close the window, press Ctrl+C, or `adb emu kill` to stop; never leave an emulator running between tasks.
+
 ## Checks
 
 ```sh
