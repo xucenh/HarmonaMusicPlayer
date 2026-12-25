@@ -26,7 +26,7 @@ Make the player's like button persistent: tapping the heart stores the song loca
 
 ## Constraints
 
-- Room `2.8.5`, KSP `2.2.10-2.0.2` (matches Kotlin `2.2.10`).
+- Room `2.8.5`, KSP `2.3.16` (AGP 9 built-in Kotlin compatible).
 - Database file `harmona-likes.db`, version 1, app-private storage.
 - `Song.id` (MediaStore `_ID`) is the primary key.
 - No new runtime permissions; no network.

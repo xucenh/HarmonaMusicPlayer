@@ -6,13 +6,13 @@
 
 **Architecture:** A single `liked_songs` Room table is observed as a `Flow<Set<Long>>` by `LikedSongsRepository`. `HarmonaViewModel` collects it into `HarmonaUiState` and exposes `toggleLike(songId)`. `HarmonaApp` passes the derived current-song like state into `PlayerOverlay`.
 
-**Tech Stack:** Kotlin 2.2, Room 2.8.5, KSP 2.2.10-2.0.2, Coroutines Flow.
+**Tech Stack:** Kotlin 2.2, Room 2.8.5, KSP 2.3.16, Coroutines Flow.
 
 **Spec:** `docs/superpowers/specs/2026-12-25-liked-songs-design.md`
 
 ## Global Constraints
 
-- Room `2.8.5`, KSP `2.2.10-2.0.2`.
+- Room `2.8.5`, KSP `2.3.16`.
 - Database name `harmona-likes.db`, schema version 1.
 - No new permissions and no network.
 - `Song.id` is the liked-song key.
