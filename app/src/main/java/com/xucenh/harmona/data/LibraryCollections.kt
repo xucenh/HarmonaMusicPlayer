@@ -32,9 +32,11 @@ data class GenreCollection(
 data class Playlist(
     val id: Long,
     val name: String,
-    val songCount: Int,
     val dateAddedSeconds: Long,
-)
+    val songIds: List<Long> = emptyList(),
+) {
+    val songCount: Int get() = songIds.size
+}
 
 fun List<Song>.toAlbums(): List<AlbumCollection> =
     groupBy(::albumKey).values.map { songs ->

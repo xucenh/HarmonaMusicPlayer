@@ -76,7 +76,6 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
     }
 
     val readyLibrary = uiState.library as? LibraryUiState.Ready
-    val songs = readyLibrary?.songs.orEmpty()
 
     LaunchedEffect(readyLibrary == null) {
         if (readyLibrary == null) searchOpen = false
@@ -124,14 +123,17 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                             sort = uiState.sort,
                             currentSongId = currentSong?.id,
                             likedSongIds = uiState.likedSongIds,
+                            playlists = uiState.playlists,
                             permissionDenied = permissionDenied,
                             onSongClick = viewModel::play,
                             onSortSelected = viewModel::selectSort,
-                            onShufflePlay = { viewModel.shufflePlay(songs) },
+                            onShufflePlay = viewModel::shufflePlay,
                             onSearchClick = { searchOpen = true },
                             onRequestPermission = { permissionLauncher.launch(audioPermission) },
                             onOpenSettings = { openAppSettings(context) },
                             onRefresh = viewModel::refreshLibrary,
+                            onCreatePlaylist = viewModel::createPlaylist,
+                            onAddSongsToPlaylist = viewModel::addSongsToPlaylist,
                             searchBarModifier = searchBarModifier,
                         )
                     }

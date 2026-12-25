@@ -33,6 +33,7 @@ internal fun SongRow(
     canLoadArtwork: () -> Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showArtwork: Boolean = true,
 ) {
     val containerColor = if (isCurrent) {
         MaterialTheme.colorScheme.secondaryContainer
@@ -54,14 +55,16 @@ internal fun SongRow(
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AlbumArt(
-            song = song,
-            shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.size(56.dp),
-            iconSize = 26.dp,
-            canLoad = canLoadArtwork,
-        )
-        Spacer(Modifier.width(14.dp))
+        if (showArtwork) {
+            AlbumArt(
+                song = song,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.size(56.dp),
+                iconSize = 26.dp,
+                canLoad = canLoadArtwork,
+            )
+            Spacer(Modifier.width(14.dp))
+        }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = song.title,

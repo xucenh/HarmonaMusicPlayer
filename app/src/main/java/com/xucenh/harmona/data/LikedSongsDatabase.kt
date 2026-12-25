@@ -11,6 +11,8 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "liked_songs")
@@ -37,12 +39,80 @@ interface LikedSongsDao {
     suspend fun unlike(songId: Long)
 }
 
-@Database(entities = [LikedSongEntity::class], version = 1, exportSchema = false)
+@Entity(tableName = "playlists")
+data class PlaylistEntity(
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo(name = "id")
+    val id: Long = 0,
+    @ColumnInfo(name = "name")
+    val name: String,
+    @ColumnInfo(name = "created_at")
+    val createdAt: Long,
+)
+
+@Entity(tableName = "playlist_songs", primaryKeys = ["playlist_id", "song_id"])
+data class PlaylistSongEntity(
+    @ColumnInfo(name = "playlist_id")
+    val playlistId: Long,
+    @ColumnInfo(name = "song_id")
+    val songId: Long,
+    @ColumnInfo(name = "position")
+    val position: Int,
+    @ColumnInfo(name = "added_at")
+    val addedAt: Long,
+)
+
+@Dao
+interface PlaylistDao {
+    @Query("SELECT * FROM playlists ORDER BY name COLLATE NOCASE ASC")
+    fun observePlaylists(): Flow<List<PlaylistEntity>>
+
+    @Query("SELECT * FROM playlist_songs ORDER BY playlist_id ASC, position ASC, added_at ASC")
+    fun observePlaylistSongs(): Flow<List<PlaylistSongEntity>>
+
+    @Query("SELECT song_id FROM playlist_songs WHERE playlist_id = :playlistId")
+    suspend fun songIdsForPlaylist(playlistId: Long): List<Long>
+
+    @Insert
+    suspend fun insertPlaylist(playlist: PlaylistEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertPlaylistSongs(songs: List<PlaylistSongEntity>)
+
+    @Query("SELECT COALESCE(MAX(position), -1) + 1 FROM playlist_songs WHERE playlist_id = :playlistId")
+    suspend fun nextPosition(playlistId: Long): Int
+}
+
+@Database(
+    entities = [LikedSongEntity::class, PlaylistEntity::class, PlaylistSongEntity::class],
+    version = 2,
+    exportSchema = false,
+)
 abstract class LikedSongsDatabase : RoomDatabase() {
     abstract fun likedSongsDao(): LikedSongsDao
+    abstract fun playlistDao(): PlaylistDao
 
     companion object {
         private const val DATABASE_NAME = "harmona-likes.db"
+
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `playlists` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`name` TEXT NOT NULL, " +
+                        "`created_at` INTEGER NOT NULL)",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `playlist_songs` (" +
+                        "`playlist_id` INTEGER NOT NULL, " +
+                        "`song_id` INTEGER NOT NULL, " +
+                        "`position` INTEGER NOT NULL, " +
+                        "`added_at` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`playlist_id`, `song_id`))",
+                )
+            }
+        }
 
         @Volatile
         private var instance: LikedSongsDatabase? = null
@@ -53,7 +123,9 @@ abstract class LikedSongsDatabase : RoomDatabase() {
                     context.applicationContext,
                     LikedSongsDatabase::class.java,
                     DATABASE_NAME,
-                ).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2)
+                    .build()
+                    .also { instance = it }
             }
     }
 }

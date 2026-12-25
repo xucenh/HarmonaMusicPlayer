@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -28,6 +29,10 @@ import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.ui.components.AlbumArt
 
 val MiniPlayerBarHeight = 72.dp
+
+// Bar uses extraLargeIncreased (32dp corners) and 10dp insets, so the art
+// corners follow the same curve (32dp - 10dp) for an even gap all around.
+private val MiniPlayerArtShape = RoundedCornerShape(22.dp)
 
 @Composable
 fun MiniPlayerBar(
@@ -51,7 +56,7 @@ fun MiniPlayerBar(
         ) {
             AlbumArt(
                 song = song,
-                shape = MaterialTheme.shapes.medium,
+                shape = MiniPlayerArtShape,
                 modifier = Modifier.size(52.dp),
                 iconSize = 24.dp,
             )

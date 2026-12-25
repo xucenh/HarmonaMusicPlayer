@@ -1,0 +1,48 @@
+package com.xucenh.harmona.data
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+
+class PlaylistRepository(private val dao: PlaylistDao) {
+    val playlists: Flow<List<Playlist>> = combine(
+        dao.observePlaylists(),
+        dao.observePlaylistSongs(),
+    ) { playlists, members ->
+        val songsByPlaylist = members.groupBy({ it.playlistId }, { it.songId })
+        playlists.map { entity ->
+            Playlist(
+                id = entity.id,
+                name = entity.name,
+                dateAddedSeconds = entity.createdAt,
+                songIds = songsByPlaylist[entity.id].orEmpty(),
+            )
+        }
+    }
+
+    suspend fun create(name: String): Long =
+        dao.insertPlaylist(
+            PlaylistEntity(
+                name = name.trim(),
+                createdAt = System.currentTimeMillis(),
+            ),
+        )
+
+    suspend fun addSongs(playlistId: Long, songIds: List<Long>) {
+        if (songIds.isEmpty()) return
+        val existing = dao.songIdsForPlaylist(playlistId).toSet()
+        val newIds = songIds.distinct().filterNot { it in existing }
+        if (newIds.isEmpty()) return
+        val start = dao.nextPosition(playlistId)
+        val now = System.currentTimeMillis()
+        dao.insertPlaylistSongs(
+            newIds.mapIndexed { index, songId ->
+                PlaylistSongEntity(
+                    playlistId = playlistId,
+                    songId = songId,
+                    position = start + index,
+                    addedAt = now,
+                )
+            },
+        )
+    }
+}

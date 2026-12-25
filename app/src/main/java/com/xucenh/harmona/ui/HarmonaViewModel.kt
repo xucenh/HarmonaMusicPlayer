@@ -19,6 +19,7 @@ import com.xucenh.harmona.data.LikedSongsDatabase
 import com.xucenh.harmona.data.LikedSongsRepository
 import com.xucenh.harmona.data.MusicLibrary
 import com.xucenh.harmona.data.Playlist
+import com.xucenh.harmona.data.PlaylistRepository
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.SortField
 import com.xucenh.harmona.data.sortFor
@@ -38,10 +39,7 @@ import kotlinx.coroutines.launch
 sealed interface LibraryUiState {
     data object Loading : LibraryUiState
     data object PermissionRequired : LibraryUiState
-    data class Ready(
-        val songs: List<Song>,
-        val playlists: List<Playlist> = emptyList(),
-    ) : LibraryUiState
+    data class Ready(val songs: List<Song>) : LibraryUiState
     data object Error : LibraryUiState
 }
 
@@ -60,6 +58,7 @@ data class HarmonaUiState(
     val playback: PlaybackUiState = PlaybackUiState(),
     val sort: LibrarySort = LibrarySort(),
     val likedSongIds: Set<Long> = emptySet(),
+    val playlists: List<Playlist> = emptyList(),
 )
 
 class HarmonaViewModel(application: Application) : AndroidViewModel(application) {
@@ -73,9 +72,9 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private var pendingPlay: Pair<List<Song>, Int>? = null
     private var pendingShufflePlay: List<Song>? = null
     private var libraryJob: Job? = null
-    private val likedSongsRepository = LikedSongsRepository(
-        LikedSongsDatabase.getInstance(application).likedSongsDao(),
-    )
+    private val database = LikedSongsDatabase.getInstance(application)
+    private val likedSongsRepository = LikedSongsRepository(database.likedSongsDao())
+    private val playlistRepository = PlaylistRepository(database.playlistDao())
 
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
@@ -89,6 +88,11 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             likedSongsRepository.likedSongIds.collect { likedIds ->
                 _uiState.update { it.copy(likedSongIds = likedIds) }
+            }
+        }
+        viewModelScope.launch {
+            playlistRepository.playlists.collect { playlists ->
+                _uiState.update { it.copy(playlists = playlists) }
             }
         }
         viewModelScope.launch {
@@ -133,17 +137,13 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
                 Result.failure(e)
             }
             result.fold(
-                onSuccess = { loaded ->
-                    val songs = loaded.songs
+                onSuccess = { songs ->
                     allSongs = songs
                     songsById.clear()
                     songs.forEach { songsById[it.id] = it }
                     _uiState.update { state ->
                         state.copy(
-                            library = LibraryUiState.Ready(
-                                songs = songs.sortFor(state.sort),
-                                playlists = loaded.playlists,
-                            ),
+                            library = LibraryUiState.Ready(songs.sortFor(state.sort)),
                             playback = state.playback.copy(
                                 currentSong = state.playback.currentSong?.let { songsById[it.id] },
                             ),
@@ -232,6 +232,22 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     fun toggleLike(songId: Long) {
         viewModelScope.launch {
             likedSongsRepository.toggle(songId)
+        }
+    }
+
+    fun createPlaylist(name: String, onCreated: (Long) -> Unit) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.launch {
+            val id = playlistRepository.create(trimmed)
+            onCreated(id)
+        }
+    }
+
+    fun addSongsToPlaylist(playlistId: Long, songIds: List<Long>) {
+        if (songIds.isEmpty()) return
+        viewModelScope.launch {
+            playlistRepository.addSongs(playlistId, songIds)
         }
     }
 
