@@ -52,7 +52,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,16 +80,17 @@ fun PlayerOverlay(
     visible: Boolean,
     song: Song?,
     playback: PlaybackUiState,
+    liked: Boolean,
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     onToggleShuffle: () -> Unit,
     onCycleRepeat: () -> Unit,
+    onToggleLike: () -> Unit,
     onSeek: (Long) -> Unit,
     onCollapse: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var liked by rememberSaveable(song?.id) { mutableStateOf(false) }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val heightPx = with(LocalDensity.current) { maxHeight.toPx() }
         val scope = rememberCoroutineScope()
@@ -157,7 +157,7 @@ fun PlayerOverlay(
                         onPrevious = onPrevious,
                         onToggleShuffle = onToggleShuffle,
                         onCycleRepeat = onCycleRepeat,
-                        onToggleLike = { liked = !liked },
+                        onToggleLike = onToggleLike,
                         onSeek = onSeek,
                         onCollapse = onCollapse,
                     )

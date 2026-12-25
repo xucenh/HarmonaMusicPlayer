@@ -15,6 +15,8 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.xucenh.harmona.data.LibrarySort
+import com.xucenh.harmona.data.LikedSongsDatabase
+import com.xucenh.harmona.data.LikedSongsRepository
 import com.xucenh.harmona.data.MusicLibrary
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.SortField
@@ -27,6 +29,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -52,6 +55,7 @@ data class HarmonaUiState(
     val library: LibraryUiState = LibraryUiState.Loading,
     val playback: PlaybackUiState = PlaybackUiState(),
     val sort: LibrarySort = LibrarySort(),
+    val likedSongIds: Set<Long> = emptySet(),
 )
 
 class HarmonaViewModel(application: Application) : AndroidViewModel(application) {
@@ -64,6 +68,9 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private var releaseController: (() -> Unit)? = null
     private var pendingPlay: Pair<List<Song>, Int>? = null
     private var libraryJob: Job? = null
+    private val likedSongsRepository = LikedSongsRepository(
+        LikedSongsDatabase.getInstance(application).likedSongsDao(),
+    )
 
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
@@ -74,6 +81,11 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     init {
         connectToPlayback()
         refreshLibrary()
+        viewModelScope.launch {
+            likedSongsRepository.likedSongIds.collect { likedIds ->
+                _uiState.update { it.copy(likedSongIds = likedIds) }
+            }
+        }
         viewModelScope.launch {
             while (isActive) {
                 controller?.let { if (it.isPlaying) updatePlaybackState(it) }
@@ -179,6 +191,12 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     fun cycleRepeatMode() {
         val player = controller ?: return
         player.repeatMode = RepeatMode.fromPlayerMode(player.repeatMode).next().toPlayerMode()
+    }
+
+    fun toggleLike(songId: Long) {
+        viewModelScope.launch {
+            likedSongsRepository.toggle(songId)
+        }
     }
 
     fun next() {

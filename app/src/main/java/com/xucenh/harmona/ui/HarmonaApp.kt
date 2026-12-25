@@ -107,11 +107,13 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                 visible = playerExpanded && currentSong != null,
                 song = currentSong,
                 playback = uiState.playback,
+                liked = currentSong?.id?.let { it in uiState.likedSongIds } == true,
                 onTogglePlay = viewModel::togglePlayPause,
                 onNext = viewModel::next,
                 onPrevious = viewModel::previous,
                 onToggleShuffle = viewModel::toggleShuffle,
                 onCycleRepeat = viewModel::cycleRepeatMode,
+                onToggleLike = { currentSong?.let { viewModel.toggleLike(it.id) } },
                 onSeek = viewModel::seekTo,
                 onCollapse = { playerExpanded = false },
             )
