@@ -2,7 +2,7 @@
 
 A local Android music player built with Jetpack Compose in **Material 3 Expressive**.
 
-> **0.2.1-beta** — early beta. Expect rough edges.
+> **0.2.2-beta** — early beta. Expect rough edges.
 
 <p>
   <img src="docs/screenshots/library.png" alt="Library screen with view tabs, sort controls, and mini player" width="240">
@@ -12,20 +12,21 @@ A local Android music player built with Jetpack Compose in **Material 3 Expressi
 ## Features
 
 - **Local library** — reads audio indexed by Android MediaStore (no folder picker, no cloud).
-- **Library views** — fixed Library header with pill tabs for Tracks, Albums, Artists, Genre, Playlists, and Favorite; each tab shows its own list.
+- **Library views** — fixed Library header with pill tabs for Favorite, Tracks, Albums, Artists, Genre, and Playlists (Tracks selected by default); each tab shows its own list. Swipe horizontally between tabs and tracks, and the active pill follows tab changes and scrolling.
 - **Album, artist, and genre views** — artwork hero fading into the surface, single-line marquee title, count, and wavy shuffle/play buttons. Artists have Songs/Albums tabs; albums open album view from the artist's list.
 - **Playlists** — create a playlist with **New** (name only), then add songs from a multi-select picker. Playlists are stored locally and play/shuffle in their saved order.
 - **Favorites** — tap the heart in the player to save liked songs; they appear in the Favorite tab.
-- **Sorting** — by Title, Artist, Album, or Newly added; sort opens a bottom sheet and selecting the active field flips the direction.
+- **Sorting** — by Title, Artist, Album, or Newly added; sort opens a bottom sheet and selecting the active field flips the direction. Each tab remembers its own sort field and direction across launches.
 - **Search** — search button below the Library header opens a dedicated search screen; filters songs by title, artist, or album.
-- **Mini player → fullscreen player** — a persistent bar at the bottom; tap it and it expands into the full player. Drag down, press Back, or tap the chevron to collapse.
+- **Mini player → fullscreen player** — a persistent bar at the bottom; tap or drag it up to expand into the full player, with artwork, title, and artist moving and scaling between the two views. Drag down, press Back, or tap the chevron to collapse. Tap the title or artist in the full player to open the track's album or artist view.
+- **Playback persistence** — the last queue, current track, and position are restored paused in the mini player after the app closes.
 - **Playback controls** — play/pause, next/previous, seek bar with elapsed/total time, shuffle, repeat list, and repeat track.
 - **Background playback** — Media3 `MediaSessionService` with a media notification and lock-screen controls.
 - **Album art** — thumbnails in the list, large artwork on the player, decoded off the main thread and deferred while scrolling.
 
 ## Install
 
-Download `Harmona-0.2.1-beta.apk` from [Releases](../../releases), open it on your phone, and allow installing from this source when prompted.
+Download `Harmona-0.2.2-beta.apk` from [Releases](../../releases), open it on your phone, and allow installing from this source when prompted.
 
 - Requires **Android 7.0 (API 24)** or newer.
 - On first launch, tap **Allow access** so Harmona can read the audio files on your device. Harmona has no internet permission.
@@ -51,4 +52,3 @@ Release signing reads `keystore.properties` from the repo root (`storeFile`, `st
 
 - Playlists support adding songs only (no remove, reorder, or delete yet); device MediaStore playlists are not imported.
 - Search filters songs only (not albums, artists, or playlists).
-- Playback state is not persisted across process death.
