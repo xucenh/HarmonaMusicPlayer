@@ -153,6 +153,7 @@ fun PlayerOverlay(
     var rendered by remember { mutableStateOf(false) }
     var settledExpanded by remember { mutableStateOf(false) }
     var dragging by remember { mutableStateOf(false) }
+    var miniDragging by remember { mutableStateOf(false) }
     var fullArtRect by remember { mutableStateOf<Rect?>(null) }
     var fullTitleRect by remember { mutableStateOf<Rect?>(null) }
     var fullArtistRect by remember { mutableStateOf<Rect?>(null) }
@@ -202,6 +203,7 @@ fun PlayerOverlay(
         } else {
             settledExpanded = false
             dragging = false
+            miniDragging = false
             if (rendered) {
                 progress.animateTo(0f, spatialSpec)
                 rendered = false
@@ -285,14 +287,16 @@ fun PlayerOverlay(
             endY = 1500f,
         )
 
-        val miniInteractive = !visible && !rendered
-        val fullInteractive = visible && (settledExpanded || dragging)
+        val miniInteractive = (!visible && !rendered) || miniDragging
+        val fullInteractive = (visible && (settledExpanded || dragging)) || miniDragging
 
-        val dragState = rememberDraggableState { delta ->
+        val onMorphDrag: (Float) -> Unit = { delta ->
             scope.launch {
                 progress.snapTo((progress.value - delta / collapseTravel).coerceIn(0f, 1f))
             }
         }
+        val dragState = rememberDraggableState(onMorphDrag)
+        val miniDragState = rememberDraggableState(onMorphDrag)
 
         val artBoundsModifier = Modifier.onGloballyPositioned { coords: LayoutCoordinates ->
             val bounds = coords.boundsInRoot()
@@ -443,7 +447,33 @@ fun PlayerOverlay(
                     carouselBoundsModifier = miniCarouselBoundsModifier,
                     titleBoundsModifier = miniTitleBoundsModifier,
                     artistBoundsModifier = miniArtistBoundsModifier,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .draggable(
+                            orientation = Orientation.Vertical,
+                            enabled = !visible && miniInteractive,
+                            state = miniDragState,
+                            onDragStarted = {
+                                rendered = true
+                                miniDragging = true
+                            },
+                            onDragStopped = { velocity ->
+                                scope.launch {
+                                    miniDragging = false
+                                    val expand = velocity < -MORPH_VELOCITY ||
+                                        progress.value > MORPH_FRACTION
+                                    if (expand) {
+                                        onExpand()
+                                    } else {
+                                        progress.animateTo(0f, spatialSpec)
+                                        rendered = false
+                                        fullArtRect = null
+                                        fullTitleRect = null
+                                        fullArtistRect = null
+                                    }
+                                }
+                            },
+                        ),
                 )
             }
         }
@@ -464,8 +494,8 @@ fun PlayerOverlay(
                         onDragStopped = { velocity ->
                             scope.launch {
                                 dragging = false
-                                val collapse = velocity > COLLAPSE_VELOCITY ||
-                                    progress.value < 1f - COLLAPSE_FRACTION
+                                val collapse = velocity > MORPH_VELOCITY ||
+                                    progress.value < 1f - MORPH_FRACTION
                                 if (collapse) {
                                     onCollapse()
                                 } else {
@@ -1110,7 +1140,7 @@ private fun SegmentButton(
     }
 }
 
-private const val COLLAPSE_VELOCITY = 1_100f
-private const val COLLAPSE_FRACTION = 0.22f
+private const val MORPH_VELOCITY = 1_100f
+private const val MORPH_FRACTION = 0.22f
 private const val MINI_FADE_END = 0.25f
 private const val FULL_FADE_START = 0.35f
