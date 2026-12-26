@@ -118,9 +118,11 @@ import com.xucenh.harmona.data.AlbumCollection
 import com.xucenh.harmona.data.ArtistCollection
 import com.xucenh.harmona.data.GenreCollection
 import com.xucenh.harmona.data.LibrarySort
+import com.xucenh.harmona.data.LibraryTab
 import com.xucenh.harmona.data.Playlist
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.SortField
+import com.xucenh.harmona.data.sortFor
 import com.xucenh.harmona.data.toAlbums
 import com.xucenh.harmona.data.toArtists
 import com.xucenh.harmona.data.toGenres
@@ -137,13 +139,13 @@ import kotlinx.coroutines.launch
 @Composable
 fun LibraryScreen(
     state: LibraryUiState,
-    sort: LibrarySort,
+    sorts: Map<LibraryTab, LibrarySort>,
     currentSongId: () -> Long?,
     likedSongIds: Set<Long>,
     playlists: List<Playlist>,
     permissionDenied: Boolean,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSortSelected: (SortField) -> Unit,
+    onSortSelected: (LibraryTab, SortField) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onSearchClick: () -> Unit,
     onRequestPermission: () -> Unit,
@@ -225,7 +227,7 @@ fun LibraryScreen(
                     LibraryContent(
                         songs = state.songs,
                         playlists = playlists,
-                        sort = sort,
+                        sorts = sorts,
                         currentSongId = currentSongId,
                         likedSongIds = likedSongIds,
                         onSongClick = onSongClick,
@@ -378,15 +380,28 @@ private enum class LibraryView {
     Playlists,
 }
 
+private val LibraryView.sortTab: LibraryTab
+    get() = when (this) {
+        LibraryView.Favorite -> LibraryTab.Favorite
+        LibraryView.Tracks -> LibraryTab.Tracks
+        LibraryView.Albums -> LibraryTab.Albums
+        LibraryView.Artists -> LibraryTab.Artists
+        LibraryView.Genre -> LibraryTab.Genre
+        LibraryView.Playlists -> LibraryTab.Playlists
+    }
+
+private fun Map<LibraryTab, LibrarySort>.forView(view: LibraryView): LibrarySort =
+    this[view.sortTab] ?: LibrarySort()
+
 @Composable
 private fun LibraryContent(
     songs: List<Song>,
     playlists: List<Playlist>,
-    sort: LibrarySort,
+    sorts: Map<LibraryTab, LibrarySort>,
     currentSongId: () -> Long?,
     likedSongIds: Set<Long>,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSortSelected: (SortField) -> Unit,
+    onSortSelected: (LibraryTab, SortField) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onSearchClick: () -> Unit,
     onCreatePlaylist: (String, (Long) -> Unit) -> Unit,
@@ -404,41 +419,56 @@ private fun LibraryContent(
     var openedPlaylistId by rememberSaveable { mutableStateOf<Long?>(null) }
     var addingSongsPlaylistId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showNewPlaylistDialog by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(sort) {
-        listStates.forEach { it.scrollToItem(0) }
+    val tracksSort = sorts.forView(LibraryView.Tracks)
+    val albumsSort = sorts.forView(LibraryView.Albums)
+    val artistsSort = sorts.forView(LibraryView.Artists)
+    val genresSort = sorts.forView(LibraryView.Genre)
+    val playlistsSort = sorts.forView(LibraryView.Playlists)
+    val favoriteSort = sorts.forView(LibraryView.Favorite)
+    LibraryView.entries.forEach { view ->
+        LaunchedEffect(sorts.forView(view)) {
+            listStates[view.ordinal].scrollToItem(0)
+        }
     }
-    val albums = remember(songs, sort) {
+    val sortedTracks = remember(songs, tracksSort) {
+        songs.sortFor(tracksSort)
+    }
+    val albums = remember(songs, albumsSort) {
         songs.toAlbums().sortedFor(
-            sort = sort,
+            sort = albumsSort,
             name = { album ->
-                if (sort.field == SortField.Artist) album.artists.joinToString(", ") else album.name
+                if (albumsSort.field == SortField.Artist) {
+                    album.artists.joinToString(", ")
+                } else {
+                    album.name
+                }
             },
             newest = { it.newestAddedSeconds },
         )
     }
-    val artists = remember(songs, sort) {
+    val artists = remember(songs, artistsSort) {
         songs.toArtists().sortedFor(
-            sort = sort,
+            sort = artistsSort,
             name = { it.name },
             newest = { it.newestAddedSeconds },
         )
     }
-    val genres = remember(songs, sort) {
+    val genres = remember(songs, genresSort) {
         songs.toGenres().sortedFor(
-            sort = sort,
+            sort = genresSort,
             name = { it.name },
             newest = { it.newestAddedSeconds },
         )
     }
-    val sortedPlaylists = remember(playlists, sort) {
+    val sortedPlaylists = remember(playlists, playlistsSort) {
         playlists.sortedFor(
-            sort = sort,
+            sort = playlistsSort,
             name = { it.name },
             newest = { it.dateAddedSeconds },
         )
     }
-    val favorites = remember(songs, likedSongIds) {
-        songs.filter { it.id in likedSongIds }
+    val favorites = remember(songs, likedSongIds, favoriteSort) {
+        songs.filter { it.id in likedSongIds }.sortFor(favoriteSort)
     }
     val openedAlbum = openedAlbumKey?.let { key ->
         albums.firstOrNull { it.detailKey() == key }
@@ -543,9 +573,11 @@ private fun LibraryContent(
                     view = selectedView,
                     pagerState = pagerState,
                     songCount = songs.size,
-                    sort = sort,
-                    onSortSelected = onSortSelected,
-                    onShufflePlay = { onShufflePlay(songs) },
+                    sort = sorts.forView(selectedView),
+                    onSortSelected = { field ->
+                        onSortSelected(selectedView.sortTab, field)
+                    },
+                    onShufflePlay = { onShufflePlay(sortedTracks) },
                     onSearchClick = onSearchClick,
                     onCreatePlaylist = { showNewPlaylistDialog = true },
                     searchBarModifier = searchBarModifier,
@@ -587,14 +619,14 @@ private fun LibraryContent(
                             ) {
                                 when (view) {
                                     LibraryView.Tracks -> itemsIndexed(
-                                        songs,
+                                        sortedTracks,
                                         key = { _, song -> "track-${song.id}" },
                                     ) { index, song ->
                                         SongRow(
                                             song = song,
                                             isCurrent = song.id == currentSongId(),
                                             canLoadArtwork = canLoadArtwork,
-                                            onClick = { onSongClick(songs, index) },
+                                            onClick = { onSongClick(sortedTracks, index) },
                                             modifier = Modifier.padding(horizontal = 12.dp),
                                         )
                                     }

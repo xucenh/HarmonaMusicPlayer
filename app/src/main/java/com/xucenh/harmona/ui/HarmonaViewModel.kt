@@ -5,6 +5,7 @@ import android.app.Application
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,15 +16,17 @@ import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.xucenh.harmona.data.LibraryPreferencesRepository
 import com.xucenh.harmona.data.LibrarySort
+import com.xucenh.harmona.data.LibraryTab
 import com.xucenh.harmona.data.LikedSongsDatabase
 import com.xucenh.harmona.data.LikedSongsRepository
 import com.xucenh.harmona.data.MusicLibrary
+import com.xucenh.harmona.data.PlaybackSnapshot
 import com.xucenh.harmona.data.Playlist
 import com.xucenh.harmona.data.PlaylistRepository
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.SortField
-import com.xucenh.harmona.data.sortFor
 import com.xucenh.harmona.playback.PlaybackService
 import com.xucenh.harmona.playback.RepeatMode
 import kotlin.coroutines.resume
@@ -73,7 +76,7 @@ data class TrackWindowState(
 
 data class HarmonaUiState(
     val library: LibraryUiState = LibraryUiState.Loading,
-    val sort: LibrarySort = LibrarySort(),
+    val sorts: Map<LibraryTab, LibrarySort> = emptyMap(),
     val likedSongIds: Set<Long> = emptySet(),
     val playlists: List<Playlist> = emptyList(),
 )
@@ -110,12 +113,17 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     val positionMs: StateFlow<Long> = _positionMs.asStateFlow()
 
     private val songsById = mutableMapOf<Long, Song>()
-    private var allSongs: List<Song> = emptyList()
     private var controller: MediaController? = null
     private var connectJob: Job? = null
     private var pendingPlay: Pair<List<Song>, Int>? = null
     private var pendingShufflePlay: List<Song>? = null
     private var libraryJob: Job? = null
+    private var savedQueueIds: List<Long> = emptyList()
+    private var loadedPlaybackSnapshot: PlaybackSnapshot? = null
+    private var playbackSnapshotLoaded = false
+    private var playbackRestoreHandled = false
+    private var lastPersistedPlayback: PlaybackSnapshot? = null
+    private var lastPlaybackPersistAtMs = 0L
     private var cachedAdjacentSongId: Long? = null
     private var cachedAdjacentShuffle: Boolean? = null
     private var cachedAdjacentRepeat: Int? = null
@@ -124,11 +132,13 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private val database = LikedSongsDatabase.getInstance(application)
     private val likedSongsRepository = LikedSongsRepository(database.likedSongsDao())
     private val playlistRepository = PlaylistRepository(database.playlistDao())
+    private val libraryPreferencesRepository =
+        LibraryPreferencesRepository(database.libraryPreferencesDao())
 
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
             if (player is MediaController && !player.isConnected) return
-            updatePlaybackState(player)
+            updatePlaybackState(player, forcePersist = true)
         }
     }
 
@@ -145,6 +155,17 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     init {
         ensurePlaybackConnection()
         refreshLibrary()
+        viewModelScope.launch {
+            val savedSorts = libraryPreferencesRepository.loadSorts()
+            if (savedSorts.isNotEmpty()) {
+                _uiState.update { state -> state.copy(sorts = savedSorts + state.sorts) }
+            }
+        }
+        viewModelScope.launch {
+            loadedPlaybackSnapshot = libraryPreferencesRepository.loadPlaybackSnapshot()
+            playbackSnapshotLoaded = true
+            maybeRestorePlayback()
+        }
         viewModelScope.launch {
             likedSongsRepository.likedSongIds.collect { likedIds ->
                 _uiState.update { it.copy(likedSongIds = likedIds) }
@@ -201,12 +222,12 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             }
             result.fold(
                 onSuccess = { songs ->
-                    allSongs = songs
                     songsById.clear()
                     songs.forEach { songsById[it.id] = it }
                     _uiState.update { state ->
-                        state.copy(library = LibraryUiState.Ready(songs.sortFor(state.sort)))
+                        state.copy(library = LibraryUiState.Ready(songs))
                     }
+                    maybeRestorePlayback()
                     controller?.takeIf { it.isConnected }?.let(::updatePlaybackState)
                 },
                 onFailure = {
@@ -216,13 +237,12 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun selectSort(field: SortField) {
-        _uiState.update { state ->
-            val sort = state.sort.select(field)
-            val library = (state.library as? LibraryUiState.Ready)
-                ?.let { it.copy(songs = allSongs.sortFor(sort)) }
-                ?: state.library
-            state.copy(sort = sort, library = library)
+    fun selectSort(tab: LibraryTab, field: SortField) {
+        val current = _uiState.value.sorts[tab] ?: LibrarySort()
+        val next = current.select(field)
+        _uiState.update { state -> state.copy(sorts = state.sorts + (tab to next)) }
+        viewModelScope.launch {
+            libraryPreferencesRepository.saveSort(tab, next)
         }
     }
 
@@ -238,6 +258,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun playNow(player: Player, songs: List<Song>, index: Int) {
+        savedQueueIds = songs.map { it.id }
         player.setMediaItems(songs.map { it.toMediaItem() }, index, 0L)
         player.prepare()
         player.play()
@@ -263,6 +284,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         }
         val index = songs.indexOf(candidates.random())
         player.shuffleModeEnabled = true
+        savedQueueIds = songs.map { it.id }
         player.setMediaItems(songs.map { it.toMediaItem() }, index, 0L)
         player.seekTo(index, 0L)
         player.prepare()
@@ -335,7 +357,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     fun seekTo(positionMs: Long) {
         val player = activeController() ?: return
         player.seekTo(positionMs.coerceAtLeast(0L))
-        updatePlaybackState(player)
+        updatePlaybackState(player, forcePersist = true)
     }
 
     private fun activeController(): MediaController? {
@@ -398,6 +420,11 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         }
         controller = connected
         connected.addListener(playerListener)
+        if (connected.mediaItemCount > 0 && savedQueueIds.isEmpty()) {
+            savedQueueIds = (0 until connected.mediaItemCount).mapNotNull { index ->
+                connected.getMediaItemAt(index).mediaId.toLongOrNull()
+            }
+        }
         pendingPlay?.let { (songs, index) ->
             pendingPlay = null
             playNow(connected, songs, index)
@@ -406,10 +433,96 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             pendingShufflePlay = null
             startShufflePlay(connected, songs)
         }
+        maybeRestorePlayback()
         updatePlaybackState(connected)
     }
 
-    private fun updatePlaybackState(player: Player, refreshQueue: Boolean = true) {
+    private fun maybeRestorePlayback() {
+        if (playbackRestoreHandled) return
+        val player = controller?.takeIf { it.isConnected } ?: return
+        if (player.mediaItemCount > 0 || player.playbackState != Player.STATE_IDLE) {
+            playbackRestoreHandled = true
+            return
+        }
+        if (!playbackSnapshotLoaded) return
+        val snapshot = loadedPlaybackSnapshot
+        if (snapshot == null) {
+            playbackRestoreHandled = true
+            return
+        }
+        if (_uiState.value.library !is LibraryUiState.Ready) return
+        val queueSongs = ArrayList<Song>(snapshot.queueIds.size)
+        var currentIndex = -1
+        snapshot.queueIds.forEachIndexed { index, id ->
+            val song = songsById[id] ?: return@forEachIndexed
+            if (id == snapshot.currentSongId && currentIndex == -1) {
+                currentIndex = queueSongs.size
+            }
+            queueSongs += song
+        }
+        if (queueSongs.isEmpty() || currentIndex == -1) {
+            playbackRestoreHandled = true
+            return
+        }
+        if (queueSongs.size == snapshot.queueIds.size) {
+            currentIndex = snapshot.currentIndex.coerceIn(0, queueSongs.lastIndex)
+        }
+        playbackRestoreHandled = true
+        loadedPlaybackSnapshot = null
+        savedQueueIds = queueSongs.map { it.id }
+        player.shuffleModeEnabled = snapshot.shuffleEnabled
+        player.repeatMode = snapshot.repeatMode
+        player.setMediaItems(
+            queueSongs.map { it.toMediaItem() },
+            currentIndex,
+            snapshot.positionMs.coerceAtLeast(0L),
+        )
+        player.prepare()
+        updatePlaybackState(player, forcePersist = true)
+    }
+
+    private fun persistPlaybackSnapshot(player: Player, force: Boolean) {
+        val currentMediaId = player.currentMediaItem?.mediaId?.toLongOrNull() ?: return
+        val queueIds = savedQueueIds
+        val currentIndex = player.currentMediaItemIndex
+        if (queueIds.isEmpty() || currentIndex !in queueIds.indices) return
+        val candidate = PlaybackSnapshot(
+            queueIds = queueIds,
+            currentSongId = currentMediaId,
+            currentIndex = currentIndex,
+            positionMs = player.currentPosition.coerceAtLeast(0L),
+            shuffleEnabled = player.shuffleModeEnabled,
+            repeatMode = player.repeatMode,
+        )
+        val previous = lastPersistedPlayback
+        if (previous == candidate) return
+        val structuralChanged = previous == null ||
+            previous.queueIds != candidate.queueIds ||
+            previous.currentSongId != candidate.currentSongId ||
+            previous.currentIndex != candidate.currentIndex ||
+            previous.shuffleEnabled != candidate.shuffleEnabled ||
+            previous.repeatMode != candidate.repeatMode
+        val isPlaying = player.playWhenReady &&
+            player.playbackState != Player.STATE_ENDED &&
+            player.playbackState != Player.STATE_IDLE
+        val now = SystemClock.elapsedRealtime()
+        val shouldSave = structuralChanged ||
+            force ||
+            !isPlaying ||
+            now - lastPlaybackPersistAtMs >= PLAYBACK_SAVE_INTERVAL_MS
+        if (!shouldSave) return
+        lastPersistedPlayback = candidate
+        lastPlaybackPersistAtMs = now
+        viewModelScope.launch {
+            libraryPreferencesRepository.savePlaybackSnapshot(candidate)
+        }
+    }
+
+    private fun updatePlaybackState(
+        player: Player,
+        refreshQueue: Boolean = true,
+        forcePersist: Boolean = false,
+    ) {
         val mediaId = player.currentMediaItem?.mediaId?.toLongOrNull()
         val previousPlayback = _playback.value
         val currentSong = mediaId?.let(songsById::get)
@@ -451,6 +564,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         )
         if (_playback.value != playback) _playback.value = playback
         if (_currentSongId.value != currentSong?.id) _currentSongId.value = currentSong?.id
+        persistPlaybackSnapshot(player, forcePersist)
     }
 
     private fun adjacentSongs(player: Player): Pair<List<Song>, List<Song>> {
@@ -524,5 +638,6 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         const val ADJACENT_SCAN_LIMIT = 16
         const val INITIAL_RECONNECT_DELAY_MS = 250L
         const val MAX_RECONNECT_DELAY_MS = 5_000L
+        const val PLAYBACK_SAVE_INTERVAL_MS = 1_000L
     }
 }

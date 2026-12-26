@@ -134,7 +134,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                     } else {
                         LibraryScreen(
                             state = uiState.library,
-                            sort = uiState.sort,
+                            sorts = uiState.sorts,
                             currentSongId = { currentSongIdState.value },
                             likedSongIds = uiState.likedSongIds,
                             playlists = uiState.playlists,

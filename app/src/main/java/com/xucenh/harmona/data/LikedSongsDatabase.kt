@@ -84,13 +84,20 @@ interface PlaylistDao {
 }
 
 @Database(
-    entities = [LikedSongEntity::class, PlaylistEntity::class, PlaylistSongEntity::class],
-    version = 2,
+    entities = [
+        LikedSongEntity::class,
+        PlaylistEntity::class,
+        PlaylistSongEntity::class,
+        LibrarySortEntity::class,
+        PlaybackSnapshotEntity::class,
+    ],
+    version = 3,
     exportSchema = false,
 )
 abstract class LikedSongsDatabase : RoomDatabase() {
     abstract fun likedSongsDao(): LikedSongsDao
     abstract fun playlistDao(): PlaylistDao
+    abstract fun libraryPreferencesDao(): LibraryPreferencesDao
 
     companion object {
         private const val DATABASE_NAME = "harmona-likes.db"
@@ -114,6 +121,29 @@ abstract class LikedSongsDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `library_sort_prefs` (" +
+                        "`tab` TEXT NOT NULL, " +
+                        "`sort_field` TEXT NOT NULL, " +
+                        "`ascending` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`tab`))",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `playback_snapshot` (" +
+                        "`id` INTEGER NOT NULL, " +
+                        "`queue_ids` TEXT NOT NULL, " +
+                        "`current_song_id` INTEGER NOT NULL, " +
+                        "`current_index` INTEGER NOT NULL, " +
+                        "`position_ms` INTEGER NOT NULL, " +
+                        "`shuffle_enabled` INTEGER NOT NULL, " +
+                        "`repeat_mode` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`id`))",
+                )
+            }
+        }
+
         @Volatile
         private var instance: LikedSongsDatabase? = null
 
@@ -123,7 +153,7 @@ abstract class LikedSongsDatabase : RoomDatabase() {
                     context.applicationContext,
                     LikedSongsDatabase::class.java,
                     DATABASE_NAME,
-                ).addMigrations(MIGRATION_1_2)
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { instance = it }
             }
