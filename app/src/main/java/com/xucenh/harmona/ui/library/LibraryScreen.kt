@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,8 +24,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -290,7 +294,7 @@ private fun LibraryHeader(
                     drawPath(path, headerColor)
                 },
         ) {
-            Column(modifier = Modifier.padding(top = 16.dp)) {
+            Column(modifier = Modifier.statusBarsPadding().padding(top = 16.dp)) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -555,7 +559,7 @@ private fun LibraryContent(
                 fadeOut(motionScheme.defaultEffectsSpec())
         },
         label = "libraryDetail",
-        modifier = Modifier.fillMaxSize().systemBarsPadding(),
+        modifier = Modifier.fillMaxSize(),
     ) { detail ->
         when (detail) {
             is LibraryDestination.Album -> albums.firstOrNull { it.detailKey() == detail.key }?.let { album ->
@@ -850,6 +854,7 @@ private fun AlbumDetail(
             onClick = onBack,
             modifier = Modifier
                 .align(Alignment.TopStart)
+                .statusBarsPadding()
                 .padding(12.dp),
         ) {
             Icon(
@@ -964,6 +969,7 @@ private fun ArtistDetail(
             onClick = onBack,
             modifier = Modifier
                 .align(Alignment.TopStart)
+                .statusBarsPadding()
                 .padding(12.dp),
         ) {
             Icon(
@@ -1037,6 +1043,7 @@ private fun GenreDetail(
             onClick = onBack,
             modifier = Modifier
                 .align(Alignment.TopStart)
+                .statusBarsPadding()
                 .padding(12.dp),
         ) {
             Icon(
@@ -1125,6 +1132,7 @@ private fun PlaylistDetail(
             onClick = onBack,
             modifier = Modifier
                 .align(Alignment.TopStart)
+                .statusBarsPadding()
                 .padding(12.dp),
         ) {
             Icon(
@@ -1150,6 +1158,7 @@ private fun AddSongsScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .statusBarsPadding()
                 .padding(start = 4.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1401,6 +1410,18 @@ private fun CollectionHero(
             )
             Box(
                 modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .windowInsetsTopHeight(WindowInsets.statusBars)
+                    .background(
+                        Brush.verticalGradient(
+                            0f to surface.copy(alpha = 0.8f),
+                            1f to Color.Transparent,
+                        ),
+                    ),
+            )
+            Box(
+                modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .fillMaxHeight(0.55f)
@@ -1431,6 +1452,7 @@ private fun CollectionHero(
             onPlay = onPlay,
             modifier = modifier
                 .fillMaxWidth()
+                .statusBarsPadding()
                 .padding(start = 20.dp, end = 20.dp, top = 64.dp, bottom = 14.dp),
         )
     }
