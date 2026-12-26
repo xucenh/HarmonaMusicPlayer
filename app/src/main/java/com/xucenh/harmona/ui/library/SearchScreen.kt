@@ -90,6 +90,7 @@ fun SearchScreen(
     onPlayCollection: (List<Song>) -> Unit,
     onBack: () -> Unit,
     searchBarModifier: Modifier = Modifier,
+    searchIconModifier: Modifier = Modifier,
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -146,7 +147,11 @@ fun SearchScreen(
                     )
                 },
                 leadingIcon = {
-                    Icon(imageVector = Icons.Rounded.Search, contentDescription = null)
+                    Icon(
+                        imageVector = Icons.Rounded.Search,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp).then(searchIconModifier),
+                    )
                 },
                 trailingIcon = if (query.isNotEmpty()) {
                     {

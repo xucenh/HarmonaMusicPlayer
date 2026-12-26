@@ -161,6 +161,7 @@ fun LibraryScreen(
     openRequest: LibraryOpenRequest? = null,
     onOpenRequestHandled: () -> Unit = {},
     searchBarModifier: Modifier = Modifier,
+    searchIconModifier: Modifier = Modifier,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
@@ -246,6 +247,7 @@ fun LibraryScreen(
                         openRequest = openRequest,
                         onOpenRequestHandled = onOpenRequestHandled,
                         searchBarModifier = searchBarModifier,
+                        searchIconModifier = searchIconModifier,
                     )
                 }
             }
@@ -265,6 +267,7 @@ private fun LibraryHeader(
     onSearchClick: () -> Unit,
     onCreatePlaylist: () -> Unit,
     searchBarModifier: Modifier = Modifier,
+    searchIconModifier: Modifier = Modifier,
 ) {
     val headerColor = MaterialTheme.colorScheme.surfaceContainer
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -299,13 +302,14 @@ private fun LibraryHeader(
                         style = MaterialTheme.typography.displaySmallEmphasized,
                         modifier = Modifier.weight(1f),
                     )
-                    FilledTonalIconButton(
+                    IconButton(
                         onClick = onSearchClick,
                         modifier = searchBarModifier,
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Search,
                             contentDescription = stringResource(R.string.search_hint),
+                            modifier = Modifier.size(24.dp).then(searchIconModifier),
                         )
                     }
                 }
@@ -418,6 +422,7 @@ private fun LibraryContent(
     openRequest: LibraryOpenRequest? = null,
     onOpenRequestHandled: () -> Unit = {},
     searchBarModifier: Modifier = Modifier,
+    searchIconModifier: Modifier = Modifier,
 ) {
     val pagerState = rememberPagerState(initialPage = LibraryView.Tracks.ordinal) {
         LibraryView.entries.size
@@ -660,6 +665,7 @@ private fun LibraryContent(
                     onSearchClick = onSearchClick,
                     onCreatePlaylist = { showNewPlaylistDialog = true },
                     searchBarModifier = searchBarModifier,
+                    searchIconModifier = searchIconModifier,
                 )
                 HorizontalPager(
                     state = pagerState,

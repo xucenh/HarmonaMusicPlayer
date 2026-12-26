@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.SharedTransitionScope.ResizeMode.Companion.RemeasureToBounds
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -104,6 +105,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                     },
             ) {
                 val searchBarState = rememberSharedContentState(key = "librarySearchBar")
+                val searchIconState = rememberSharedContentState(key = "librarySearchIcon")
                 AnimatedContent(
                     targetState = searchOpen && readyLibrary != null,
                     transitionSpec = {
@@ -117,12 +119,23 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                         .sharedBounds(
                             sharedContentState = searchBarState,
                             animatedVisibilityScope = this@AnimatedContent,
+                            enter = fadeIn(motionScheme.defaultEffectsSpec()),
+                            exit = fadeOut(motionScheme.defaultEffectsSpec()),
                             boundsTransform = BoundsTransform { _, _ ->
-                                motionScheme.defaultSpatialSpec()
+                                motionScheme.defaultEffectsSpec()
                             },
+                            resizeMode = RemeasureToBounds,
                             zIndexInOverlay = 1f,
                         )
                         .clip(searchBarShape)
+                    val searchIconModifier = Modifier.sharedElement(
+                        sharedContentState = searchIconState,
+                        animatedVisibilityScope = this@AnimatedContent,
+                        boundsTransform = BoundsTransform { _, _ ->
+                            motionScheme.defaultEffectsSpec()
+                        },
+                        zIndexInOverlay = 2f,
+                    )
                     if (showSearch) {
                         SearchScreen(
                             songs = readyLibrary?.songs.orEmpty(),
@@ -136,6 +149,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                             },
                             onBack = { searchOpen = false },
                             searchBarModifier = searchBarModifier,
+                            searchIconModifier = searchIconModifier,
                         )
                     } else {
                         LibraryScreen(
@@ -157,6 +171,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                             openRequest = libraryOpenRequest,
                             onOpenRequestHandled = { libraryOpenRequest = null },
                             searchBarModifier = searchBarModifier,
+                            searchIconModifier = searchIconModifier,
                         )
                     }
                 }
