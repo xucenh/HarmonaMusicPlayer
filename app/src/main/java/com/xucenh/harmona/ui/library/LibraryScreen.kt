@@ -436,7 +436,7 @@ private fun LibraryContent(
     var openedAlbumKey by rememberSaveable { mutableStateOf<String?>(null) }
     var openedArtistKey by rememberSaveable { mutableStateOf<String?>(null) }
     var openedGenreKey by rememberSaveable { mutableStateOf<String?>(null) }
-    var openedPlaylistId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var openedPlaylistKey by rememberSaveable { mutableStateOf<String?>(null) }
     var addingSongsPlaylistId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showNewPlaylistDialog by rememberSaveable { mutableStateOf(false) }
     val tracksSort = sorts.forView(LibraryView.Tracks)
@@ -483,7 +483,7 @@ private fun LibraryContent(
                 if (album != null) {
                     openedArtistKey = null
                     openedGenreKey = null
-                    openedPlaylistId = null
+                    openedPlaylistKey = null
                     addingSongsPlaylistId = null
                     openedAlbumKey = album.detailKey()
                 }
@@ -496,7 +496,7 @@ private fun LibraryContent(
                 if (artist != null) {
                     openedAlbumKey = null
                     openedGenreKey = null
-                    openedPlaylistId = null
+                    openedPlaylistKey = null
                     addingSongsPlaylistId = null
                     openedArtistKey = artist.detailKey()
                 }
@@ -530,22 +530,22 @@ private fun LibraryContent(
     val openedGenre = openedGenreKey?.let { key ->
         genres.firstOrNull { it.detailKey() == key }
     }
-    val openedPlaylist = openedPlaylistId?.let { id ->
-        playlists.firstOrNull { it.id == id }
+    val openedPlaylist = openedPlaylistKey?.let { key ->
+        playlists.firstOrNull { it.key == key }
     }
     val destination: LibraryDestination? = when {
         addingSongsPlaylistId != null -> LibraryDestination.AddSongs(addingSongsPlaylistId!!)
         openedAlbum != null -> LibraryDestination.Album(openedAlbum.detailKey())
         openedArtist != null -> LibraryDestination.Artist(openedArtist.detailKey())
         openedGenre != null -> LibraryDestination.Genre(openedGenre.detailKey())
-        openedPlaylist != null -> LibraryDestination.Playlist(openedPlaylist.id)
+        openedPlaylist != null -> LibraryDestination.Playlist(openedPlaylist.key)
         else -> null
     }
     BackHandler(enabled = destination != null) {
         when {
             addingSongsPlaylistId != null -> addingSongsPlaylistId = null
             openedAlbumKey != null -> openedAlbumKey = null
-            openedPlaylistId != null -> openedPlaylistId = null
+            openedPlaylistKey != null -> openedPlaylistKey = null
             openedGenreKey != null -> openedGenreKey = null
             else -> openedArtistKey = null
         }
@@ -593,20 +593,24 @@ private fun LibraryContent(
                 )
             }
 
-            is LibraryDestination.Playlist -> playlists.firstOrNull { it.id == detail.id }?.let { playlist ->
+            is LibraryDestination.Playlist -> playlists.firstOrNull { it.key == detail.key }?.let { playlist ->
                 PlaylistDetail(
                     playlist = playlist,
                     songs = songs,
                     currentSongId = currentSongId,
                     onSongClick = onSongClick,
                     onShufflePlay = onShufflePlay,
-                    onAddSongs = { addingSongsPlaylistId = playlist.id },
-                    onBack = { openedPlaylistId = null },
+                    onAddSongs = if (playlist.isDevice) {
+                        null
+                    } else {
+                        { addingSongsPlaylistId = playlist.id }
+                    },
+                    onBack = { openedPlaylistKey = null },
                 )
             }
 
             is LibraryDestination.AddSongs -> {
-                val playlist = playlists.firstOrNull { it.id == detail.playlistId }
+                val playlist = playlists.firstOrNull { !it.isDevice && it.id == detail.playlistId }
                 AddSongsScreen(
                     playlistName = playlist?.name.orEmpty(),
                     existingSongIds = playlist?.songIds.orEmpty().toSet(),
@@ -756,11 +760,11 @@ private fun LibraryContent(
 
                                     LibraryView.Playlists -> items(
                                         sortedPlaylists,
-                                        key = { "playlist-${it.id}" },
+                                        key = { it.key },
                                     ) { playlist ->
                                         PlaylistRow(
                                             playlist = playlist,
-                                            onClick = { openedPlaylistId = playlist.id },
+                                            onClick = { openedPlaylistKey = playlist.key },
                                             modifier = Modifier.padding(horizontal = 12.dp),
                                         )
                                     }
@@ -790,7 +794,9 @@ private fun LibraryContent(
             onDismiss = { showNewPlaylistDialog = false },
             onCreate = { name ->
                 showNewPlaylistDialog = false
-                onCreatePlaylist(name) { id -> openedPlaylistId = id }
+                onCreatePlaylist(name) { id ->
+                    openedPlaylistKey = Playlist.localKey(id)
+                }
             },
         )
     }
@@ -800,7 +806,7 @@ private sealed interface LibraryDestination {
     data class Album(val key: String) : LibraryDestination
     data class Artist(val key: String) : LibraryDestination
     data class Genre(val key: String) : LibraryDestination
-    data class Playlist(val id: Long) : LibraryDestination
+    data class Playlist(val key: String) : LibraryDestination
     data class AddSongs(val playlistId: Long) : LibraryDestination
 }
 
@@ -1061,7 +1067,7 @@ private fun PlaylistDetail(
     currentSongId: () -> Long?,
     onSongClick: (List<Song>, Int) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
-    onAddSongs: () -> Unit,
+    onAddSongs: (() -> Unit)?,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1080,28 +1086,30 @@ private fun PlaylistDetail(
                 CollectionHero(
                     imageSong = null,
                     title = playlist.name,
-                    subtitle = collectionSongCount(playlist.songCount),
+                    subtitle = playlistSongCountLabel(playlist.songCount, playlist.isDevice),
                     onShuffle = { onShufflePlay(playlistSongs) },
                     onPlay = { onSongClick(playlistSongs, 0) },
                 )
             }
-            item(key = "playlist-add-songs") {
-                FilledTonalButton(
-                    onClick = onAddSongs,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.playlist_add_songs),
-                        style = MaterialTheme.typography.labelLargeEmphasized,
-                        maxLines = 1,
-                    )
+            if (onAddSongs != null) {
+                item(key = "playlist-add-songs") {
+                    FilledTonalButton(
+                        onClick = onAddSongs,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.playlist_add_songs),
+                            style = MaterialTheme.typography.labelLargeEmphasized,
+                            maxLines = 1,
+                        )
+                    }
                 }
             }
             if (playlistSongs.isEmpty()) {
@@ -1109,7 +1117,13 @@ private fun PlaylistDetail(
                     LibraryEmptyMessage(
                         icon = Icons.Rounded.QueueMusic,
                         title = stringResource(R.string.playlist_empty_title),
-                        body = stringResource(R.string.playlist_empty_body),
+                        body = stringResource(
+                            if (playlist.isDevice) {
+                                R.string.playlist_device_empty_body
+                            } else {
+                                R.string.playlist_empty_body
+                            },
+                        ),
                         modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
                     )
                 }
@@ -1554,6 +1568,16 @@ private fun collectionSongCount(count: Int): String =
     pluralStringResource(R.plurals.library_collection_song_count, count, count)
 
 @Composable
+internal fun playlistSongCountLabel(count: Int, isDevice: Boolean): String {
+    val songCount = collectionSongCount(count)
+    return if (isDevice) {
+        stringResource(R.string.playlist_device_subtitle, songCount)
+    } else {
+        songCount
+    }
+}
+
+@Composable
 private fun collectionAlbumCount(count: Int): String =
     pluralStringResource(R.plurals.library_collection_album_count, count, count)
 
@@ -1732,7 +1756,7 @@ private fun PlaylistRow(
         Column(modifier = Modifier.weight(1f)) {
             CollectionTitle(playlist.name)
             Spacer(Modifier.height(2.dp))
-            CollectionSubtitle(collectionSongCount(playlist.songCount))
+            CollectionSubtitle(playlistSongCountLabel(playlist.songCount, playlist.isDevice))
         }
     }
 }

@@ -326,10 +326,9 @@ private fun SearchResultRow(
 
         is SearchResultItem.PlaylistItem -> CollectionSearchRow(
             title = item.playlist.playlist.name,
-            subtitle = pluralStringResource(
-                R.plurals.library_collection_song_count,
-                item.playlist.songs.size,
-                item.playlist.songs.size,
+            subtitle = playlistSongCountLabel(
+                count = item.playlist.songs.size,
+                isDevice = item.playlist.playlist.isDevice,
             ),
             enabled = item.playlist.songs.isNotEmpty(),
             onPlay = { onPlayCollection(item.playlist.songs) },
@@ -502,7 +501,7 @@ private sealed interface SearchResultItem {
     }
 
     data class PlaylistItem(val playlist: PlaylistSearchResult) : SearchResultItem {
-        override val key: String get() = "playlist-${playlist.playlist.id}"
+        override val key: String get() = "playlist-${playlist.playlist.key}"
     }
 
     data class GenreItem(val genre: GenreCollection) : SearchResultItem {
