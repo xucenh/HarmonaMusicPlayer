@@ -95,6 +95,9 @@
     <string name="action_like">Like</string>
     <string name="action_unlike">Unlike</string>
     <string name="action_collapse_player">Close player</string>
+    <string name="action_open_queue">Open queue</string>
+    <string name="action_close_queue">Close queue</string>
+    <string name="action_remove_from_queue">Remove from queue</string>
     <string name="action_back">Back</string>
     <string name="action_clear_search">Clear search</string>
     <string name="action_refresh">Refresh</string>
@@ -103,6 +106,14 @@
     <string name="action_open_settings">Open settings</string>
 
     <string name="now_playing">Now playing</string>
+    <string name="queue_title">Queue</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">%1$d track up next</item>
+        <item quantity="other">%1$d tracks up next</item>
+    </plurals>
+    <string name="queue_reorder_handle">Drag to reorder</string>
+    <string name="queue_empty_title">Nothing up next</string>
+    <string name="queue_empty_body">Tracks after the current song will appear here.</string>
     <string name="album_art_description">Album artwork</string>
     <string name="loading_library">Loading library</string>
 

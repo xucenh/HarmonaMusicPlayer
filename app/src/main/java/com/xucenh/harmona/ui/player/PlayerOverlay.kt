@@ -2,6 +2,7 @@ package com.xucenh.harmona.ui.player
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -49,6 +51,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -85,6 +88,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.lerp as lerpTextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -95,11 +100,13 @@ import com.xucenh.harmona.R
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.playback.RepeatMode
 import com.xucenh.harmona.ui.PlaybackUiState
+import com.xucenh.harmona.ui.QueueTrack
 import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.components.ArtworkSize
 import com.xucenh.harmona.ui.components.MarqueeText
 import com.xucenh.harmona.ui.components.TrackCarousel
 import com.xucenh.harmona.ui.formatDuration
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -126,6 +133,11 @@ fun PlayerOverlay(
     song: Song?,
     previousSongs: List<Song>,
     nextSongs: List<Song>,
+    queueTracks: List<QueueTrack>,
+    currentQueueMediaIndex: Int,
+    onMoveQueueTrack: (Int, Int) -> Unit,
+    onRemoveQueueTrack: (Int) -> Unit,
+    onPlayQueueTrack: (Int) -> Unit,
     isPlaying: Boolean,
     playbackFlow: StateFlow<PlaybackUiState>,
     positionMs: StateFlow<Long>,
@@ -156,6 +168,10 @@ fun PlayerOverlay(
     var settledExpanded by remember { mutableStateOf(false) }
     var dragging by remember { mutableStateOf(false) }
     var miniDragging by remember { mutableStateOf(false) }
+    var queueMounted by remember { mutableStateOf(false) }
+    var queueOpen by remember { mutableStateOf(false) }
+    var queueProgress by remember { mutableFloatStateOf(0f) }
+    var queueAnimJob by remember { mutableStateOf<Job?>(null) }
     var fullArtRect by remember { mutableStateOf<Rect?>(null) }
     var fullTitleRect by remember { mutableStateOf<Rect?>(null) }
     var fullArtistRect by remember { mutableStateOf<Rect?>(null) }
@@ -190,6 +206,61 @@ fun PlayerOverlay(
         }
     }
 
+    fun stopQueueAnimation() {
+        queueAnimJob?.cancel()
+        queueAnimJob = null
+    }
+
+    fun animateQueueTo(target: Float, onFinished: () -> Unit = {}) {
+        stopQueueAnimation()
+        queueAnimJob = scope.launch {
+            animate(
+                initialValue = queueProgress,
+                targetValue = target,
+                animationSpec = spatialSpec,
+            ) { value, _ ->
+                queueProgress = value
+            }
+            onFinished()
+        }
+    }
+
+    fun openQueue() {
+        queueMounted = true
+        queueOpen = true
+        animateQueueTo(1f)
+    }
+
+    fun closeQueue() {
+        queueOpen = false
+        animateQueueTo(0f) {
+            if (queueProgress <= 0f) queueMounted = false
+        }
+    }
+
+    fun settleQueueOpenDrag(velocityY: Float) {
+        val open = velocityY < -QUEUE_OPEN_VELOCITY ||
+            (velocityY < QUEUE_CLOSE_VELOCITY && queueProgress >= QUEUE_SETTLE_FRACTION)
+        if (open) {
+            queueOpen = true
+            animateQueueTo(1f)
+        } else {
+            closeQueue()
+        }
+    }
+
+    fun settleQueuePullRelease(velocityY: Float) {
+        val open = velocityY < -QUEUE_OPEN_VELOCITY ||
+            (velocityY <= QUEUE_CLOSE_VELOCITY &&
+                queueProgress > 1f - QUEUE_SETTLE_FRACTION)
+        if (open) {
+            queueOpen = true
+            animateQueueTo(1f)
+        } else {
+            closeQueue()
+        }
+    }
+
     LaunchedEffect(visible) {
         if (visible) {
             rendered = true
@@ -203,6 +274,10 @@ fun PlayerOverlay(
             progress.animateTo(1f, spatialSpec)
             settledExpanded = true
         } else {
+            stopQueueAnimation()
+            queueOpen = false
+            queueMounted = false
+            queueProgress = 0f
             settledExpanded = false
             dragging = false
             miniDragging = false
@@ -216,7 +291,9 @@ fun PlayerOverlay(
         }
     }
 
-    BackHandler(enabled = visible, onBack = onCollapse)
+    val queueActive = queueMounted && !dragging
+    BackHandler(enabled = visible && !queueMounted, onBack = onCollapse)
+    BackHandler(enabled = queueMounted) { closeQueue() }
 
     BoxWithConstraints(
         modifier = modifier
@@ -276,28 +353,29 @@ fun PlayerOverlay(
         }
 
         val miniBarColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        // Composite the translucent tint over the app surface up front so the morphing surface is
-        // fully opaque: the library underneath must not show through the gradient while it grows.
-        val surfaceColor = MaterialTheme.colorScheme.surface
-        val fullBackgroundBrush = Brush.verticalGradient(
-            colors = listOf(
-                MaterialTheme.colorScheme.primaryContainer
-                    .copy(alpha = 0.5f)
-                    .compositeOver(surfaceColor),
-                surfaceColor,
-            ),
-            endY = 1500f,
-        )
+        val fullBackgroundBrush = playerBackgroundBrush()
 
         val miniInteractive = (!visible && !rendered) || miniDragging
-        val fullInteractive = (visible && (settledExpanded || dragging)) || miniDragging
+        val fullInteractive = ((visible && (settledExpanded || dragging)) || miniDragging) &&
+            !queueActive
 
         val onMorphDrag: (Float) -> Unit = { delta ->
             scope.launch {
                 progress.snapTo((progress.value - delta / collapseTravel).coerceIn(0f, 1f))
             }
         }
-        val dragState = rememberDraggableState(onMorphDrag)
+        val onQueueDrag: (Float) -> Unit = { deltaY ->
+            if (!queueMounted) queueMounted = true
+            stopQueueAnimation()
+            queueProgress = (queueProgress - deltaY / heightPx).coerceIn(0f, 1f)
+        }
+        val dragState = rememberDraggableState { delta ->
+            if (progress.value >= 1f && (delta < 0f || queueMounted)) {
+                onQueueDrag(delta)
+            } else {
+                onMorphDrag(delta)
+            }
+        }
         val miniDragState = rememberDraggableState(onMorphDrag)
 
         val artBoundsModifier = Modifier.onGloballyPositioned { coords: LayoutCoordinates ->
@@ -487,7 +565,7 @@ fun PlayerOverlay(
                     .fillMaxSize()
                     .draggable(
                         orientation = Orientation.Vertical,
-                        enabled = visible,
+                        enabled = visible && !queueActive,
                         state = dragState,
                         onDragStarted = {
                             settledExpanded = false
@@ -496,6 +574,11 @@ fun PlayerOverlay(
                         onDragStopped = { velocity ->
                             scope.launch {
                                 dragging = false
+                                if (queueMounted) {
+                                    settledExpanded = true
+                                    settleQueueOpenDrag(velocity)
+                                    return@launch
+                                }
                                 val collapse = velocity > MORPH_VELOCITY ||
                                     progress.value < 1f - MORPH_FRACTION
                                 if (collapse) {
@@ -557,6 +640,7 @@ fun PlayerOverlay(
                             onCollapse = onCollapse,
                             onTitleClick = onTitleClick,
                             onArtistClick = onArtistClick,
+                            onOpenQueue = { openQueue() },
                             showArtworkCarousel = settledExpanded,
                             artBoundsModifier = artBoundsModifier,
                             showTrackText = !sharedTextVisible,
@@ -618,7 +702,51 @@ fun PlayerOverlay(
                 )
             }
         }
+
+        // 6. Queue drawer: slides up over the player and manages the whole player timeline
+        // (passed, current, and upcoming tracks). It stays mounted until the close animation
+        // finishes so the player stays gated meanwhile.
+        if (queueMounted) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        val p = queueProgress.coerceIn(0f, 1f)
+                        translationY = (1f - p) * rootHeight
+                    }
+                    .gateInput(blocked = !queueOpen),
+            ) {
+                QueueDrawer(
+                    tracks = queueTracks,
+                    currentMediaIndex = currentQueueMediaIndex,
+                    onMove = onMoveQueueTrack,
+                    onRemove = onRemoveQueueTrack,
+                    onPlay = onPlayQueueTrack,
+                    onClose = { closeQueue() },
+                    onPullBy = onQueueDrag,
+                    onPullRelease = { velocity -> settleQueuePullRelease(velocity) },
+                    onQueueProgress = { queueProgress },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
     }
+}
+
+@Composable
+internal fun playerBackgroundBrush(): Brush {
+    // Composite the translucent tint over the app surface up front so the player surface is fully
+    // opaque: the library underneath must not show through the gradient while it grows.
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    return Brush.verticalGradient(
+        colors = listOf(
+            MaterialTheme.colorScheme.primaryContainer
+                .copy(alpha = 0.5f)
+                .compositeOver(surfaceColor),
+            surfaceColor,
+        ),
+        endY = 1500f,
+    )
 }
 
 private fun morphContainerRect(
@@ -710,6 +838,7 @@ private fun PlayerContent(
     onCollapse: () -> Unit,
     onTitleClick: () -> Unit,
     onArtistClick: () -> Unit,
+    onOpenQueue: () -> Unit,
     showArtworkCarousel: Boolean,
     artBoundsModifier: Modifier,
     showTrackText: Boolean,
@@ -720,61 +849,73 @@ private fun PlayerContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .systemBarsPadding()
-            .padding(horizontal = 24.dp),
+            .systemBarsPadding(),
     ) {
-        PlayerHeader(onCollapse = onCollapse)
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp),
+        ) {
+            PlayerHeader(
+                onCollapse = onCollapse,
+                onOpenQueue = onOpenQueue,
+            )
 
-        PlayerArtwork(
-            song = song,
-            previousSongs = previousSongs,
-            nextSongs = nextSongs,
-            onPrevious = onPreviousTrack,
-            onNext = onNext,
-            showCarousel = showArtworkCarousel,
-            boundsModifier = artBoundsModifier,
-        )
+            PlayerArtwork(
+                song = song,
+                previousSongs = previousSongs,
+                nextSongs = nextSongs,
+                onPrevious = onPreviousTrack,
+                onNext = onNext,
+                showCarousel = showArtworkCarousel,
+                boundsModifier = artBoundsModifier,
+            )
 
-        PlayerTrackInfo(
-            song = song,
-            showText = showTrackText,
-            onTitleClick = onTitleClick,
-            onArtistClick = onArtistClick,
-            titleBoundsModifier = titleBoundsModifier,
-            artistBoundsModifier = artistBoundsModifier,
-        )
-        Spacer(Modifier.height(12.dp))
+            PlayerTrackInfo(
+                song = song,
+                showText = showTrackText,
+                onTitleClick = onTitleClick,
+                onArtistClick = onArtistClick,
+                titleBoundsModifier = titleBoundsModifier,
+                artistBoundsModifier = artistBoundsModifier,
+            )
+            Spacer(Modifier.height(12.dp))
 
-        PlayerProgress(
-            songId = song.id,
-            durationMs = playback.durationMs,
-            positionMs = positionMs,
-            onSeek = onSeek,
-        )
+            PlayerProgress(
+                songId = song.id,
+                durationMs = playback.durationMs,
+                positionMs = positionMs,
+                onSeek = onSeek,
+            )
 
-        Spacer(Modifier.height(16.dp))
-        PlayerControls(
-            isPlaying = playback.isPlaying,
-            hasNext = playback.hasNext,
-            onPrevious = onPrevious,
-            onTogglePlay = onTogglePlay,
-            onNext = onNext,
-        )
-        Spacer(Modifier.height(20.dp))
-        PlayerModeButtons(
-            shuffleEnabled = playback.shuffleEnabled,
-            repeatMode = playback.repeatMode,
-            liked = liked,
-            onToggleShuffle = onToggleShuffle,
-            onCycleRepeat = onCycleRepeat,
-            onToggleLike = onToggleLike,
-        )
-        Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(16.dp))
+            PlayerControls(
+                isPlaying = playback.isPlaying,
+                hasNext = playback.hasNext,
+                onPrevious = onPrevious,
+                onTogglePlay = onTogglePlay,
+                onNext = onNext,
+            )
+            Spacer(Modifier.height(20.dp))
+            PlayerModeButtons(
+                shuffleEnabled = playback.shuffleEnabled,
+                repeatMode = playback.repeatMode,
+                liked = liked,
+                onToggleShuffle = onToggleShuffle,
+                onCycleRepeat = onCycleRepeat,
+                onToggleLike = onToggleLike,
+            )
+            Spacer(Modifier.height(12.dp))
+        }
     }
 }
 
 @Composable
-private fun PlayerHeader(onCollapse: () -> Unit) {
+private fun PlayerHeader(
+    onCollapse: () -> Unit,
+    onOpenQueue: () -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth().height(64.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -792,7 +933,12 @@ private fun PlayerHeader(onCollapse: () -> Unit) {
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f),
         )
-        Spacer(Modifier.size(48.dp))
+        IconButton(onClick = onOpenQueue) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.QueueMusic,
+                contentDescription = stringResource(R.string.action_open_queue),
+            )
+        }
     }
 }
 
@@ -1159,6 +1305,9 @@ private fun SegmentButton(
     }
 }
 
+private const val QUEUE_OPEN_VELOCITY = 700f
+private const val QUEUE_CLOSE_VELOCITY = 800f
+private const val QUEUE_SETTLE_FRACTION = 0.12f
 private const val MORPH_VELOCITY = 1_100f
 private const val MORPH_FRACTION = 0.22f
 private const val MINI_FADE_END = 0.25f

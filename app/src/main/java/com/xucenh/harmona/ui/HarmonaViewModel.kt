@@ -74,6 +74,16 @@ data class TrackWindowState(
     val nextSongs: List<Song> = emptyList(),
 )
 
+data class QueueTrack(
+    val mediaIndex: Int,
+    val song: Song,
+)
+
+data class QueueUiState(
+    val tracks: List<QueueTrack> = emptyList(),
+    val currentMediaIndex: Int = -1,
+)
+
 data class HarmonaUiState(
     val library: LibraryUiState = LibraryUiState.Loading,
     val sorts: Map<LibraryTab, LibrarySort> = emptyMap(),
@@ -87,6 +97,9 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
 
     private val _playback = MutableStateFlow(PlaybackUiState())
     val playback: StateFlow<PlaybackUiState> = _playback.asStateFlow()
+
+    private val _queue = MutableStateFlow(QueueUiState())
+    val queue: StateFlow<QueueUiState> = _queue.asStateFlow()
 
     val trackWindow: StateFlow<TrackWindowState> = _playback
         .map { TrackWindowState(it.currentSong, it.previousSongs, it.nextSongs) }
@@ -360,6 +373,96 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         updatePlaybackState(player, forcePersist = true)
     }
 
+    fun moveQueueTrack(fromMediaIndex: Int, toMediaIndex: Int) {
+        val player = activeController() ?: return
+        if (!player.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS)) return
+        if (fromMediaIndex == toMediaIndex) return
+        val itemCount = player.mediaItemCount
+        if (fromMediaIndex !in 0 until itemCount || toMediaIndex !in 0 until itemCount) return
+        val queue = _queue.value
+        val tracks = queue.tracks
+        val fromPosition = tracks.indexOfFirst { it.mediaIndex == fromMediaIndex }
+        val toPosition = tracks.indexOfFirst { it.mediaIndex == toMediaIndex }
+        if (fromPosition < 0 || toPosition < 0) return
+        val reordered = tracks.toMutableList().apply {
+            add(toPosition, removeAt(fromPosition))
+        }.map { track ->
+            track.copy(mediaIndex = shiftedMediaIndex(track.mediaIndex, fromMediaIndex, toMediaIndex))
+        }
+        val newCurrentMediaIndex = if (queue.currentMediaIndex < 0) {
+            -1
+        } else {
+            shiftedMediaIndex(queue.currentMediaIndex, fromMediaIndex, toMediaIndex)
+        }
+        val nextQueue = QueueUiState(
+            tracks = reordered,
+            currentMediaIndex = newCurrentMediaIndex,
+        )
+        if (_queue.value != nextQueue) _queue.value = nextQueue
+        player.moveMediaItem(fromMediaIndex, toMediaIndex)
+    }
+
+    fun removeQueueTrack(mediaIndex: Int) {
+        val player = activeController() ?: return
+        if (!player.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS)) return
+        val itemCount = player.mediaItemCount
+        if (mediaIndex !in 0 until itemCount) return
+        val previousCurrentIndex = player.currentMediaItemIndex
+        val removingCurrent = mediaIndex == previousCurrentIndex
+        val queue = _queue.value
+        if (queue.tracks.any { it.mediaIndex == mediaIndex }) {
+            val remaining = queue.tracks
+                .filterNot { it.mediaIndex == mediaIndex }
+                .map { track ->
+                    if (track.mediaIndex > mediaIndex) {
+                        track.copy(mediaIndex = track.mediaIndex - 1)
+                    } else {
+                        track
+                    }
+                }
+            val newCurrentMediaIndex = when {
+                previousCurrentIndex < 0 -> -1
+                mediaIndex < previousCurrentIndex -> previousCurrentIndex - 1
+                removingCurrent -> if (remaining.isEmpty()) {
+                    -1
+                } else {
+                    minOf(previousCurrentIndex, remaining.size - 1)
+                }
+                else -> previousCurrentIndex
+            }
+            val nextQueue = QueueUiState(
+                tracks = remaining,
+                currentMediaIndex = newCurrentMediaIndex,
+            )
+            if (_queue.value != nextQueue) _queue.value = nextQueue
+        }
+        player.removeMediaItem(mediaIndex)
+        if (removingCurrent && itemCount > 1) {
+            // Removing the current item moves the player onto the following item; make sure
+            // that item starts playing even if the removed track was paused.
+            player.play()
+        }
+    }
+
+    fun playQueueTrack(mediaIndex: Int) {
+        val player = activeController() ?: return
+        val itemCount = player.mediaItemCount
+        if (mediaIndex !in 0 until itemCount) return
+        val queue = _queue.value
+        if (queue.currentMediaIndex != mediaIndex) {
+            _queue.value = queue.copy(currentMediaIndex = mediaIndex)
+        }
+        player.seekTo(mediaIndex, 0L)
+        player.play()
+    }
+
+    private fun shiftedMediaIndex(index: Int, from: Int, to: Int): Int = when {
+        index == from -> to
+        from < to && index in (from + 1)..to -> index - 1
+        from > to && index in to until from -> index + 1
+        else -> index
+    }
+
     private fun activeController(): MediaController? {
         val current = controller
         if (current != null && current.isConnected) return current
@@ -550,6 +653,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             cachedAdjacentSongId = currentId
             cachedAdjacentShuffle = shuffleEnabled
             cachedAdjacentRepeat = repeatMode
+            refreshQueueState(player)
         }
         val playback = PlaybackUiState(
             currentSong = currentSong,
@@ -565,6 +669,22 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         if (_playback.value != playback) _playback.value = playback
         if (_currentSongId.value != currentSong?.id) _currentSongId.value = currentSong?.id
         persistPlaybackSnapshot(player, forcePersist)
+    }
+
+    private fun refreshQueueState(player: Player) {
+        val itemCount = player.mediaItemCount
+        val currentIndex = player.currentMediaItemIndex
+        val queueIds = ArrayList<Long>(itemCount)
+        val tracks = ArrayList<QueueTrack>(itemCount)
+        for (index in 0 until itemCount) {
+            val id = player.getMediaItemAt(index).mediaId.toLongOrNull()
+            if (id != null) queueIds += id
+            val song = id?.let(songsById::get)
+            if (song != null) tracks += QueueTrack(index, song)
+        }
+        savedQueueIds = queueIds
+        val queue = QueueUiState(tracks = tracks, currentMediaIndex = currentIndex)
+        if (_queue.value != queue) _queue.value = queue
     }
 
     private fun adjacentSongs(player: Player): Pair<List<Song>, List<Song>> {

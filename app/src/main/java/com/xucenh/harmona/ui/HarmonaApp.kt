@@ -213,6 +213,7 @@ private fun PlayerHost(
     modifier: Modifier = Modifier,
 ) {
     val trackWindow by viewModel.trackWindow.collectAsStateWithLifecycle()
+    val queue by viewModel.queue.collectAsStateWithLifecycle()
     val currentSong = trackWindow.currentSong
     val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -247,6 +248,11 @@ private fun PlayerHost(
             song = currentSong,
             previousSongs = trackWindow.previousSongs,
             nextSongs = trackWindow.nextSongs,
+            queueTracks = queue.tracks,
+            currentQueueMediaIndex = queue.currentMediaIndex,
+            onMoveQueueTrack = viewModel::moveQueueTrack,
+            onRemoveQueueTrack = viewModel::removeQueueTrack,
+            onPlayQueueTrack = viewModel::playQueueTrack,
             isPlaying = isPlaying,
             playbackFlow = viewModel.playback,
             positionMs = viewModel.positionMs,
