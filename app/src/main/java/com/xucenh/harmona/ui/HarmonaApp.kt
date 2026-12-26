@@ -9,18 +9,13 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -32,13 +27,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,7 +40,6 @@ import com.xucenh.harmona.ui.components.ArtworkSize
 import com.xucenh.harmona.ui.components.preloadArtwork
 import com.xucenh.harmona.ui.library.LibraryScreen
 import com.xucenh.harmona.ui.library.SearchScreen
-import com.xucenh.harmona.ui.player.MiniPlayerBar
 import com.xucenh.harmona.ui.player.PlayerOverlay
 import kotlinx.coroutines.delay
 
@@ -215,39 +207,16 @@ private fun PlayerHost(
     }
 
     Box(modifier = modifier) {
-        if (!playerExpanded) {
-            AnimatedVisibility(
-                visible = currentSong != null,
-                enter = slideInVertically { it } + fadeIn(),
-                exit = slideOutVertically { it } + fadeOut(),
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-            ) {
-                currentSong?.let { song ->
-                    MiniPlayerBar(
-                        song = song,
-                        previousSongs = trackWindow.previousSongs,
-                        nextSongs = trackWindow.nextSongs,
-                        isPlaying = isPlaying,
-                        onTogglePlay = viewModel::togglePlayPause,
-                        onExpand = onExpand,
-                        onNext = viewModel::next,
-                        onPrevious = viewModel::previousTrack,
-                    )
-                }
-            }
-        }
-
         PlayerOverlay(
             visible = playerExpanded && currentSong != null,
             song = currentSong,
             previousSongs = trackWindow.previousSongs,
             nextSongs = trackWindow.nextSongs,
+            isPlaying = isPlaying,
             playbackFlow = viewModel.playback,
             positionMs = viewModel.positionMs,
             liked = currentSong?.id?.let { it in likedSongIds } == true,
+            onExpand = onExpand,
             onTogglePlay = viewModel::togglePlayPause,
             onNext = viewModel::next,
             onPrevious = viewModel::previous,

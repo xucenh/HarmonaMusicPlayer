@@ -2,10 +2,6 @@ package com.xucenh.harmona.ui.player
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
@@ -18,11 +14,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -59,16 +57,35 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xucenh.harmona.R
@@ -81,17 +98,36 @@ import com.xucenh.harmona.ui.components.MarqueeText
 import com.xucenh.harmona.ui.components.TrackCarousel
 import com.xucenh.harmona.ui.formatDuration
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.roundToInt
 
+/**
+ * Hosts both player surfaces and morphs between them.
+ *
+ * The collapsed mini bar and the expanded player share one background surface. A single [progress]
+ * value drives every edge of that surface (mini rect -> full screen), the album art bounds
+ * (mini art -> full player art) and the content cross-fades, so all four edges and the artwork land
+ * on their targets together in both directions. The album art is a single shared [AlbumArt] while
+ * the surface is in motion, so it scales/moves instead of cross-fading between two copies.
+ *
+ * Horizontal track carousels stay the real [TrackCarousel] instances in the mini bar and in the
+ * full player; they are only swapped at the settled endpoints, where they occupy the same bounds
+ * as the morphing artwork.
+ */
 @Composable
 fun PlayerOverlay(
     visible: Boolean,
     song: Song?,
     previousSongs: List<Song>,
     nextSongs: List<Song>,
+    isPlaying: Boolean,
     playbackFlow: StateFlow<PlaybackUiState>,
     positionMs: StateFlow<Long>,
     liked: Boolean,
+    onExpand: () -> Unit,
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
@@ -104,87 +140,378 @@ fun PlayerOverlay(
     libraryVisibleFraction: MutableFloatState,
     modifier: Modifier = Modifier,
 ) {
-    BoxWithConstraints(modifier.fillMaxSize()) {
-        val heightPx = with(LocalDensity.current) { maxHeight.toPx() }
-        val scope = rememberCoroutineScope()
-        val offset = remember { Animatable(heightPx) }
-        var rendered by remember { mutableStateOf(visible) }
+    val density = LocalDensity.current
+    val motionScheme = MaterialTheme.motionScheme
+    val spatialSpec = remember(motionScheme) { motionScheme.defaultSpatialSpec<Float>() }
+    val scope = rememberCoroutineScope()
 
-        LaunchedEffect(offset, heightPx) {
-            snapshotFlow { offset.value }.collect { value ->
-                libraryVisibleFraction.floatValue = if (heightPx > 0f) {
-                    (value / heightPx).coerceIn(0f, 1f)
-                } else {
-                    1f
-                }
-            }
+    val progress = remember { Animatable(0f) }
+    val reveal = remember { Animatable(if (song != null) 1f else 0f) }
+    var rendered by remember { mutableStateOf(false) }
+    var settledExpanded by remember { mutableStateOf(false) }
+    var dragging by remember { mutableStateOf(false) }
+    var fullArtRect by remember { mutableStateOf<Rect?>(null) }
+    var rootOrigin by remember { mutableStateOf(Offset.Zero) }
+
+    LaunchedEffect(song != null) {
+        if (song != null) {
+            reveal.animateTo(1f, spatialSpec)
+        } else {
+            reveal.animateTo(0f, spatialSpec)
         }
-        LaunchedEffect(visible, heightPx) {
-            if (visible) {
-                rendered = true
-                offset.animateTo(0f, tween(durationMillis = 420, easing = FastOutSlowInEasing))
-            } else if (rendered) {
-                offset.animateTo(heightPx, tween(durationMillis = 320, easing = FastOutSlowInEasing))
+    }
+
+    LaunchedEffect(progress) {
+        snapshotFlow { progress.value }.collect { value ->
+            libraryVisibleFraction.floatValue = (1f - value).coerceIn(0f, 1f)
+        }
+    }
+
+    LaunchedEffect(visible) {
+        if (visible) {
+            rendered = true
+            // The full-content layout reports the artwork slot's bounds; the morph starts once
+            // that target is known.
+            withTimeoutOrNull(1_000) {
+                snapshotFlow { fullArtRect }.filterNotNull().first()
+            }
+            progress.animateTo(1f, spatialSpec)
+            settledExpanded = true
+        } else {
+            settledExpanded = false
+            dragging = false
+            if (rendered) {
+                progress.animateTo(0f, spatialSpec)
                 rendered = false
+                fullArtRect = null
             }
         }
-        BackHandler(enabled = visible, onBack = onCollapse)
-        if (!rendered) return@BoxWithConstraints
+    }
 
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    translationY = offset.value
-                    clip = false
-                }
-                .draggable(
-                    orientation = Orientation.Vertical,
-                    state = rememberDraggableState { delta ->
-                        scope.launch {
-                            offset.snapTo((offset.value + delta).coerceIn(0f, heightPx))
+    BackHandler(enabled = visible, onBack = onCollapse)
+
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .onGloballyPositioned { coords ->
+                val position = coords.positionInRoot()
+                if (rootOrigin != position) rootOrigin = position
+            },
+    ) {
+        val rootWidth = constraints.maxWidth
+        val rootHeight = constraints.maxHeight
+        val widthPx = rootWidth.toFloat()
+        val heightPx = rootHeight.toFloat()
+
+        val miniHorizontalPx = with(density) { MiniPlayerBarMarginHorizontal.toPx() }
+        val miniVerticalPx = with(density) { MiniPlayerBarMarginVertical.toPx() }
+        val miniBarHeightPx = with(density) { MiniPlayerBarHeight.toPx() }
+        val miniArtSizePx = with(density) { MiniPlayerArtSize.toPx() }
+        val miniArtInsetPx = with(density) { MiniPlayerArtInset.toPx() }
+        val miniShadowPx = with(density) { 6.dp.toPx() }
+        val layoutDirection = LocalLayoutDirection.current
+        val navLeftPx = WindowInsets.navigationBars.getLeft(density, layoutDirection).toFloat()
+        val navRightPx = WindowInsets.navigationBars.getRight(density, layoutDirection).toFloat()
+        val navBottomPx = WindowInsets.navigationBars.getBottom(density).toFloat()
+
+        val miniLeft = navLeftPx + miniHorizontalPx
+        val miniTop = heightPx - navBottomPx - miniVerticalPx - miniBarHeightPx
+        val miniRect = Rect(
+            left = miniLeft,
+            top = miniTop,
+            right = widthPx - navRightPx - miniHorizontalPx,
+            bottom = miniTop + miniBarHeightPx,
+        )
+        val miniArtRect = Rect(
+            left = miniLeft + miniArtInsetPx,
+            top = miniTop + miniArtInsetPx,
+            right = miniLeft + miniArtInsetPx + miniArtSizePx,
+            bottom = miniTop + miniArtInsetPx + miniArtSizePx,
+        )
+        val fullRect = Rect(0f, 0f, widthPx, heightPx)
+        val miniContainerRadiusPx = with(density) {
+            MaterialTheme.shapes.extraLargeIncreased.topStart.toPx(Size(widthPx, heightPx), density)
+        }
+        val miniArtRadiusPx = with(density) { MiniPlayerArtCorner.toPx() }
+        val fullArtRadiusPx = with(density) {
+            MaterialTheme.shapes.extraExtraLarge.topStart.toPx(Size(widthPx, heightPx), density)
+        }
+        val collapseTravel = (heightPx - miniTop).coerceAtLeast(1f)
+
+        val containerRect = {
+            morphContainerRect(progress.value, reveal.value, miniRect, fullRect, miniBarHeightPx)
+        }
+        val miniContentRect = {
+            val revealValue = reveal.value.coerceIn(0f, 1f)
+            miniRect.translate(0f, (1f - revealValue) * miniBarHeightPx)
+        }
+
+        val miniBarColor = MaterialTheme.colorScheme.surfaceContainerHigh
+        // Composite the translucent tint over the app surface up front so the morphing surface is
+        // fully opaque: the library underneath must not show through the gradient while it grows.
+        val surfaceColor = MaterialTheme.colorScheme.surface
+        val fullBackgroundBrush = Brush.verticalGradient(
+            colors = listOf(
+                MaterialTheme.colorScheme.primaryContainer
+                    .copy(alpha = 0.5f)
+                    .compositeOver(surfaceColor),
+                surfaceColor,
+            ),
+            endY = 1500f,
+        )
+
+        val miniInteractive = !visible && !rendered
+        val fullInteractive = visible && (settledExpanded || dragging)
+
+        val dragState = rememberDraggableState { delta ->
+            scope.launch {
+                progress.snapTo((progress.value - delta / collapseTravel).coerceIn(0f, 1f))
+            }
+        }
+
+        val artBoundsModifier = Modifier.onGloballyPositioned { coords: LayoutCoordinates ->
+            val bounds = coords.boundsInRoot()
+            val local = Rect(
+                left = bounds.left - rootOrigin.x,
+                top = bounds.top - rootOrigin.y,
+                right = bounds.right - rootOrigin.x,
+                bottom = bounds.bottom - rootOrigin.y,
+            )
+            if (fullArtRect != local) fullArtRect = local
+        }
+
+        // 1. Morphing player background: mini bar rect -> full screen, shape 32dp -> square.
+        if (song != null || rendered) {
+            Box(
+                modifier = Modifier
+                    .animatedBounds(rootWidth, rootHeight, containerRect)
+                    .graphicsLayer {
+                        val p = progress.value.coerceIn(0f, 1f)
+                        val radius = lerp(miniContainerRadiusPx, 0f, p)
+                        shape = RoundedCornerShape(radius)
+                        clip = true
+                        shadowElevation = lerp(miniShadowPx, 0f, p)
+                        alpha = reveal.value.coerceIn(0f, 1f)
+                    }
+                    .drawBehind {
+                        drawRect(brush = fullBackgroundBrush)
+                        val p = progress.value.coerceIn(0f, 1f)
+                        if (p < 1f) {
+                            drawRect(color = miniBarColor, alpha = 1f - p)
                         }
                     },
-                    onDragStopped = { velocity ->
-                        scope.launch {
-                            if (velocity > COLLAPSE_VELOCITY || offset.value > heightPx * COLLAPSE_FRACTION) {
-                                onCollapse()
-                            } else {
-                                offset.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow))
+            )
+        }
+
+        // 2. Mini bar content. Fades out early and stays at the bar's screen position.
+        val currentSong = song
+        if (currentSong != null && !settledExpanded) {
+            Box(
+                modifier = Modifier
+                    .animatedBounds(rootWidth, rootHeight, miniContentRect)
+                    .graphicsLayer {
+                        val revealValue = reveal.value.coerceIn(0f, 1f)
+                        val p = progress.value.coerceIn(0f, 1f)
+                        alpha = revealValue * miniContentAlpha(p)
+                    }
+                    .gateInput(blocked = !miniInteractive),
+            ) {
+                MiniPlayerBar(
+                    song = currentSong,
+                    previousSongs = previousSongs,
+                    nextSongs = nextSongs,
+                    isPlaying = isPlaying,
+                    onTogglePlay = onTogglePlay,
+                    onExpand = onExpand,
+                    onNext = onNext,
+                    onPrevious = onPreviousTrack,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+
+        // 3. Full player content, clipped to the morphing surface and faded in.
+        if (rendered) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .draggable(
+                        orientation = Orientation.Vertical,
+                        enabled = visible,
+                        state = dragState,
+                        onDragStarted = {
+                            settledExpanded = false
+                            dragging = true
+                        },
+                        onDragStopped = { velocity ->
+                            scope.launch {
+                                dragging = false
+                                val collapse = velocity > COLLAPSE_VELOCITY ||
+                                    progress.value < 1f - COLLAPSE_FRACTION
+                                if (collapse) {
+                                    onCollapse()
+                                } else {
+                                    withTimeoutOrNull(1_000) {
+                                        snapshotFlow { fullArtRect }.filterNotNull().first()
+                                    }
+                                    progress.animateTo(1f, spatialSpec)
+                                    settledExpanded = true
+                                }
                             }
+                        },
+                    )
+                    .graphicsLayer {
+                        alpha = fullContentAlpha(progress.value.coerceIn(0f, 1f))
+                    }
+                    .drawWithContent {
+                        val p = progress.value.coerceIn(0f, 1f)
+                        val rect = morphContainerRect(
+                            progress = progress.value,
+                            reveal = reveal.value,
+                            miniRect = miniRect,
+                            fullRect = fullRect,
+                            barHeightPx = miniBarHeightPx,
+                        )
+                        val radius = lerp(miniContainerRadiusPx, 0f, p)
+                        val path = Path().apply {
+                            addRoundRect(RoundRect(rect, CornerRadius(radius, radius)))
+                        }
+                        clipPath(path) {
+                            this@drawWithContent.drawContent()
                         }
                     },
-                ),
-            shape = RectangleShape,
-            color = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                PlayerBackground()
-                val current = song
-                if (current != null) {
-                    PlayerContent(
-                        song = current,
-                        previousSongs = previousSongs,
-                        nextSongs = nextSongs,
-                        playbackFlow = playbackFlow,
-                        positionMs = positionMs,
-                        liked = liked,
-                        onTogglePlay = onTogglePlay,
-                        onNext = onNext,
-                        onPrevious = onPrevious,
-                        onPreviousTrack = onPreviousTrack,
-                        onToggleShuffle = onToggleShuffle,
-                        onCycleRepeat = onCycleRepeat,
-                        onToggleLike = onToggleLike,
-                        onSeek = onSeek,
-                        onCollapse = onCollapse,
-                    )
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .gateInput(blocked = !fullInteractive),
+                ) {
+                    if (currentSong != null) {
+                        PlayerContent(
+                            song = currentSong,
+                            previousSongs = previousSongs,
+                            nextSongs = nextSongs,
+                            playbackFlow = playbackFlow,
+                            positionMs = positionMs,
+                            liked = liked,
+                            onTogglePlay = onTogglePlay,
+                            onNext = onNext,
+                            onPrevious = onPrevious,
+                            onPreviousTrack = onPreviousTrack,
+                            onToggleShuffle = onToggleShuffle,
+                            onCycleRepeat = onCycleRepeat,
+                            onToggleLike = onToggleLike,
+                            onSeek = onSeek,
+                            onCollapse = onCollapse,
+                            showArtworkCarousel = settledExpanded,
+                            artBoundsModifier = artBoundsModifier,
+                        )
+                    }
                 }
+            }
+        }
+
+        // 4. Shared album art: one image travels/scales between mini and full positions.
+        val artTarget = fullArtRect
+        if (rendered && !settledExpanded && currentSong != null && artTarget != null) {
+            Box(
+                modifier = Modifier
+                    .animatedBounds(rootWidth, rootHeight) {
+                        val revealValue = reveal.value.coerceIn(0f, 1f)
+                        val miniArt = miniArtRect.translate(
+                            0f,
+                            (1f - revealValue) * miniBarHeightPx,
+                        )
+                        lerpRect(miniArt, artTarget, progress.value.coerceIn(0f, 1f))
+                    }
+                    .graphicsLayer {
+                        val p = progress.value.coerceIn(0f, 1f)
+                        val radius = lerp(miniArtRadiusPx, fullArtRadiusPx, p)
+                        shape = RoundedCornerShape(radius)
+                        clip = true
+                    },
+            ) {
+                AlbumArt(
+                    song = currentSong,
+                    shape = RectangleShape,
+                    modifier = Modifier.fillMaxSize(),
+                    iconSize = 96.dp,
+                    size = ArtworkSize.Large,
+                )
             }
         }
     }
 }
+
+private fun morphContainerRect(
+    progress: Float,
+    reveal: Float,
+    miniRect: Rect,
+    fullRect: Rect,
+    barHeightPx: Float,
+): Rect {
+    val p = progress.coerceIn(0f, 1f)
+    val revealValue = reveal.coerceIn(0f, 1f)
+    val offsetY = (1f - revealValue) * barHeightPx
+    val mini = Rect(
+        left = miniRect.left,
+        top = miniRect.top + offsetY,
+        right = miniRect.right,
+        bottom = miniRect.bottom + offsetY,
+    )
+    return lerpRect(mini, fullRect, p)
+}
+
+private fun lerpRect(start: Rect, stop: Rect, fraction: Float): Rect = Rect(
+    left = start.left + (stop.left - start.left) * fraction,
+    top = start.top + (stop.top - start.top) * fraction,
+    right = start.right + (stop.right - start.right) * fraction,
+    bottom = start.bottom + (stop.bottom - start.bottom) * fraction,
+)
+
+private fun lerp(start: Float, stop: Float, fraction: Float): Float =
+    start + (stop - start) * fraction
+
+private fun miniContentAlpha(progress: Float): Float =
+    (1f - progress / MINI_FADE_END).coerceIn(0f, 1f)
+
+private fun fullContentAlpha(progress: Float): Float =
+    ((progress - FULL_FADE_START) / (1f - FULL_FADE_START)).coerceIn(0f, 1f)
+
+/**
+ * Measures the child at the animated [rect] and places it there, while the wrapper itself keeps
+ * the root bounds so placements are in root coordinates. Reads the rect only during measure/
+ * placement, so per-frame animation does not recompose.
+ */
+private fun Modifier.animatedBounds(
+    rootWidth: Int,
+    rootHeight: Int,
+    rect: () -> Rect,
+): Modifier = layout { measurable, _ ->
+    val bounds = rect()
+    val width = bounds.width.roundToInt().coerceAtLeast(1)
+    val height = bounds.height.roundToInt().coerceAtLeast(1)
+    val placeable = measurable.measure(Constraints.fixed(width, height))
+    layout(rootWidth, rootHeight) {
+        placeable.place(bounds.left.roundToInt(), bounds.top.roundToInt())
+    }
+}
+
+/** Blocks pointer input and semantics for inactive layers during the morph. */
+private fun Modifier.gateInput(blocked: Boolean): Modifier =
+    if (!blocked) {
+        this
+    } else {
+        this
+            .clearAndSetSemantics {}
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+                    }
+                }
+            }
+    }
 
 @Composable
 private fun PlayerContent(
@@ -203,6 +530,8 @@ private fun PlayerContent(
     onToggleLike: () -> Unit,
     onSeek: (Long) -> Unit,
     onCollapse: () -> Unit,
+    showArtworkCarousel: Boolean,
+    artBoundsModifier: Modifier,
 ) {
     val playback by playbackFlow.collectAsStateWithLifecycle()
     Column(
@@ -219,6 +548,8 @@ private fun PlayerContent(
             nextSongs = nextSongs,
             onPrevious = onPreviousTrack,
             onNext = onNext,
+            showCarousel = showArtworkCarousel,
+            boundsModifier = artBoundsModifier,
         )
 
         PlayerTrackInfo(song = song)
@@ -253,23 +584,6 @@ private fun PlayerContent(
 }
 
 @Composable
-private fun PlayerBackground() {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                        MaterialTheme.colorScheme.surface,
-                    ),
-                    endY = 1500f,
-                ),
-            ),
-    )
-}
-
-@Composable
 private fun PlayerHeader(onCollapse: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().height(64.dp),
@@ -299,6 +613,8 @@ private fun ColumnScope.PlayerArtwork(
     nextSongs: List<Song>,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
+    showCarousel: Boolean,
+    boundsModifier: Modifier,
 ) {
     BoxWithConstraints(
         modifier = Modifier
@@ -319,18 +635,26 @@ private fun ColumnScope.PlayerArtwork(
                 )
             }
         }
-        TrackCarousel(
-            song = song,
-            previousSongs = previousSongs,
-            nextSongs = nextSongs,
-            onPrevious = onPrevious,
-            onNext = onNext,
-            modifier = Modifier.size(artSize),
-            pageSpacing = 16.dp,
-            clipShape = MaterialTheme.shapes.extraExtraLarge,
-            clipViewport = false,
-            content = artworkContent,
-        )
+        Box(
+            modifier = Modifier
+                .size(artSize)
+                .then(boundsModifier),
+        ) {
+            if (showCarousel) {
+                TrackCarousel(
+                    song = song,
+                    previousSongs = previousSongs,
+                    nextSongs = nextSongs,
+                    onPrevious = onPrevious,
+                    onNext = onNext,
+                    modifier = Modifier.fillMaxSize(),
+                    pageSpacing = 16.dp,
+                    clipShape = MaterialTheme.shapes.extraExtraLarge,
+                    clipViewport = false,
+                    content = artworkContent,
+                )
+            }
+        }
     }
 }
 
@@ -569,3 +893,5 @@ private fun SegmentButton(
 
 private const val COLLAPSE_VELOCITY = 1_100f
 private const val COLLAPSE_FRACTION = 0.22f
+private const val MINI_FADE_END = 0.25f
+private const val FULL_FADE_START = 0.35f

@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,7 +19,6 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -39,11 +36,20 @@ import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.components.TrackCarousel
 
 val MiniPlayerBarHeight = 72.dp
+internal val MiniPlayerBarMarginHorizontal = 16.dp
+internal val MiniPlayerBarMarginVertical = 12.dp
+internal val MiniPlayerArtSize = 52.dp
+internal val MiniPlayerArtInset = 10.dp
+internal val MiniPlayerArtCorner = 22.dp
 
 // Bar uses extraLargeIncreased (32dp corners) and 10dp insets, so the inner
 // content follows the same curve (32dp - 10dp) for an even gap all around.
-private val MiniPlayerContentShape = RoundedCornerShape(22.dp)
+internal val MiniPlayerContentShape = RoundedCornerShape(MiniPlayerArtCorner)
 
+/**
+ * Content of the mini player bar. The morphing player host owns the bar's background, bounds and
+ * reveal/expand transforms; this composable fills the bounds it is given.
+ */
 @Composable
 fun MiniPlayerBar(
     song: Song,
@@ -67,7 +73,7 @@ fun MiniPlayerBar(
                 AlbumArt(
                     song = targetSong,
                     shape = MiniPlayerContentShape,
-                    modifier = Modifier.size(52.dp),
+                    modifier = Modifier.size(MiniPlayerArtSize),
                     iconSize = 24.dp,
                 )
                 Spacer(Modifier.width(12.dp))
@@ -89,20 +95,9 @@ fun MiniPlayerBar(
             }
         }
     }
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(MiniPlayerBarHeight),
-    ) {
-        // Background only: the foreground row is intentionally unclipped so the
-        // carousel's bouncy overshoot can draw past the bar instead of being cut.
-        Surface(
-            modifier = Modifier.matchParentSize(),
-            shape = barShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = 2.dp,
-            shadowElevation = 6.dp,
-        ) {}
+    Box(modifier = modifier.fillMaxSize()) {
+        // Foreground row is intentionally unclipped so the carousel's bouncy
+        // overshoot can draw past the bar instead of being cut.
         Row(
             modifier = Modifier
                 .matchParentSize()
@@ -112,7 +107,12 @@ fun MiniPlayerBar(
                     role = Role.Button,
                     onClick = onExpand,
                 )
-                .padding(start = 10.dp, top = 10.dp, end = 8.dp, bottom = 10.dp),
+                .padding(
+                    start = MiniPlayerArtInset,
+                    top = MiniPlayerArtInset,
+                    end = 8.dp,
+                    bottom = MiniPlayerArtInset,
+                ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TrackCarousel(
