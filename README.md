@@ -2,7 +2,7 @@
 
 A local Android music player built with Jetpack Compose in **Material 3 Expressive**.
 
-> **0.2.2-beta** — early beta. Expect rough edges.
+> **0.2.3-beta** — early beta. Expect rough edges.
 
 <p>
   <img src="docs/screenshots/library.png" alt="Library screen with view tabs, sort controls, and mini player" width="240">
@@ -19,6 +19,7 @@ A local Android music player built with Jetpack Compose in **Material 3 Expressi
 - **Sorting** — by Title, Artist, Album, or Newly added; sort opens a bottom sheet and selecting the active field flips the direction. Each tab remembers its own sort field and direction across launches.
 - **Search** — search button below the Library header opens a dedicated search screen with scrollable All, Songs, Albums, Artists, Playlists, and Genre tabs. All combines songs, albums, artists, playlists, and genres in one list; collection results show their album art or type icon.
 - **Mini player → fullscreen player** — a persistent bar at the bottom; tap or drag it up to expand into the full player, with artwork, title, and artist moving and scaling between the two views. Drag down, press Back, or tap the chevron to collapse. Tap the title or artist in the full player to open the track's album or artist view.
+- **Queue drawer** — open from the player's top-right queue icon or by swiping up. Passed tracks appear dimmed above the current track, and upcoming tracks below; tap any track to play it, drag the 6-dot handle on the right to reorder the timeline, and swipe a track left to remove it (removing the current track starts the next one).
 - **Playback persistence** — the last queue, current track, and position are restored paused in the mini player after the app closes.
 - **Playback controls** — play/pause, next/previous, seek bar with elapsed/total time, shuffle, repeat list, and repeat track.
 - **Background playback** — Media3 `MediaSessionService` with a media notification and lock-screen controls.
@@ -26,7 +27,7 @@ A local Android music player built with Jetpack Compose in **Material 3 Expressi
 
 ## Install
 
-Download `Harmona-0.2.2-beta.apk` from [Releases](../../releases), open it on your phone, and allow installing from this source when prompted.
+Download `Harmona-0.2.3-beta.apk` from [Releases](../../releases), open it on your phone, and allow installing from this source when prompted.
 
 - Requires **Android 7.0 (API 24)** or newer.
 - On first launch, tap **Allow access** so Harmona can read the audio files on your device. Harmona has no internet permission.
