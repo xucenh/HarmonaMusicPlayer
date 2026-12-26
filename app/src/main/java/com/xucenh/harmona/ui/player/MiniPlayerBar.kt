@@ -1,6 +1,9 @@
 package com.xucenh.harmona.ui.player
 
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,17 +23,20 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.Song
-import com.xucenh.harmona.ui.TrackChangeDirection
 import com.xucenh.harmona.ui.components.AlbumArt
-import com.xucenh.harmona.ui.components.horizontalSwipe
+import com.xucenh.harmona.ui.components.TrackCarousel
 
 val MiniPlayerBarHeight = 72.dp
 
@@ -41,38 +47,49 @@ private val MiniPlayerArtShape = RoundedCornerShape(22.dp)
 @Composable
 fun MiniPlayerBar(
     song: Song,
+    previousSong: Song?,
+    nextSong: Song?,
     isPlaying: Boolean,
-    trackDirection: TrackChangeDirection,
     onTogglePlay: () -> Unit,
     onExpand: () -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val motionScheme = MaterialTheme.motionScheme
-    Surface(
-        onClick = onExpand,
+    val barShape = MaterialTheme.shapes.extraLargeIncreased
+    val interactionSource = remember { MutableInteractionSource() }
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(MiniPlayerBarHeight)
-            .horizontalSwipe(
-                onSwipeLeft = onNext,
-                onSwipeRight = onPrevious,
-            ),
-        shape = MaterialTheme.shapes.extraLargeIncreased,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 2.dp,
-        shadowElevation = 6.dp,
+            .height(MiniPlayerBarHeight),
     ) {
+        // Background only: the foreground row is intentionally unclipped so the
+        // carousel's bouncy overshoot can draw past the bar instead of being cut.
+        Surface(
+            modifier = Modifier.matchParentSize(),
+            shape = barShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 2.dp,
+            shadowElevation = 6.dp,
+        ) {}
         Row(
-            modifier = Modifier.fillMaxSize().padding(start = 10.dp, end = 8.dp),
+            modifier = Modifier
+                .matchParentSize()
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    role = Role.Button,
+                    onClick = onExpand,
+                )
+                .padding(start = 10.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AnimatedContent(
-                targetState = song,
-                contentKey = { it.id },
-                transitionSpec = { trackSlideTransition(trackDirection, motionScheme) },
-                label = "miniPlayerTrack",
+            TrackCarousel(
+                song = song,
+                previousSong = previousSong,
+                nextSong = nextSong,
+                onPrevious = onPrevious,
+                onNext = onNext,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             ) { targetSong ->
                 Row(
@@ -113,5 +130,14 @@ fun MiniPlayerBar(
                 )
             }
         }
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clip(barShape)
+                .indication(
+                    interactionSource = interactionSource,
+                    indication = ripple(bounded = true),
+                ),
+        )
     }
 }

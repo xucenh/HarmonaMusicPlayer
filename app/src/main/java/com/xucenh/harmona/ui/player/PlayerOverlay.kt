@@ -1,7 +1,6 @@
 package com.xucenh.harmona.ui.player
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -57,8 +56,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -67,6 +66,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.playback.RepeatMode
@@ -74,8 +74,9 @@ import com.xucenh.harmona.ui.PlaybackUiState
 import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.components.ArtworkSize
 import com.xucenh.harmona.ui.components.MarqueeText
-import com.xucenh.harmona.ui.components.horizontalSwipe
+import com.xucenh.harmona.ui.components.TrackCarousel
 import com.xucenh.harmona.ui.formatDuration
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 @Composable
@@ -83,6 +84,7 @@ fun PlayerOverlay(
     visible: Boolean,
     song: Song?,
     playback: PlaybackUiState,
+    positionMs: StateFlow<Long>,
     liked: Boolean,
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
@@ -99,24 +101,34 @@ fun PlayerOverlay(
         val heightPx = with(LocalDensity.current) { maxHeight.toPx() }
         val scope = rememberCoroutineScope()
         val offset = remember { Animatable(heightPx) }
+        var rendered by remember { mutableStateOf(visible) }
 
         LaunchedEffect(visible, heightPx) {
             if (visible) {
+                rendered = true
                 offset.animateTo(0f, tween(durationMillis = 420, easing = FastOutSlowInEasing))
-            } else {
+            } else if (rendered) {
                 offset.animateTo(heightPx, tween(durationMillis = 320, easing = FastOutSlowInEasing))
+                rendered = false
             }
         }
-        if (!visible && offset.value >= heightPx) return@BoxWithConstraints
-
-        val fraction = (offset.value / heightPx).coerceIn(0f, 1f)
-        val corner = (32f * fraction).dp
-        val shape = RoundedCornerShape(topStart = corner, topEnd = corner)
+        BackHandler(enabled = visible, onBack = onCollapse)
+        if (!rendered) return@BoxWithConstraints
 
         Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .graphicsLayer { translationY = offset.value }
+                .graphicsLayer {
+                    val fraction = if (heightPx > 0f) {
+                        (offset.value / heightPx).coerceIn(0f, 1f)
+                    } else {
+                        0f
+                    }
+                    translationY = offset.value
+                    val corner = (32f * fraction).dp
+                    shape = RoundedCornerShape(topStart = corner, topEnd = corner)
+                    clip = true
+                }
                 .draggable(
                     orientation = Orientation.Vertical,
                     state = rememberDraggableState { delta ->
@@ -134,7 +146,7 @@ fun PlayerOverlay(
                         }
                     },
                 ),
-            shape = shape,
+            shape = RectangleShape,
             color = MaterialTheme.colorScheme.surface,
         ) {
             Box(
@@ -155,6 +167,7 @@ fun PlayerOverlay(
                     PlayerContent(
                         song = current,
                         playback = playback,
+                        positionMs = positionMs,
                         liked = liked,
                         onTogglePlay = onTogglePlay,
                         onNext = onNext,
@@ -169,7 +182,6 @@ fun PlayerOverlay(
                 }
             }
         }
-        BackHandler(enabled = visible, onBack = onCollapse)
     }
 }
 
@@ -177,6 +189,7 @@ fun PlayerOverlay(
 private fun PlayerContent(
     song: Song,
     playback: PlaybackUiState,
+    positionMs: StateFlow<Long>,
     liked: Boolean,
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
@@ -188,7 +201,6 @@ private fun PlayerContent(
     onSeek: (Long) -> Unit,
     onCollapse: () -> Unit,
 ) {
-    val motionScheme = MaterialTheme.motionScheme
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -219,21 +231,17 @@ private fun PlayerContent(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(vertical = 12.dp)
-                .clipToBounds()
-                .horizontalSwipe(
-                    onSwipeLeft = onNext,
-                    onSwipeRight = onPreviousTrack,
-                ),
+                .padding(vertical = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
             val artSize = minOf(maxWidth, maxHeight)
-            AnimatedContent(
-                targetState = song,
-                contentKey = { it.id },
-                transitionSpec = { trackSlideTransition(playback.trackDirection, motionScheme) },
-                label = "playerAlbumArt",
-                modifier = Modifier.size(artSize).clipToBounds(),
+            TrackCarousel(
+                song = song,
+                previousSong = playback.previousSong,
+                nextSong = playback.nextSong,
+                onPrevious = onPreviousTrack,
+                onNext = onNext,
+                modifier = Modifier.size(artSize),
             ) { targetSong ->
                 AlbumArt(
                     song = targetSong,
@@ -257,36 +265,12 @@ private fun PlayerContent(
         )
         Spacer(Modifier.height(12.dp))
 
-        var dragPositionMs by remember(song.id) { mutableStateOf<Long?>(null) }
-        val durationMs = playback.durationMs.coerceAtLeast(1L)
-        val sliderMax = durationMs.toFloat()
-        val displayPositionMs = (dragPositionMs ?: playback.positionMs).coerceIn(0L, durationMs)
-
-        Slider(
-            value = displayPositionMs.toFloat().coerceIn(0f, sliderMax),
-            onValueChange = { dragPositionMs = it.toLong() },
-            onValueChangeFinished = {
-                dragPositionMs?.let(onSeek)
-                dragPositionMs = null
-            },
-            valueRange = 0f..sliderMax,
-            modifier = Modifier.fillMaxWidth(),
+        PlayerProgress(
+            songId = song.id,
+            durationMs = playback.durationMs,
+            positionMs = positionMs,
+            onSeek = onSeek,
         )
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = formatDuration(displayPositionMs),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = formatDuration(playback.durationMs),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
 
         Spacer(Modifier.height(16.dp))
         Row(
@@ -413,6 +397,46 @@ private fun PlayerContent(
             }
         }
         Spacer(Modifier.height(20.dp))
+    }
+}
+
+@Composable
+private fun PlayerProgress(
+    songId: Long,
+    durationMs: Long,
+    positionMs: StateFlow<Long>,
+    onSeek: (Long) -> Unit,
+) {
+    val currentPositionMs by positionMs.collectAsStateWithLifecycle()
+    var dragPositionMs by remember(songId) { mutableStateOf<Long?>(null) }
+    val maxDurationMs = durationMs.coerceAtLeast(1L)
+    val sliderMax = maxDurationMs.toFloat()
+    val displayPositionMs = (dragPositionMs ?: currentPositionMs).coerceIn(0L, maxDurationMs)
+
+    Slider(
+        value = displayPositionMs.toFloat().coerceIn(0f, sliderMax),
+        onValueChange = { dragPositionMs = it.toLong() },
+        onValueChangeFinished = {
+            dragPositionMs?.let(onSeek)
+            dragPositionMs = null
+        },
+        valueRange = 0f..sliderMax,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = formatDuration(displayPositionMs),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = formatDuration(durationMs),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

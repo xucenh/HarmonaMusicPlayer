@@ -43,16 +43,14 @@ sealed interface LibraryUiState {
     data object Error : LibraryUiState
 }
 
-enum class TrackChangeDirection { Next, Previous }
-
 data class PlaybackUiState(
     val currentSong: Song? = null,
     val isPlaying: Boolean = false,
-    val positionMs: Long = 0L,
     val durationMs: Long = 0L,
     val hasNext: Boolean = false,
     val hasPrevious: Boolean = false,
-    val trackDirection: TrackChangeDirection = TrackChangeDirection.Next,
+    val previousSong: Song? = null,
+    val nextSong: Song? = null,
     val shuffleEnabled: Boolean = false,
     val repeatMode: RepeatMode = RepeatMode.Off,
 )
@@ -69,13 +67,15 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private val _uiState = MutableStateFlow(HarmonaUiState())
     val uiState: StateFlow<HarmonaUiState> = _uiState.asStateFlow()
 
+    private val _positionMs = MutableStateFlow(0L)
+    val positionMs: StateFlow<Long> = _positionMs.asStateFlow()
+
     private val songsById = mutableMapOf<Long, Song>()
     private var allSongs: List<Song> = emptyList()
     private var controller: MediaController? = null
     private var releaseController: (() -> Unit)? = null
     private var pendingPlay: Pair<List<Song>, Int>? = null
     private var pendingShufflePlay: List<Song>? = null
-    private var pendingTrackDirection: TrackChangeDirection? = null
     private var libraryJob: Job? = null
     private val database = LikedSongsDatabase.getInstance(application)
     private val likedSongsRepository = LikedSongsRepository(database.likedSongsDao())
@@ -181,11 +181,6 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             pendingPlay = songs to index
             return
         }
-        pendingTrackDirection = if (_uiState.value.playback.currentSong?.id != songs[index].id) {
-            TrackChangeDirection.Next
-        } else {
-            null
-        }
         player.setMediaItems(songs.map { it.toMediaItem() }, index, 0L)
         player.prepare()
         player.play()
@@ -210,11 +205,6 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             songs
         }
         val index = songs.indexOf(candidates.random())
-        pendingTrackDirection = if (_uiState.value.playback.currentSong?.id != songs[index].id) {
-            TrackChangeDirection.Next
-        } else {
-            null
-        }
         player.shuffleModeEnabled = true
         player.setMediaItems(songs.map { it.toMediaItem() }, index, 0L)
         player.seekTo(index, 0L)
@@ -268,10 +258,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
 
     fun next() {
         val player = controller ?: return
-        if (player.hasNextMediaItem()) {
-            pendingTrackDirection = TrackChangeDirection.Next
-            player.seekToNextMediaItem()
-        }
+        if (player.hasNextMediaItem()) player.seekToNextMediaItem()
     }
 
     fun previous() {
@@ -279,17 +266,13 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         if (player.currentPosition > RESTART_THRESHOLD_MS || !player.hasPreviousMediaItem()) {
             player.seekTo(0L)
         } else {
-            pendingTrackDirection = TrackChangeDirection.Previous
             player.seekToPreviousMediaItem()
         }
     }
 
     fun previousTrack() {
         val player = controller ?: return
-        if (player.hasPreviousMediaItem()) {
-            pendingTrackDirection = TrackChangeDirection.Previous
-            player.seekToPreviousMediaItem()
-        }
+        if (player.hasPreviousMediaItem()) player.seekToPreviousMediaItem()
     }
 
     fun seekTo(positionMs: Long) {
@@ -327,13 +310,6 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         val previousPlayback = _uiState.value.playback
         val currentSong = mediaId?.let(songsById::get)
             ?: previousPlayback.currentSong?.takeIf { it.id == mediaId }
-        val songChanged = currentSong?.id != previousPlayback.currentSong?.id
-        val trackDirection = if (songChanged) {
-            pendingTrackDirection ?: TrackChangeDirection.Next
-        } else {
-            previousPlayback.trackDirection
-        }
-        if (songChanged) pendingTrackDirection = null
         val isPlaying = player.playWhenReady &&
             player.playbackState != Player.STATE_ENDED &&
             player.playbackState != Player.STATE_IDLE
@@ -341,21 +317,38 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             ?: currentSong?.durationMs
             ?: 0L
         val positionMs = player.currentPosition.coerceIn(0L, durationMs)
-        _uiState.update { state ->
-            state.copy(
-                playback = PlaybackUiState(
-                    currentSong = currentSong,
-                    isPlaying = isPlaying,
-                    positionMs = positionMs,
-                    durationMs = durationMs,
-                    hasNext = player.hasNextMediaItem(),
-                    hasPrevious = player.hasPreviousMediaItem(),
-                    trackDirection = trackDirection,
-                    shuffleEnabled = player.shuffleModeEnabled,
-                    repeatMode = RepeatMode.fromPlayerMode(player.repeatMode),
-                ),
-            )
+        if (_positionMs.value != positionMs) _positionMs.value = positionMs
+        val currentId = currentSong?.id
+        val nextSong = if (currentId != null && player.hasNextMediaItem()) {
+            songAtMediaIndex(player, player.nextMediaItemIndex)?.takeIf { it.id != currentId }
+        } else {
+            null
         }
+        val previousSong = if (currentId != null && player.hasPreviousMediaItem()) {
+            songAtMediaIndex(player, player.previousMediaItemIndex)?.takeIf { it.id != currentId }
+        } else {
+            null
+        }
+        val playback = PlaybackUiState(
+            currentSong = currentSong,
+            isPlaying = isPlaying,
+            durationMs = durationMs,
+            hasNext = player.hasNextMediaItem(),
+            hasPrevious = player.hasPreviousMediaItem(),
+            previousSong = previousSong,
+            nextSong = nextSong,
+            shuffleEnabled = player.shuffleModeEnabled,
+            repeatMode = RepeatMode.fromPlayerMode(player.repeatMode),
+        )
+        _uiState.update { state ->
+            if (state.playback == playback) state else state.copy(playback = playback)
+        }
+    }
+
+    private fun songAtMediaIndex(player: Player, index: Int): Song? {
+        if (index !in 0 until player.mediaItemCount) return null
+        val mediaId = player.getMediaItemAt(index).mediaId.toLongOrNull() ?: return null
+        return songsById[mediaId]
     }
 
     override fun onCleared() {
