@@ -27,11 +27,11 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -74,9 +74,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonShapes
-import androidx.compose.material3.ToggleButtonSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -131,6 +128,8 @@ import com.xucenh.harmona.ui.LibraryUiState
 import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.components.ArtworkSize
 import com.xucenh.harmona.ui.components.MarqueeText
+import com.xucenh.harmona.ui.components.PillTab
+import com.xucenh.harmona.ui.components.PillTabRow
 import java.util.Locale
 import kotlinx.coroutines.launch
 
@@ -247,7 +246,7 @@ fun LibraryScreen(
 @Composable
 private fun LibraryHeader(
     view: LibraryView,
-    onViewSelected: (LibraryView) -> Unit,
+    pagerState: PagerState,
     songCount: Int,
     sort: LibrarySort,
     onSortSelected: (SortField) -> Unit,
@@ -308,8 +307,7 @@ private fun LibraryHeader(
                 )
                 Spacer(Modifier.height(12.dp))
                 ViewTabs(
-                    selected = view,
-                    onViewSelected = onViewSelected,
+                    pagerState = pagerState,
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
                 Spacer(Modifier.height(8.dp))
@@ -337,53 +335,19 @@ private fun LibraryHeader(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ViewTabs(
-    selected: LibraryView,
-    onViewSelected: (LibraryView) -> Unit,
+    pagerState: PagerState,
     modifier: Modifier = Modifier,
 ) {
-    val listState = rememberLazyListState()
-    LaunchedEffect(selected) {
-        val layoutInfo = listState.layoutInfo
-        val item = layoutInfo.visibleItemsInfo.firstOrNull { it.index == selected.ordinal }
-        val fullyVisible = item != null &&
-            item.offset >= 0 &&
-            item.offset + item.size <= layoutInfo.viewportEndOffset
-        if (!fullyVisible) {
-            listState.animateScrollToItem(selected.ordinal)
-        }
-    }
-    LazyRow(
-        state = listState,
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(LibraryView.entries, key = { it.name }) { view ->
-            ToggleButton(
-                checked = view == selected,
-                onCheckedChange = { onViewSelected(view) },
-                buttonSize = ToggleButtonSize.ExtraSmall,
-                shapes = PillToggleButtonShapes,
-                icon = {
-                    Icon(
-                        imageVector = view.icon,
-                        contentDescription = null,
-                    )
-                },
-            ) {
-                Text(stringResource(view.labelRes))
-            }
-        }
-    }
+    PillTabRow(
+        tabs = LibraryView.entries.map { view ->
+            PillTab(icon = view.icon, label = stringResource(view.labelRes))
+        },
+        pagerState = pagerState,
+        modifier = modifier,
+    )
 }
-
-private val PillToggleButtonShapes = ToggleButtonShapes(
-    shape = CircleShape,
-    pressedShape = CircleShape,
-    checkedShape = CircleShape,
-)
 
 private val LibraryView.icon: ImageVector
     get() = when (this) {
@@ -429,7 +393,6 @@ private fun LibraryContent(
     onAddSongsToPlaylist: (Long, List<Long>) -> Unit,
     searchBarModifier: Modifier = Modifier,
 ) {
-    val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState { LibraryView.entries.size }
     val listStates = remember { LibraryView.entries.map { LazyListState() } }
     val selectedView = LibraryView.entries[pagerState.currentPage]
@@ -576,9 +539,7 @@ private fun LibraryContent(
             null -> Column(modifier = Modifier.fillMaxSize()) {
                 LibraryHeader(
                     view = selectedView,
-                    onViewSelected = { view ->
-                        scope.launch { pagerState.animateScrollToPage(view.ordinal) }
-                    },
+                    pagerState = pagerState,
                     songCount = songs.size,
                     sort = sort,
                     onSortSelected = onSortSelected,
@@ -792,7 +753,6 @@ private fun ArtistDetail(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState { ArtistTab.entries.size }
     val listStates = remember { ArtistTab.entries.map { LazyListState() } }
     val albums = remember(artist) {
@@ -879,12 +839,7 @@ private fun ArtistDetail(
                 onShuffle = { onShufflePlay(artist.songs) },
                 onPlay = { onSongClick(artist.songs, 0) },
             )
-            ArtistTabs(
-                selected = ArtistTab.entries[pagerState.currentPage],
-                onSelect = { tab ->
-                    scope.launch { pagerState.animateScrollToPage(tab.ordinal) }
-                },
-            )
+            ArtistTabs(pagerState = pagerState)
         }
         FilledTonalIconButton(
             onClick = onBack,
@@ -900,48 +855,25 @@ private fun ArtistDetail(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ArtistTabs(
-    selected: ArtistTab,
-    onSelect: (ArtistTab) -> Unit,
+    pagerState: PagerState,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        ToggleButton(
-            checked = selected == ArtistTab.Songs,
-            onCheckedChange = { onSelect(ArtistTab.Songs) },
-            buttonSize = ToggleButtonSize.ExtraSmall,
-            shapes = PillToggleButtonShapes,
-            icon = {
-                Icon(
-                    imageVector = Icons.Rounded.MusicNote,
-                    contentDescription = null,
-                )
-            },
-        ) {
-            Text(stringResource(R.string.library_view_songs))
-        }
-        ToggleButton(
-            checked = selected == ArtistTab.Albums,
-            onCheckedChange = { onSelect(ArtistTab.Albums) },
-            buttonSize = ToggleButtonSize.ExtraSmall,
-            shapes = PillToggleButtonShapes,
-            icon = {
-                Icon(
-                    imageVector = Icons.Rounded.Album,
-                    contentDescription = null,
-                )
-            },
-        ) {
-            Text(stringResource(R.string.library_view_albums))
-        }
-    }
+    PillTabRow(
+        tabs = listOf(
+            PillTab(
+                icon = Icons.Rounded.MusicNote,
+                label = stringResource(R.string.library_view_songs),
+            ),
+            PillTab(
+                icon = Icons.Rounded.Album,
+                label = stringResource(R.string.library_view_albums),
+            ),
+        ),
+        pagerState = pagerState,
+        modifier = modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+    )
 }
 
 @Composable
