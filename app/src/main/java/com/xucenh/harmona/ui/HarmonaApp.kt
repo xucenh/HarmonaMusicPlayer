@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.xucenh.harmona.ui.components.ArtworkSize
 import com.xucenh.harmona.ui.components.preloadArtwork
+import com.xucenh.harmona.ui.library.LibraryOpenRequest
 import com.xucenh.harmona.ui.library.LibraryScreen
 import com.xucenh.harmona.ui.library.SearchScreen
 import com.xucenh.harmona.ui.player.PlayerOverlay
@@ -52,6 +53,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
     var playerExpanded by rememberSaveable { mutableStateOf(false) }
     var permissionDenied by rememberSaveable { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var libraryOpenRequest by remember { mutableStateOf<LibraryOpenRequest?>(null) }
 
     val audioPermission = remember {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -148,6 +150,8 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                             onRefresh = viewModel::refreshLibrary,
                             onCreatePlaylist = viewModel::createPlaylist,
                             onAddSongsToPlaylist = viewModel::addSongsToPlaylist,
+                            openRequest = libraryOpenRequest,
+                            onOpenRequestHandled = { libraryOpenRequest = null },
                             searchBarModifier = searchBarModifier,
                         )
                     }
@@ -161,6 +165,16 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                 libraryVisibleFraction = libraryVisibleFraction,
                 onExpand = { playerExpanded = true },
                 onCollapse = { playerExpanded = false },
+                onOpenAlbum = { songId ->
+                    playerExpanded = false
+                    searchOpen = false
+                    libraryOpenRequest = LibraryOpenRequest.Album(songId)
+                },
+                onOpenArtist = { songId ->
+                    playerExpanded = false
+                    searchOpen = false
+                    libraryOpenRequest = LibraryOpenRequest.Artist(songId)
+                },
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -175,6 +189,8 @@ private fun PlayerHost(
     libraryVisibleFraction: MutableFloatState,
     onExpand: () -> Unit,
     onCollapse: () -> Unit,
+    onOpenAlbum: (Long) -> Unit,
+    onOpenArtist: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val trackWindow by viewModel.trackWindow.collectAsStateWithLifecycle()
@@ -226,6 +242,8 @@ private fun PlayerHost(
             onToggleLike = { currentSong?.let { viewModel.toggleLike(it.id) } },
             onSeek = viewModel::seekTo,
             onCollapse = onCollapse,
+            onTitleClick = { currentSong?.let { onOpenAlbum(it.id) } },
+            onArtistClick = { currentSong?.let { onOpenArtist(it.id) } },
             libraryVisibleFraction = libraryVisibleFraction,
         )
     }

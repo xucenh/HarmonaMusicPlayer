@@ -135,6 +135,11 @@ import com.xucenh.harmona.ui.components.PillTabRow
 import java.util.Locale
 import kotlinx.coroutines.launch
 
+sealed interface LibraryOpenRequest {
+    data class Album(val songId: Long) : LibraryOpenRequest
+    data class Artist(val songId: Long) : LibraryOpenRequest
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LibraryScreen(
@@ -153,6 +158,8 @@ fun LibraryScreen(
     onRefresh: () -> Unit,
     onCreatePlaylist: (String, (Long) -> Unit) -> Unit,
     onAddSongsToPlaylist: (Long, List<Long>) -> Unit,
+    openRequest: LibraryOpenRequest? = null,
+    onOpenRequestHandled: () -> Unit = {},
     searchBarModifier: Modifier = Modifier,
     modifier: Modifier = Modifier,
 ) {
@@ -236,6 +243,8 @@ fun LibraryScreen(
                         onSearchClick = onSearchClick,
                         onCreatePlaylist = onCreatePlaylist,
                         onAddSongsToPlaylist = onAddSongsToPlaylist,
+                        openRequest = openRequest,
+                        onOpenRequestHandled = onOpenRequestHandled,
                         searchBarModifier = searchBarModifier,
                     )
                 }
@@ -406,6 +415,8 @@ private fun LibraryContent(
     onSearchClick: () -> Unit,
     onCreatePlaylist: (String, (Long) -> Unit) -> Unit,
     onAddSongsToPlaylist: (Long, List<Long>) -> Unit,
+    openRequest: LibraryOpenRequest? = null,
+    onOpenRequestHandled: () -> Unit = {},
     searchBarModifier: Modifier = Modifier,
 ) {
     val pagerState = rememberPagerState(initialPage = LibraryView.Tracks.ordinal) {
@@ -452,6 +463,37 @@ private fun LibraryContent(
             name = { it.name },
             newest = { it.newestAddedSeconds },
         )
+    }
+    LaunchedEffect(openRequest) {
+        val request = openRequest ?: return@LaunchedEffect
+        when (request) {
+            is LibraryOpenRequest.Album -> {
+                val album = albums.firstOrNull { album ->
+                    album.songs.any { it.id == request.songId }
+                }
+                if (album != null) {
+                    openedArtistKey = null
+                    openedGenreKey = null
+                    openedPlaylistId = null
+                    addingSongsPlaylistId = null
+                    openedAlbumKey = album.detailKey()
+                }
+            }
+
+            is LibraryOpenRequest.Artist -> {
+                val artist = artists.firstOrNull { artist ->
+                    artist.songs.any { it.id == request.songId }
+                }
+                if (artist != null) {
+                    openedAlbumKey = null
+                    openedGenreKey = null
+                    openedPlaylistId = null
+                    addingSongsPlaylistId = null
+                    openedArtistKey = artist.detailKey()
+                }
+            }
+        }
+        onOpenRequestHandled()
     }
     val genres = remember(songs, genresSort) {
         songs.toGenres().sortedFor(

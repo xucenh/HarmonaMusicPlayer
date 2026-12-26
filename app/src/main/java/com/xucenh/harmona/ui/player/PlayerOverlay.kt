@@ -140,6 +140,8 @@ fun PlayerOverlay(
     onToggleLike: () -> Unit,
     onSeek: (Long) -> Unit,
     onCollapse: () -> Unit,
+    onTitleClick: () -> Unit,
+    onArtistClick: () -> Unit,
     libraryVisibleFraction: MutableFloatState,
     modifier: Modifier = Modifier,
 ) {
@@ -553,6 +555,8 @@ fun PlayerOverlay(
                             onToggleLike = onToggleLike,
                             onSeek = onSeek,
                             onCollapse = onCollapse,
+                            onTitleClick = onTitleClick,
+                            onArtistClick = onArtistClick,
                             showArtworkCarousel = settledExpanded,
                             artBoundsModifier = artBoundsModifier,
                             showTrackText = !sharedTextVisible,
@@ -704,6 +708,8 @@ private fun PlayerContent(
     onToggleLike: () -> Unit,
     onSeek: (Long) -> Unit,
     onCollapse: () -> Unit,
+    onTitleClick: () -> Unit,
+    onArtistClick: () -> Unit,
     showArtworkCarousel: Boolean,
     artBoundsModifier: Modifier,
     showTrackText: Boolean,
@@ -732,6 +738,8 @@ private fun PlayerContent(
         PlayerTrackInfo(
             song = song,
             showText = showTrackText,
+            onTitleClick = onTitleClick,
+            onArtistClick = onArtistClick,
             titleBoundsModifier = titleBoundsModifier,
             artistBoundsModifier = artistBoundsModifier,
         )
@@ -844,21 +852,32 @@ private fun ColumnScope.PlayerArtwork(
 private fun PlayerTrackInfo(
     song: Song,
     showText: Boolean,
+    onTitleClick: () -> Unit,
+    onArtistClick: () -> Unit,
     titleBoundsModifier: Modifier,
     artistBoundsModifier: Modifier,
 ) {
-    val visibility = if (showText) Modifier else Modifier.alpha(0f)
+    val titleInteraction = if (showText) {
+        Modifier.clickable(role = Role.Button, onClick = onTitleClick)
+    } else {
+        Modifier.alpha(0f)
+    }
+    val artistInteraction = if (showText) {
+        Modifier.clickable(role = Role.Button, onClick = onArtistClick)
+    } else {
+        Modifier.alpha(0f)
+    }
     MarqueeText(
         text = song.title,
         style = MaterialTheme.typography.headlineSmallEmphasized,
-        modifier = titleBoundsModifier.then(visibility),
+        modifier = titleBoundsModifier.then(titleInteraction),
     )
     Spacer(Modifier.height(4.dp))
     MarqueeText(
         text = song.artist,
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = artistBoundsModifier.then(visibility),
+        modifier = artistBoundsModifier.then(artistInteraction),
     )
 }
 
