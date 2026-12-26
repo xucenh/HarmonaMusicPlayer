@@ -4,11 +4,16 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -20,7 +25,6 @@ import androidx.compose.material3.ToggleButtonSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -32,19 +36,21 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import kotlin.math.abs
 import kotlin.math.floor
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -83,12 +89,13 @@ fun PillTabRow(
     val labelLineHeight = MaterialTheme.typography.labelLarge.lineHeight
     val pillHeightPx = with(density) {
         val minHeight = ToggleButtonSize.ExtraSmall.height.toPx()
-        val contentHeight = if (labelLineHeight != TextUnit.Unspecified) {
-            labelLineHeight.toPx() + 12.dp.toPx()
+        val iconHeight = ButtonDefaults.ExtraSmallIconSize.toPx()
+        val lineHeight = if (labelLineHeight != TextUnit.Unspecified) {
+            labelLineHeight.toPx()
         } else {
             0f
         }
-        maxOf(minHeight, contentHeight)
+        maxOf(minHeight, maxOf(iconHeight, lineHeight) + 12.dp.toPx())
     }
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
@@ -191,28 +198,16 @@ fun PillTabRow(
                     }
                 }
 
-                val fraction = pill.value.coerceIn(0f, tabs.lastIndex.toFloat())
-                val fromIndex = floor(fraction).toInt().coerceIn(0, tabs.lastIndex)
-                val toIndex = (fromIndex + 1).coerceAtMost(tabs.lastIndex)
-                val progress = fraction - fromIndex
-                val from = tabRects[fromIndex]
-                val to = tabRects[toIndex]
-                if (from.width > 0f && to.width > 0f) {
-                    val fromHeight = minOf(from.height, pillHeightPx)
-                    val toHeight = minOf(to.height, pillHeightPx)
-                    val height = lerpFloat(fromHeight, toHeight, progress)
-                    val fromTop = from.top + (from.height - fromHeight) / 2f
-                    val toTop = to.top + (to.height - toHeight) / 2f
+                withPillBounds(
+                    fraction = pill.value.coerceIn(0f, tabs.lastIndex.toFloat()),
+                    lastIndex = tabs.lastIndex,
+                    tabRects = tabRects,
+                    pillHeightPx = pillHeightPx,
+                ) { left, top, width, height ->
                     drawRoundRect(
                         color = pillColor,
-                        topLeft = Offset(
-                            lerpFloat(from.left, to.left, progress),
-                            lerpFloat(fromTop, toTop, progress),
-                        ),
-                        size = Size(
-                            lerpFloat(from.width, to.width, progress),
-                            height,
-                        ),
+                        topLeft = Offset(left, top),
+                        size = Size(width, height),
                         cornerRadius = CornerRadius(height / 2f),
                     )
                 }
@@ -226,6 +221,8 @@ fun PillTabRow(
                 index = index,
                 selected = index == currentPage,
                 pillState = pillState,
+                tabRects = tabRects,
+                pillHeightPx = pillHeightPx,
                 onClick = { onTabClick(index) },
                 modifier = Modifier.onGloballyPositioned { coordinates ->
                     val position = coordinates.positionInParent()
@@ -251,17 +248,14 @@ private fun PillTabButton(
     index: Int,
     selected: Boolean,
     pillState: State<Float>,
+    tabRects: List<Rect>,
+    pillHeightPx: Float,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val idleContentColor = MaterialTheme.colorScheme.onSurfaceVariant
     val activeContentColor = MaterialTheme.colorScheme.onPrimary
-    val contentColor by remember(index, idleContentColor, activeContentColor, pillState) {
-        derivedStateOf {
-            val coverage = (1f - abs(pillState.value - index)).coerceIn(0f, 1f)
-            lerp(idleContentColor, activeContentColor, coverage)
-        }
-    }
+    val pillClip = remember { Path() }
     ToggleButton(
         checked = selected,
         onCheckedChange = { onClick() },
@@ -270,19 +264,131 @@ private fun PillTabButton(
         shapes = PillToggleButtonShapes,
         colors = ToggleButtonDefaults.colors(
             containerColor = Color.Transparent,
-            contentColor = contentColor,
+            contentColor = idleContentColor,
             checkedContainerColor = Color.Transparent,
-            checkedContentColor = contentColor,
+            checkedContentColor = activeContentColor,
         ),
-        icon = {
-            Icon(
-                imageVector = tab.icon,
-                contentDescription = null,
-            )
-        },
     ) {
-        Text(tab.label)
+        PillTabLabel(
+            tab = tab,
+            index = index,
+            pillState = pillState,
+            tabRects = tabRects,
+            pillHeightPx = pillHeightPx,
+            pillClip = pillClip,
+            idleContentColor = idleContentColor,
+            activeContentColor = activeContentColor,
+        )
     }
+}
+
+@Composable
+private fun PillTabLabel(
+    tab: PillTab,
+    index: Int,
+    pillState: State<Float>,
+    tabRects: List<Rect>,
+    pillHeightPx: Float,
+    pillClip: Path,
+    idleContentColor: Color,
+    activeContentColor: Color,
+) {
+    val density = LocalDensity.current
+    val horizontalPaddingPx = with(density) { 12.dp.toPx() }
+    val verticalPaddingPx = with(density) { 6.dp.toPx() }
+    Box {
+        PillTabLabelContent(
+            tab = tab,
+            color = idleContentColor,
+        )
+        PillTabLabelContent(
+            tab = tab,
+            color = activeContentColor,
+            modifier = Modifier.drawWithContent {
+                val tabRect = tabRects[index]
+                if (tabRect.width <= 0f) return@drawWithContent
+                withPillBounds(
+                    fraction = pillState.value.coerceIn(0f, tabRects.lastIndex.toFloat()),
+                    lastIndex = tabRects.lastIndex,
+                    tabRects = tabRects,
+                    pillHeightPx = pillHeightPx,
+                ) { left, top, width, height ->
+                    val originX = tabRect.left + horizontalPaddingPx
+                    val originY = tabRect.top + (tabRect.height - pillHeightPx) / 2f + verticalPaddingPx
+                    val localLeft = left - originX
+                    val localTop = top - originY
+                    val localRight = localLeft + width
+                    val localBottom = localTop + height
+                    if (localRight > 0f && localLeft < size.width && localBottom > 0f && localTop < size.height) {
+                        pillClip.reset()
+                        pillClip.addRoundRect(
+                            RoundRect(
+                                left = localLeft,
+                                top = localTop,
+                                right = localRight,
+                                bottom = localBottom,
+                                radiusX = height / 2f,
+                                radiusY = height / 2f,
+                            ),
+                        )
+                        clipPath(pillClip) {
+                            this@drawWithContent.drawContent()
+                        }
+                    }
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun PillTabLabelContent(
+    tab: PillTab,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = tab.icon,
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(ButtonDefaults.ExtraSmallIconSize),
+        )
+        Spacer(Modifier.width(ButtonDefaults.ExtraSmallIconSpacing))
+        Text(
+            text = tab.label,
+            color = color,
+        )
+    }
+}
+
+private inline fun withPillBounds(
+    fraction: Float,
+    lastIndex: Int,
+    tabRects: List<Rect>,
+    pillHeightPx: Float,
+    block: (left: Float, top: Float, width: Float, height: Float) -> Unit,
+) {
+    val fromIndex = floor(fraction).toInt().coerceIn(0, lastIndex)
+    val toIndex = (fromIndex + 1).coerceAtMost(lastIndex)
+    val progress = fraction - fromIndex
+    val from = tabRects[fromIndex]
+    val to = tabRects[toIndex]
+    if (from.width <= 0f || to.width <= 0f) return
+    val fromHeight = minOf(from.height, pillHeightPx)
+    val toHeight = minOf(to.height, pillHeightPx)
+    val height = lerpFloat(fromHeight, toHeight, progress)
+    val fromTop = from.top + (from.height - fromHeight) / 2f
+    val toTop = to.top + (to.height - toHeight) / 2f
+    block(
+        lerpFloat(from.left, to.left, progress),
+        lerpFloat(fromTop, toTop, progress),
+        lerpFloat(from.width, to.width, progress),
+        height,
+    )
 }
 
 private fun lerpFloat(start: Float, stop: Float, fraction: Float): Float =
