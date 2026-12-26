@@ -1,6 +1,7 @@
 package com.xucenh.harmona.ui.player
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -56,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -72,6 +74,7 @@ import com.xucenh.harmona.ui.PlaybackUiState
 import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.components.ArtworkSize
 import com.xucenh.harmona.ui.components.MarqueeText
+import com.xucenh.harmona.ui.components.horizontalSwipe
 import com.xucenh.harmona.ui.formatDuration
 import kotlinx.coroutines.launch
 
@@ -84,6 +87,7 @@ fun PlayerOverlay(
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
+    onPreviousTrack: () -> Unit,
     onToggleShuffle: () -> Unit,
     onCycleRepeat: () -> Unit,
     onToggleLike: () -> Unit,
@@ -155,6 +159,7 @@ fun PlayerOverlay(
                         onTogglePlay = onTogglePlay,
                         onNext = onNext,
                         onPrevious = onPrevious,
+                        onPreviousTrack = onPreviousTrack,
                         onToggleShuffle = onToggleShuffle,
                         onCycleRepeat = onCycleRepeat,
                         onToggleLike = onToggleLike,
@@ -176,12 +181,14 @@ private fun PlayerContent(
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
+    onPreviousTrack: () -> Unit,
     onToggleShuffle: () -> Unit,
     onCycleRepeat: () -> Unit,
     onToggleLike: () -> Unit,
     onSeek: (Long) -> Unit,
     onCollapse: () -> Unit,
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -209,17 +216,33 @@ private fun PlayerContent(
         }
 
         BoxWithConstraints(
-            modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(vertical = 12.dp)
+                .clipToBounds()
+                .horizontalSwipe(
+                    onSwipeLeft = onNext,
+                    onSwipeRight = onPreviousTrack,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             val artSize = minOf(maxWidth, maxHeight)
-            AlbumArt(
-                song = song,
-                shape = MaterialTheme.shapes.extraExtraLarge,
-                modifier = Modifier.size(artSize),
-                iconSize = 96.dp,
-                size = ArtworkSize.Large,
-            )
+            AnimatedContent(
+                targetState = song,
+                contentKey = { it.id },
+                transitionSpec = { trackSlideTransition(playback.trackDirection, motionScheme) },
+                label = "playerAlbumArt",
+                modifier = Modifier.size(artSize).clipToBounds(),
+            ) { targetSong ->
+                AlbumArt(
+                    song = targetSong,
+                    shape = MaterialTheme.shapes.extraExtraLarge,
+                    modifier = Modifier.fillMaxSize(),
+                    iconSize = 96.dp,
+                    size = ArtworkSize.Large,
+                )
+            }
         }
 
         MarqueeText(

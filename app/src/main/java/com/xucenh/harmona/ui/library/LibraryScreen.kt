@@ -8,7 +8,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,10 +26,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -79,7 +81,9 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -88,6 +92,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -95,7 +100,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -336,13 +344,23 @@ private fun ViewTabs(
     onViewSelected: (LibraryView) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
+    val listState = rememberLazyListState()
+    LaunchedEffect(selected) {
+        val layoutInfo = listState.layoutInfo
+        val item = layoutInfo.visibleItemsInfo.firstOrNull { it.index == selected.ordinal }
+        val fullyVisible = item != null &&
+            item.offset >= 0 &&
+            item.offset + item.size <= layoutInfo.viewportEndOffset
+        if (!fullyVisible) {
+            listState.animateScrollToItem(selected.ordinal)
+        }
+    }
+    LazyRow(
+        state = listState,
+        modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        LibraryView.entries.forEach { view ->
+        items(LibraryView.entries, key = { it.name }) { view ->
             ToggleButton(
                 checked = view == selected,
                 onCheckedChange = { onViewSelected(view) },
@@ -411,16 +429,18 @@ private fun LibraryContent(
     onAddSongsToPlaylist: (Long, List<Long>) -> Unit,
     searchBarModifier: Modifier = Modifier,
 ) {
-    val listState = rememberLazyListState()
-    var selectedView by rememberSaveable { mutableStateOf(LibraryView.Tracks) }
+    val scope = rememberCoroutineScope()
+    val pagerState = rememberPagerState { LibraryView.entries.size }
+    val listStates = remember { LibraryView.entries.map { LazyListState() } }
+    val selectedView = LibraryView.entries[pagerState.currentPage]
     var openedAlbumKey by rememberSaveable { mutableStateOf<String?>(null) }
     var openedArtistKey by rememberSaveable { mutableStateOf<String?>(null) }
     var openedGenreKey by rememberSaveable { mutableStateOf<String?>(null) }
     var openedPlaylistId by rememberSaveable { mutableStateOf<Long?>(null) }
     var addingSongsPlaylistId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showNewPlaylistDialog by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(sort, selectedView) {
-        listState.scrollToItem(0)
+    LaunchedEffect(sort) {
+        listStates.forEach { it.scrollToItem(0) }
     }
     val albums = remember(songs, sort) {
         songs.toAlbums().sortedFor(
@@ -556,7 +576,9 @@ private fun LibraryContent(
             null -> Column(modifier = Modifier.fillMaxSize()) {
                 LibraryHeader(
                     view = selectedView,
-                    onViewSelected = { selectedView = it },
+                    onViewSelected = { view ->
+                        scope.launch { pagerState.animateScrollToPage(view.ordinal) }
+                    },
                     songCount = songs.size,
                     sort = sort,
                     onSortSelected = onSortSelected,
@@ -565,101 +587,112 @@ private fun LibraryContent(
                     onCreatePlaylist = { showNewPlaylistDialog = true },
                     searchBarModifier = searchBarModifier,
                 )
-                when {
-                    selectedView == LibraryView.Favorite && favorites.isEmpty() -> {
-                        LibraryEmptyMessage(
-                            icon = Icons.Rounded.Favorite,
-                            title = stringResource(R.string.library_no_favorites_title),
-                            body = stringResource(R.string.library_no_favorites_body),
-                            modifier = Modifier.fillMaxWidth().weight(1f),
-                        )
-                    }
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    key = { LibraryView.entries[it].name },
+                ) { page ->
+                    val view = LibraryView.entries[page]
+                    val listState = listStates[page]
+                    when {
+                        view == LibraryView.Favorite && favorites.isEmpty() -> {
+                            LibraryEmptyMessage(
+                                icon = Icons.Rounded.Favorite,
+                                title = stringResource(R.string.library_no_favorites_title),
+                                body = stringResource(R.string.library_no_favorites_body),
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
 
-                    selectedView == LibraryView.Playlists && sortedPlaylists.isEmpty() -> {
-                        LibraryEmptyMessage(
-                            icon = Icons.Rounded.QueueMusic,
-                            title = stringResource(R.string.library_no_playlists_title),
-                            body = stringResource(R.string.library_no_playlists_body),
-                            modifier = Modifier.fillMaxWidth().weight(1f),
-                        )
-                    }
+                        view == LibraryView.Playlists && sortedPlaylists.isEmpty() -> {
+                            LibraryEmptyMessage(
+                                icon = Icons.Rounded.QueueMusic,
+                                title = stringResource(R.string.library_no_playlists_title),
+                                body = stringResource(R.string.library_no_playlists_body),
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
 
-                    else -> {
-                        LazyColumn(
-                            state = listState,
-                            modifier = Modifier.fillMaxWidth().weight(1f),
-                            contentPadding = PaddingValues(bottom = 128.dp),
-                        ) {
-                            when (selectedView) {
-                                LibraryView.Tracks -> itemsIndexed(
-                                    songs,
-                                    key = { _, song -> "track-${song.id}" },
-                                ) { index, song ->
-                                    SongRow(
-                                        song = song,
-                                        isCurrent = song.id == currentSongId,
-                                        canLoadArtwork = { !listState.isScrollInProgress },
-                                        onClick = { onSongClick(songs, index) },
-                                        modifier = Modifier.padding(horizontal = 12.dp),
-                                    )
-                                }
+                        else -> {
+                            val canLoadArtwork = {
+                                !listState.isScrollInProgress && !pagerState.isScrollInProgress
+                            }
+                            LazyColumn(
+                                state = listState,
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(bottom = 128.dp),
+                            ) {
+                                when (view) {
+                                    LibraryView.Tracks -> itemsIndexed(
+                                        songs,
+                                        key = { _, song -> "track-${song.id}" },
+                                    ) { index, song ->
+                                        SongRow(
+                                            song = song,
+                                            isCurrent = song.id == currentSongId,
+                                            canLoadArtwork = canLoadArtwork,
+                                            onClick = { onSongClick(songs, index) },
+                                            modifier = Modifier.padding(horizontal = 12.dp),
+                                        )
+                                    }
 
-                                LibraryView.Albums -> items(
-                                    albums,
-                                    key = { "album-${it.id}-${it.name}" },
-                                ) { albumItem ->
-                                    AlbumRow(
-                                        album = albumItem,
-                                        canLoadArtwork = { !listState.isScrollInProgress },
-                                        onClick = { openedAlbumKey = albumItem.detailKey() },
-                                        modifier = Modifier.padding(horizontal = 12.dp),
-                                    )
-                                }
+                                    LibraryView.Albums -> items(
+                                        albums,
+                                        key = { "album-${it.id}-${it.name}" },
+                                    ) { albumItem ->
+                                        AlbumRow(
+                                            album = albumItem,
+                                            canLoadArtwork = canLoadArtwork,
+                                            onClick = { openedAlbumKey = albumItem.detailKey() },
+                                            modifier = Modifier.padding(horizontal = 12.dp),
+                                        )
+                                    }
 
-                                LibraryView.Artists -> items(
-                                    artists,
-                                    key = { "artist-${it.name}" },
-                                ) { artist ->
-                                    ArtistRow(
-                                        artist = artist,
-                                        onClick = { openedArtistKey = artist.detailKey() },
-                                        modifier = Modifier.padding(horizontal = 12.dp),
-                                    )
-                                }
+                                    LibraryView.Artists -> items(
+                                        artists,
+                                        key = { "artist-${it.name}" },
+                                    ) { artist ->
+                                        ArtistRow(
+                                            artist = artist,
+                                            onClick = { openedArtistKey = artist.detailKey() },
+                                            modifier = Modifier.padding(horizontal = 12.dp),
+                                        )
+                                    }
 
-                                LibraryView.Genre -> items(
-                                    genres,
-                                    key = { "genre-${it.name}" },
-                                ) { genre ->
-                                    GenreRow(
-                                        genre = genre,
-                                        onClick = { openedGenreKey = genre.detailKey() },
-                                        modifier = Modifier.padding(horizontal = 12.dp),
-                                    )
-                                }
+                                    LibraryView.Genre -> items(
+                                        genres,
+                                        key = { "genre-${it.name}" },
+                                    ) { genre ->
+                                        GenreRow(
+                                            genre = genre,
+                                            onClick = { openedGenreKey = genre.detailKey() },
+                                            modifier = Modifier.padding(horizontal = 12.dp),
+                                        )
+                                    }
 
-                                LibraryView.Playlists -> items(
-                                    sortedPlaylists,
-                                    key = { "playlist-${it.id}" },
-                                ) { playlist ->
-                                    PlaylistRow(
-                                        playlist = playlist,
-                                        onClick = { openedPlaylistId = playlist.id },
-                                        modifier = Modifier.padding(horizontal = 12.dp),
-                                    )
-                                }
+                                    LibraryView.Playlists -> items(
+                                        sortedPlaylists,
+                                        key = { "playlist-${it.id}" },
+                                    ) { playlist ->
+                                        PlaylistRow(
+                                            playlist = playlist,
+                                            onClick = { openedPlaylistId = playlist.id },
+                                            modifier = Modifier.padding(horizontal = 12.dp),
+                                        )
+                                    }
 
-                                LibraryView.Favorite -> itemsIndexed(
-                                    favorites,
-                                    key = { _, song -> "favorite-${song.id}" },
-                                ) { index, song ->
-                                    SongRow(
-                                        song = song,
-                                        isCurrent = song.id == currentSongId,
-                                        canLoadArtwork = { !listState.isScrollInProgress },
-                                        onClick = { onSongClick(favorites, index) },
-                                        modifier = Modifier.padding(horizontal = 12.dp),
-                                    )
+                                    LibraryView.Favorite -> itemsIndexed(
+                                        favorites,
+                                        key = { _, song -> "favorite-${song.id}" },
+                                    ) { index, song ->
+                                        SongRow(
+                                            song = song,
+                                            isCurrent = song.id == currentSongId,
+                                            canLoadArtwork = canLoadArtwork,
+                                            onClick = { onSongClick(favorites, index) },
+                                            modifier = Modifier.padding(horizontal = 12.dp),
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -759,64 +792,99 @@ private fun ArtistDetail(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val listState = rememberLazyListState()
-    var selectedTab by rememberSaveable { mutableStateOf(ArtistTab.Songs) }
+    val scope = rememberCoroutineScope()
+    val pagerState = rememberPagerState { ArtistTab.entries.size }
+    val listStates = remember { ArtistTab.entries.map { LazyListState() } }
     val albums = remember(artist) {
         artist.songs.toAlbums().sortedWith(
             compareBy(String.CASE_INSENSITIVE_ORDER) { it.name },
         )
     }
-    Box(modifier = modifier.fillMaxSize()) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 128.dp),
-        ) {
-            item(key = "artist-hero") {
-                CollectionHero(
-                    imageSong = artist.songs.first(),
-                    title = artist.name,
-                    subtitle = stringResource(
-                        R.string.library_artist_summary,
-                        collectionSongCount(artist.songCount),
-                        collectionAlbumCount(artist.albumCount),
-                    ),
-                    onShuffle = { onShufflePlay(artist.songs) },
-                    onPlay = { onSongClick(artist.songs, 0) },
-                )
+    var headerHeightPx by remember { mutableIntStateOf(0) }
+    val headerHeight = with(LocalDensity.current) { headerHeightPx.toDp() }
+    val headerOffset by remember(pagerState, listStates, headerHeightPx) {
+        derivedStateOf {
+            val listState = listStates[pagerState.currentPage]
+            val scrolled = if (listState.firstVisibleItemIndex == 0) {
+                listState.firstVisibleItemScrollOffset
+            } else {
+                headerHeightPx
             }
-            item(key = "artist-tabs") {
-                ArtistTabs(
-                    selected = selectedTab,
-                    onSelect = { selectedTab = it },
-                )
-            }
-            when (selectedTab) {
-                ArtistTab.Songs -> itemsIndexed(
-                    artist.songs,
-                    key = { _, song -> "artist-song-${song.id}" },
-                ) { index, song ->
-                    SongRow(
-                        song = song,
-                        isCurrent = song.id == currentSongId,
-                        canLoadArtwork = { !listState.isScrollInProgress },
-                        onClick = { onSongClick(artist.songs, index) },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
-                }
+            -scrolled.coerceIn(0, headerHeightPx).toFloat()
+        }
+    }
 
-                ArtistTab.Albums -> items(
-                    albums,
-                    key = { "artist-album-${it.id}-${it.name}" },
-                ) { albumItem ->
-                    AlbumRow(
-                        album = albumItem,
-                        canLoadArtwork = { !listState.isScrollInProgress },
-                        onClick = { onAlbumClick(albumItem) },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
+    Box(modifier = modifier.fillMaxSize().clipToBounds()) {
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize(),
+            key = { ArtistTab.entries[it].name },
+        ) { page ->
+            val tab = ArtistTab.entries[page]
+            val listState = listStates[page]
+            val canLoadArtwork = {
+                !listState.isScrollInProgress && !pagerState.isScrollInProgress
+            }
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 128.dp),
+            ) {
+                item(key = "artist-header-spacer") {
+                    Spacer(Modifier.height(headerHeight))
+                }
+                when (tab) {
+                    ArtistTab.Songs -> itemsIndexed(
+                        artist.songs,
+                        key = { _, song -> "artist-song-${song.id}" },
+                    ) { index, song ->
+                        SongRow(
+                            song = song,
+                            isCurrent = song.id == currentSongId,
+                            canLoadArtwork = canLoadArtwork,
+                            onClick = { onSongClick(artist.songs, index) },
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                        )
+                    }
+
+                    ArtistTab.Albums -> items(
+                        albums,
+                        key = { "artist-album-${it.id}-${it.name}" },
+                    ) { albumItem ->
+                        AlbumRow(
+                            album = albumItem,
+                            canLoadArtwork = canLoadArtwork,
+                            onClick = { onAlbumClick(albumItem) },
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                        )
+                    }
                 }
             }
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .graphicsLayer { translationY = headerOffset }
+                .background(MaterialTheme.colorScheme.surface)
+                .onSizeChanged { headerHeightPx = it.height },
+        ) {
+            CollectionHero(
+                imageSong = artist.songs.first(),
+                title = artist.name,
+                subtitle = stringResource(
+                    R.string.library_artist_summary,
+                    collectionSongCount(artist.songCount),
+                    collectionAlbumCount(artist.albumCount),
+                ),
+                onShuffle = { onShufflePlay(artist.songs) },
+                onPlay = { onSongClick(artist.songs, 0) },
+            )
+            ArtistTabs(
+                selected = ArtistTab.entries[pagerState.currentPage],
+                onSelect = { tab ->
+                    scope.launch { pagerState.animateScrollToPage(tab.ordinal) }
+                },
+            )
         }
         FilledTonalIconButton(
             onClick = onBack,

@@ -153,8 +153,11 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                     MiniPlayerBar(
                         song = song,
                         isPlaying = uiState.playback.isPlaying,
+                        trackDirection = uiState.playback.trackDirection,
                         onTogglePlay = viewModel::togglePlayPause,
                         onExpand = { playerExpanded = true },
+                        onNext = viewModel::next,
+                        onPrevious = viewModel::previousTrack,
                     )
                 }
             }
@@ -167,6 +170,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                 onTogglePlay = viewModel::togglePlayPause,
                 onNext = viewModel::next,
                 onPrevious = viewModel::previous,
+                onPreviousTrack = viewModel::previousTrack,
                 onToggleShuffle = viewModel::toggleShuffle,
                 onCycleRepeat = viewModel::cycleRepeatMode,
                 onToggleLike = { currentSong?.let { viewModel.toggleLike(it.id) } },
