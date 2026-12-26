@@ -13,7 +13,7 @@ class PlaylistRepository(private val dao: PlaylistDao) {
             Playlist(
                 id = entity.id,
                 name = entity.name,
-                dateAddedSeconds = entity.createdAt,
+                dateAddedSeconds = entity.createdAt / 1000,
                 songIds = songsByPlaylist[entity.id].orEmpty(),
             )
         }

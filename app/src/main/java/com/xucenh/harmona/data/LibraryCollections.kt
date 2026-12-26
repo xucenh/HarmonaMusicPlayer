@@ -34,8 +34,15 @@ data class Playlist(
     val name: String,
     val dateAddedSeconds: Long,
     val songIds: List<Long> = emptyList(),
+    val isDevice: Boolean = false,
 ) {
     val songCount: Int get() = songIds.size
+    val key: String get() = if (isDevice) deviceKey(id) else localKey(id)
+
+    companion object {
+        fun localKey(id: Long): String = "local:$id"
+        fun deviceKey(id: Long): String = "device:$id"
+    }
 }
 
 fun List<Song>.toAlbums(): List<AlbumCollection> =

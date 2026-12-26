@@ -45,6 +45,8 @@
     <string name="playlist_add_songs">Add songs</string>
     <string name="playlist_empty_title">No songs yet</string>
     <string name="playlist_empty_body">Add songs to this playlist.</string>
+    <string name="playlist_device_subtitle">%1$s · On device</string>
+    <string name="playlist_device_empty_body">This device playlist has no songs in your library.</string>
     <string name="action_create">Create</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_add">Add</string>
@@ -81,6 +83,7 @@
     <string name="unknown_artist">Unknown artist</string>
     <string name="unknown_album">Unknown album</string>
     <string name="unknown_genre">Unknown genre</string>
+    <string name="unknown_playlist">Unknown playlist</string>
     <string name="various_artists">Various artists</string>
 
     <string name="action_play">Play</string>

@@ -21,6 +21,7 @@ import com.xucenh.harmona.data.LibrarySort
 import com.xucenh.harmona.data.LibraryTab
 import com.xucenh.harmona.data.LikedSongsDatabase
 import com.xucenh.harmona.data.LikedSongsRepository
+import com.xucenh.harmona.data.MediaStorePlaylists
 import com.xucenh.harmona.data.MusicLibrary
 import com.xucenh.harmona.data.PlaybackSnapshot
 import com.xucenh.harmona.data.Playlist
@@ -38,6 +39,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -145,6 +147,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private val database = LikedSongsDatabase.getInstance(application)
     private val likedSongsRepository = LikedSongsRepository(database.likedSongsDao())
     private val playlistRepository = PlaylistRepository(database.playlistDao())
+    private val devicePlaylists = MutableStateFlow<List<Playlist>>(emptyList())
     private val libraryPreferencesRepository =
         LibraryPreferencesRepository(database.libraryPreferencesDao())
 
@@ -185,7 +188,9 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             }
         }
         viewModelScope.launch {
-            playlistRepository.playlists.collect { playlists ->
+            combine(playlistRepository.playlists, devicePlaylists) { local, device ->
+                local + device
+            }.collect { playlists ->
                 _uiState.update { it.copy(playlists = playlists) }
             }
         }
@@ -218,6 +223,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
 
     fun refreshLibrary() {
         if (!hasAudioPermission()) {
+            devicePlaylists.value = emptyList()
             _uiState.update { it.copy(library = LibraryUiState.PermissionRequired) }
             return
         }
@@ -226,15 +232,19 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             if (_uiState.value.library !is LibraryUiState.Ready) {
                 _uiState.update { it.copy(library = LibraryUiState.Loading) }
             }
+            val app = getApplication<Application>()
             val result = try {
-                Result.success(MusicLibrary.load(getApplication()))
+                val songs = MusicLibrary.load(app)
+                val devicePlaylists = MediaStorePlaylists.load(app, songs)
+                Result.success(songs to devicePlaylists)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Result.failure(e)
             }
             result.fold(
-                onSuccess = { songs ->
+                onSuccess = { (songs, devicePlaylists) ->
+                    this@HarmonaViewModel.devicePlaylists.value = devicePlaylists
                     songsById.clear()
                     songs.forEach { songsById[it.id] = it }
                     _uiState.update { state ->
