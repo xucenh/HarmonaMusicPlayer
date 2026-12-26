@@ -242,6 +242,8 @@ private fun PlayerContent(
                 onPrevious = onPreviousTrack,
                 onNext = onNext,
                 modifier = Modifier.size(artSize),
+                pageSpacing = 16.dp,
+                clipShape = MaterialTheme.shapes.extraExtraLarge,
             ) { targetSong ->
                 AlbumArt(
                     song = targetSong,

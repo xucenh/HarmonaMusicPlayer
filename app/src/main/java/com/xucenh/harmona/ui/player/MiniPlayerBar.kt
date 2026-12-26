@@ -40,9 +40,9 @@ import com.xucenh.harmona.ui.components.TrackCarousel
 
 val MiniPlayerBarHeight = 72.dp
 
-// Bar uses extraLargeIncreased (32dp corners) and 10dp insets, so the art
-// corners follow the same curve (32dp - 10dp) for an even gap all around.
-private val MiniPlayerArtShape = RoundedCornerShape(22.dp)
+// Bar uses extraLargeIncreased (32dp corners) and 10dp insets, so the inner
+// content follows the same curve (32dp - 10dp) for an even gap all around.
+private val MiniPlayerContentShape = RoundedCornerShape(22.dp)
 
 @Composable
 fun MiniPlayerBar(
@@ -81,7 +81,7 @@ fun MiniPlayerBar(
                     role = Role.Button,
                     onClick = onExpand,
                 )
-                .padding(start = 10.dp, end = 8.dp),
+                .padding(start = 10.dp, top = 10.dp, end = 8.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TrackCarousel(
@@ -91,6 +91,7 @@ fun MiniPlayerBar(
                 onPrevious = onPrevious,
                 onNext = onNext,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
+                clipShape = MiniPlayerContentShape,
             ) { targetSong ->
                 Row(
                     modifier = Modifier.fillMaxSize(),
@@ -98,7 +99,7 @@ fun MiniPlayerBar(
                 ) {
                     AlbumArt(
                         song = targetSong,
-                        shape = MiniPlayerArtShape,
+                        shape = MiniPlayerContentShape,
                         modifier = Modifier.size(52.dp),
                         iconSize = 24.dp,
                     )

@@ -18,9 +18,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.xucenh.harmona.data.Song
 import kotlinx.coroutines.Job
@@ -69,6 +72,8 @@ fun TrackCarousel(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
+    pageSpacing: Dp = 12.dp,
+    clipShape: Shape = RectangleShape,
     content: @Composable (Song) -> Unit,
 ) {
     val motionScheme = MaterialTheme.motionScheme
@@ -116,14 +121,16 @@ fun TrackCarousel(
 
     BoxWithConstraints(modifier) {
         val widthPx = constraints.maxWidth.toFloat()
+        val spacingPx = with(density) { pageSpacing.toPx() }
+        val stridePx = widthPx + spacingPx
         val activeState = rememberUpdatedState(active)
-        val widthState = rememberUpdatedState(widthPx)
+        val strideState = rememberUpdatedState(stridePx)
 
         val draggableState = rememberDraggableState { delta ->
             val songs = activeState.value
-            val width = widthState.value
-            val minOffset = if (songs.next != null) -width else 0f
-            val maxOffset = if (songs.previous != null) width else 0f
+            val stride = strideState.value
+            val minOffset = if (songs.next != null) -stride else 0f
+            val maxOffset = if (songs.previous != null) stride else 0f
             offset = (offset + delta).coerceIn(minOffset, maxOffset)
         }
 
@@ -141,18 +148,18 @@ fun TrackCarousel(
                     },
                     onDragStopped = { velocity ->
                         val songs = activeState.value
-                        val width = widthState.value
+                        val stride = strideState.value
                         val target = carouselTarget(
                             offset = offset,
                             velocity = velocity,
-                            widthPx = width,
+                            widthPx = widthPx,
                             hasPrevious = songs.previous != null,
                             hasNext = songs.next != null,
                             velocityThreshold = velocityThreshold,
                         )
                         val targetOffset = when (target) {
-                            CarouselTarget.Previous -> width
-                            CarouselTarget.Next -> -width
+                            CarouselTarget.Previous -> stride
+                            CarouselTarget.Next -> -stride
                             CarouselTarget.Rest -> 0f
                         }
                         if (target != CarouselTarget.Rest) {
@@ -202,11 +209,11 @@ fun TrackCarousel(
                     content = content,
                 )
             } else {
-                Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
+                Box(modifier = Modifier.fillMaxSize().clip(clipShape)) {
                     active.previous?.let { previous ->
                         CarouselSlot(
                             song = previous,
-                            translationX = { offset - widthPx },
+                            translationX = { offset - stridePx },
                             content = content,
                         )
                     }
@@ -218,7 +225,7 @@ fun TrackCarousel(
                     active.next?.let { next ->
                         CarouselSlot(
                             song = next,
-                            translationX = { offset + widthPx },
+                            translationX = { offset + stridePx },
                             content = content,
                         )
                     }
