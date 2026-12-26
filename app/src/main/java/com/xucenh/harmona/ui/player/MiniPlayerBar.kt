@@ -47,8 +47,8 @@ private val MiniPlayerContentShape = RoundedCornerShape(22.dp)
 @Composable
 fun MiniPlayerBar(
     song: Song,
-    previousSong: Song?,
-    nextSong: Song?,
+    previousSongs: List<Song>,
+    nextSongs: List<Song>,
     isPlaying: Boolean,
     onTogglePlay: () -> Unit,
     onExpand: () -> Unit,
@@ -58,6 +58,37 @@ fun MiniPlayerBar(
 ) {
     val barShape = MaterialTheme.shapes.extraLargeIncreased
     val interactionSource = remember { MutableInteractionSource() }
+    val trackContent: @Composable (Song) -> Unit = remember {
+        { targetSong ->
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AlbumArt(
+                    song = targetSong,
+                    shape = MiniPlayerContentShape,
+                    modifier = Modifier.size(52.dp),
+                    iconSize = 24.dp,
+                )
+                Spacer(Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = targetSong.title,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = targetSong.artist,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -86,41 +117,14 @@ fun MiniPlayerBar(
         ) {
             TrackCarousel(
                 song = song,
-                previousSong = previousSong,
-                nextSong = nextSong,
+                previousSongs = previousSongs,
+                nextSongs = nextSongs,
                 onPrevious = onPrevious,
                 onNext = onNext,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
                 clipShape = MiniPlayerContentShape,
-            ) { targetSong ->
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    AlbumArt(
-                        song = targetSong,
-                        shape = MiniPlayerContentShape,
-                        modifier = Modifier.size(52.dp),
-                        iconSize = 24.dp,
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = targetSong.title,
-                            style = MaterialTheme.typography.titleMediumEmphasized,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = targetSong.artist,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
+                content = trackContent,
+            )
             Spacer(Modifier.width(8.dp))
             FilledTonalIconButton(onClick = onTogglePlay) {
                 Icon(

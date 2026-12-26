@@ -65,7 +65,7 @@ internal val SearchFieldHeight = 56.dp
 @Composable
 fun SearchScreen(
     songs: List<Song>,
-    currentSongId: Long?,
+    currentSongId: () -> Long?,
     onSongClick: (List<Song>, Int) -> Unit,
     onBack: () -> Unit,
     searchBarModifier: Modifier = Modifier,
@@ -190,7 +190,7 @@ fun SearchScreen(
                     itemsIndexed(results, key = { _, song -> song.id }) { index, song ->
                         SongRow(
                             song = song,
-                            isCurrent = song.id == currentSongId,
+                            isCurrent = song.id == currentSongId(),
                             canLoadArtwork = { !listState.isScrollInProgress },
                             onClick = { onSongClick(results, index) },
                         )

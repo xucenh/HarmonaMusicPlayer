@@ -139,7 +139,7 @@ import kotlinx.coroutines.launch
 fun LibraryScreen(
     state: LibraryUiState,
     sort: LibrarySort,
-    currentSongId: Long?,
+    currentSongId: () -> Long?,
     likedSongIds: Set<Long>,
     playlists: List<Playlist>,
     permissionDenied: Boolean,
@@ -419,7 +419,7 @@ private fun LibraryContent(
     songs: List<Song>,
     playlists: List<Playlist>,
     sort: LibrarySort,
-    currentSongId: Long?,
+    currentSongId: () -> Long?,
     likedSongIds: Set<Long>,
     onSongClick: (List<Song>, Int) -> Unit,
     onSortSelected: (SortField) -> Unit,
@@ -629,7 +629,7 @@ private fun LibraryContent(
                                     ) { index, song ->
                                         SongRow(
                                             song = song,
-                                            isCurrent = song.id == currentSongId,
+                                            isCurrent = song.id == currentSongId(),
                                             canLoadArtwork = canLoadArtwork,
                                             onClick = { onSongClick(songs, index) },
                                             modifier = Modifier.padding(horizontal = 12.dp),
@@ -687,7 +687,7 @@ private fun LibraryContent(
                                     ) { index, song ->
                                         SongRow(
                                             song = song,
-                                            isCurrent = song.id == currentSongId,
+                                            isCurrent = song.id == currentSongId(),
                                             canLoadArtwork = canLoadArtwork,
                                             onClick = { onSongClick(favorites, index) },
                                             modifier = Modifier.padding(horizontal = 12.dp),
@@ -730,7 +730,7 @@ private fun GenreCollection.detailKey(): String = name.lowercase(Locale.ROOT)
 @Composable
 private fun AlbumDetail(
     album: AlbumCollection,
-    currentSongId: Long?,
+    currentSongId: () -> Long?,
     onSongClick: (List<Song>, Int) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onBack: () -> Unit,
@@ -758,7 +758,7 @@ private fun AlbumDetail(
             ) { index, song ->
                 SongRow(
                     song = song,
-                    isCurrent = song.id == currentSongId,
+                    isCurrent = song.id == currentSongId(),
                     canLoadArtwork = { !listState.isScrollInProgress },
                     onClick = { onSongClick(album.songs, index) },
                     modifier = Modifier.padding(horizontal = 12.dp),
@@ -785,7 +785,7 @@ private enum class ArtistTab { Songs, Albums }
 @Composable
 private fun ArtistDetail(
     artist: ArtistCollection,
-    currentSongId: Long?,
+    currentSongId: () -> Long?,
     onSongClick: (List<Song>, Int) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onAlbumClick: (AlbumCollection) -> Unit,
@@ -840,7 +840,7 @@ private fun ArtistDetail(
                     ) { index, song ->
                         SongRow(
                             song = song,
-                            isCurrent = song.id == currentSongId,
+                            isCurrent = song.id == currentSongId(),
                             canLoadArtwork = canLoadArtwork,
                             onClick = { onSongClick(artist.songs, index) },
                             modifier = Modifier.padding(horizontal = 12.dp),
@@ -947,7 +947,7 @@ private fun ArtistTabs(
 @Composable
 private fun GenreDetail(
     genre: GenreCollection,
-    currentSongId: Long?,
+    currentSongId: () -> Long?,
     onSongClick: (List<Song>, Int) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onBack: () -> Unit,
@@ -975,7 +975,7 @@ private fun GenreDetail(
             ) { index, song ->
                 SongRow(
                     song = song,
-                    isCurrent = song.id == currentSongId,
+                    isCurrent = song.id == currentSongId(),
                     canLoadArtwork = { !listState.isScrollInProgress },
                     onClick = { onSongClick(genre.songs, index) },
                     modifier = Modifier.padding(horizontal = 12.dp),
@@ -1000,7 +1000,7 @@ private fun GenreDetail(
 private fun PlaylistDetail(
     playlist: Playlist,
     songs: List<Song>,
-    currentSongId: Long?,
+    currentSongId: () -> Long?,
     onSongClick: (List<Song>, Int) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onAddSongs: () -> Unit,
@@ -1062,7 +1062,7 @@ private fun PlaylistDetail(
                 ) { index, song ->
                     SongRow(
                         song = song,
-                        isCurrent = song.id == currentSongId,
+                        isCurrent = song.id == currentSongId(),
                         canLoadArtwork = { !listState.isScrollInProgress },
                         onClick = { onSongClick(playlistSongs, index) },
                         modifier = Modifier.padding(horizontal = 12.dp),

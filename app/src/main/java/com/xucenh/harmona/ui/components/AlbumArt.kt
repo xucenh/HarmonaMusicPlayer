@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -72,7 +73,7 @@ fun AlbumArt(
             value = it
             return@produceState
         }
-        if (ArtworkCache.isMissing(current.id)) return@produceState
+        if (ArtworkCache.isMissing(current)) return@produceState
         if (!currentCanLoad()) {
             snapshotFlow { currentCanLoad() }.first { it }
         }
@@ -84,17 +85,23 @@ fun AlbumArt(
         if (loaded != null) {
             value = loaded
         } else {
-            ArtworkCache.markMissing(current.id)
+            ArtworkCache.markMissing(current)
         }
     }
 
+    val bitmap = artwork
     Box(
         modifier = modifier
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.primaryContainer),
+            .then(if (shape == RectangleShape) Modifier else Modifier.clip(shape))
+            .then(
+                if (bitmap == null) {
+                    Modifier.background(MaterialTheme.colorScheme.primaryContainer)
+                } else {
+                    Modifier
+                },
+            ),
         contentAlignment = Alignment.Center,
     ) {
-        val bitmap = artwork
         if (bitmap != null) {
             Image(
                 bitmap = bitmap,
@@ -156,23 +163,43 @@ private fun decodeSampled(bytes: ByteArray, sizePx: Int): Bitmap? {
     return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
 }
 
+suspend fun preloadArtwork(context: Context, song: Song, size: ArtworkSize) {
+    if (ArtworkCache.get(song.albumId, size) != null) return
+    if (ArtworkCache.isMissing(song)) return
+    val loaded = withContext(Dispatchers.IO) {
+        loadArtwork(context, song, size.pixels)
+    }
+    if (loaded != null) {
+        ArtworkCache.put(song.albumId, size, loaded)
+    } else {
+        ArtworkCache.markMissing(song)
+    }
+}
+
 private object ArtworkCache {
     private val thumbnails = LruCache<Long, ImageBitmap>(40)
-    private val large = LruCache<Long, ImageBitmap>(4)
+    private val large = LruCache<Long, ImageBitmap>(6)
     private val missingSongIds = mutableSetOf<Long>()
 
+    @Synchronized
     fun get(albumId: Long, size: ArtworkSize): ImageBitmap? {
         if (albumId <= 0) return null
         return (if (size == ArtworkSize.Large) large else thumbnails).get(albumId)
     }
 
+    @Synchronized
     fun put(albumId: Long, size: ArtworkSize, bitmap: ImageBitmap) {
         if (albumId > 0) (if (size == ArtworkSize.Large) large else thumbnails).put(albumId, bitmap)
     }
 
-    fun isMissing(songId: Long): Boolean = songId in missingSongIds
+    @Synchronized
+    fun isMissing(song: Song): Boolean = missingKey(song) in missingSongIds
 
-    fun markMissing(songId: Long) {
-        if (missingSongIds.size < 512) missingSongIds += songId
+    @Synchronized
+    fun markMissing(song: Song) {
+        if (missingSongIds.size < 512) missingSongIds += missingKey(song)
     }
+
+    private fun missingKey(song: Song): Long =
+        if (song.albumId > 0L) -song.albumId else song.id
 }

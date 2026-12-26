@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -48,15 +49,18 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -83,7 +87,9 @@ import kotlinx.coroutines.launch
 fun PlayerOverlay(
     visible: Boolean,
     song: Song?,
-    playback: PlaybackUiState,
+    previousSongs: List<Song>,
+    nextSongs: List<Song>,
+    playbackFlow: StateFlow<PlaybackUiState>,
     positionMs: StateFlow<Long>,
     liked: Boolean,
     onTogglePlay: () -> Unit,
@@ -95,6 +101,7 @@ fun PlayerOverlay(
     onToggleLike: () -> Unit,
     onSeek: (Long) -> Unit,
     onCollapse: () -> Unit,
+    libraryVisibleFraction: MutableFloatState,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -103,6 +110,15 @@ fun PlayerOverlay(
         val offset = remember { Animatable(heightPx) }
         var rendered by remember { mutableStateOf(visible) }
 
+        LaunchedEffect(offset, heightPx) {
+            snapshotFlow { offset.value }.collect { value ->
+                libraryVisibleFraction.floatValue = if (heightPx > 0f) {
+                    (value / heightPx).coerceIn(0f, 1f)
+                } else {
+                    1f
+                }
+            }
+        }
         LaunchedEffect(visible, heightPx) {
             if (visible) {
                 rendered = true
@@ -119,15 +135,8 @@ fun PlayerOverlay(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    val fraction = if (heightPx > 0f) {
-                        (offset.value / heightPx).coerceIn(0f, 1f)
-                    } else {
-                        0f
-                    }
                     translationY = offset.value
-                    val corner = (32f * fraction).dp
-                    shape = RoundedCornerShape(topStart = corner, topEnd = corner)
-                    clip = true
+                    clip = false
                 }
                 .draggable(
                     orientation = Orientation.Vertical,
@@ -147,26 +156,18 @@ fun PlayerOverlay(
                     },
                 ),
             shape = RectangleShape,
-            color = MaterialTheme.colorScheme.surface,
+            color = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface,
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                                MaterialTheme.colorScheme.surface,
-                            ),
-                            endY = 1500f,
-                        ),
-                    ),
-            ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                PlayerBackground()
                 val current = song
                 if (current != null) {
                     PlayerContent(
                         song = current,
-                        playback = playback,
+                        previousSongs = previousSongs,
+                        nextSongs = nextSongs,
+                        playbackFlow = playbackFlow,
                         positionMs = positionMs,
                         liked = liked,
                         onTogglePlay = onTogglePlay,
@@ -188,7 +189,9 @@ fun PlayerOverlay(
 @Composable
 private fun PlayerContent(
     song: Song,
-    playback: PlaybackUiState,
+    previousSongs: List<Song>,
+    nextSongs: List<Song>,
+    playbackFlow: StateFlow<PlaybackUiState>,
     positionMs: StateFlow<Long>,
     liked: Boolean,
     onTogglePlay: () -> Unit,
@@ -201,70 +204,24 @@ private fun PlayerContent(
     onSeek: (Long) -> Unit,
     onCollapse: () -> Unit,
 ) {
+    val playback by playbackFlow.collectAsStateWithLifecycle()
     Column(
         modifier = Modifier
             .fillMaxSize()
             .systemBarsPadding()
             .padding(horizontal = 24.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().height(64.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onCollapse) {
-                Icon(
-                    imageVector = Icons.Rounded.KeyboardArrowDown,
-                    contentDescription = stringResource(R.string.action_collapse_player),
-                )
-            }
-            Text(
-                text = stringResource(R.string.now_playing),
-                style = MaterialTheme.typography.labelLargeEmphasized,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(Modifier.size(48.dp))
-        }
+        PlayerHeader(onCollapse = onCollapse)
 
-        BoxWithConstraints(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(vertical = 12.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            val artSize = minOf(maxWidth, maxHeight)
-            TrackCarousel(
-                song = song,
-                previousSong = playback.previousSong,
-                nextSong = playback.nextSong,
-                onPrevious = onPreviousTrack,
-                onNext = onNext,
-                modifier = Modifier.size(artSize),
-                pageSpacing = 16.dp,
-                clipShape = MaterialTheme.shapes.extraExtraLarge,
-            ) { targetSong ->
-                AlbumArt(
-                    song = targetSong,
-                    shape = MaterialTheme.shapes.extraExtraLarge,
-                    modifier = Modifier.fillMaxSize(),
-                    iconSize = 96.dp,
-                    size = ArtworkSize.Large,
-                )
-            }
-        }
+        PlayerArtwork(
+            song = song,
+            previousSongs = previousSongs,
+            nextSongs = nextSongs,
+            onPrevious = onPreviousTrack,
+            onNext = onNext,
+        )
 
-        MarqueeText(
-            text = song.title,
-            style = MaterialTheme.typography.headlineSmallEmphasized,
-        )
-        Spacer(Modifier.height(4.dp))
-        MarqueeText(
-            text = song.artist,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        PlayerTrackInfo(song = song)
         Spacer(Modifier.height(12.dp))
 
         PlayerProgress(
@@ -275,130 +232,262 @@ private fun PlayerContent(
         )
 
         Spacer(Modifier.height(16.dp))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(0.9f)
-                .align(Alignment.CenterHorizontally),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val buttonShapes = IconButtonDefaults.shapes(
-                shape = CircleShape,
-                pressedShape = MaterialTheme.shapes.large,
-            )
-            val tonalColors = IconButtonDefaults.filledTonalIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            )
-            val playColors = IconButtonDefaults.filledTonalIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.tertiary,
-                contentColor = MaterialTheme.colorScheme.onTertiary,
-            )
-            val buttonModifier = Modifier.weight(1f).aspectRatio(99f / 78f)
-            FilledTonalIconButton(
-                onClick = onPrevious,
-                shapes = buttonShapes,
-                colors = tonalColors,
-                modifier = buttonModifier,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.SkipPrevious,
-                    contentDescription = stringResource(R.string.action_previous),
-                    modifier = Modifier.size(28.dp),
-                )
-            }
-            FilledTonalIconButton(
-                onClick = onTogglePlay,
-                shapes = buttonShapes,
-                colors = playColors,
-                modifier = buttonModifier,
-            ) {
-                Icon(
-                    imageVector = if (playback.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    contentDescription = stringResource(
-                        if (playback.isPlaying) R.string.action_pause else R.string.action_play,
+        PlayerControls(
+            isPlaying = playback.isPlaying,
+            hasNext = playback.hasNext,
+            onPrevious = onPrevious,
+            onTogglePlay = onTogglePlay,
+            onNext = onNext,
+        )
+        Spacer(Modifier.height(20.dp))
+        PlayerModeButtons(
+            shuffleEnabled = playback.shuffleEnabled,
+            repeatMode = playback.repeatMode,
+            liked = liked,
+            onToggleShuffle = onToggleShuffle,
+            onCycleRepeat = onCycleRepeat,
+            onToggleLike = onToggleLike,
+        )
+        Spacer(Modifier.height(20.dp))
+    }
+}
+
+@Composable
+private fun PlayerBackground() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                        MaterialTheme.colorScheme.surface,
                     ),
-                    modifier = Modifier.size(32.dp),
-                )
-            }
-            FilledTonalIconButton(
-                onClick = onNext,
-                shapes = buttonShapes,
-                colors = tonalColors,
-                enabled = playback.hasNext,
-                modifier = buttonModifier,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.SkipNext,
-                    contentDescription = stringResource(R.string.action_next),
-                    modifier = Modifier.size(28.dp),
+                    endY = 1500f,
+                ),
+            ),
+    )
+}
+
+@Composable
+private fun PlayerHeader(onCollapse: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(64.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onCollapse) {
+            Icon(
+                imageVector = Icons.Rounded.KeyboardArrowDown,
+                contentDescription = stringResource(R.string.action_collapse_player),
+            )
+        }
+        Text(
+            text = stringResource(R.string.now_playing),
+            style = MaterialTheme.typography.labelLargeEmphasized,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.size(48.dp))
+    }
+}
+
+@Composable
+private fun ColumnScope.PlayerArtwork(
+    song: Song,
+    previousSongs: List<Song>,
+    nextSongs: List<Song>,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+) {
+    BoxWithConstraints(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        val artSize = minOf(maxWidth, maxHeight)
+        val artworkContent: @Composable (Song) -> Unit = remember {
+            { targetSong ->
+                AlbumArt(
+                    song = targetSong,
+                    shape = RectangleShape,
+                    modifier = Modifier.fillMaxSize(),
+                    iconSize = 96.dp,
+                    size = ArtworkSize.Large,
                 )
             }
         }
-        Spacer(Modifier.height(20.dp))
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.82f)
-                .height(64.dp)
-                .align(Alignment.CenterHorizontally),
+        TrackCarousel(
+            song = song,
+            previousSongs = previousSongs,
+            nextSongs = nextSongs,
+            onPrevious = onPrevious,
+            onNext = onNext,
+            modifier = Modifier.size(artSize),
+            pageSpacing = 16.dp,
+            clipShape = MaterialTheme.shapes.extraExtraLarge,
+            clipViewport = false,
+            content = artworkContent,
+        )
+    }
+}
+
+@Composable
+private fun PlayerTrackInfo(song: Song) {
+    MarqueeText(
+        text = song.title,
+        style = MaterialTheme.typography.headlineSmallEmphasized,
+    )
+    Spacer(Modifier.height(4.dp))
+    MarqueeText(
+        text = song.artist,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun ColumnScope.PlayerControls(
+    isPlaying: Boolean,
+    hasNext: Boolean,
+    onPrevious: () -> Unit,
+    onTogglePlay: () -> Unit,
+    onNext: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth(0.9f)
+            .align(Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val buttonShapes = IconButtonDefaults.shapes(
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+            pressedShape = MaterialTheme.shapes.large,
+        )
+        val tonalColors = IconButtonDefaults.filledTonalIconButtonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+        )
+        val playColors = IconButtonDefaults.filledTonalIconButtonColors(
+            containerColor = MaterialTheme.colorScheme.tertiary,
+            contentColor = MaterialTheme.colorScheme.onTertiary,
+        )
+        val buttonModifier = Modifier.weight(1f).aspectRatio(99f / 78f)
+        FilledTonalIconButton(
+            onClick = onPrevious,
+            shapes = buttonShapes,
+            colors = tonalColors,
+            modifier = buttonModifier,
         ) {
-            Row(
-                modifier = Modifier.fillMaxSize().padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                SegmentButton(
-                    icon = Icons.Rounded.Shuffle,
-                    contentDescription = stringResource(
-                        if (playback.shuffleEnabled) R.string.action_shuffle_on else R.string.action_shuffle_off,
-                    ),
-                    active = playback.shuffleEnabled,
-                    onClick = onToggleShuffle,
-                    shape = RoundedCornerShape(
-                        topStart = 28.dp,
-                        bottomStart = 28.dp,
-                        topEnd = 4.dp,
-                        bottomEnd = 4.dp,
-                    ),
-                    modifier = Modifier.weight(1f),
-                )
-                SegmentButton(
-                    icon = if (playback.repeatMode == RepeatMode.Track) {
-                        Icons.Rounded.RepeatOne
-                    } else {
-                        Icons.Rounded.Repeat
-                    },
-                    contentDescription = stringResource(
-                        when (playback.repeatMode) {
-                            RepeatMode.Off -> R.string.action_repeat_off
-                            RepeatMode.List -> R.string.action_repeat_list
-                            RepeatMode.Track -> R.string.action_repeat_track
-                        },
-                    ),
-                    active = playback.repeatMode != RepeatMode.Off,
-                    onClick = onCycleRepeat,
-                    shape = RoundedCornerShape(4.dp),
-                    modifier = Modifier.weight(1f),
-                )
-                SegmentButton(
-                    icon = if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                    contentDescription = stringResource(
-                        if (liked) R.string.action_unlike else R.string.action_like,
-                    ),
-                    active = liked,
-                    onClick = onToggleLike,
-                    shape = RoundedCornerShape(
-                        topStart = 4.dp,
-                        bottomStart = 4.dp,
-                        topEnd = 28.dp,
-                        bottomEnd = 28.dp,
-                    ),
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            Icon(
+                imageVector = Icons.Rounded.SkipPrevious,
+                contentDescription = stringResource(R.string.action_previous),
+                modifier = Modifier.size(28.dp),
+            )
         }
-        Spacer(Modifier.height(20.dp))
+        FilledTonalIconButton(
+            onClick = onTogglePlay,
+            shapes = buttonShapes,
+            colors = playColors,
+            modifier = buttonModifier,
+        ) {
+            Icon(
+                imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                contentDescription = stringResource(
+                    if (isPlaying) R.string.action_pause else R.string.action_play,
+                ),
+                modifier = Modifier.size(32.dp),
+            )
+        }
+        FilledTonalIconButton(
+            onClick = onNext,
+            shapes = buttonShapes,
+            colors = tonalColors,
+            enabled = hasNext,
+            modifier = buttonModifier,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.SkipNext,
+                contentDescription = stringResource(R.string.action_next),
+                modifier = Modifier.size(28.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.PlayerModeButtons(
+    shuffleEnabled: Boolean,
+    repeatMode: RepeatMode,
+    liked: Boolean,
+    onToggleShuffle: () -> Unit,
+    onCycleRepeat: () -> Unit,
+    onToggleLike: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth(0.82f)
+            .height(64.dp)
+            .align(Alignment.CenterHorizontally),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize().padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            SegmentButton(
+                icon = Icons.Rounded.Shuffle,
+                contentDescription = stringResource(
+                    if (shuffleEnabled) R.string.action_shuffle_on else R.string.action_shuffle_off,
+                ),
+                active = shuffleEnabled,
+                onClick = onToggleShuffle,
+                shape = RoundedCornerShape(
+                    topStart = 28.dp,
+                    bottomStart = 28.dp,
+                    topEnd = 4.dp,
+                    bottomEnd = 4.dp,
+                ),
+                modifier = Modifier.weight(1f),
+            )
+            SegmentButton(
+                icon = if (repeatMode == RepeatMode.Track) {
+                    Icons.Rounded.RepeatOne
+                } else {
+                    Icons.Rounded.Repeat
+                },
+                contentDescription = stringResource(
+                    when (repeatMode) {
+                        RepeatMode.Off -> R.string.action_repeat_off
+                        RepeatMode.List -> R.string.action_repeat_list
+                        RepeatMode.Track -> R.string.action_repeat_track
+                    },
+                ),
+                active = repeatMode != RepeatMode.Off,
+                onClick = onCycleRepeat,
+                shape = RoundedCornerShape(4.dp),
+                modifier = Modifier.weight(1f),
+            )
+            SegmentButton(
+                icon = if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                contentDescription = stringResource(
+                    if (liked) R.string.action_unlike else R.string.action_like,
+                ),
+                active = liked,
+                onClick = onToggleLike,
+                shape = RoundedCornerShape(
+                    topStart = 4.dp,
+                    bottomStart = 4.dp,
+                    topEnd = 28.dp,
+                    bottomEnd = 28.dp,
+                ),
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }
 

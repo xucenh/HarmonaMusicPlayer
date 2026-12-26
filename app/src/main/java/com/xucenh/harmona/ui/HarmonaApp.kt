@@ -25,7 +25,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,21 +35,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.xucenh.harmona.ui.components.ArtworkSize
+import com.xucenh.harmona.ui.components.preloadArtwork
 import com.xucenh.harmona.ui.library.LibraryScreen
 import com.xucenh.harmona.ui.library.SearchScreen
 import com.xucenh.harmona.ui.player.MiniPlayerBar
 import com.xucenh.harmona.ui.player.PlayerOverlay
+import kotlinx.coroutines.delay
 
 @Composable
 fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val currentSongIdState = viewModel.currentSongId.collectAsStateWithLifecycle()
+    val libraryVisibleFraction = remember { mutableFloatStateOf(1f) }
     var playerExpanded by rememberSaveable { mutableStateOf(false) }
     var permissionDenied by rememberSaveable { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
@@ -70,11 +79,6 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
         viewModel.onResume()
     }
 
-    val currentSong = uiState.playback.currentSong
-    LaunchedEffect(currentSong?.id) {
-        if (currentSong == null) playerExpanded = false
-    }
-
     val readyLibrary = uiState.library as? LibraryUiState.Ready
 
     LaunchedEffect(readyLibrary == null) {
@@ -86,7 +90,25 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Box(modifier = Modifier.fillMaxSize()) {
-            SharedTransitionLayout(modifier = Modifier.fillMaxSize()) {
+            SharedTransitionLayout(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .drawWithContent {
+                        val fraction = libraryVisibleFraction.floatValue
+                        when {
+                            fraction >= 1f -> drawContent()
+                            fraction <= 0f -> Unit
+                            else -> clipRect(
+                                left = 0f,
+                                top = 0f,
+                                right = size.width,
+                                bottom = size.height * fraction,
+                            ) {
+                                this@drawWithContent.drawContent()
+                            }
+                        }
+                    },
+            ) {
                 val searchBarState = rememberSharedContentState(key = "librarySearchBar")
                 AnimatedContent(
                     targetState = searchOpen && readyLibrary != null,
@@ -110,7 +132,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                     if (showSearch) {
                         SearchScreen(
                             songs = readyLibrary?.songs.orEmpty(),
-                            currentSongId = currentSong?.id,
+                            currentSongId = { currentSongIdState.value },
                             onSongClick = { resultSongs, index ->
                                 viewModel.play(resultSongs, index)
                             },
@@ -121,7 +143,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                         LibraryScreen(
                             state = uiState.library,
                             sort = uiState.sort,
-                            currentSongId = currentSong?.id,
+                            currentSongId = { currentSongIdState.value },
                             likedSongIds = uiState.likedSongIds,
                             playlists = uiState.playlists,
                             permissionDenied = permissionDenied,
@@ -140,6 +162,60 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                 }
             }
 
+            PlayerHost(
+                viewModel = viewModel,
+                likedSongIds = uiState.likedSongIds,
+                playerExpanded = playerExpanded,
+                libraryVisibleFraction = libraryVisibleFraction,
+                onExpand = { playerExpanded = true },
+                onCollapse = { playerExpanded = false },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlayerHost(
+    viewModel: HarmonaViewModel,
+    likedSongIds: Set<Long>,
+    playerExpanded: Boolean,
+    libraryVisibleFraction: MutableFloatState,
+    onExpand: () -> Unit,
+    onCollapse: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val trackWindow by viewModel.trackWindow.collectAsStateWithLifecycle()
+    val currentSong = trackWindow.currentSong
+    val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    LaunchedEffect(currentSong?.id) {
+        if (currentSong == null) onCollapse()
+    }
+    LaunchedEffect(trackWindow, playerExpanded) {
+        val song = trackWindow.currentSong ?: return@LaunchedEffect
+        if (!playerExpanded) {
+            preloadArtwork(context, song, ArtworkSize.Large)
+            delay(300)
+            trackWindow.previousSongs.firstOrNull()?.let {
+                preloadArtwork(context, it, ArtworkSize.Large)
+            }
+            trackWindow.nextSongs.firstOrNull()?.let {
+                preloadArtwork(context, it, ArtworkSize.Large)
+            }
+        } else {
+            delay(400)
+            trackWindow.previousSongs.getOrNull(1)?.let {
+                preloadArtwork(context, it, ArtworkSize.Large)
+            }
+            trackWindow.nextSongs.getOrNull(1)?.let {
+                preloadArtwork(context, it, ArtworkSize.Large)
+            }
+        }
+    }
+
+    Box(modifier = modifier) {
+        if (!playerExpanded) {
             AnimatedVisibility(
                 visible = currentSong != null,
                 enter = slideInVertically { it } + fadeIn(),
@@ -152,34 +228,37 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                 currentSong?.let { song ->
                     MiniPlayerBar(
                         song = song,
-                        previousSong = uiState.playback.previousSong,
-                        nextSong = uiState.playback.nextSong,
-                        isPlaying = uiState.playback.isPlaying,
+                        previousSongs = trackWindow.previousSongs,
+                        nextSongs = trackWindow.nextSongs,
+                        isPlaying = isPlaying,
                         onTogglePlay = viewModel::togglePlayPause,
-                        onExpand = { playerExpanded = true },
+                        onExpand = onExpand,
                         onNext = viewModel::next,
                         onPrevious = viewModel::previousTrack,
                     )
                 }
             }
-
-            PlayerOverlay(
-                visible = playerExpanded && currentSong != null,
-                song = currentSong,
-                playback = uiState.playback,
-                positionMs = viewModel.positionMs,
-                liked = currentSong?.id?.let { it in uiState.likedSongIds } == true,
-                onTogglePlay = viewModel::togglePlayPause,
-                onNext = viewModel::next,
-                onPrevious = viewModel::previous,
-                onPreviousTrack = viewModel::previousTrack,
-                onToggleShuffle = viewModel::toggleShuffle,
-                onCycleRepeat = viewModel::cycleRepeatMode,
-                onToggleLike = { currentSong?.let { viewModel.toggleLike(it.id) } },
-                onSeek = viewModel::seekTo,
-                onCollapse = { playerExpanded = false },
-            )
         }
+
+        PlayerOverlay(
+            visible = playerExpanded && currentSong != null,
+            song = currentSong,
+            previousSongs = trackWindow.previousSongs,
+            nextSongs = trackWindow.nextSongs,
+            playbackFlow = viewModel.playback,
+            positionMs = viewModel.positionMs,
+            liked = currentSong?.id?.let { it in likedSongIds } == true,
+            onTogglePlay = viewModel::togglePlayPause,
+            onNext = viewModel::next,
+            onPrevious = viewModel::previous,
+            onPreviousTrack = viewModel::previousTrack,
+            onToggleShuffle = viewModel::toggleShuffle,
+            onCycleRepeat = viewModel::cycleRepeatMode,
+            onToggleLike = { currentSong?.let { viewModel.toggleLike(it.id) } },
+            onSeek = viewModel::seekTo,
+            onCollapse = onCollapse,
+            libraryVisibleFraction = libraryVisibleFraction,
+        )
     }
 }
 

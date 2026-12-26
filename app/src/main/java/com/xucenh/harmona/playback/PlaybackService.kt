@@ -1,22 +1,81 @@
 package com.xucenh.harmona.playback
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.drawable.Icon
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.util.LruCache
+import android.util.Size
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
+import androidx.media3.common.util.BitmapLoader
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.MediaController
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import androidx.media3.session.PlaybackPendingIntentBuilder
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.SettableFuture
 import com.xucenh.harmona.MainActivity
+import com.xucenh.harmona.R
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
 
 @androidx.annotation.OptIn(UnstableApi::class)
 class PlaybackService : MediaSessionService() {
     private var mediaSession: MediaSession? = null
+    private var bitmapLoader: ThumbnailBitmapLoader? = null
+    private var notificationControllerRelease: (() -> Unit)? = null
+    private lateinit var notificationManager: NotificationManager
+    private lateinit var contentPendingIntent: PendingIntent
+    private lateinit var startSelfIntent: Intent
+    private val notificationExecutor: ScheduledExecutorService =
+        Executors.newSingleThreadScheduledExecutor()
+    private var notificationFuture: ScheduledFuture<*>? = null
+    private val notificationGeneration = AtomicLong()
+    private var notificationArtworkCache: LruCache<Uri, Bitmap>? = null
+    @Volatile
+    private var foregroundStarted = false
 
     override fun onCreate() {
         super.onCreate()
+        notificationManager = getSystemService(NotificationManager::class.java)
+        notificationArtworkCache = LruCache(4)
+        createNotificationChannel()
+        contentPendingIntent = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        startSelfIntent = Intent(this, PlaybackService::class.java)
+            .putExtra("androidx.media3.session.intent.uid", UUID.randomUUID().toString())
+
         val player = ExoPlayer.Builder(this)
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -35,13 +94,216 @@ class PlaybackService : MediaSessionService() {
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+        val loader = ThumbnailBitmapLoader(this)
+        bitmapLoader = loader
         mediaSession = MediaSession.Builder(this, player)
             .setSessionActivity(sessionActivity)
-            .setBitmapLoader(DataSourceBitmapLoader.Builder(this).build())
+            .setBitmapLoader(loader)
+            .setCallback(
+                object : MediaSession.Callback {
+                    override fun onConnect(
+                        session: MediaSession,
+                        controller: MediaSession.ControllerInfo,
+                    ): MediaSession.ConnectionResult {
+                        val sessionCommands = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS
+                        val playerCommands = MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS
+                        if (controller.connectionHints.getBoolean(
+                                MEDIA_NOTIFICATION_CONTROLLER_HINT,
+                                false,
+                            )
+                        ) {
+                            return MediaSession.ConnectionResult.accept(
+                                sessionCommands,
+                                playerCommands.buildUpon()
+                                    .remove(Player.COMMAND_GET_TIMELINE)
+                                    .build(),
+                            )
+                        }
+                        return MediaSession.ConnectionResult.accept(sessionCommands, playerCommands)
+                    }
+                },
+            )
             .build()
+        val controllerFuture = MediaController.Builder(
+            this,
+            SessionToken(this, ComponentName(this, PlaybackService::class.java)),
+        )
+            .setConnectionHints(
+                Bundle().apply { putBoolean(MEDIA_NOTIFICATION_CONTROLLER_HINT, true) },
+            )
+            .buildAsync()
+        notificationControllerRelease = { MediaController.releaseFuture(controllerFuture) }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
+
+    @Deprecated("Deprecated in Media3; handled by our background notification updater.")
+    override fun onUpdateNotification(session: MediaSession) {
+        val player = session.player
+        val state = player.playbackState
+        val hasMedia = player.mediaItemCount > 0 && player.currentMediaItem != null
+        if (!hasMedia || state == Player.STATE_IDLE) {
+            removeNotificationAsync()
+            return
+        }
+        val metadata = player.mediaMetadata
+        val snapshot = NotificationSnapshot(
+            sessionId = session.id,
+            token = session.platformToken,
+            title = metadata.title?.toString() ?: getString(R.string.app_name),
+            artist = metadata.artist?.toString().orEmpty(),
+            artworkUri = metadata.artworkUri,
+            playing = player.playWhenReady && state != Player.STATE_ENDED,
+        )
+        val generation = notificationGeneration.incrementAndGet()
+        notificationFuture?.cancel(false)
+        val delayMs = if (foregroundStarted) NOTIFICATION_DEBOUNCE_MS else 0L
+        notificationFuture = notificationExecutor.schedule(
+            {
+                if (generation != notificationGeneration.get()) return@schedule
+                val notification = buildNotification(snapshot) ?: return@schedule
+                if (!foregroundStarted) {
+                    foregroundStarted = true
+                    ContextCompat.startForegroundService(this, startSelfIntent)
+                    val foregroundType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+                    } else {
+                        0
+                    }
+                    ServiceCompat.startForeground(
+                        this,
+                        NOTIFICATION_ID,
+                        notification,
+                        foregroundType,
+                    )
+                } else {
+                    notificationManager.notify(NOTIFICATION_ID, notification)
+                }
+            },
+            delayMs,
+            TimeUnit.MILLISECONDS,
+        )
+    }
+
+    private fun removeNotificationAsync() {
+        val generation = notificationGeneration.incrementAndGet()
+        notificationFuture?.cancel(false)
+        notificationFuture = notificationExecutor.schedule(
+            {
+                if (generation != notificationGeneration.get()) return@schedule
+                if (foregroundStarted) {
+                    foregroundStarted = false
+                    ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+                }
+                notificationManager.cancel(NOTIFICATION_ID)
+            },
+            0L,
+            TimeUnit.MILLISECONDS,
+        )
+    }
+
+    private fun buildNotification(snapshot: NotificationSnapshot): Notification? {
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, CHANNEL_ID)
+        } else {
+            Notification.Builder(this)
+        }
+        builder
+            .setSmallIcon(R.drawable.ic_stat_music)
+            .setContentTitle(snapshot.title)
+            .setContentText(snapshot.artist)
+            .setContentIntent(contentPendingIntent)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setCategory(Notification.CATEGORY_TRANSPORT)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setOngoing(snapshot.playing)
+        loadNotificationArtwork(snapshot.artworkUri)?.let(builder::setLargeIcon)
+        builder.addAction(
+            mediaAction(
+                android.R.drawable.ic_media_previous,
+                getString(R.string.action_previous),
+                mediaActionIntent(
+                    snapshot.sessionId,
+                    Player.COMMAND_SEEK_TO_PREVIOUS,
+                    startForeground = false,
+                ),
+            ),
+        )
+        builder.addAction(
+            mediaAction(
+                if (snapshot.playing) {
+                    android.R.drawable.ic_media_pause
+                } else {
+                    android.R.drawable.ic_media_play
+                },
+                getString(if (snapshot.playing) R.string.action_pause else R.string.action_play),
+                mediaActionIntent(
+                    snapshot.sessionId,
+                    Player.COMMAND_PLAY_PAUSE,
+                    startForeground = !snapshot.playing,
+                ),
+            ),
+        )
+        builder.addAction(
+            mediaAction(
+                android.R.drawable.ic_media_next,
+                getString(R.string.action_next),
+                mediaActionIntent(
+                    snapshot.sessionId,
+                    Player.COMMAND_SEEK_TO_NEXT,
+                    startForeground = false,
+                ),
+            ),
+        )
+        builder.setStyle(
+            Notification.MediaStyle()
+                .setMediaSession(snapshot.token)
+                .setShowActionsInCompactView(0, 1, 2),
+        )
+        return builder.build()
+    }
+
+    private fun mediaAction(icon: Int, title: String, intent: PendingIntent): Notification.Action =
+        Notification.Action.Builder(Icon.createWithResource(this, icon), title, intent).build()
+
+    private fun mediaActionIntent(
+        sessionId: String,
+        command: Int,
+        startForeground: Boolean,
+    ): PendingIntent = PlaybackPendingIntentBuilder(this, command, PlaybackService::class.java)
+        .setStartAsForegroundService(startForeground)
+        .setSessionId(sessionId)
+        .build()
+
+    private fun loadNotificationArtwork(uri: Uri?): Bitmap? {
+        if (uri == null) return null
+        val cache = notificationArtworkCache ?: return null
+        cache.get(uri)?.let { return it }
+        val bitmap = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                contentResolver.loadThumbnail(uri, Size(256, 256), null)
+            } else {
+                contentResolver.openInputStream(uri)?.use(BitmapFactory::decodeStream)
+            }
+        }.getOrNull() ?: return null
+        cache.put(uri, bitmap)
+        return bitmap
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                getString(R.string.app_name),
+                NotificationManager.IMPORTANCE_LOW,
+            ).apply {
+                setShowBadge(false)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            }
+            notificationManager.createNotificationChannel(channel)
+        }
+    }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         val player = mediaSession?.player
@@ -52,11 +314,106 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        notificationControllerRelease?.invoke()
+        notificationControllerRelease = null
         mediaSession?.let { session ->
             session.player.release()
             session.release()
         }
         mediaSession = null
+        bitmapLoader?.shutdown()
+        bitmapLoader = null
+        notificationGeneration.incrementAndGet()
+        notificationFuture?.cancel(false)
+        notificationFuture = null
+        notificationExecutor.execute {
+            if (foregroundStarted) {
+                foregroundStarted = false
+                ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+            }
+            notificationManager.cancel(NOTIFICATION_ID)
+        }
+        notificationExecutor.shutdown()
         super.onDestroy()
+    }
+
+    private data class NotificationSnapshot(
+        val sessionId: String,
+        val token: android.media.session.MediaSession.Token,
+        val title: String,
+        val artist: String,
+        val artworkUri: Uri?,
+        val playing: Boolean,
+    )
+
+    private companion object {
+        const val CHANNEL_ID = "harmona_playback"
+        const val NOTIFICATION_ID = 1001
+        const val NOTIFICATION_DEBOUNCE_MS = 120L
+        const val MEDIA_NOTIFICATION_CONTROLLER_HINT =
+            "androidx.media3.session.MediaNotificationManager"
+    }
+}
+
+@androidx.annotation.OptIn(UnstableApi::class)
+private class ThumbnailBitmapLoader(context: Context) : BitmapLoader {
+    private val appContext = context.applicationContext
+    private val cache = LruCache<Uri, Bitmap>(8)
+    private val failedUris = ConcurrentHashMap.newKeySet<Uri>()
+    private val executor: ExecutorService = Executors.newSingleThreadExecutor()
+    private val placeholder: Bitmap by lazy {
+        Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+    }
+
+    override fun supportsMimeType(mimeType: String): Boolean = true
+
+    override fun decodeBitmap(data: ByteArray): ListenableFuture<Bitmap> = submit {
+        BitmapFactory.decodeByteArray(data, 0, data.size) ?: placeholder
+    }
+
+    override fun loadBitmap(uri: Uri): ListenableFuture<Bitmap> = submit {
+        cache.get(uri)?.let { return@submit it }
+        if (uri in failedUris) return@submit placeholder
+        try {
+            val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                appContext.contentResolver.loadThumbnail(uri, Size(256, 256), null)
+            } else {
+                appContext.contentResolver.openInputStream(uri)?.use(BitmapFactory::decodeStream)
+            }
+            if (bitmap != null) {
+                cache.put(uri, bitmap)
+                bitmap
+            } else {
+                failedUris += uri
+                placeholder
+            }
+        } catch (_: Exception) {
+            failedUris += uri
+            placeholder
+        }
+    }
+
+    override fun loadBitmapFromMetadata(metadata: MediaMetadata): ListenableFuture<Bitmap> {
+        metadata.artworkUri?.let { return loadBitmap(it) }
+        metadata.artworkData?.let { return decodeBitmap(it) }
+        return Futures.immediateFuture(placeholder)
+    }
+
+    private fun submit(block: () -> Bitmap): ListenableFuture<Bitmap> {
+        val future = SettableFuture.create<Bitmap>()
+        executor.execute {
+            try {
+                future.set(block())
+            } catch (_: Throwable) {
+                future.set(placeholder)
+            }
+        }
+        return future
+    }
+
+    fun shutdown() {
+        cache.evictAll()
+        failedUris.clear()
+        executor.shutdownNow()
     }
 }
