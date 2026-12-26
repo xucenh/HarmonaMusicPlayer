@@ -12,7 +12,7 @@ A local Android music player built with Jetpack Compose in **Material 3 Expressi
 ## Features
 
 - **Local library** — reads audio indexed by Android MediaStore (no folder picker, no cloud).
-- **Library views** — fixed Library header with pill tabs for Favorite, Tracks, Albums, Artists, Genre, and Playlists (Tracks selected by default); each tab shows its own list. Swipe horizontally between tabs and tracks, and the active pill follows tab changes and scrolling.
+- **Library views** — fixed Library header with pill tabs for Favorite, Songs, Albums, Artists, Genre, and Playlists (Songs selected by default); each tab shows its own list. Swipe horizontally between tabs and songs, and the active pill follows tab changes and scrolling.
 - **Album, artist, and genre views** — artwork hero fading into the surface, single-line marquee title, count, and wavy shuffle/play buttons. Artists have Songs/Albums tabs; albums open album view from the artist's list.
 - **Playlists** — create a playlist with **New** (name only), then add songs from a multi-select picker. Playlists are stored locally and play/shuffle in their saved order.
 - **Favorites** — tap the heart in the player to save liked songs; they appear in the Favorite tab.

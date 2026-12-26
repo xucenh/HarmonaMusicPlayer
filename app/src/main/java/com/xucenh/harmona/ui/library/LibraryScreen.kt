@@ -258,7 +258,7 @@ fun LibraryScreen(
 private fun LibraryHeader(
     view: LibraryView,
     pagerState: PagerState,
-    songCount: Int,
+    subtitle: String,
     sort: LibrarySort,
     onSortSelected: (SortField) -> Unit,
     onShufflePlay: () -> Unit,
@@ -311,7 +311,7 @@ private fun LibraryHeader(
                 }
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = pluralStringResource(R.plurals.library_song_count, songCount, songCount),
+                    text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 12.dp),
@@ -372,7 +372,7 @@ private val LibraryView.icon: ImageVector
 
 private val LibraryView.labelRes: Int
     get() = when (this) {
-        LibraryView.Tracks -> R.string.library_view_tracks
+        LibraryView.Tracks -> R.string.library_view_songs
         LibraryView.Albums -> R.string.library_view_albums
         LibraryView.Artists -> R.string.library_view_artists
         LibraryView.Genre -> R.string.library_view_genre
@@ -611,10 +611,47 @@ private fun LibraryContent(
             }
 
             null -> Column(modifier = Modifier.fillMaxSize()) {
+                val headerSubtitle = when (selectedView) {
+                    LibraryView.Favorite -> pluralStringResource(
+                        R.plurals.library_favorite_count,
+                        favorites.size,
+                        favorites.size,
+                    )
+
+                    LibraryView.Tracks -> pluralStringResource(
+                        R.plurals.library_song_count,
+                        songs.size,
+                        songs.size,
+                    )
+
+                    LibraryView.Albums -> pluralStringResource(
+                        R.plurals.library_album_count,
+                        albums.size,
+                        albums.size,
+                    )
+
+                    LibraryView.Artists -> pluralStringResource(
+                        R.plurals.library_artist_count,
+                        artists.size,
+                        artists.size,
+                    )
+
+                    LibraryView.Genre -> pluralStringResource(
+                        R.plurals.library_genre_count,
+                        genres.size,
+                        genres.size,
+                    )
+
+                    LibraryView.Playlists -> pluralStringResource(
+                        R.plurals.library_playlist_count,
+                        sortedPlaylists.size,
+                        sortedPlaylists.size,
+                    )
+                }
                 LibraryHeader(
                     view = selectedView,
                     pagerState = pagerState,
-                    songCount = songs.size,
+                    subtitle = headerSubtitle,
                     sort = sorts.forView(selectedView),
                     onSortSelected = { field ->
                         onSortSelected(selectedView.sortTab, field)
