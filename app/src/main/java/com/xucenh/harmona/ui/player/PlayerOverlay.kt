@@ -56,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -84,7 +85,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.lerp as lerpTextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -98,7 +101,7 @@ import com.xucenh.harmona.ui.components.MarqueeText
 import com.xucenh.harmona.ui.components.TrackCarousel
 import com.xucenh.harmona.ui.formatDuration
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -151,7 +154,24 @@ fun PlayerOverlay(
     var settledExpanded by remember { mutableStateOf(false) }
     var dragging by remember { mutableStateOf(false) }
     var fullArtRect by remember { mutableStateOf<Rect?>(null) }
+    var fullTitleRect by remember { mutableStateOf<Rect?>(null) }
+    var fullArtistRect by remember { mutableStateOf<Rect?>(null) }
+    var miniCarouselRect by remember { mutableStateOf<Rect?>(null) }
+    var miniTitleTop by remember { mutableStateOf<Float?>(null) }
+    var miniTitleBottom by remember { mutableStateOf<Float?>(null) }
+    var miniArtistTop by remember { mutableStateOf<Float?>(null) }
+    var miniArtistBottom by remember { mutableStateOf<Float?>(null) }
     var rootOrigin by remember { mutableStateOf(Offset.Zero) }
+
+    fun morphTargetsReady(): Boolean =
+        fullArtRect != null &&
+            fullTitleRect != null &&
+            fullArtistRect != null &&
+            miniCarouselRect != null &&
+            miniTitleTop != null &&
+            miniTitleBottom != null &&
+            miniArtistTop != null &&
+            miniArtistBottom != null
 
     LaunchedEffect(song != null) {
         if (song != null) {
@@ -170,10 +190,12 @@ fun PlayerOverlay(
     LaunchedEffect(visible) {
         if (visible) {
             rendered = true
-            // The full-content layout reports the artwork slot's bounds; the morph starts once
-            // that target is known.
+            // The full-content and mini layouts report the artwork and text slot bounds; the
+            // morph starts once those targets are known.
             withTimeoutOrNull(1_000) {
-                snapshotFlow { fullArtRect }.filterNotNull().first()
+                snapshotFlow { morphTargetsReady() }
+                    .filter { it }
+                    .first()
             }
             progress.animateTo(1f, spatialSpec)
             settledExpanded = true
@@ -184,6 +206,8 @@ fun PlayerOverlay(
                 progress.animateTo(0f, spatialSpec)
                 rendered = false
                 fullArtRect = null
+                fullTitleRect = null
+                fullArtistRect = null
             }
         }
     }
@@ -208,6 +232,7 @@ fun PlayerOverlay(
         val miniBarHeightPx = with(density) { MiniPlayerBarHeight.toPx() }
         val miniArtSizePx = with(density) { MiniPlayerArtSize.toPx() }
         val miniArtInsetPx = with(density) { MiniPlayerArtInset.toPx() }
+        val miniTextGapPx = with(density) { MiniPlayerTextArtGap.toPx() }
         val miniShadowPx = with(density) { 6.dp.toPx() }
         val layoutDirection = LocalLayoutDirection.current
         val navLeftPx = WindowInsets.navigationBars.getLeft(density, layoutDirection).toFloat()
@@ -279,6 +304,84 @@ fun PlayerOverlay(
             )
             if (fullArtRect != local) fullArtRect = local
         }
+        val revealShift = {
+            (1f - reveal.value.coerceIn(0f, 1f)) * miniBarHeightPx
+        }
+        val miniCarouselBoundsModifier = Modifier.onGloballyPositioned { coords ->
+            val bounds = coords.boundsInRoot()
+            val shift = revealShift()
+            val local = Rect(
+                left = bounds.left - rootOrigin.x,
+                top = bounds.top - rootOrigin.y - shift,
+                right = bounds.right - rootOrigin.x,
+                bottom = bounds.bottom - rootOrigin.y - shift,
+            )
+            if (miniCarouselRect != local) miniCarouselRect = local
+        }
+        val miniTitleBoundsModifier = Modifier.onGloballyPositioned { coords ->
+            val bounds = coords.boundsInRoot()
+            val shift = revealShift()
+            val top = bounds.top - rootOrigin.y - shift
+            val bottom = bounds.bottom - rootOrigin.y - shift
+            if (miniTitleTop != top) miniTitleTop = top
+            if (miniTitleBottom != bottom) miniTitleBottom = bottom
+        }
+        val miniArtistBoundsModifier = Modifier.onGloballyPositioned { coords ->
+            val bounds = coords.boundsInRoot()
+            val shift = revealShift()
+            val top = bounds.top - rootOrigin.y - shift
+            val bottom = bounds.bottom - rootOrigin.y - shift
+            if (miniArtistTop != top) miniArtistTop = top
+            if (miniArtistBottom != bottom) miniArtistBottom = bottom
+        }
+        val fullTitleBoundsModifier = Modifier.onGloballyPositioned { coords ->
+            val bounds = coords.boundsInRoot()
+            val local = Rect(
+                left = bounds.left - rootOrigin.x,
+                top = bounds.top - rootOrigin.y,
+                right = bounds.right - rootOrigin.x,
+                bottom = bounds.bottom - rootOrigin.y,
+            )
+            if (fullTitleRect != local) fullTitleRect = local
+        }
+        val fullArtistBoundsModifier = Modifier.onGloballyPositioned { coords ->
+            val bounds = coords.boundsInRoot()
+            val local = Rect(
+                left = bounds.left - rootOrigin.x,
+                top = bounds.top - rootOrigin.y,
+                right = bounds.right - rootOrigin.x,
+                bottom = bounds.bottom - rootOrigin.y,
+            )
+            if (fullArtistRect != local) fullArtistRect = local
+        }
+        val miniTitleRect = miniCarouselRect?.let { carousel ->
+            val top = miniTitleTop
+            val bottom = miniTitleBottom
+            if (top != null && bottom != null) {
+                Rect(
+                    left = carousel.left + miniArtSizePx + miniTextGapPx,
+                    top = top,
+                    right = carousel.right,
+                    bottom = bottom,
+                )
+            } else {
+                null
+            }
+        }
+        val miniArtistRect = miniCarouselRect?.let { carousel ->
+            val top = miniArtistTop
+            val bottom = miniArtistBottom
+            if (top != null && bottom != null) {
+                Rect(
+                    left = carousel.left + miniArtSizePx + miniTextGapPx,
+                    top = top,
+                    right = carousel.right,
+                    bottom = bottom,
+                )
+            } else {
+                null
+            }
+        }
 
         // 1. Morphing player background: mini bar rect -> full screen, shape 32dp -> square.
         if (song != null || rendered) {
@@ -306,10 +409,15 @@ fun PlayerOverlay(
         // 2. Mini bar content. Fades out early and stays at the bar's screen position.
         val currentSong = song
         val artTarget = fullArtRect
+        val titleTarget = fullTitleRect
+        val artistTarget = fullArtistRect
         // While the shared art is on screen it owns the album-art slot; the mini bar must not
         // draw its own copy or two album arts show up during the morph.
         val sharedArtVisible =
             rendered && !settledExpanded && currentSong != null && artTarget != null
+        val sharedTextVisible = rendered && !settledExpanded && currentSong != null &&
+            miniTitleRect != null && miniArtistRect != null &&
+            titleTarget != null && artistTarget != null
         if (currentSong != null && !settledExpanded) {
             Box(
                 modifier = Modifier
@@ -331,6 +439,10 @@ fun PlayerOverlay(
                     onNext = onNext,
                     onPrevious = onPreviousTrack,
                     showArtwork = !sharedArtVisible,
+                    showText = !sharedTextVisible,
+                    carouselBoundsModifier = miniCarouselBoundsModifier,
+                    titleBoundsModifier = miniTitleBoundsModifier,
+                    artistBoundsModifier = miniArtistBoundsModifier,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -358,7 +470,9 @@ fun PlayerOverlay(
                                     onCollapse()
                                 } else {
                                     withTimeoutOrNull(1_000) {
-                                        snapshotFlow { fullArtRect }.filterNotNull().first()
+                                        snapshotFlow { morphTargetsReady() }
+                                            .filter { it }
+                                            .first()
                                     }
                                     progress.animateTo(1f, spatialSpec)
                                     settledExpanded = true
@@ -411,13 +525,38 @@ fun PlayerOverlay(
                             onCollapse = onCollapse,
                             showArtworkCarousel = settledExpanded,
                             artBoundsModifier = artBoundsModifier,
+                            showTrackText = !sharedTextVisible,
+                            titleBoundsModifier = fullTitleBoundsModifier,
+                            artistBoundsModifier = fullArtistBoundsModifier,
                         )
                     }
                 }
             }
         }
 
-        // 4. Shared album art: one image travels/scales between mini and full positions.
+        // 4. Shared title and artist: move and scale between mini and full positions. Drawn
+        // before the shared artwork so the image covers any overlap while they cross paths.
+        if (sharedTextVisible && currentSong != null &&
+            miniTitleRect != null && miniArtistRect != null &&
+            titleTarget != null && artistTarget != null
+        ) {
+            MorphingTrackText(
+                title = currentSong.title,
+                artist = currentSong.artist,
+                miniTitleRect = miniTitleRect,
+                fullTitleRect = titleTarget,
+                miniArtistRect = miniArtistRect,
+                fullArtistRect = artistTarget,
+                revealOffset = {
+                    (1f - reveal.value.coerceIn(0f, 1f)) * miniBarHeightPx
+                },
+                progress = { progress.value },
+                rootWidth = rootWidth,
+                rootHeight = rootHeight,
+            )
+        }
+
+        // 5. Shared album art: one image travels/scales between mini and full positions.
         if (sharedArtVisible && currentSong != null && artTarget != null) {
             Box(
                 modifier = Modifier
@@ -537,6 +676,9 @@ private fun PlayerContent(
     onCollapse: () -> Unit,
     showArtworkCarousel: Boolean,
     artBoundsModifier: Modifier,
+    showTrackText: Boolean,
+    titleBoundsModifier: Modifier,
+    artistBoundsModifier: Modifier,
 ) {
     val playback by playbackFlow.collectAsStateWithLifecycle()
     Column(
@@ -557,7 +699,12 @@ private fun PlayerContent(
             boundsModifier = artBoundsModifier,
         )
 
-        PlayerTrackInfo(song = song)
+        PlayerTrackInfo(
+            song = song,
+            showText = showTrackText,
+            titleBoundsModifier = titleBoundsModifier,
+            artistBoundsModifier = artistBoundsModifier,
+        )
         Spacer(Modifier.height(12.dp))
 
         PlayerProgress(
@@ -664,17 +811,84 @@ private fun ColumnScope.PlayerArtwork(
 }
 
 @Composable
-private fun PlayerTrackInfo(song: Song) {
+private fun PlayerTrackInfo(
+    song: Song,
+    showText: Boolean,
+    titleBoundsModifier: Modifier,
+    artistBoundsModifier: Modifier,
+) {
+    val visibility = if (showText) Modifier else Modifier.alpha(0f)
     MarqueeText(
         text = song.title,
         style = MaterialTheme.typography.headlineSmallEmphasized,
+        modifier = titleBoundsModifier.then(visibility),
     )
     Spacer(Modifier.height(4.dp))
     MarqueeText(
         text = song.artist,
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = artistBoundsModifier.then(visibility),
     )
+}
+
+@Composable
+private fun MorphingTrackText(
+    title: String,
+    artist: String,
+    miniTitleRect: Rect,
+    fullTitleRect: Rect,
+    miniArtistRect: Rect,
+    fullArtistRect: Rect,
+    revealOffset: () -> Float,
+    progress: () -> Float,
+    rootWidth: Int,
+    rootHeight: Int,
+) {
+    val miniTitleStyle = MaterialTheme.typography.titleMediumEmphasized
+    val fullTitleStyle = MaterialTheme.typography.headlineSmallEmphasized
+    val miniArtistStyle = MaterialTheme.typography.bodyMedium
+    val fullArtistStyle = MaterialTheme.typography.titleMedium
+    val titleColor = MaterialTheme.colorScheme.onSurface
+    val artistColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val fraction = progress().coerceIn(0f, 1f)
+    val titleStyle = lerpTextStyle(miniTitleStyle, fullTitleStyle, fraction)
+    val artistStyle = lerpTextStyle(miniArtistStyle, fullArtistStyle, fraction)
+    val rectFor: (Rect, Rect) -> Rect = { mini, full ->
+        val p = progress().coerceIn(0f, 1f)
+        val shift = revealOffset()
+        lerpRect(mini.translate(0f, shift), full, p)
+    }
+    Box(
+        modifier = Modifier.animatedBounds(rootWidth, rootHeight) {
+            rectFor(miniTitleRect, fullTitleRect)
+        },
+    ) {
+        Text(
+            text = title,
+            style = titleStyle,
+            color = titleColor,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Clip,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+    Box(
+        modifier = Modifier.animatedBounds(rootWidth, rootHeight) {
+            rectFor(miniArtistRect, fullArtistRect)
+        },
+    ) {
+        Text(
+            text = artist,
+            style = artistStyle,
+            color = artistColor,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Clip,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }
 
 @Composable
