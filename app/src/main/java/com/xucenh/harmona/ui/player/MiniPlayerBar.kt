@@ -60,22 +60,28 @@ fun MiniPlayerBar(
     onExpand: () -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
+    showArtwork: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val barShape = MaterialTheme.shapes.extraLargeIncreased
     val interactionSource = remember { MutableInteractionSource() }
-    val trackContent: @Composable (Song) -> Unit = remember {
+    val trackContent: @Composable (Song) -> Unit = remember(showArtwork) {
         { targetSong ->
             Row(
                 modifier = Modifier.fillMaxSize(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                AlbumArt(
-                    song = targetSong,
-                    shape = MiniPlayerContentShape,
-                    modifier = Modifier.size(MiniPlayerArtSize),
-                    iconSize = 24.dp,
-                )
+                if (showArtwork) {
+                    AlbumArt(
+                        song = targetSong,
+                        shape = MiniPlayerContentShape,
+                        modifier = Modifier.size(MiniPlayerArtSize),
+                        iconSize = 24.dp,
+                    )
+                } else {
+                    // The host's shared album art draws this slot while the surface morphs.
+                    Spacer(Modifier.size(MiniPlayerArtSize))
+                }
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(

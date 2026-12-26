@@ -305,6 +305,11 @@ fun PlayerOverlay(
 
         // 2. Mini bar content. Fades out early and stays at the bar's screen position.
         val currentSong = song
+        val artTarget = fullArtRect
+        // While the shared art is on screen it owns the album-art slot; the mini bar must not
+        // draw its own copy or two album arts show up during the morph.
+        val sharedArtVisible =
+            rendered && !settledExpanded && currentSong != null && artTarget != null
         if (currentSong != null && !settledExpanded) {
             Box(
                 modifier = Modifier
@@ -325,6 +330,7 @@ fun PlayerOverlay(
                     onExpand = onExpand,
                     onNext = onNext,
                     onPrevious = onPreviousTrack,
+                    showArtwork = !sharedArtVisible,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -412,8 +418,7 @@ fun PlayerOverlay(
         }
 
         // 4. Shared album art: one image travels/scales between mini and full positions.
-        val artTarget = fullArtRect
-        if (rendered && !settledExpanded && currentSong != null && artTarget != null) {
+        if (sharedArtVisible && currentSong != null && artTarget != null) {
             Box(
                 modifier = Modifier
                     .animatedBounds(rootWidth, rootHeight) {
