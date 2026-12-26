@@ -126,9 +126,13 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                     if (showSearch) {
                         SearchScreen(
                             songs = readyLibrary?.songs.orEmpty(),
+                            playlists = uiState.playlists,
                             currentSongId = { currentSongIdState.value },
                             onSongClick = { resultSongs, index ->
                                 viewModel.play(resultSongs, index)
+                            },
+                            onPlayCollection = { resultSongs ->
+                                viewModel.play(resultSongs, 0)
                             },
                             onBack = { searchOpen = false },
                             searchBarModifier = searchBarModifier,

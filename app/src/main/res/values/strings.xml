@@ -56,12 +56,13 @@
     <string name="library_view_playlists">Playlists</string>
     <string name="library_view_favorite">Favorite</string>
 
-    <string name="search_hint">Search songs</string>
-    <string name="search_field_placeholder">Search songs, artists, or albums</string>
+    <string name="search_hint">Search library</string>
+    <string name="search_field_placeholder">Search songs, albums, artists, playlists, or genres</string>
     <string name="search_prompt_title">Search your library</string>
-    <string name="search_prompt_body">Find songs by title, artist, or album.</string>
-    <string name="search_empty_title">No songs found</string>
-    <string name="search_empty_body">Try a different title, artist, or album.</string>
+    <string name="search_prompt_body">Find songs, albums, artists, playlists, and genres.</string>
+    <string name="search_empty_title">No results found</string>
+    <string name="search_empty_body">Try a different search term.</string>
+    <string name="search_view_all">All</string>
     <plurals name="search_result_count">
         <item quantity="one">%1$d result</item>
         <item quantity="other">%1$d results</item>

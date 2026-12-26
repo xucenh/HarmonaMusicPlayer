@@ -17,7 +17,7 @@ A local Android music player built with Jetpack Compose in **Material 3 Expressi
 - **Playlists** — create a playlist with **New** (name only), then add songs from a multi-select picker. Playlists are stored locally and play/shuffle in their saved order.
 - **Favorites** — tap the heart in the player to save liked songs; they appear in the Favorite tab.
 - **Sorting** — by Title, Artist, Album, or Newly added; sort opens a bottom sheet and selecting the active field flips the direction. Each tab remembers its own sort field and direction across launches.
-- **Search** — search button below the Library header opens a dedicated search screen; filters songs by title, artist, or album.
+- **Search** — search button below the Library header opens a dedicated search screen with scrollable All, Songs, Albums, Artists, Playlists, and Genre tabs. All combines songs, albums, artists, playlists, and genres in one list; collection results show their album art or type icon.
 - **Mini player → fullscreen player** — a persistent bar at the bottom; tap or drag it up to expand into the full player, with artwork, title, and artist moving and scaling between the two views. Drag down, press Back, or tap the chevron to collapse. Tap the title or artist in the full player to open the track's album or artist view.
 - **Playback persistence** — the last queue, current track, and position are restored paused in the mini player after the app closes.
 - **Playback controls** — play/pause, next/previous, seek bar with elapsed/total time, shuffle, repeat list, and repeat track.
@@ -51,4 +51,3 @@ Release signing reads `keystore.properties` from the repo root (`storeFile`, `st
 ## Known beta limitations
 
 - Playlists support adding songs only (no remove, reorder, or delete yet); device MediaStore playlists are not imported.
-- Search filters songs only (not albums, artists, or playlists).
