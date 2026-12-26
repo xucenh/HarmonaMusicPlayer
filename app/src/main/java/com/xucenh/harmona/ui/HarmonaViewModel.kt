@@ -26,6 +26,7 @@ import com.xucenh.harmona.data.SortField
 import com.xucenh.harmona.data.sortFor
 import com.xucenh.harmona.playback.PlaybackService
 import com.xucenh.harmona.playback.RepeatMode
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -40,6 +41,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 sealed interface LibraryUiState {
     data object Loading : LibraryUiState
@@ -110,7 +112,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private val songsById = mutableMapOf<Long, Song>()
     private var allSongs: List<Song> = emptyList()
     private var controller: MediaController? = null
-    private var releaseController: (() -> Unit)? = null
+    private var connectJob: Job? = null
     private var pendingPlay: Pair<List<Song>, Int>? = null
     private var pendingShufflePlay: List<Song>? = null
     private var libraryJob: Job? = null
@@ -125,12 +127,23 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
 
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
+            if (player is MediaController && !player.isConnected) return
             updatePlaybackState(player)
         }
     }
 
+    private val controllerListener = object : MediaController.Listener {
+        override fun onDisconnected(controller: MediaController) {
+            if (this@HarmonaViewModel.controller !== controller) return
+            this@HarmonaViewModel.controller = null
+            controller.removeListener(playerListener)
+            controller.release()
+            ensurePlaybackConnection()
+        }
+    }
+
     init {
-        connectToPlayback()
+        ensurePlaybackConnection()
         refreshLibrary()
         viewModelScope.launch {
             likedSongsRepository.likedSongIds.collect { likedIds ->
@@ -144,7 +157,9 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         }
         viewModelScope.launch {
             while (isActive) {
-                controller?.let { if (it.isPlaying) updatePlaybackState(it, refreshQueue = false) }
+                controller?.takeIf { it.isConnected }?.let {
+                    if (it.isPlaying) updatePlaybackState(it, refreshQueue = false)
+                }
                 delay(POSITION_POLL_MS)
             }
         }
@@ -161,6 +176,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun onResume() {
+        ensurePlaybackConnection()
         if (!hasAudioPermission() || _uiState.value.library is LibraryUiState.PermissionRequired) {
             refreshLibrary()
         }
@@ -191,7 +207,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
                     _uiState.update { state ->
                         state.copy(library = LibraryUiState.Ready(songs.sortFor(state.sort)))
                     }
-                    controller?.let(::updatePlaybackState)
+                    controller?.takeIf { it.isConnected }?.let(::updatePlaybackState)
                 },
                 onFailure = {
                     _uiState.update { it.copy(library = LibraryUiState.Error) }
@@ -212,12 +228,16 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
 
     fun play(songs: List<Song>, index: Int) {
         if (index !in songs.indices) return
-        val player = controller
+        val player = activeController()
         if (player == null) {
             pendingShufflePlay = null
             pendingPlay = songs to index
             return
         }
+        playNow(player, songs, index)
+    }
+
+    private fun playNow(player: Player, songs: List<Song>, index: Int) {
         player.setMediaItems(songs.map { it.toMediaItem() }, index, 0L)
         player.prepare()
         player.play()
@@ -225,7 +245,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
 
     fun shufflePlay(songs: List<Song>) {
         if (songs.isEmpty()) return
-        val player = controller
+        val player = activeController()
         if (player == null) {
             pendingPlay = null
             pendingShufflePlay = songs
@@ -250,7 +270,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun togglePlayPause() {
-        val player = controller ?: return
+        val player = activeController() ?: return
         when {
             player.playbackState == Player.STATE_ENDED -> {
                 player.seekTo(0L)
@@ -262,12 +282,12 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun toggleShuffle() {
-        val player = controller ?: return
+        val player = activeController() ?: return
         player.shuffleModeEnabled = !player.shuffleModeEnabled
     }
 
     fun cycleRepeatMode() {
-        val player = controller ?: return
+        val player = activeController() ?: return
         player.repeatMode = RepeatMode.fromPlayerMode(player.repeatMode).next().toPlayerMode()
     }
 
@@ -294,12 +314,12 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun next() {
-        val player = controller ?: return
+        val player = activeController() ?: return
         if (player.hasNextMediaItem()) player.seekToNextMediaItem()
     }
 
     fun previous() {
-        val player = controller ?: return
+        val player = activeController() ?: return
         if (player.currentPosition > RESTART_THRESHOLD_MS || !player.hasPreviousMediaItem()) {
             player.seekTo(0L)
         } else {
@@ -308,38 +328,85 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun previousTrack() {
-        val player = controller ?: return
+        val player = activeController() ?: return
         if (player.hasPreviousMediaItem()) player.seekToPreviousMediaItem()
     }
 
     fun seekTo(positionMs: Long) {
-        val player = controller ?: return
+        val player = activeController() ?: return
         player.seekTo(positionMs.coerceAtLeast(0L))
         updatePlaybackState(player)
     }
 
-    private fun connectToPlayback() {
+    private fun activeController(): MediaController? {
+        val current = controller
+        if (current != null && current.isConnected) return current
+        if (current != null) {
+            controller = null
+            current.removeListener(playerListener)
+            current.release()
+        }
+        ensurePlaybackConnection(immediate = true)
+        return null
+    }
+
+    private fun ensurePlaybackConnection(immediate: Boolean = false) {
+        val current = controller
+        if (current != null && current.isConnected) return
+        val running = connectJob
+        if (running != null && running.isActive) {
+            if (!immediate) return
+            running.cancel()
+        }
+        connectJob = viewModelScope.launch {
+            var retryDelayMs = INITIAL_RECONNECT_DELAY_MS
+            while (isActive) {
+                val connected = connectToPlaybackOnce()
+                if (connected != null) {
+                    attachController(connected)
+                    return@launch
+                }
+                delay(retryDelayMs)
+                retryDelayMs = (retryDelayMs * 2).coerceAtMost(MAX_RECONNECT_DELAY_MS)
+            }
+        }
+    }
+
+    private suspend fun connectToPlaybackOnce(): MediaController? {
         val app = getApplication<Application>()
-        val sessionToken = SessionToken(app, ComponentName(app, PlaybackService::class.java))
-        val future = MediaController.Builder(app, sessionToken).buildAsync()
-        releaseController = { MediaController.releaseFuture(future) }
-        future.addListener(
-            {
-                val connected = runCatching { future.get() }.getOrNull() ?: return@addListener
-                controller = connected
-                connected.addListener(playerListener)
-                pendingPlay?.let { (songs, index) ->
-                    pendingPlay = null
-                    play(songs, index)
-                }
-                pendingShufflePlay?.let { songs ->
-                    pendingShufflePlay = null
-                    startShufflePlay(connected, songs)
-                }
-                updatePlaybackState(connected)
-            },
-            ContextCompat.getMainExecutor(app),
-        )
+        return suspendCancellableCoroutine { continuation ->
+            val sessionToken = SessionToken(app, ComponentName(app, PlaybackService::class.java))
+            val future = MediaController.Builder(app, sessionToken)
+                .setListener(controllerListener)
+                .buildAsync()
+            continuation.invokeOnCancellation { MediaController.releaseFuture(future) }
+            future.addListener(
+                {
+                    val connected = runCatching { future.get() }.getOrNull()
+                    if (continuation.isActive) continuation.resume(connected)
+                },
+                ContextCompat.getMainExecutor(app),
+            )
+        }
+    }
+
+    private fun attachController(connected: MediaController) {
+        val existing = controller
+        if (existing != null && existing !== connected) {
+            existing.removeListener(playerListener)
+            existing.release()
+        }
+        controller = connected
+        connected.addListener(playerListener)
+        pendingPlay?.let { (songs, index) ->
+            pendingPlay = null
+            playNow(connected, songs, index)
+        }
+        pendingShufflePlay?.let { songs ->
+            pendingShufflePlay = null
+            startShufflePlay(connected, songs)
+        }
+        updatePlaybackState(connected)
     }
 
     private fun updatePlaybackState(player: Player, refreshQueue: Boolean = true) {
@@ -429,10 +496,11 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     override fun onCleared() {
+        connectJob?.cancel()
+        connectJob = null
         controller?.removeListener(playerListener)
+        controller?.release()
         controller = null
-        releaseController?.invoke()
-        releaseController = null
     }
 
     private fun Song.toMediaItem(): MediaItem {
@@ -454,5 +522,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         const val RESTART_THRESHOLD_MS = 3_000L
         const val ADJACENT_LOOKAHEAD = 3
         const val ADJACENT_SCAN_LIMIT = 16
+        const val INITIAL_RECONNECT_DELAY_MS = 250L
+        const val MAX_RECONNECT_DELAY_MS = 5_000L
     }
 }
