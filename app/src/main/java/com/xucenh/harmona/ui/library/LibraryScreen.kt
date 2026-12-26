@@ -370,12 +370,12 @@ private val LibraryView.labelRes: Int
     }
 
 private enum class LibraryView {
+    Favorite,
     Tracks,
     Albums,
     Artists,
     Genre,
     Playlists,
-    Favorite,
 }
 
 @Composable
@@ -393,7 +393,9 @@ private fun LibraryContent(
     onAddSongsToPlaylist: (Long, List<Long>) -> Unit,
     searchBarModifier: Modifier = Modifier,
 ) {
-    val pagerState = rememberPagerState { LibraryView.entries.size }
+    val pagerState = rememberPagerState(initialPage = LibraryView.Tracks.ordinal) {
+        LibraryView.entries.size
+    }
     val listStates = remember { LibraryView.entries.map { LazyListState() } }
     val selectedView = LibraryView.entries[pagerState.currentPage]
     var openedAlbumKey by rememberSaveable { mutableStateOf<String?>(null) }
