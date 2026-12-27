@@ -19,6 +19,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,6 +28,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.ui.components.AlbumArt
+import com.xucenh.harmona.ui.components.lerpCornerShape
 import com.xucenh.harmona.ui.components.rememberAnimatedShape
 
 @Composable
@@ -48,31 +51,34 @@ internal fun SongRow(
     modifier: Modifier = Modifier,
     showArtwork: Boolean = true,
 ) {
-    val containerColor = if (isCurrent) {
-        MaterialTheme.colorScheme.secondaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
-    }
     val contentColor = if (isCurrent) {
         MaterialTheme.colorScheme.onSecondaryContainer
     } else {
         MaterialTheme.colorScheme.onSurface
     }
-    val rowShape = rememberAnimatedShape(
+    val rowAnimation = rememberAnimatedShape(
         fromShape = MaterialTheme.shapes.largeIncreased,
         toShape = CircleShape,
         targetSelected = isCurrent,
     )
-    val artworkShape = rememberAnimatedShape(
-        fromShape = MaterialTheme.shapes.medium,
-        toShape = CircleShape,
-        targetSelected = isCurrent,
+    val containerColor = lerp(
+        start = MaterialTheme.colorScheme.surfaceContainerLow,
+        stop = MaterialTheme.colorScheme.secondaryContainer,
+        fraction = rowAnimation.progress.coerceIn(0f, 1f),
     )
+    val artworkBaseShape = MaterialTheme.shapes.medium
+    val artworkShape = remember(rowAnimation.progress, artworkBaseShape) {
+        lerpCornerShape(
+            fromShape = artworkBaseShape,
+            toShape = CircleShape,
+            fraction = rowAnimation.progress,
+        )
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
-            .clip(rowShape)
+            .clip(rowAnimation.shape)
             .background(containerColor)
             .clickable(
                 onClick = onClick,

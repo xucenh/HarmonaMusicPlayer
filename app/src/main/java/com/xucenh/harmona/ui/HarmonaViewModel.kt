@@ -156,7 +156,11 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
             if (player is MediaController && !player.isConnected) return
-            updatePlaybackState(player, forcePersist = true)
+            updatePlaybackState(
+                player,
+                refreshQueue = events.contains(Player.EVENT_TIMELINE_CHANGED),
+                forcePersist = true,
+            )
         }
     }
 
@@ -647,7 +651,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             songs.forEach { playNextNow(connected, it) }
         }
         maybeRestorePlayback()
-        updatePlaybackState(connected)
+        updatePlaybackState(connected, refreshQueue = true)
     }
 
     private fun maybeRestorePlayback() {
@@ -691,7 +695,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             snapshot.positionMs.coerceAtLeast(0L),
         )
         player.prepare()
-        updatePlaybackState(player, forcePersist = true)
+        updatePlaybackState(player, refreshQueue = true, forcePersist = true)
     }
 
     private fun persistPlaybackSnapshot(player: Player, force: Boolean) {
@@ -733,7 +737,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
 
     private fun updatePlaybackState(
         player: Player,
-        refreshQueue: Boolean = true,
+        refreshQueue: Boolean = false,
         forcePersist: Boolean = false,
     ) {
         val mediaId = player.currentMediaItem?.mediaId?.toLongOrNull()
@@ -763,7 +767,11 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             cachedAdjacentSongId = currentId
             cachedAdjacentShuffle = shuffleEnabled
             cachedAdjacentRepeat = repeatMode
+        }
+        if (refreshQueue) {
             refreshQueueState(player)
+        } else {
+            syncQueueCurrentIndex(player)
         }
         val playback = PlaybackUiState(
             currentSong = currentSong,
@@ -779,6 +787,15 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         if (_playback.value != playback) _playback.value = playback
         if (_currentSongId.value != currentSong?.id) _currentSongId.value = currentSong?.id
         persistPlaybackSnapshot(player, forcePersist)
+    }
+
+    private fun syncQueueCurrentIndex(player: Player) {
+        val queue = _queue.value
+        if (queue.tracks.isEmpty()) return
+        val currentIndex = player.currentMediaItemIndex
+        if (queue.currentMediaIndex != currentIndex) {
+            _queue.value = queue.copy(currentMediaIndex = currentIndex)
+        }
     }
 
     private fun refreshQueueState(player: Player) {
