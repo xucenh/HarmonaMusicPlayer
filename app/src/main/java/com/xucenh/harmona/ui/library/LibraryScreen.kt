@@ -101,12 +101,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -141,6 +139,7 @@ import com.xucenh.harmona.data.toGenres
 import com.xucenh.harmona.ui.LibraryUiState
 import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.components.ArtworkSize
+import com.xucenh.harmona.ui.components.headerCurveBackground
 import com.xucenh.harmona.ui.components.MarqueeText
 import com.xucenh.harmona.ui.components.PillTab
 import com.xucenh.harmona.ui.components.PillTabRow
@@ -360,21 +359,7 @@ private fun LibraryHeader(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .drawBehind {
-                    val r = HeaderCurveRadius.toPx()
-                    val k = r * 0.5523f
-                    val flatY = size.height
-                    val path = Path().apply {
-                        moveTo(0f, 0f)
-                        lineTo(size.width, 0f)
-                        lineTo(size.width, flatY + r)
-                        cubicTo(size.width, flatY + r - k, size.width - r + k, flatY, size.width - r, flatY)
-                        lineTo(r, flatY)
-                        cubicTo(r - k, flatY, 0f, flatY + r - k, 0f, flatY + r)
-                        close()
-                    }
-                    drawPath(path, headerColor)
-                },
+                .headerCurveBackground(headerColor),
         ) {
             Column(modifier = Modifier.statusBarsPadding().padding(top = 16.dp)) {
                 Row(
@@ -2453,7 +2438,6 @@ internal fun NewPlaylistPill(
 
 private val RowSidePadding = 12.dp
 private val RowTopGap = 8.dp
-private val HeaderCurveRadius = 32.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

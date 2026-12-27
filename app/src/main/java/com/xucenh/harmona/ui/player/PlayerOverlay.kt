@@ -81,7 +81,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
@@ -94,7 +93,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.lerp as lerpTextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xucenh.harmona.R
@@ -106,6 +104,8 @@ import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.components.ArtworkSize
 import com.xucenh.harmona.ui.components.MarqueeText
 import com.xucenh.harmona.ui.components.TrackCarousel
+import com.xucenh.harmona.ui.components.animatedBounds
+import com.xucenh.harmona.ui.components.lerpRect
 import com.xucenh.harmona.ui.formatDuration
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
@@ -777,13 +777,6 @@ private fun morphContainerRect(
     return lerpRect(mini, fullRect, p)
 }
 
-private fun lerpRect(start: Rect, stop: Rect, fraction: Float): Rect = Rect(
-    left = start.left + (stop.left - start.left) * fraction,
-    top = start.top + (stop.top - start.top) * fraction,
-    right = start.right + (stop.right - start.right) * fraction,
-    bottom = start.bottom + (stop.bottom - start.bottom) * fraction,
-)
-
 private fun lerp(start: Float, stop: Float, fraction: Float): Float =
     start + (stop - start) * fraction
 
@@ -792,25 +785,6 @@ private fun miniContentAlpha(progress: Float): Float =
 
 private fun fullContentAlpha(progress: Float): Float =
     ((progress - FULL_FADE_START) / (1f - FULL_FADE_START)).coerceIn(0f, 1f)
-
-/**
- * Measures the child at the animated [rect] and places it there, while the wrapper itself keeps
- * the root bounds so placements are in root coordinates. Reads the rect only during measure/
- * placement, so per-frame animation does not recompose.
- */
-private fun Modifier.animatedBounds(
-    rootWidth: Int,
-    rootHeight: Int,
-    rect: () -> Rect,
-): Modifier = layout { measurable, _ ->
-    val bounds = rect()
-    val width = bounds.width.roundToInt().coerceAtLeast(1)
-    val height = bounds.height.roundToInt().coerceAtLeast(1)
-    val placeable = measurable.measure(Constraints.fixed(width, height))
-    layout(rootWidth, rootHeight) {
-        placeable.place(bounds.left.roundToInt(), bounds.top.roundToInt())
-    }
-}
 
 /** Blocks pointer input and semantics for inactive layers during the morph. */
 private fun Modifier.gateInput(blocked: Boolean): Modifier =
