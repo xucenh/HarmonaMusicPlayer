@@ -460,6 +460,13 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun removeSongsFromPlaylist(playlistId: Long, songIds: List<Long>) {
+        if (songIds.isEmpty()) return
+        viewModelScope.launch {
+            playlistRepository.removeSongsFromPlaylist(playlistId, songIds)
+        }
+    }
+
     fun addSongsToPlaylists(songIds: List<Long>, playlistIds: List<Long>) {
         if (songIds.isEmpty() || playlistIds.isEmpty()) return
         viewModelScope.launch {

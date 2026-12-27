@@ -45,6 +45,20 @@ class PlaylistRepositoryTest {
         assertEquals(listOf("Chill"), remaining.map { it.name })
         assertEquals(listOf(42L), remaining.single().songIds)
     }
+
+    @Test
+    fun removingSongsFromPlaylistOnlyRemovesFromThatPlaylist() = runBlocking {
+        val roadTrip = repository.create("Road Trip")
+        val chill = repository.create("Chill")
+        repository.addSongs(roadTrip, listOf(42L, 7L))
+        repository.addSongs(chill, listOf(42L))
+
+        repository.removeSongsFromPlaylist(roadTrip, listOf(42L, 7L, 99L, 42L))
+
+        val byName = repository.playlists.first().associateBy { it.name }
+        assertEquals(emptyList<Long>(), byName.getValue("Road Trip").songIds)
+        assertEquals(listOf(42L), byName.getValue("Chill").songIds)
+    }
 }
 
 private class FakePlaylistDao : PlaylistDao {
@@ -83,6 +97,13 @@ private class FakePlaylistDao : PlaylistDao {
 
     override suspend fun removeSong(songId: Long) {
         playlistSongs.value = playlistSongs.value.filterNot { it.songId == songId }
+    }
+
+    override suspend fun removeSongsFromPlaylist(playlistId: Long, songIds: List<Long>) {
+        val ids = songIds.toSet()
+        playlistSongs.value = playlistSongs.value.filterNot {
+            it.playlistId == playlistId && it.songId in ids
+        }
     }
 
     override suspend fun deletePlaylistSongs(playlistIds: List<Long>) {

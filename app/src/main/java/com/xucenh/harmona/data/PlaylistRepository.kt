@@ -56,6 +56,12 @@ class PlaylistRepository(private val dao: PlaylistDao) {
         dao.removeSong(songId)
     }
 
+    suspend fun removeSongsFromPlaylist(playlistId: Long, songIds: List<Long>) {
+        val ids = songIds.distinct()
+        if (ids.isEmpty()) return
+        dao.removeSongsFromPlaylist(playlistId, ids)
+    }
+
     suspend fun deletePlaylists(playlistIds: List<Long>) {
         val ids = playlistIds.distinct()
         if (ids.isEmpty()) return
