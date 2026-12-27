@@ -1,6 +1,5 @@
 package com.xucenh.harmona.ui.library
 
-import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,7 +34,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -203,25 +201,11 @@ internal fun CollectionDetailScaffold(
     activeListState: () -> LazyListState,
     modifier: Modifier = Modifier,
     tabs: (@Composable () -> Unit)? = null,
-    resetCollapseKey: Any? = null,
     content: @Composable () -> Unit,
 ) {
     val collapse = remember { DetailCollapseState() }
     val progress = collapse.progress
-    val motionScheme = MaterialTheme.motionScheme
     val activeListStateState = rememberUpdatedState(activeListState)
-
-    LaunchedEffect(resetCollapseKey) {
-        if (collapse.progress > 0f) {
-            animate(
-                initialValue = collapse.progress,
-                targetValue = 0f,
-                animationSpec = motionScheme.defaultSpatialSpec(),
-            ) { value, _ ->
-                collapse.progress = value
-            }
-        }
-    }
 
     val nestedScrollConnection = remember(collapse, activeListStateState) {
         object : NestedScrollConnection {
@@ -601,13 +585,10 @@ private fun PersistentHeaderOverlay(
         Box(
             modifier = Modifier.animatedBounds(rootWidth, rootHeight) { titleRect },
         ) {
-            Text(
+            MarqueeText(
                 text = title,
                 style = titleStyle,
                 color = titleColor,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Clip,
                 modifier = Modifier.fillMaxSize(),
             )
         }

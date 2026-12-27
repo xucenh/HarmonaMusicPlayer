@@ -202,7 +202,6 @@ internal fun ArtistDetail(
         activeListState = { listStates[pagerState.currentPage] },
         modifier = modifier,
         tabs = { ArtistTabs(pagerState = pagerState) },
-        resetCollapseKey = pagerState.currentPage,
         content = {
             HorizontalPager(
                 state = pagerState,
