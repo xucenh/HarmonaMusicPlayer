@@ -7,13 +7,14 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
@@ -120,6 +121,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -149,49 +151,59 @@ sealed interface LibraryOpenRequest {
     data class Artist(val songId: Long) : LibraryOpenRequest
 }
 
-private class SongSelectionState {
-    private val selectedIds = mutableStateListOf<Long>()
+private class SelectionState {
+    private val selectedKeys = mutableStateListOf<String>()
 
     val isActive: Boolean
-        get() = selectedIds.isNotEmpty()
+        get() = selectedKeys.isNotEmpty()
 
     val count: Int
-        get() = selectedIds.size
+        get() = selectedKeys.size
 
-    fun numberFor(songId: Long): Int? {
-        val index = selectedIds.indexOf(songId)
+    fun numberFor(key: String): Int? {
+        val index = selectedKeys.indexOf(key)
         return if (index >= 0) index + 1 else null
     }
 
-    fun toggle(songId: Long) {
-        val index = selectedIds.indexOf(songId)
+    fun toggle(key: String) {
+        val index = selectedKeys.indexOf(key)
         if (index >= 0) {
-            selectedIds.removeAt(index)
+            selectedKeys.removeAt(index)
         } else {
-            selectedIds.add(songId)
+            selectedKeys.add(key)
         }
     }
 
-    fun selectAll(songs: List<Song>) {
-        selectedIds.clear()
-        songs.forEach { song -> selectedIds.add(song.id) }
+    fun selectAll(keys: List<String>) {
+        selectedKeys.clear()
+        selectedKeys.addAll(keys)
     }
 
-    fun retain(validIds: Set<Long>) {
-        for (index in selectedIds.lastIndex downTo 0) {
-            if (selectedIds[index] !in validIds) selectedIds.removeAt(index)
+    fun retain(validKeys: Set<String>) {
+        for (index in selectedKeys.lastIndex downTo 0) {
+            if (selectedKeys[index] !in validKeys) selectedKeys.removeAt(index)
         }
     }
 
     fun clear() {
-        selectedIds.clear()
+        selectedKeys.clear()
     }
 
-    fun selectedSongs(allSongs: List<Song>): List<Song> {
-        val byId = allSongs.associateBy { it.id }
-        return selectedIds.mapNotNull(byId::get)
-    }
+    fun selectedKeys(): List<String> = selectedKeys.toList()
 }
+
+private sealed interface SelectionDelete {
+    data class Songs(val songs: List<Song>) : SelectionDelete
+    data class Playlists(val playlists: List<Playlist>) : SelectionDelete
+}
+
+private data class SelectionMenuData(
+    val kind: SelectionKind,
+    val itemCount: Int,
+    val songs: List<Song>,
+    val delete: SelectionDelete?,
+    val deleteEnabled: Boolean,
+)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -211,6 +223,7 @@ fun LibraryScreen(
     onAddToPlaylist: (List<Song>) -> Unit,
     onShareSongs: (List<Song>) -> Unit,
     onDeleteSongs: (List<Song>) -> Unit,
+    onDeletePlaylists: (List<Playlist>) -> Unit,
     onSearchClick: () -> Unit,
     onRequestPermission: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -307,6 +320,7 @@ fun LibraryScreen(
                         onAddToPlaylist = onAddToPlaylist,
                         onShareSongs = onShareSongs,
                         onDeleteSongs = onDeleteSongs,
+                        onDeletePlaylists = onDeletePlaylists,
                         onSearchClick = onSearchClick,
                         onCreatePlaylist = onCreatePlaylist,
                         onAddSongsToPlaylist = onAddSongsToPlaylist,
@@ -500,6 +514,129 @@ private val LibraryView.sortTab: LibraryTab
 private fun Map<LibraryTab, LibrarySort>.forView(view: LibraryView): LibrarySort =
     this[view.sortTab] ?: LibrarySort()
 
+private fun buildSelectionMenuData(
+    view: LibraryView,
+    keys: List<String>,
+    tracks: List<Song>,
+    favorites: List<Song>,
+    albums: List<AlbumCollection>,
+    artists: List<ArtistCollection>,
+    genres: List<GenreCollection>,
+    playlists: List<Playlist>,
+    allSongs: List<Song>,
+): SelectionMenuData = when (view) {
+    LibraryView.Tracks,
+    LibraryView.Favorite,
+    -> {
+        val source = if (view == LibraryView.Tracks) tracks else favorites
+        val byKey = source.associateBy { songSelectionKey(it.id) }
+        val selected = keys.mapNotNull(byKey::get).distinctByKey { it.id }
+        val availability = selectionDeleteAvailability(
+            kind = SelectionKind.Songs,
+            itemCount = selected.size,
+            editablePlaylistCount = 0,
+        )
+        SelectionMenuData(
+            kind = SelectionKind.Songs,
+            itemCount = selected.size,
+            songs = selected,
+            delete = SelectionDelete.Songs(selected),
+            deleteEnabled = availability == SelectionDeleteAvailability.Enabled,
+        )
+    }
+
+    LibraryView.Albums -> {
+        val byKey = albums.associateBy(::albumSelectionKey)
+        val selected = keys.mapNotNull(byKey::get)
+        val resolvedSongs = selected.flatMap { it.songs }.distinctByKey { it.id }
+        val availability = selectionDeleteAvailability(
+            kind = SelectionKind.Albums,
+            itemCount = selected.size,
+            editablePlaylistCount = 0,
+        )
+        SelectionMenuData(
+            kind = SelectionKind.Albums,
+            itemCount = selected.size,
+            songs = resolvedSongs,
+            delete = if (availability == SelectionDeleteAvailability.Enabled) {
+                selected.singleOrNull()?.let { collection ->
+                    SelectionDelete.Songs(collection.songs.distinctByKey { it.id })
+                }
+            } else {
+                null
+            },
+            deleteEnabled = availability == SelectionDeleteAvailability.Enabled,
+        )
+    }
+
+    LibraryView.Artists -> {
+        val byKey = artists.associateBy(::artistSelectionKey)
+        val selected = keys.mapNotNull(byKey::get)
+        val resolvedSongs = selected.flatMap { it.songs }.distinctByKey { it.id }
+        val availability = selectionDeleteAvailability(
+            kind = SelectionKind.Artists,
+            itemCount = selected.size,
+            editablePlaylistCount = 0,
+        )
+        SelectionMenuData(
+            kind = SelectionKind.Artists,
+            itemCount = selected.size,
+            songs = resolvedSongs,
+            delete = if (availability == SelectionDeleteAvailability.Enabled) {
+                selected.singleOrNull()?.let { collection ->
+                    SelectionDelete.Songs(collection.songs.distinctByKey { it.id })
+                }
+            } else {
+                null
+            },
+            deleteEnabled = availability == SelectionDeleteAvailability.Enabled,
+        )
+    }
+
+    LibraryView.Genre -> {
+        val byKey = genres.associateBy(::genreSelectionKey)
+        val selected = keys.mapNotNull(byKey::get)
+        val resolvedSongs = selected.flatMap { it.songs }.distinctByKey { it.id }
+        SelectionMenuData(
+            kind = SelectionKind.Genres,
+            itemCount = selected.size,
+            songs = resolvedSongs,
+            delete = null,
+            deleteEnabled = false,
+        )
+    }
+
+    LibraryView.Playlists -> {
+        val byKey = playlists.associateBy(::playlistSelectionKey)
+        val selected = keys.mapNotNull(byKey::get)
+        val songsById = allSongs.associateBy { it.id }
+        val resolvedSongs = playlistItemsForSelection(selected, songsById)
+            .distinctByKey { it.id }
+        val editable = selected.filterNot { it.isDevice }
+        val availability = selectionDeleteAvailability(
+            kind = SelectionKind.Playlists,
+            itemCount = selected.size,
+            editablePlaylistCount = editable.size,
+        )
+        SelectionMenuData(
+            kind = SelectionKind.Playlists,
+            itemCount = selected.size,
+            songs = resolvedSongs,
+            delete = SelectionDelete.Playlists(editable),
+            deleteEnabled = availability == SelectionDeleteAvailability.Enabled,
+        )
+    }
+}
+
+@Composable
+private fun selectionMenuTitle(kind: SelectionKind, count: Int): String = when (kind) {
+    SelectionKind.Songs -> pluralStringResource(R.plurals.selection_songs_selected, count, count)
+    SelectionKind.Albums -> pluralStringResource(R.plurals.selection_albums_selected, count, count)
+    SelectionKind.Artists -> pluralStringResource(R.plurals.selection_artists_selected, count, count)
+    SelectionKind.Genres -> pluralStringResource(R.plurals.selection_genres_selected, count, count)
+    SelectionKind.Playlists -> pluralStringResource(R.plurals.selection_playlists_selected, count, count)
+}
+
 @Composable
 private fun LibraryContent(
     songs: List<Song>,
@@ -516,6 +653,7 @@ private fun LibraryContent(
     onAddToPlaylist: (List<Song>) -> Unit,
     onShareSongs: (List<Song>) -> Unit,
     onDeleteSongs: (List<Song>) -> Unit,
+    onDeletePlaylists: (List<Playlist>) -> Unit,
     onSearchClick: () -> Unit,
     onCreatePlaylist: (String, (Long) -> Unit) -> Unit,
     onAddSongsToPlaylist: (Long, List<Long>) -> Unit,
@@ -536,14 +674,11 @@ private fun LibraryContent(
     var openedPlaylistKey by rememberSaveable { mutableStateOf<String?>(null) }
     var addingSongsPlaylistId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showNewPlaylistDialog by rememberSaveable { mutableStateOf(false) }
-    val selection = remember { SongSelectionState() }
-    var selectionMenuSongs by remember { mutableStateOf<List<Song>?>(null) }
+    val selection = remember(selectedView) { SelectionState() }
+    var selectionMenu by remember(selectedView) { mutableStateOf<SelectionMenuData?>(null) }
     val clearSelection: () -> Unit = {
         selection.clear()
-        selectionMenuSongs = null
-    }
-    LaunchedEffect(selectedView) {
-        clearSelection()
+        selectionMenu = null
     }
     val tracksSort = sorts.forView(LibraryView.Tracks)
     val albumsSort = sorts.forView(LibraryView.Albums)
@@ -627,22 +762,24 @@ private fun LibraryContent(
     val favorites = remember(songs, likedSongIds, favoriteSort) {
         songs.filter { it.id in likedSongIds }.sortFor(favoriteSort)
     }
-    val selectionSongs = when (selectedView) {
-        LibraryView.Tracks -> sortedTracks
-        LibraryView.Favorite -> favorites
-        else -> emptyList()
+    val selectionKeys = when (selectedView) {
+        LibraryView.Tracks -> sortedTracks.map { songSelectionKey(it.id) }
+        LibraryView.Favorite -> favorites.map { songSelectionKey(it.id) }
+        LibraryView.Albums -> albums.map(::albumSelectionKey)
+        LibraryView.Artists -> artists.map(::artistSelectionKey)
+        LibraryView.Genre -> genres.map(::genreSelectionKey)
+        LibraryView.Playlists -> sortedPlaylists.map(::playlistSelectionKey)
     }
-    val selectionActive = selection.isActive &&
-        (selectedView == LibraryView.Tracks || selectedView == LibraryView.Favorite)
+    val selectionActive = selection.isActive
     LaunchedEffect(selectionActive) {
         onSelectionActiveChange(selectionActive)
     }
     DisposableEffect(Unit) {
         onDispose { onSelectionActiveChange(false) }
     }
-    LaunchedEffect(selectionSongs) {
+    LaunchedEffect(selectionKeys) {
         if (selection.isActive) {
-            selection.retain(selectionSongs.mapTo(HashSet()) { it.id })
+            selection.retain(selectionKeys.toSet())
         }
     }
     val openedAlbum = openedAlbumKey?.let { key ->
@@ -806,10 +943,20 @@ private fun LibraryContent(
                     onShufflePlay = { onShufflePlay(sortedTracks) },
                     selectionActive = selectionActive,
                     selectionCount = selection.count,
-                    onSelectAll = { selection.selectAll(selectionSongs) },
+                    onSelectAll = { selection.selectAll(selectionKeys) },
                     onDeselectAll = clearSelection,
                     onSelectionMenuClick = {
-                        selectionMenuSongs = selection.selectedSongs(selectionSongs)
+                        selectionMenu = buildSelectionMenuData(
+                            view = selectedView,
+                            keys = selection.selectedKeys(),
+                            tracks = sortedTracks,
+                            favorites = favorites,
+                            albums = albums,
+                            artists = artists,
+                            genres = genres,
+                            playlists = sortedPlaylists,
+                            allSongs = songs,
+                        )
                     },
                     onSearchClick = onSearchClick,
                     onCreatePlaylist = { showNewPlaylistDialog = true },
@@ -856,22 +1003,23 @@ private fun LibraryContent(
                                         sortedTracks,
                                         key = { _, song -> "track-${song.id}" },
                                     ) { index, song ->
+                                        val selectionKey = songSelectionKey(song.id)
                                         SongRow(
                                             song = song,
                                             isCurrent = song.id == currentSongId(),
                                             canLoadArtwork = canLoadArtwork,
                                             onClick = {
                                                 if (selection.isActive) {
-                                                    selection.toggle(song.id)
+                                                    selection.toggle(selectionKey)
                                                 } else {
                                                     onSongClick(sortedTracks, index)
                                                 }
                                             },
                                             onMenuClick = { onSongMenuClick(sortedTracks, index) },
                                             modifier = Modifier.padding(horizontal = 12.dp),
-                                            selectionNumber = selection.numberFor(song.id),
+                                            selectionNumber = selection.numberFor(selectionKey),
                                             selectionMode = selection.isActive,
-                                            onLongClick = { selection.toggle(song.id) },
+                                            onLongClick = { selection.toggle(selectionKey) },
                                         )
                                     }
 
@@ -879,11 +1027,21 @@ private fun LibraryContent(
                                         albums,
                                         key = { "album-${it.id}-${it.name}" },
                                     ) { albumItem ->
+                                        val selectionKey = albumSelectionKey(albumItem)
                                         AlbumRow(
                                             album = albumItem,
                                             canLoadArtwork = canLoadArtwork,
-                                            onClick = { openedAlbumKey = albumItem.detailKey() },
+                                            onClick = {
+                                                if (selection.isActive) {
+                                                    selection.toggle(selectionKey)
+                                                } else {
+                                                    openedAlbumKey = albumItem.detailKey()
+                                                }
+                                            },
                                             modifier = Modifier.padding(horizontal = 12.dp),
+                                            selectionNumber = selection.numberFor(selectionKey),
+                                            selectionMode = selection.isActive,
+                                            onLongClick = { selection.toggle(selectionKey) },
                                         )
                                     }
 
@@ -891,10 +1049,20 @@ private fun LibraryContent(
                                         artists,
                                         key = { "artist-${it.name}" },
                                     ) { artist ->
+                                        val selectionKey = artistSelectionKey(artist)
                                         ArtistRow(
                                             artist = artist,
-                                            onClick = { openedArtistKey = artist.detailKey() },
+                                            onClick = {
+                                                if (selection.isActive) {
+                                                    selection.toggle(selectionKey)
+                                                } else {
+                                                    openedArtistKey = artist.detailKey()
+                                                }
+                                            },
                                             modifier = Modifier.padding(horizontal = 12.dp),
+                                            selectionNumber = selection.numberFor(selectionKey),
+                                            selectionMode = selection.isActive,
+                                            onLongClick = { selection.toggle(selectionKey) },
                                         )
                                     }
 
@@ -902,10 +1070,20 @@ private fun LibraryContent(
                                         genres,
                                         key = { "genre-${it.name}" },
                                     ) { genre ->
+                                        val selectionKey = genreSelectionKey(genre)
                                         GenreRow(
                                             genre = genre,
-                                            onClick = { openedGenreKey = genre.detailKey() },
+                                            onClick = {
+                                                if (selection.isActive) {
+                                                    selection.toggle(selectionKey)
+                                                } else {
+                                                    openedGenreKey = genre.detailKey()
+                                                }
+                                            },
                                             modifier = Modifier.padding(horizontal = 12.dp),
+                                            selectionNumber = selection.numberFor(selectionKey),
+                                            selectionMode = selection.isActive,
+                                            onLongClick = { selection.toggle(selectionKey) },
                                         )
                                     }
 
@@ -913,10 +1091,20 @@ private fun LibraryContent(
                                         sortedPlaylists,
                                         key = { it.key },
                                     ) { playlist ->
+                                        val selectionKey = playlistSelectionKey(playlist)
                                         PlaylistRow(
                                             playlist = playlist,
-                                            onClick = { openedPlaylistKey = playlist.key },
+                                            onClick = {
+                                                if (selection.isActive) {
+                                                    selection.toggle(selectionKey)
+                                                } else {
+                                                    openedPlaylistKey = playlist.key
+                                                }
+                                            },
                                             modifier = Modifier.padding(horizontal = 12.dp),
+                                            selectionNumber = selection.numberFor(selectionKey),
+                                            selectionMode = selection.isActive,
+                                            onLongClick = { selection.toggle(selectionKey) },
                                         )
                                     }
 
@@ -924,22 +1112,23 @@ private fun LibraryContent(
                                         favorites,
                                         key = { _, song -> "favorite-${song.id}" },
                                     ) { index, song ->
+                                        val selectionKey = songSelectionKey(song.id)
                                         SongRow(
                                             song = song,
                                             isCurrent = song.id == currentSongId(),
                                             canLoadArtwork = canLoadArtwork,
                                             onClick = {
                                                 if (selection.isActive) {
-                                                    selection.toggle(song.id)
+                                                    selection.toggle(selectionKey)
                                                 } else {
                                                     onSongClick(favorites, index)
                                                 }
                                             },
                                             onMenuClick = { onSongMenuClick(favorites, index) },
                                             modifier = Modifier.padding(horizontal = 12.dp),
-                                            selectionNumber = selection.numberFor(song.id),
+                                            selectionNumber = selection.numberFor(selectionKey),
                                             selectionMode = selection.isActive,
-                                            onLongClick = { selection.toggle(song.id) },
+                                            onLongClick = { selection.toggle(selectionKey) },
                                         )
                                     }
                                 }
@@ -961,14 +1150,11 @@ private fun LibraryContent(
             },
         )
     }
-    selectionMenuSongs?.let { songs ->
+    selectionMenu?.let { data ->
+        val songs = data.songs
         SelectionMenuSheet(
-            title = pluralStringResource(
-                R.plurals.selection_songs_selected,
-                songs.size,
-                songs.size,
-            ),
-            onDismissRequest = { selectionMenuSongs = null },
+            title = selectionMenuTitle(data.kind, data.itemCount),
+            onDismissRequest = { selectionMenu = null },
             onPlay = {
                 clearSelection()
                 onSongClick(songs, 0)
@@ -993,11 +1179,16 @@ private fun LibraryContent(
                 clearSelection()
                 onShareSongs(songs)
             },
-            onDelete = {
-                clearSelection()
-                onDeleteSongs(songs)
+            onDelete = data.delete?.let { delete ->
+                {
+                    clearSelection()
+                    when (delete) {
+                        is SelectionDelete.Songs -> onDeleteSongs(delete.songs)
+                        is SelectionDelete.Playlists -> onDeletePlaylists(delete.playlists)
+                    }
+                }
             },
-            deleteEnabled = true,
+            deleteEnabled = data.deleteEnabled,
             songActionsEnabled = songs.isNotEmpty(),
         )
     }
@@ -1805,22 +1996,107 @@ internal fun CollectionSubtitle(text: String) {
     )
 }
 
+private sealed interface CollectionRowTrailing {
+    data object Normal : CollectionRowTrailing
+    data object Empty : CollectionRowTrailing
+    data class Number(val value: Int) : CollectionRowTrailing
+}
+
+@Composable
+private fun CollectionRowShell(
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+    selectionNumber: Int?,
+    selectionMode: Boolean,
+    trailingWidth: Dp,
+    modifier: Modifier = Modifier,
+    normalTrailing: (@Composable () -> Unit)? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val isSelected = selectionNumber != null
+    val shape = MaterialTheme.shapes.largeIncreased
+    val motionScheme = MaterialTheme.motionScheme
+    val trailing = when {
+        selectionNumber != null -> CollectionRowTrailing.Number(selectionNumber)
+        selectionMode -> CollectionRowTrailing.Empty
+        normalTrailing != null -> CollectionRowTrailing.Normal
+        else -> CollectionRowTrailing.Empty
+    }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .selectionHighlight(isSelected = isSelected, shape = shape)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onLongClickLabel = if (onLongClick != null) {
+                    stringResource(R.string.action_select_item)
+                } else {
+                    null
+                },
+                role = Role.Button,
+            )
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        content()
+        Spacer(Modifier.width(8.dp))
+        Box(
+            modifier = Modifier.width(trailingWidth).height(48.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            AnimatedContent(
+                targetState = trailing,
+                transitionSpec = {
+                    fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
+                        fadeOut(motionScheme.defaultEffectsSpec())
+                },
+                label = "collectionRowTrailing",
+                contentAlignment = Alignment.Center,
+            ) { state ->
+                when (state) {
+                    CollectionRowTrailing.Normal -> normalTrailing?.invoke()
+                    CollectionRowTrailing.Empty -> Box(Modifier.size(1.dp))
+                    is CollectionRowTrailing.Number -> Text(
+                        text = state.value.toString(),
+                        style = MaterialTheme.typography.titleMediumEmphasized,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun AlbumRow(
     album: AlbumCollection,
     canLoadArtwork: () -> Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    selectionNumber: Int? = null,
+    selectionMode: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp)
-            .clip(MaterialTheme.shapes.largeIncreased)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    CollectionRowShell(
+        onClick = onClick,
+        onLongClick = onLongClick,
+        selectionNumber = selectionNumber,
+        selectionMode = selectionMode,
+        trailingWidth = 64.dp,
+        modifier = modifier,
+        normalTrailing = {
+            Text(
+                text = collectionSongCount(album.songCount),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
     ) {
         AlbumArt(
             song = album.songs.first(),
@@ -1837,12 +2113,6 @@ private fun AlbumRow(
                 text = album.artists.singleOrNull() ?: stringResource(R.string.various_artists),
             )
         }
-        Spacer(Modifier.width(10.dp))
-        Text(
-            text = collectionSongCount(album.songCount),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -1851,16 +2121,17 @@ private fun ArtistRow(
     artist: ArtistCollection,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    selectionNumber: Int? = null,
+    selectionMode: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp)
-            .clip(MaterialTheme.shapes.largeIncreased)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    CollectionRowShell(
+        onClick = onClick,
+        onLongClick = onLongClick,
+        selectionNumber = selectionNumber,
+        selectionMode = selectionMode,
+        trailingWidth = 48.dp,
+        modifier = modifier,
     ) {
         Box(
             modifier = Modifier
@@ -1895,16 +2166,17 @@ private fun GenreRow(
     genre: GenreCollection,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    selectionNumber: Int? = null,
+    selectionMode: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp)
-            .clip(MaterialTheme.shapes.largeIncreased)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    CollectionRowShell(
+        onClick = onClick,
+        onLongClick = onLongClick,
+        selectionNumber = selectionNumber,
+        selectionMode = selectionMode,
+        trailingWidth = 48.dp,
+        modifier = modifier,
     ) {
         Box(
             modifier = Modifier
@@ -1934,16 +2206,17 @@ private fun PlaylistRow(
     playlist: Playlist,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    selectionNumber: Int? = null,
+    selectionMode: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp)
-            .clip(MaterialTheme.shapes.largeIncreased)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    CollectionRowShell(
+        onClick = onClick,
+        onLongClick = onLongClick,
+        selectionNumber = selectionNumber,
+        selectionMode = selectionMode,
+        trailingWidth = 48.dp,
+        modifier = modifier,
     ) {
         PlaylistIcon()
         Spacer(Modifier.width(14.dp))

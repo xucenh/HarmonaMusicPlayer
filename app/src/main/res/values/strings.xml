@@ -109,6 +109,10 @@
     <string name="delete_song_message">Delete “%1$s” by %2$s from this device? The audio file will be removed permanently.</string>
     <string name="delete_songs_title">Delete %1$d songs?</string>
     <string name="delete_songs_message">Delete %1$d selected songs from this device? The audio files will be removed permanently.</string>
+    <string name="delete_playlist_title">Delete playlist?</string>
+    <string name="delete_playlist_message">Delete “%1$s” from the app? The songs themselves won\'t be deleted.</string>
+    <string name="delete_playlists_title">Delete %1$d playlists?</string>
+    <string name="delete_playlists_message">Delete %1$d selected playlists from the app? The songs themselves won\'t be deleted.</string>
     <string name="action_playlist">Playlist</string>
     <string name="action_song_options">Song options</string>
     <string name="action_selection_menu">Selection options</string>

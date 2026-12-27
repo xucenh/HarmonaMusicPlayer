@@ -47,11 +47,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.core.content.ContextCompat
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.MusicLibrary
+import com.xucenh.harmona.data.Playlist
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.SongDeleteResult
 import com.xucenh.harmona.ui.components.ArtworkSize
 import com.xucenh.harmona.ui.components.preloadArtwork
 import com.xucenh.harmona.ui.library.AddToPlaylistDrawer
+import com.xucenh.harmona.ui.library.DeletePlaylistsDialog
 import com.xucenh.harmona.ui.library.DeleteSongsDialog
 import com.xucenh.harmona.ui.library.LibraryOpenRequest
 import com.xucenh.harmona.ui.library.LibraryScreen
@@ -76,6 +78,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
     var menuTarget by remember { mutableStateOf<SongMenuTarget?>(null) }
     var playlistSongIds by remember { mutableStateOf<List<Long>?>(null) }
     var deleteSongs by remember { mutableStateOf<List<Song>?>(null) }
+    var deletePlaylists by remember { mutableStateOf<List<Playlist>?>(null) }
     val scope = rememberCoroutineScope()
 
     val audioPermission = remember {
@@ -277,6 +280,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                             },
                             onShareSongs = { songs -> shareSongs(context, songs) },
                             onDeleteSongs = { songs -> deleteSongs = songs },
+                            onDeletePlaylists = { playlists -> deletePlaylists = playlists },
                             onSearchClick = { searchOpen = true },
                             onRequestPermission = { permissionLauncher.launch(audioPermission) },
                             onOpenSettings = { openAppSettings(context) },
@@ -368,6 +372,17 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                     onConfirm = {
                         deleteSongs = null
                         requestSongsDelete(songs)
+                    },
+                )
+            }
+
+            deletePlaylists?.let { playlists ->
+                DeletePlaylistsDialog(
+                    playlists = playlists,
+                    onDismiss = { deletePlaylists = null },
+                    onConfirm = {
+                        deletePlaylists = null
+                        viewModel.deletePlaylists(playlists)
                     },
                 )
             }
