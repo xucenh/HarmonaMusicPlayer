@@ -1,5 +1,10 @@
 package com.xucenh.harmona.ui.library
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -21,14 +26,16 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
@@ -53,9 +60,16 @@ internal fun SongRow(
     modifier: Modifier = Modifier,
     showArtwork: Boolean = true,
     selectionNumber: Int? = null,
+    selectionMode: Boolean = false,
     onLongClick: (() -> Unit)? = null,
 ) {
     val isSelected = selectionNumber != null
+    val motionScheme = MaterialTheme.motionScheme
+    val selectionProgress by animateFloatAsState(
+        targetValue = if (isSelected) 1f else 0f,
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "selectionProgress",
+    )
     val contentColor = if (isCurrent) {
         MaterialTheme.colorScheme.onSecondaryContainer
     } else {
@@ -85,16 +99,16 @@ internal fun SongRow(
             .padding(vertical = 2.dp)
             .clip(rowAnimation.shape)
             .background(containerColor)
-            .then(
-                if (isSelected) {
-                    Modifier.border(
-                        width = SelectionBorderWidth,
-                        color = MaterialTheme.colorScheme.primary,
-                        shape = rowAnimation.shape,
-                    )
-                } else {
-                    Modifier
-                },
+            .background(
+                color = MaterialTheme.colorScheme.primary.copy(
+                    alpha = SelectionTintAlpha * selectionProgress,
+                ),
+                shape = rowAnimation.shape,
+            )
+            .border(
+                width = SelectionBorderWidth,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = selectionProgress),
+                shape = rowAnimation.shape,
             )
             .combinedClickable(
                 onClick = onClick,
@@ -145,7 +159,7 @@ internal fun SongRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (isCurrent) {
+        if (isCurrent && !selectionMode) {
             Spacer(Modifier.width(8.dp))
             Icon(
                 imageVector = Icons.Rounded.Equalizer,
@@ -155,50 +169,74 @@ internal fun SongRow(
             )
         }
         Spacer(Modifier.width(4.dp))
-        if (selectionNumber != null) {
-            Box(
-                modifier = Modifier.size(48.dp),
+        val trailing = when {
+            selectionNumber != null -> SongRowTrailing.Number(selectionNumber)
+            selectionMode -> SongRowTrailing.Empty
+            else -> SongRowTrailing.Menu
+        }
+        Box(
+            modifier = Modifier.size(48.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            AnimatedContent(
+                targetState = trailing,
+                transitionSpec = {
+                    fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
+                        fadeOut(motionScheme.defaultEffectsSpec())
+                },
+                label = "songRowTrailing",
                 contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = selectionNumber.toString(),
-                    style = MaterialTheme.typography.titleMediumEmphasized,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-        } else {
-            IconButton(onClick = onMenuClick, shape = MenuButtonHoverShape) {
-                Icon(
-                    imageVector = Icons.Rounded.MoreVert,
-                    contentDescription = stringResource(R.string.action_song_options),
-                    tint = if (isCurrent) {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
+            ) { state ->
+                when (state) {
+                    SongRowTrailing.Menu -> IconButton(
+                        onClick = onMenuClick,
+                        shape = MenuButtonShape,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.MoreVert,
+                            contentDescription = stringResource(R.string.action_song_options),
+                            tint = if (isCurrent) {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
+
+                    SongRowTrailing.Empty -> Box(Modifier.size(48.dp))
+
+                    is SongRowTrailing.Number -> Text(
+                        text = state.value.toString(),
+                        style = MaterialTheme.typography.titleMediumEmphasized,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
         }
     }
 }
 
-private val SelectionBorderWidth = 2.dp
+private sealed interface SongRowTrailing {
+    data object Menu : SongRowTrailing
+    data object Empty : SongRowTrailing
+    data class Number(val value: Int) : SongRowTrailing
+}
 
-private val MenuButtonHoverShape = object : Shape {
+internal val MenuButtonShape = object : Shape {
     override fun createOutline(
         size: Size,
         layoutDirection: LayoutDirection,
         density: Density,
-    ): Outline = Outline.Generic(
-        Path().apply {
-            addOval(
-                Rect(
-                    left = size.width * 0.16f,
-                    top = 0f,
-                    right = size.width * 0.84f,
-                    bottom = size.height,
-                ),
-            )
-        },
-    )
+    ): Outline {
+        val inset = size.width * MenuButtonHorizontalInset
+        val rect = Rect(inset, 0f, size.width - inset, size.height)
+        val radius = rect.width / 2f
+        return Outline.Rounded(
+            RoundRect(rect, CornerRadius(radius, radius)),
+        )
+    }
 }
+
+private const val MenuButtonHorizontalInset = 0.16f
+private val SelectionBorderWidth = 2.dp
+private const val SelectionTintAlpha = 0.16f

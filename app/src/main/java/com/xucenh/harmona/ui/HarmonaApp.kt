@@ -71,6 +71,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
     var playerExpanded by rememberSaveable { mutableStateOf(false) }
     var permissionDenied by rememberSaveable { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var selectionActive by remember { mutableStateOf(false) }
     var libraryOpenRequest by remember { mutableStateOf<LibraryOpenRequest?>(null) }
     var menuTarget by remember { mutableStateOf<SongMenuTarget?>(null) }
     var playlistSongIds by remember { mutableStateOf<List<Long>?>(null) }
@@ -281,6 +282,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                             onRefresh = viewModel::refreshLibrary,
                             onCreatePlaylist = viewModel::createPlaylist,
                             onAddSongsToPlaylist = viewModel::addSongsToPlaylist,
+                            onSelectionActiveChange = { selectionActive = it },
                             openRequest = libraryOpenRequest,
                             onOpenRequestHandled = { libraryOpenRequest = null },
                             searchBarModifier = searchBarModifier,
@@ -294,6 +296,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                 viewModel = viewModel,
                 likedSongIds = uiState.likedSongIds,
                 playerExpanded = playerExpanded,
+                miniPlayerVisible = !selectionActive,
                 libraryVisibleFraction = libraryVisibleFraction,
                 onExpand = { playerExpanded = true },
                 onCollapse = { playerExpanded = false },
@@ -376,6 +379,7 @@ private fun PlayerHost(
     viewModel: HarmonaViewModel,
     likedSongIds: Set<Long>,
     playerExpanded: Boolean,
+    miniPlayerVisible: Boolean,
     libraryVisibleFraction: MutableFloatState,
     onExpand: () -> Unit,
     onCollapse: () -> Unit,
@@ -416,6 +420,7 @@ private fun PlayerHost(
     Box(modifier = modifier) {
         PlayerOverlay(
             visible = playerExpanded && currentSong != null,
+            miniPlayerVisible = miniPlayerVisible,
             song = currentSong,
             previousSongs = trackWindow.previousSongs,
             nextSongs = trackWindow.nextSongs,

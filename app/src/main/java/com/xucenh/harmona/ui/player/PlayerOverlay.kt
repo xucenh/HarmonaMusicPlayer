@@ -50,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableFloatState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -130,6 +131,7 @@ import kotlin.math.roundToInt
 @Composable
 fun PlayerOverlay(
     visible: Boolean,
+    miniPlayerVisible: Boolean,
     song: Song?,
     previousSongs: List<Song>,
     nextSongs: List<Song>,
@@ -162,8 +164,10 @@ fun PlayerOverlay(
     val spatialSpec = remember(motionScheme) { motionScheme.defaultSpatialSpec<Float>() }
     val scope = rememberCoroutineScope()
 
+    val miniPlayerShown = song != null && (miniPlayerVisible || visible)
     val progress = remember { Animatable(0f) }
-    val reveal = remember { Animatable(if (song != null) 1f else 0f) }
+    val reveal = remember { Animatable(if (miniPlayerShown) 1f else 0f) }
+    val miniRevealed by remember { derivedStateOf { reveal.value > 0f } }
     var rendered by remember { mutableStateOf(false) }
     var settledExpanded by remember { mutableStateOf(false) }
     var dragging by remember { mutableStateOf(false) }
@@ -192,8 +196,8 @@ fun PlayerOverlay(
             miniArtistTop != null &&
             miniArtistBottom != null
 
-    LaunchedEffect(song != null) {
-        if (song != null) {
+    LaunchedEffect(miniPlayerShown) {
+        if (miniPlayerShown) {
             reveal.animateTo(1f, spatialSpec)
         } else {
             reveal.animateTo(0f, spatialSpec)
@@ -355,7 +359,7 @@ fun PlayerOverlay(
         val miniBarColor = MaterialTheme.colorScheme.surfaceContainerHigh
         val fullBackgroundBrush = playerBackgroundBrush()
 
-        val miniInteractive = (!visible && !rendered) || miniDragging
+        val miniInteractive = miniPlayerVisible && ((!visible && !rendered) || miniDragging)
         val fullInteractive = ((visible && (settledExpanded || dragging)) || miniDragging) &&
             !queueActive
 
@@ -468,7 +472,8 @@ fun PlayerOverlay(
         }
 
         // 1. Morphing player background: mini bar rect -> full screen, shape 32dp -> square.
-        if (song != null || rendered) {
+        val miniSurfaceVisible = song != null && (miniPlayerVisible || visible || miniRevealed)
+        if (miniSurfaceVisible || rendered) {
             Box(
                 modifier = Modifier
                     .animatedBounds(rootWidth, rootHeight, containerRect)
@@ -502,7 +507,11 @@ fun PlayerOverlay(
         val sharedTextVisible = rendered && !settledExpanded && currentSong != null &&
             miniTitleRect != null && miniArtistRect != null &&
             titleTarget != null && artistTarget != null
-        if (currentSong != null && !settledExpanded) {
+        if (
+            currentSong != null &&
+            !settledExpanded &&
+            (miniPlayerVisible || visible || miniDragging || miniRevealed)
+        ) {
             Box(
                 modifier = Modifier
                     .animatedBounds(rootWidth, rootHeight, miniContentRect)
