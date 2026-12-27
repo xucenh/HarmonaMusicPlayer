@@ -59,7 +59,10 @@ Android music player built with Jetpack Compose in the newest Google Material De
 
 ## Version control
 
-- `main` is always releasable. Do work on short-lived branches (`feat/…`, `fix/…`, `perf/…`) and merge back to `main` before a release.
+- `main` is always releasable. Do work on short-lived branches (`feat/…`, `fix/…`, `perf/…`).
+- **Every feature gets a new branch, even small ones.** Never work directly on `main`; create a `feat/…`, `fix/…`, or `perf/…` branch for each feature or fix and do all edits there.
+- **Commit every change to the branch.** Each logical change is its own commit on the feature branch; do not leave work uncommitted or batch unrelated changes into one commit.
+- **Never merge to `main` without the human's say-so.** Do not merge, rebase, or fast-forward the feature branch into `main` (nor push/land it there) until the human explicitly asks you to; leave the branch for the human to review and merge. (Merging to `main` before a release still requires the human's instruction.)
 - Conventional Commits: `type(scope): summary` — `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `chore`. One logical change per commit; body says what and why.
 - Never commit `keystore.properties`, keystores, `local.properties`, build output, or IDE user files; they stay in `.gitignore`.
 - Cutting a release is a single commit on `main` (version bump + changelog/docs), annotated tag `v<versionName>` on that commit, then push `main` and the tag per [Release](#release).
@@ -71,11 +74,16 @@ Android music player built with Jetpack Compose in the newest Google Material De
 - Release APK is signed with `keystore.properties` (repo root, gitignored): `storeFile`, `storePassword`, `keyAlias`, `keyPassword`. The keystore itself lives outside the repo (`~/.android/harmona-release.keystore`). Without the file, release builds fall back to debug signing.
 - GitHub release asset name: `Harmona-<versionName>.apk`.
 
+## Device testing (agents)
+
+- **Check for a connected phone first.** Run `adb devices`; a physical phone appears as a non-`emulator-*` serial in `device` state. When one is attached, install and test on it (`adb -s <serial> install -r app/build/outputs/apk/debug/app-debug.apk`, then `am start`, `logcat`). Do not start an emulator while a phone is connected.
+- **No phone connected: ask the user whether an emulator may be used.** Launch `./emulator.sh` only after the user says yes. If the user says no, skip runtime testing; run only the static checks (`assembleDebug`, `testDebugUnitTest`, `lintDebug`) and report that on-device testing was skipped.
+
 ## Emulator (agents)
 
-- **Agents must launch and test Harmona on the emulator using `./emulator.sh` from the repo root.** Do not call `$ANDROID_HOME/emulator/emulator`, `avdmanager`, or Android Studio's Device Manager directly, and do not create or hand-edit AVDs.
+- **When the user approves the emulator, launch it only via `./emulator.sh` from the repo root.** Do not call `$ANDROID_HOME/emulator/emulator`, `avdmanager`, or Android Studio's Device Manager directly, and do not create or hand-edit AVDs.
 - The script creates/reuses the low-resource AVD `harmona` (720×1280, 2 cores, SwiftShader GPU, 2048 MB requested guest RAM — the API 37 image raises it to its 4096 MB minimum) and runs it inside a systemd user scope capped at `MemoryHigh=5G` / `MemoryMax=6G`. This machine has ~15 GiB RAM; launching the emulator any other way has frozen the desktop or aborted QEMU in its hang detector.
-- Typical agent flow:
+- Typical emulator flow (use the phone's serial instead of `emulator-5554` when testing on a connected phone):
 
 ```sh
 ./emulator.sh --headless &                    # omit --headless for a visible window
