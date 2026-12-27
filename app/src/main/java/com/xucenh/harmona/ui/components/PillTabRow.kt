@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import kotlin.math.floor
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -67,6 +68,29 @@ private val PillToggleButtonShapes = ToggleButtonShapes(
     checkedShape = CircleShape,
 )
 
+internal fun pillTabScrollTarget(
+    tabLeft: Float,
+    tabRight: Float,
+    viewportSize: Int,
+    scrollValue: Int,
+    maxScroll: Int,
+    centerActiveTab: Boolean,
+): Int {
+    if (tabRight <= tabLeft || viewportSize <= 0) return scrollValue
+    val safeMaxScroll = maxScroll.coerceAtLeast(0)
+    if (!centerActiveTab) {
+        val visibleStart = scrollValue
+        val visibleEnd = visibleStart + viewportSize
+        return if (tabLeft < visibleStart || tabRight > visibleEnd) {
+            tabLeft.toInt().coerceIn(0, safeMaxScroll)
+        } else {
+            scrollValue
+        }
+    }
+    val centered = ((tabLeft + tabRight) / 2f - viewportSize / 2f).roundToInt()
+    return centered.coerceIn(0, safeMaxScroll)
+}
+
 /**
  * Horizontal row of icon+label pill tabs backed by a [PagerState]. The selected pill background
  * slides between tabs like a train on rails instead of jumping instantly, and the row scrolls to
@@ -78,6 +102,7 @@ fun PillTabRow(
     tabs: List<PillTab>,
     pagerState: PagerState,
     modifier: Modifier = Modifier,
+    centerActiveTab: Boolean = false,
 ) {
     if (tabs.isEmpty()) return
 
@@ -137,19 +162,28 @@ fun PillTabRow(
         }
     }
 
-    LaunchedEffect(pillTarget, tabRects.toList()) {
-        val rect = tabRects[pillTarget]
-        if (rect.width <= 0f) return@LaunchedEffect
+    suspend fun scrollToTab(index: Int) {
+        val rect = tabRects[index]
         val viewport = scrollState.viewportSize
-        if (viewport <= 0) return@LaunchedEffect
-        val visibleStart = scrollState.value
-        val visibleEnd = visibleStart + viewport
-        if (rect.left < visibleStart || rect.right > visibleEnd) {
+        if (rect.width <= 0f || viewport <= 0) return
+        val target = pillTabScrollTarget(
+            tabLeft = rect.left,
+            tabRight = rect.right,
+            viewportSize = viewport,
+            scrollValue = scrollState.value,
+            maxScroll = scrollState.maxValue,
+            centerActiveTab = centerActiveTab,
+        )
+        if (target != scrollState.value) {
             scrollState.animateScrollTo(
-                value = rect.left.toInt().coerceIn(0, scrollState.maxValue),
+                value = target,
                 animationSpec = motionScheme.fastSpatialSpec(),
             )
         }
+    }
+
+    LaunchedEffect(pillTarget, tabRects.toList(), centerActiveTab) {
+        if (tapTarget == null) scrollToTab(pillTarget)
     }
 
     val onTabClick: (Int) -> Unit = { index ->
@@ -169,6 +203,9 @@ fun PillTabRow(
                         }
                         launch {
                             pagerState.animateScrollToPage(index)
+                        }
+                        launch {
+                            scrollToTab(index)
                         }
                     }
                 } finally {

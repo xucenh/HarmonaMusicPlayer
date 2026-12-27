@@ -402,6 +402,7 @@ private fun ViewTabs(
         },
         pagerState = pagerState,
         modifier = modifier,
+        centerActiveTab = true,
     )
 }
 

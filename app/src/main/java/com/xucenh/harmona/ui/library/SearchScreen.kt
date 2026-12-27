@@ -235,6 +235,7 @@ fun SearchScreen(
                 },
                 pagerState = pagerState,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                centerActiveTab = true,
             )
 
             HorizontalPager(
