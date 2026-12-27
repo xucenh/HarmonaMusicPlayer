@@ -90,11 +90,23 @@ adb -s emulator-5554 emu kill                 # always stop the emulator when do
 - Flags: `--headless` (no window, for scripted checks), `--recreate` (rebuild AVD config + wipe data), `--gpu host` (hardware GPU fallback; higher host RSS here), `--avd NAME` (launch another AVD with the same low-memory flags), `--no-limit` (disable the systemd memory cap), `--wipe-data` (reset guest data). `--help` lists all options.
 - Cold boot takes ~20–35 s (`-no-snapshot`). Close the window, press Ctrl+C, or `adb emu kill` to stop; never leave an emulator running between tasks.
 
+## Build CPU limit
+
+- **Cap every Gradle build at 80% of available CPU cores.** Never run Gradle with unrestricted workers, including debug, test, lint, release, and emulator builds. Compute the worker cap once (rounded down, minimum 1; 12 cores → 9 workers) and pass it explicitly:
+
+```sh
+JOBS=$(( $(nproc) * 80 / 100 )); [ "$JOBS" -lt 1 ] && JOBS=1
+./gradlew --max-workers="$JOBS" :app:assembleDebug
+```
+
+- Apply `--max-workers="$JOBS"` to every `./gradlew` invocation.
+
 ## Checks
 
 ```sh
-./gradlew :app:assembleDebug
-./gradlew :app:testDebugUnitTest
-./gradlew :app:lintDebug
-./gradlew :app:assembleRelease   # for performance checks
+JOBS=$(( $(nproc) * 80 / 100 )); [ "$JOBS" -lt 1 ] && JOBS=1
+./gradlew --max-workers="$JOBS" :app:assembleDebug
+./gradlew --max-workers="$JOBS" :app:testDebugUnitTest
+./gradlew --max-workers="$JOBS" :app:lintDebug
+./gradlew --max-workers="$JOBS" :app:assembleRelease   # for performance checks
 ```
