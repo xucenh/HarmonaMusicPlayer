@@ -4,9 +4,9 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Material 3 primaryContainer (baseline light scheme). Separate layer so Android can
+    <!-- Material 3 blue fallback primaryContainer. Separate layer so Android can
          mask, parallax, and animate the background independently of the mark. -->
     <path
-        android:fillColor="#EADDFF"
+        android:fillColor="#D1E4FF"
         android:pathData="M0,0h108v108h-108z" />
 </vector>

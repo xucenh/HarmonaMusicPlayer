@@ -1,9 +1,10 @@
 # Harmona app icon
 
 The mark is the six-blade pinwheel from `raw/gemini-source.png`, traced to Bezier paths and
-recolored into a Material 3 primary tonal trio. The original white background, gray blades,
-and pitch-black blades map to `primaryContainer`, `primary`, and `onPrimaryContainer`; the
-mark is rescaled to a 62 × 55 dp area centered inside the 66 dp adaptive-icon safe zone.
+recolored into a Material 3 blue primary tonal trio. The original white background, gray
+blades, and pitch-black blades map to `primaryContainer`, `primary`, and
+`onPrimaryContainer`; the mark is rescaled to a 62 × 55 dp area centered inside the 66 dp
+adaptive-icon safe zone.
 
 ## Assets
 
@@ -21,11 +22,11 @@ mark is rescaled to a 62 × 55 dp area centered inside the 66 dp adaptive-icon s
 
 ## Material 3 color mapping
 
-| Source tone | Baseline light role | Hex | Themed layer alpha |
+| Source tone | Blue fallback role | Hex | Themed layer alpha |
 | --- | --- | --- | --- |
-| Peach-white background / gaps | `primaryContainer` | `#EADDFF` | Transparent (launcher background) |
-| Gray blades | `primary` | `#6750A4` | `0.55` |
-| Pitch-black blades | `onPrimaryContainer` | `#21005D` | `1.0` |
+| Peach-white background / gaps | `primaryContainer` | `#D1E4FF` | Transparent (launcher background) |
+| Gray blades | `primary` | `#0061A4` | `0.55` |
+| Pitch-black blades | `onPrimaryContainer` | `#001D36` | `1.0` |
 
 The monochrome layer's partial alpha is preserved by launcher tinting (`BlendMode.SRC_IN`).
 The wallpaper-derived foreground color is drawn at full alpha for dark blades and blended
@@ -34,10 +35,10 @@ primary color family.
 
 ## Android resources
 
-- `res/drawable/ic_launcher_background.xml` — solid `primaryContainer` background, separate
-  from the artwork so Android can mask, parallax, and animate layers independently.
-- `res/drawable/ic_launcher_foreground.xml` — transparent foreground with the `primary` and
-  `onPrimaryContainer` blade paths.
+- `res/drawable/ic_launcher_background.xml` — solid blue `primaryContainer` background,
+  separate from the artwork so Android can mask, parallax, and animate layers independently.
+- `res/drawable/ic_launcher_foreground.xml` — transparent foreground with the blue `primary`
+  and `onPrimaryContainer` blade paths.
 - `res/drawable/ic_launcher_monochrome.xml` — white monochrome silhouette with `fillAlpha`
   `0.55` on the mid blades and `1.0` on the dark blades.
 - `res/mipmap-anydpi-v26/ic_launcher*.xml` — adaptive icon wiring the three layers.
@@ -45,6 +46,6 @@ primary color family.
   rounded-square and circular masks, generated from the same vector master.
 
 Android does not expose wallpaper colors to static launcher icon drawables. Dynamic coloring
-is provided by the system's themed-icon pipeline on Android 13+ when themed icons are enabled
-(and auto-themed on newer releases); the full-color fallback stays on the baseline Material 3
-primary roles above.
+is provided on supported Android 13+ launchers when themed icons are enabled (and auto-themed
+on newer releases). Launchers without that support show the blue Material 3 fallback palette
+above; e.g. HyperOS icon background colors do not apply to this icon.

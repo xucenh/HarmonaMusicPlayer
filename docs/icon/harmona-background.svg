@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
-  <!-- Material 3 background: primaryContainer (baseline #EADDFF).
+  <!-- Material 3 blue fallback background: primaryContainer (#D1E4FF).
        Kept as its own adaptive layer so Android can mask, parallax, and animate it. -->
-  <rect width="108" height="108" fill="#EADDFF"/>
+  <rect width="108" height="108" fill="#D1E4FF"/>
 </svg>
