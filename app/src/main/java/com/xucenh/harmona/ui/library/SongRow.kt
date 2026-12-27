@@ -1,7 +1,8 @@
 package com.xucenh.harmona.ui.library
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,18 +21,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.xucenh.harmona.R
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.formatDuration
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun SongRow(
     song: Song,
     isCurrent: Boolean,
     canLoadArtwork: () -> Boolean,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     showArtwork: Boolean = true,
 ) {
@@ -45,13 +51,19 @@ internal fun SongRow(
     } else {
         MaterialTheme.colorScheme.onSurface
     }
+    val longClickLabel = stringResource(R.string.action_song_options)
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
             .clip(MaterialTheme.shapes.largeIncreased)
             .background(containerColor)
-            .clickable(onClick = onClick)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onLongClickLabel = longClickLabel,
+                role = Role.Button,
+            )
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

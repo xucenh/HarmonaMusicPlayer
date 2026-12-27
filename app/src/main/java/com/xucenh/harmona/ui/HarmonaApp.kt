@@ -37,11 +37,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.ui.components.ArtworkSize
 import com.xucenh.harmona.ui.components.preloadArtwork
 import com.xucenh.harmona.ui.library.LibraryOpenRequest
 import com.xucenh.harmona.ui.library.LibraryScreen
 import com.xucenh.harmona.ui.library.SearchScreen
+import com.xucenh.harmona.ui.library.SongMenuDrawer
 import com.xucenh.harmona.ui.player.PlayerOverlay
 import kotlinx.coroutines.delay
 
@@ -55,6 +57,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
     var permissionDenied by rememberSaveable { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var libraryOpenRequest by remember { mutableStateOf<LibraryOpenRequest?>(null) }
+    var menuSong by remember { mutableStateOf<Song?>(null) }
 
     val audioPermission = remember {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -144,6 +147,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                             onSongClick = { resultSongs, index ->
                                 viewModel.play(resultSongs, index)
                             },
+                            onSongLongClick = { menuSong = it },
                             onPlayCollection = { resultSongs ->
                                 viewModel.play(resultSongs, 0)
                             },
@@ -160,6 +164,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                             playlists = uiState.playlists,
                             permissionDenied = permissionDenied,
                             onSongClick = viewModel::play,
+                            onSongLongClick = { menuSong = it },
                             onSortSelected = viewModel::selectSort,
                             onShufflePlay = viewModel::shufflePlay,
                             onSearchClick = { searchOpen = true },
@@ -196,6 +201,14 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                 },
                 modifier = Modifier.fillMaxSize(),
             )
+
+            menuSong?.let { song ->
+                SongMenuDrawer(
+                    song = song,
+                    liked = song.id in uiState.likedSongIds,
+                    onDismissRequest = { menuSong = null },
+                )
+            }
         }
     }
 }
