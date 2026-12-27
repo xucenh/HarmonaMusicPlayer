@@ -154,7 +154,7 @@ fun LibraryScreen(
     playlists: List<Playlist>,
     permissionDenied: Boolean,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongLongClick: (Song) -> Unit,
+    onSongLongClick: (List<Song>, Int) -> Unit,
     onSortSelected: (LibraryTab, SortField) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onSearchClick: () -> Unit,
@@ -420,7 +420,7 @@ private fun LibraryContent(
     currentSongId: () -> Long?,
     likedSongIds: Set<Long>,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongLongClick: (Song) -> Unit,
+    onSongLongClick: (List<Song>, Int) -> Unit,
     onSortSelected: (LibraryTab, SortField) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onSearchClick: () -> Unit,
@@ -727,7 +727,7 @@ private fun LibraryContent(
                                             isCurrent = song.id == currentSongId(),
                                             canLoadArtwork = canLoadArtwork,
                                             onClick = { onSongClick(sortedTracks, index) },
-                                            onLongClick = { onSongLongClick(song) },
+                                            onLongClick = { onSongLongClick(sortedTracks, index) },
                                             modifier = Modifier.padding(horizontal = 12.dp),
                                         )
                                     }
@@ -786,7 +786,7 @@ private fun LibraryContent(
                                             isCurrent = song.id == currentSongId(),
                                             canLoadArtwork = canLoadArtwork,
                                             onClick = { onSongClick(favorites, index) },
-                                            onLongClick = { onSongLongClick(song) },
+                                            onLongClick = { onSongLongClick(favorites, index) },
                                             modifier = Modifier.padding(horizontal = 12.dp),
                                         )
                                     }
@@ -831,7 +831,7 @@ private fun AlbumDetail(
     album: AlbumCollection,
     currentSongId: () -> Long?,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongLongClick: (Song) -> Unit,
+    onSongLongClick: (List<Song>, Int) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -861,7 +861,7 @@ private fun AlbumDetail(
                     isCurrent = song.id == currentSongId(),
                     canLoadArtwork = { !listState.isScrollInProgress },
                     onClick = { onSongClick(album.songs, index) },
-                    onLongClick = { onSongLongClick(song) },
+                    onLongClick = { onSongLongClick(album.songs, index) },
                     modifier = Modifier.padding(horizontal = 12.dp),
                     showArtwork = false,
                 )
@@ -889,7 +889,7 @@ private fun ArtistDetail(
     artist: ArtistCollection,
     currentSongId: () -> Long?,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongLongClick: (Song) -> Unit,
+    onSongLongClick: (List<Song>, Int) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onAlbumClick: (AlbumCollection) -> Unit,
     onBack: () -> Unit,
@@ -945,7 +945,7 @@ private fun ArtistDetail(
                             isCurrent = song.id == currentSongId(),
                             canLoadArtwork = canLoadArtwork,
                             onClick = { onSongClick(artist.songs, index) },
-                            onLongClick = { onSongLongClick(song) },
+                            onLongClick = { onSongLongClick(artist.songs, index) },
                             modifier = Modifier.padding(horizontal = 12.dp),
                         )
                     }
@@ -1025,7 +1025,7 @@ private fun GenreDetail(
     genre: GenreCollection,
     currentSongId: () -> Long?,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongLongClick: (Song) -> Unit,
+    onSongLongClick: (List<Song>, Int) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -1055,7 +1055,7 @@ private fun GenreDetail(
                     isCurrent = song.id == currentSongId(),
                     canLoadArtwork = { !listState.isScrollInProgress },
                     onClick = { onSongClick(genre.songs, index) },
-                    onLongClick = { onSongLongClick(song) },
+                    onLongClick = { onSongLongClick(genre.songs, index) },
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
             }
@@ -1081,7 +1081,7 @@ private fun PlaylistDetail(
     songs: List<Song>,
     currentSongId: () -> Long?,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongLongClick: (Song) -> Unit,
+    onSongLongClick: (List<Song>, Int) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onAddSongs: (() -> Unit)?,
     onBack: () -> Unit,
@@ -1153,7 +1153,7 @@ private fun PlaylistDetail(
                         isCurrent = song.id == currentSongId(),
                         canLoadArtwork = { !listState.isScrollInProgress },
                         onClick = { onSongClick(playlistSongs, index) },
-                        onLongClick = { onSongLongClick(song) },
+                        onLongClick = { onSongLongClick(playlistSongs, index) },
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
                 }

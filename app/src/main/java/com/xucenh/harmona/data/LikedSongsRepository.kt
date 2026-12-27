@@ -19,4 +19,8 @@ class LikedSongsRepository(private val dao: LikedSongsDao) {
             true
         }
     }
+
+    suspend fun remove(songId: Long) = toggleMutex.withLock {
+        dao.unlike(songId)
+    }
 }

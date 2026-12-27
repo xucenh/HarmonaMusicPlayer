@@ -32,6 +32,14 @@ class LikedSongsRepositoryTest {
         repository.toggle(9L)
         assertEquals(setOf(7L, 9L), repository.likedSongIds.first())
     }
+
+    @Test
+    fun removingDeletedSongClearsItsLike() = runBlocking {
+        repository.toggle(7L)
+        repository.toggle(9L)
+        repository.remove(7L)
+        assertEquals(setOf(9L), repository.likedSongIds.first())
+    }
 }
 
 private class FakeLikedSongsDao : LikedSongsDao {

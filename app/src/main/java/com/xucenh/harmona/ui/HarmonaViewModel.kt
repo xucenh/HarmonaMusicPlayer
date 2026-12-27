@@ -132,6 +132,8 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private var connectJob: Job? = null
     private var pendingPlay: Pair<List<Song>, Int>? = null
     private var pendingShufflePlay: List<Song>? = null
+    private val pendingAddedSongs = mutableListOf<Song>()
+    private val pendingPlayNextSongs = mutableListOf<Song>()
     private var libraryJob: Job? = null
     private var savedQueueIds: List<Long> = emptyList()
     private var loadedPlaybackSnapshot: PlaybackSnapshot? = null
@@ -314,6 +316,45 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         player.play()
     }
 
+    fun addToQueue(song: Song) {
+        val player = activeController()
+        if (player == null) {
+            pendingAddedSongs += song
+            return
+        }
+        addToQueueNow(player, song)
+    }
+
+    private fun addToQueueNow(player: Player, song: Song) {
+        val wasEmpty = player.mediaItemCount == 0
+        player.addMediaItem(song.toMediaItem())
+        if (wasEmpty) {
+            player.prepare()
+        }
+    }
+
+    fun playNext(song: Song) {
+        val player = activeController()
+        if (player == null) {
+            pendingPlayNextSongs += song
+            return
+        }
+        playNextNow(player, song)
+    }
+
+    private fun playNextNow(player: Player, song: Song) {
+        val wasEmpty = player.mediaItemCount == 0
+        val insertIndex = if (wasEmpty) {
+            0
+        } else {
+            (player.currentMediaItemIndex + 1).coerceIn(0, player.mediaItemCount)
+        }
+        player.addMediaItem(insertIndex, song.toMediaItem())
+        if (wasEmpty) {
+            player.prepare()
+        }
+    }
+
     fun togglePlayPause() {
         val player = activeController() ?: return
         when {
@@ -340,6 +381,40 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             likedSongsRepository.toggle(songId)
         }
+    }
+
+    fun onSongDeleted(song: Song) {
+        songsById.remove(song.id)
+        _uiState.update { state ->
+            val library = state.library
+            if (library is LibraryUiState.Ready) {
+                state.copy(
+                    library = LibraryUiState.Ready(
+                        library.songs.filterNot { it.id == song.id },
+                    ),
+                )
+            } else {
+                state
+            }
+        }
+        controller?.takeIf { it.isConnected }?.let { player ->
+            if (player.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS)) {
+                val mediaId = song.id.toString()
+                for (index in player.mediaItemCount - 1 downTo 0) {
+                    if (player.getMediaItemAt(index).mediaId == mediaId) {
+                        player.removeMediaItem(index)
+                    }
+                }
+            }
+        }
+        pendingAddedSongs.removeAll { it.id == song.id }
+        pendingPlayNextSongs.removeAll { it.id == song.id }
+        savedQueueIds = savedQueueIds.filterNot { it == song.id }
+        viewModelScope.launch {
+            likedSongsRepository.remove(song.id)
+            playlistRepository.removeSong(song.id)
+        }
+        refreshLibrary()
     }
 
     fun createPlaylist(name: String, onCreated: (Long) -> Unit) {
@@ -545,6 +620,16 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         pendingShufflePlay?.let { songs ->
             pendingShufflePlay = null
             startShufflePlay(connected, songs)
+        }
+        if (pendingAddedSongs.isNotEmpty()) {
+            val songs = pendingAddedSongs.toList()
+            pendingAddedSongs.clear()
+            songs.forEach { addToQueueNow(connected, it) }
+        }
+        if (pendingPlayNextSongs.isNotEmpty()) {
+            val songs = pendingPlayNextSongs.toList()
+            pendingPlayNextSongs.clear()
+            songs.forEach { playNextNow(connected, it) }
         }
         maybeRestorePlayback()
         updatePlaybackState(connected)

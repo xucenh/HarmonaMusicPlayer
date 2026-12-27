@@ -81,6 +81,9 @@ interface PlaylistDao {
 
     @Query("SELECT COALESCE(MAX(position), -1) + 1 FROM playlist_songs WHERE playlist_id = :playlistId")
     suspend fun nextPosition(playlistId: Long): Int
+
+    @Query("DELETE FROM playlist_songs WHERE song_id = :songId")
+    suspend fun removeSong(songId: Long)
 }
 
 @Database(

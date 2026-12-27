@@ -45,4 +45,8 @@ class PlaylistRepository(private val dao: PlaylistDao) {
             },
         )
     }
+
+    suspend fun removeSong(songId: Long) {
+        dao.removeSong(songId)
+    }
 }

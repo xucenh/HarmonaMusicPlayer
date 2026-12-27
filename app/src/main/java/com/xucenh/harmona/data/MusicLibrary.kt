@@ -1,18 +1,55 @@
 package com.xucenh.harmona.data
 
+import android.app.RecoverableSecurityException
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
+import android.content.IntentSender
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
+import androidx.annotation.RequiresApi
 import androidx.core.net.toUri
 import com.xucenh.harmona.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+sealed interface SongDeleteResult {
+    data object Deleted : SongDeleteResult
+    data class UserActionRequired(val intentSender: IntentSender) : SongDeleteResult
+    data object Failed : SongDeleteResult
+}
+
 object MusicLibrary {
     private val albumArtBaseUri: Uri = "content://media/external/audio/albumart".toUri()
+
+    suspend fun deleteSong(context: Context, song: Song): SongDeleteResult =
+        withContext(Dispatchers.IO) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                deleteSongWithUserAction(context, song)
+            } else {
+                deleteSongDirect(context, song)
+            }
+        }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun deleteSongWithUserAction(context: Context, song: Song): SongDeleteResult =
+        try {
+            val deleted = context.contentResolver.delete(song.contentUri, null, null)
+            if (deleted > 0) SongDeleteResult.Deleted else SongDeleteResult.Failed
+        } catch (e: RecoverableSecurityException) {
+            SongDeleteResult.UserActionRequired(e.userAction.actionIntent.intentSender)
+        } catch (_: Exception) {
+            SongDeleteResult.Failed
+        }
+
+    private fun deleteSongDirect(context: Context, song: Song): SongDeleteResult =
+        try {
+            val deleted = context.contentResolver.delete(song.contentUri, null, null)
+            if (deleted > 0) SongDeleteResult.Deleted else SongDeleteResult.Failed
+        } catch (_: Exception) {
+            SongDeleteResult.Failed
+        }
 
     suspend fun load(context: Context): List<Song> = withContext(Dispatchers.IO) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

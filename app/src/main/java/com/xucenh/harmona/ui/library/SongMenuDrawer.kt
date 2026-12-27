@@ -23,7 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
-import androidx.compose.material.icons.rounded.AddToQueue
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
@@ -63,7 +63,7 @@ private const val SongMenuHeightFraction = 0.6f
 private const val SongMenuAddToQueueWeight = 1.4f
 private val SongMenuButtonHeight = 64.dp
 private val SongMenuIconSize = 24.dp
-private val SongMenuArtworkSize = 72.dp
+private val SongMenuArtworkSize = 86.4.dp
 private val SongMenuArtworkGap = 16.dp
 private val SongMenuGap = 10.dp
 private val SongMenuContentGap = 12.dp
@@ -87,7 +87,7 @@ fun SongMenuDrawer(
     onToggleLike: () -> Unit = {},
     onShare: () -> Unit = {},
     onAddToQueue: () -> Unit = {},
-    onNext: () -> Unit = {},
+    onPlayNext: () -> Unit = {},
     onDelete: () -> Unit = {},
     onPlaylist: () -> Unit = {},
 ) {
@@ -117,7 +117,7 @@ fun SongMenuDrawer(
                 onToggleLike = onToggleLike,
                 onShare = onShare,
                 onAddToQueue = onAddToQueue,
-                onNext = onNext,
+                onPlayNext = onPlayNext,
                 onDelete = onDelete,
                 onPlaylist = onPlaylist,
                 modifier = Modifier
@@ -136,7 +136,7 @@ internal fun SongMenuSheetContent(
     onToggleLike: () -> Unit,
     onShare: () -> Unit,
     onAddToQueue: () -> Unit,
-    onNext: () -> Unit,
+    onPlayNext: () -> Unit,
     onDelete: () -> Unit,
     onPlaylist: () -> Unit,
     modifier: Modifier = Modifier,
@@ -150,7 +150,7 @@ internal fun SongMenuSheetContent(
             onToggleLike = onToggleLike,
             onShare = onShare,
             onAddToQueue = onAddToQueue,
-            onNext = onNext,
+            onPlayNext = onPlayNext,
             onDelete = onDelete,
             onPlaylist = onPlaylist,
             modifier = Modifier.fillMaxWidth(),
@@ -166,7 +166,7 @@ internal fun SongMenuContent(
     onToggleLike: () -> Unit,
     onShare: () -> Unit,
     onAddToQueue: () -> Unit,
-    onNext: () -> Unit,
+    onPlayNext: () -> Unit,
     onDelete: () -> Unit,
     onPlaylist: () -> Unit,
     modifier: Modifier = Modifier,
@@ -209,7 +209,7 @@ internal fun SongMenuContent(
         }
         SongMenuActionRow {
             SongMenuActionButton(
-                icon = Icons.Rounded.AddToQueue,
+                icon = Icons.AutoMirrored.Rounded.QueueMusic,
                 label = stringResource(R.string.action_add_to_queue),
                 containerColor = colorScheme.primaryContainer,
                 contentColor = colorScheme.onPrimaryContainer,
@@ -218,10 +218,10 @@ internal fun SongMenuContent(
             )
             SongMenuActionButton(
                 icon = Icons.Rounded.SkipNext,
-                label = stringResource(R.string.action_next),
+                label = stringResource(R.string.action_play_next),
                 containerColor = colorScheme.secondary,
                 contentColor = colorScheme.onSecondary,
-                onClick = onNext,
+                onClick = onPlayNext,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -390,7 +390,7 @@ private fun SongMenuContentPreview() {
                     onToggleLike = {},
                     onShare = {},
                     onAddToQueue = {},
-                    onNext = {},
+                    onPlayNext = {},
                     onDelete = {},
                     onPlaylist = {},
                     modifier = Modifier.fillMaxWidth(),

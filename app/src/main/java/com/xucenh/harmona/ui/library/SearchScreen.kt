@@ -87,7 +87,7 @@ fun SearchScreen(
     playlists: List<Playlist>,
     currentSongId: () -> Long?,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongLongClick: (Song) -> Unit,
+    onSongLongClick: (List<Song>, Int) -> Unit,
     onPlayCollection: (List<Song>) -> Unit,
     onBack: () -> Unit,
     searchBarModifier: Modifier = Modifier,
@@ -243,9 +243,9 @@ fun SearchScreen(
                                     currentSongId = currentSongId,
                                     canLoadArtwork = { !listState.isScrollInProgress },
                                     onSongClick = onSongClick,
-                                    onSongLongClick = { song ->
+                                    onSongLongClick = { songs, index ->
                                         keyboardController?.hide()
-                                        onSongLongClick(song)
+                                        onSongLongClick(songs, index)
                                     },
                                     onPlayCollection = onPlayCollection,
                                 )
@@ -265,7 +265,7 @@ private fun SearchResultRow(
     currentSongId: () -> Long?,
     canLoadArtwork: () -> Boolean,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongLongClick: (Song) -> Unit,
+    onSongLongClick: (List<Song>, Int) -> Unit,
     onPlayCollection: (List<Song>) -> Unit,
 ) {
     when (item) {
@@ -274,7 +274,7 @@ private fun SearchResultRow(
             isCurrent = item.song.id == currentSongId(),
             canLoadArtwork = canLoadArtwork,
             onClick = { onSongClick(results.songs, item.index) },
-            onLongClick = { onSongLongClick(item.song) },
+            onLongClick = { onSongLongClick(results.songs, item.index) },
         )
 
         is SearchResultItem.AlbumItem -> CollectionSearchRow(
