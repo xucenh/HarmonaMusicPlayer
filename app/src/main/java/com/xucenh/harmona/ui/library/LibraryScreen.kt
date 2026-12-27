@@ -50,9 +50,11 @@ import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Deselect
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.Person
@@ -60,6 +62,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -86,6 +89,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -145,6 +149,50 @@ sealed interface LibraryOpenRequest {
     data class Artist(val songId: Long) : LibraryOpenRequest
 }
 
+private class SongSelectionState {
+    private val selectedIds = mutableStateListOf<Long>()
+
+    val isActive: Boolean
+        get() = selectedIds.isNotEmpty()
+
+    val count: Int
+        get() = selectedIds.size
+
+    fun numberFor(songId: Long): Int? {
+        val index = selectedIds.indexOf(songId)
+        return if (index >= 0) index + 1 else null
+    }
+
+    fun toggle(songId: Long) {
+        val index = selectedIds.indexOf(songId)
+        if (index >= 0) {
+            selectedIds.removeAt(index)
+        } else {
+            selectedIds.add(songId)
+        }
+    }
+
+    fun selectAll(songs: List<Song>) {
+        selectedIds.clear()
+        songs.forEach { song -> selectedIds.add(song.id) }
+    }
+
+    fun retain(validIds: Set<Long>) {
+        for (index in selectedIds.lastIndex downTo 0) {
+            if (selectedIds[index] !in validIds) selectedIds.removeAt(index)
+        }
+    }
+
+    fun clear() {
+        selectedIds.clear()
+    }
+
+    fun selectedSongs(allSongs: List<Song>): List<Song> {
+        val byId = allSongs.associateBy { it.id }
+        return selectedIds.mapNotNull(byId::get)
+    }
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LibraryScreen(
@@ -158,6 +206,10 @@ fun LibraryScreen(
     onSongMenuClick: (List<Song>, Int) -> Unit,
     onSortSelected: (LibraryTab, SortField) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
+    onAddToQueue: (List<Song>) -> Unit,
+    onAddToPlaylist: (List<Song>) -> Unit,
+    onShareSongs: (List<Song>) -> Unit,
+    onDeleteSongs: (List<Song>) -> Unit,
     onSearchClick: () -> Unit,
     onRequestPermission: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -248,6 +300,10 @@ fun LibraryScreen(
                         onSongMenuClick = onSongMenuClick,
                         onSortSelected = onSortSelected,
                         onShufflePlay = onShufflePlay,
+                        onAddToQueue = onAddToQueue,
+                        onAddToPlaylist = onAddToPlaylist,
+                        onShareSongs = onShareSongs,
+                        onDeleteSongs = onDeleteSongs,
                         onSearchClick = onSearchClick,
                         onCreatePlaylist = onCreatePlaylist,
                         onAddSongsToPlaylist = onAddSongsToPlaylist,
@@ -271,6 +327,11 @@ private fun LibraryHeader(
     sort: LibrarySort,
     onSortSelected: (SortField) -> Unit,
     onShufflePlay: () -> Unit,
+    selectionActive: Boolean,
+    selectionCount: Int,
+    onSelectAll: () -> Unit,
+    onDeselectAll: () -> Unit,
+    onSelectionMenuClick: () -> Unit,
     onSearchClick: () -> Unit,
     onCreatePlaylist: () -> Unit,
     searchBarModifier: Modifier = Modifier,
@@ -336,22 +397,32 @@ private fun LibraryHeader(
             }
         }
         Spacer(Modifier.height(RowTopGap))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = RowSidePadding),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (view == LibraryView.Playlists) {
-                NewPlaylistPill(onClick = onCreatePlaylist)
-            } else {
-                ShufflePill(onClick = onShufflePlay)
-            }
-            SortMenuButton(
-                sort = sort,
-                onSortSelected = onSortSelected,
+        if (selectionActive) {
+            SelectionActionBar(
+                selectedCount = selectionCount,
+                onSelectAll = onSelectAll,
+                onDeselectAll = onDeselectAll,
+                onMenuClick = onSelectionMenuClick,
+                modifier = Modifier.padding(horizontal = RowSidePadding),
             )
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = RowSidePadding),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (view == LibraryView.Playlists) {
+                    NewPlaylistPill(onClick = onCreatePlaylist)
+                } else {
+                    ShufflePill(onClick = onShufflePlay)
+                }
+                SortMenuButton(
+                    sort = sort,
+                    onSortSelected = onSortSelected,
+                )
+            }
         }
         Spacer(Modifier.height(2.dp))
     }
@@ -424,6 +495,10 @@ private fun LibraryContent(
     onSongMenuClick: (List<Song>, Int) -> Unit,
     onSortSelected: (LibraryTab, SortField) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
+    onAddToQueue: (List<Song>) -> Unit,
+    onAddToPlaylist: (List<Song>) -> Unit,
+    onShareSongs: (List<Song>) -> Unit,
+    onDeleteSongs: (List<Song>) -> Unit,
     onSearchClick: () -> Unit,
     onCreatePlaylist: (String, (Long) -> Unit) -> Unit,
     onAddSongsToPlaylist: (Long, List<Long>) -> Unit,
@@ -443,6 +518,15 @@ private fun LibraryContent(
     var openedPlaylistKey by rememberSaveable { mutableStateOf<String?>(null) }
     var addingSongsPlaylistId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showNewPlaylistDialog by rememberSaveable { mutableStateOf(false) }
+    val selection = remember { SongSelectionState() }
+    var selectionMenuSongs by remember { mutableStateOf<List<Song>?>(null) }
+    val clearSelection: () -> Unit = {
+        selection.clear()
+        selectionMenuSongs = null
+    }
+    LaunchedEffect(selectedView) {
+        clearSelection()
+    }
     val tracksSort = sorts.forView(LibraryView.Tracks)
     val albumsSort = sorts.forView(LibraryView.Albums)
     val artistsSort = sorts.forView(LibraryView.Artists)
@@ -525,6 +609,18 @@ private fun LibraryContent(
     val favorites = remember(songs, likedSongIds, favoriteSort) {
         songs.filter { it.id in likedSongIds }.sortFor(favoriteSort)
     }
+    val selectionSongs = when (selectedView) {
+        LibraryView.Tracks -> sortedTracks
+        LibraryView.Favorite -> favorites
+        else -> emptyList()
+    }
+    val selectionActive = selection.isActive &&
+        (selectedView == LibraryView.Tracks || selectedView == LibraryView.Favorite)
+    LaunchedEffect(selectionSongs) {
+        if (selection.isActive) {
+            selection.retain(selectionSongs.mapTo(HashSet()) { it.id })
+        }
+    }
     val openedAlbum = openedAlbumKey?.let { key ->
         albums.firstOrNull { it.detailKey() == key }
     }
@@ -553,6 +649,12 @@ private fun LibraryContent(
             openedGenreKey != null -> openedGenreKey = null
             else -> openedArtistKey = null
         }
+    }
+    BackHandler(enabled = selection.isActive) {
+        clearSelection()
+    }
+    LaunchedEffect(destination) {
+        if (destination != null) clearSelection()
     }
     val motionScheme = MaterialTheme.motionScheme
 
@@ -678,6 +780,13 @@ private fun LibraryContent(
                         onSortSelected(selectedView.sortTab, field)
                     },
                     onShufflePlay = { onShufflePlay(sortedTracks) },
+                    selectionActive = selectionActive,
+                    selectionCount = selection.count,
+                    onSelectAll = { selection.selectAll(selectionSongs) },
+                    onDeselectAll = clearSelection,
+                    onSelectionMenuClick = {
+                        selectionMenuSongs = selection.selectedSongs(selectionSongs)
+                    },
                     onSearchClick = onSearchClick,
                     onCreatePlaylist = { showNewPlaylistDialog = true },
                     searchBarModifier = searchBarModifier,
@@ -727,9 +836,17 @@ private fun LibraryContent(
                                             song = song,
                                             isCurrent = song.id == currentSongId(),
                                             canLoadArtwork = canLoadArtwork,
-                                            onClick = { onSongClick(sortedTracks, index) },
+                                            onClick = {
+                                                if (selection.isActive) {
+                                                    selection.toggle(song.id)
+                                                } else {
+                                                    onSongClick(sortedTracks, index)
+                                                }
+                                            },
                                             onMenuClick = { onSongMenuClick(sortedTracks, index) },
                                             modifier = Modifier.padding(horizontal = 12.dp),
+                                            selectionNumber = selection.numberFor(song.id),
+                                            onLongClick = { selection.toggle(song.id) },
                                         )
                                     }
 
@@ -786,9 +903,17 @@ private fun LibraryContent(
                                             song = song,
                                             isCurrent = song.id == currentSongId(),
                                             canLoadArtwork = canLoadArtwork,
-                                            onClick = { onSongClick(favorites, index) },
+                                            onClick = {
+                                                if (selection.isActive) {
+                                                    selection.toggle(song.id)
+                                                } else {
+                                                    onSongClick(favorites, index)
+                                                }
+                                            },
                                             onMenuClick = { onSongMenuClick(favorites, index) },
                                             modifier = Modifier.padding(horizontal = 12.dp),
+                                            selectionNumber = selection.numberFor(song.id),
+                                            onLongClick = { selection.toggle(song.id) },
                                         )
                                     }
                                 }
@@ -807,6 +932,36 @@ private fun LibraryContent(
                 onCreatePlaylist(name) { id ->
                     openedPlaylistKey = Playlist.localKey(id)
                 }
+            },
+        )
+    }
+    selectionMenuSongs?.let { songs ->
+        SelectionMenuSheet(
+            songCount = songs.size,
+            onDismissRequest = { selectionMenuSongs = null },
+            onPlay = {
+                clearSelection()
+                onSongClick(songs, 0)
+            },
+            onShuffle = {
+                clearSelection()
+                onShufflePlay(songs)
+            },
+            onAddToQueue = {
+                clearSelection()
+                onAddToQueue(songs)
+            },
+            onAddToPlaylist = {
+                clearSelection()
+                onAddToPlaylist(songs)
+            },
+            onShare = {
+                clearSelection()
+                onShareSongs(songs)
+            },
+            onDelete = {
+                clearSelection()
+                onDeleteSongs(songs)
             },
         )
     }
@@ -1813,6 +1968,83 @@ private fun ShufflePill(
     }
 }
 
+
+@Composable
+private fun SelectionActionBar(
+    selectedCount: Int,
+    onSelectAll: () -> Unit,
+    onDeselectAll: () -> Unit,
+    onMenuClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FilledTonalButton(
+                onClick = onSelectAll,
+                contentPadding = SelectionPillPadding,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.SelectAll,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.selection_select_all),
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                    maxLines = 1,
+                )
+            }
+            Button(
+                onClick = onDeselectAll,
+                contentPadding = SelectionPillPadding,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Deselect,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.selection_deselect_all),
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                    maxLines = 1,
+                )
+            }
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = selectedCount.toString(),
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            FilledTonalIconButton(
+                onClick = onMenuClick,
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.MoreVert,
+                    contentDescription = stringResource(R.string.action_selection_menu),
+                )
+            }
+        }
+    }
+}
+
+private val SelectionPillPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
 
 @Composable
 internal fun NewPlaylistPill(

@@ -1,7 +1,9 @@
 package com.xucenh.harmona.ui.library
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,7 +52,10 @@ internal fun SongRow(
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
     showArtwork: Boolean = true,
+    selectionNumber: Int? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
+    val isSelected = selectionNumber != null
     val contentColor = if (isCurrent) {
         MaterialTheme.colorScheme.onSecondaryContainer
     } else {
@@ -80,8 +85,25 @@ internal fun SongRow(
             .padding(vertical = 2.dp)
             .clip(rowAnimation.shape)
             .background(containerColor)
-            .clickable(
+            .then(
+                if (isSelected) {
+                    Modifier.border(
+                        width = SelectionBorderWidth,
+                        color = MaterialTheme.colorScheme.primary,
+                        shape = rowAnimation.shape,
+                    )
+                } else {
+                    Modifier
+                },
+            )
+            .combinedClickable(
                 onClick = onClick,
+                onLongClick = onLongClick,
+                onLongClickLabel = if (onLongClick != null) {
+                    stringResource(R.string.action_select_song)
+                } else {
+                    null
+                },
                 role = Role.Button,
             )
             .padding(
@@ -133,19 +155,34 @@ internal fun SongRow(
             )
         }
         Spacer(Modifier.width(4.dp))
-        IconButton(onClick = onMenuClick, shape = MenuButtonHoverShape) {
-            Icon(
-                imageVector = Icons.Rounded.MoreVert,
-                contentDescription = stringResource(R.string.action_song_options),
-                tint = if (isCurrent) {
-                    MaterialTheme.colorScheme.onSecondaryContainer
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-            )
+        if (selectionNumber != null) {
+            Box(
+                modifier = Modifier.size(48.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = selectionNumber.toString(),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        } else {
+            IconButton(onClick = onMenuClick, shape = MenuButtonHoverShape) {
+                Icon(
+                    imageVector = Icons.Rounded.MoreVert,
+                    contentDescription = stringResource(R.string.action_song_options),
+                    tint = if (isCurrent) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
         }
     }
 }
+
+private val SelectionBorderWidth = 2.dp
 
 private val MenuButtonHoverShape = object : Shape {
     override fun createOutline(

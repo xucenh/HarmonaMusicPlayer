@@ -23,11 +23,26 @@ import com.xucenh.harmona.R
 import com.xucenh.harmona.data.Song
 
 @Composable
-fun DeleteSongDialog(
-    song: Song,
+fun DeleteSongsDialog(
+    songs: List<Song>,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
+    val singleSong = songs.singleOrNull()
+    val title = if (singleSong != null) {
+        stringResource(R.string.delete_song_title)
+    } else {
+        stringResource(R.string.delete_songs_title, songs.size)
+    }
+    val message = if (singleSong != null) {
+        stringResource(
+            R.string.delete_song_message,
+            singleSong.title,
+            singleSong.artist,
+        )
+    } else {
+        stringResource(R.string.delete_songs_message, songs.size)
+    }
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -42,16 +57,12 @@ fun DeleteSongDialog(
         ) {
             Column(modifier = Modifier.padding(24.dp)) {
                 Text(
-                    text = stringResource(R.string.delete_song_title),
+                    text = title,
                     style = MaterialTheme.typography.headlineSmallEmphasized,
                 )
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    text = stringResource(
-                        R.string.delete_song_message,
-                        song.title,
-                        song.artist,
-                    ),
+                    text = message,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

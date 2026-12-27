@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.content.IntentSender
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -51,12 +52,13 @@ import com.xucenh.harmona.data.SongDeleteResult
 import com.xucenh.harmona.ui.components.ArtworkSize
 import com.xucenh.harmona.ui.components.preloadArtwork
 import com.xucenh.harmona.ui.library.AddToPlaylistDrawer
-import com.xucenh.harmona.ui.library.DeleteSongDialog
+import com.xucenh.harmona.ui.library.DeleteSongsDialog
 import com.xucenh.harmona.ui.library.LibraryOpenRequest
 import com.xucenh.harmona.ui.library.LibraryScreen
 import com.xucenh.harmona.ui.library.SearchScreen
 import com.xucenh.harmona.ui.library.SongMenuDrawer
 import com.xucenh.harmona.ui.player.PlayerOverlay
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -71,8 +73,8 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var libraryOpenRequest by remember { mutableStateOf<LibraryOpenRequest?>(null) }
     var menuTarget by remember { mutableStateOf<SongMenuTarget?>(null) }
-    var playlistSongId by remember { mutableStateOf<Long?>(null) }
-    var deleteSong by remember { mutableStateOf<Song?>(null) }
+    var playlistSongIds by remember { mutableStateOf<List<Long>?>(null) }
+    var deleteSongs by remember { mutableStateOf<List<Song>?>(null) }
     val scope = rememberCoroutineScope()
 
     val audioPermission = remember {
@@ -88,77 +90,77 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
         permissionDenied = !granted
         if (granted) viewModel.refreshLibrary()
     }
-    var pendingConsentDelete by remember { mutableStateOf<Song?>(null) }
+    var pendingDeleteConsent by remember { mutableStateOf<CompletableDeferred<Boolean>?>(null) }
     val deleteConsentLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult(),
     ) { result ->
-        val song = pendingConsentDelete
-        pendingConsentDelete = null
-        if (result.resultCode == Activity.RESULT_OK && song != null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                // MediaStore performs the deletion itself after the user approves the request.
-                viewModel.onSongDeleted(song)
-            } else {
-                scope.launch {
-                    if (MusicLibrary.deleteSong(context, song) == SongDeleteResult.Deleted) {
-                        viewModel.onSongDeleted(song)
-                    }
-                }
-            }
-        }
+        pendingDeleteConsent?.complete(result.resultCode == Activity.RESULT_OK)
+        pendingDeleteConsent = null
     }
-    var pendingPermissionDelete by remember { mutableStateOf<Song?>(null) }
+    var pendingWritePermission by remember { mutableStateOf<CompletableDeferred<Boolean>?>(null) }
     val writePermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
-        val song = pendingPermissionDelete
-        pendingPermissionDelete = null
-        if (granted && song != null) {
-            scope.launch {
-                if (MusicLibrary.deleteSong(context, song) == SongDeleteResult.Deleted) {
-                    viewModel.onSongDeleted(song)
-                }
-            }
-        }
+        pendingWritePermission?.complete(granted)
+        pendingWritePermission = null
     }
-    val requestSongDelete: (Song) -> Unit = { song ->
-        scope.launch {
+    val awaitDeleteConsent: suspend (IntentSender) -> Boolean = { intentSender ->
+        val result = CompletableDeferred<Boolean>()
+        pendingDeleteConsent = result
+        deleteConsentLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
+        result.await()
+    }
+    val awaitWritePermission: suspend (String) -> Boolean = { permission ->
+        val result = CompletableDeferred<Boolean>()
+        pendingWritePermission = result
+        writePermissionLauncher.launch(permission)
+        result.await()
+    }
+    val requestSongsDelete: (List<Song>) -> Unit = { songs ->
+        if (songs.isNotEmpty()) scope.launch {
             when {
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> {
                     val request = runCatching {
-                        MediaStore.createDeleteRequest(context.contentResolver, listOf(song.contentUri))
-                    }.getOrNull()
-                    if (request != null) {
-                        pendingConsentDelete = song
-                        deleteConsentLauncher.launch(
-                            IntentSenderRequest.Builder(request.intentSender).build(),
+                        MediaStore.createDeleteRequest(
+                            context.contentResolver,
+                            songs.map { it.contentUri },
                         )
+                    }.getOrNull()
+                    if (request != null && awaitDeleteConsent(request.intentSender)) {
+                        // MediaStore performs the deletion itself after the user approves.
+                        viewModel.onSongsDeleted(songs)
                     }
                 }
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> {
-                    when (val result = MusicLibrary.deleteSong(context, song)) {
-                        SongDeleteResult.Deleted -> viewModel.onSongDeleted(song)
-                        is SongDeleteResult.UserActionRequired -> {
-                            pendingConsentDelete = song
-                            deleteConsentLauncher.launch(
-                                IntentSenderRequest.Builder(result.intentSender).build(),
-                            )
+                    val deleted = ArrayList<Song>()
+                    for (song in songs) {
+                        var result = MusicLibrary.deleteSong(context, song)
+                        val userAction = result as? SongDeleteResult.UserActionRequired
+                        if (userAction != null) {
+                            if (awaitDeleteConsent(userAction.intentSender)) {
+                                result = MusicLibrary.deleteSong(context, song)
+                            } else {
+                                break
+                            }
                         }
-                        SongDeleteResult.Failed -> Unit
+                        if (result == SongDeleteResult.Deleted) deleted += song
                     }
+                    if (deleted.isNotEmpty()) viewModel.onSongsDeleted(deleted)
                 }
                 else -> {
                     val permission = legacyWritePermission()
-                    if (
+                    val granted =
                         ContextCompat.checkSelfPermission(context, permission) ==
-                        PackageManager.PERMISSION_GRANTED
-                    ) {
-                        if (MusicLibrary.deleteSong(context, song) == SongDeleteResult.Deleted) {
-                            viewModel.onSongDeleted(song)
+                        PackageManager.PERMISSION_GRANTED ||
+                            awaitWritePermission(permission)
+                    if (granted) {
+                        val deleted = ArrayList<Song>()
+                        for (song in songs) {
+                            if (MusicLibrary.deleteSong(context, song) == SongDeleteResult.Deleted) {
+                                deleted += song
+                            }
                         }
-                    } else {
-                        pendingPermissionDelete = song
-                        writePermissionLauncher.launch(permission)
+                        if (deleted.isNotEmpty()) viewModel.onSongsDeleted(deleted)
                     }
                 }
             }
@@ -267,6 +269,12 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                             },
                             onSortSelected = viewModel::selectSort,
                             onShufflePlay = viewModel::shufflePlay,
+                            onAddToQueue = { songs -> songs.forEach(viewModel::addToQueue) },
+                            onAddToPlaylist = { songs ->
+                                playlistSongIds = songs.map { it.id }
+                            },
+                            onShareSongs = { songs -> shareSongs(context, songs) },
+                            onDeleteSongs = { songs -> deleteSongs = songs },
                             onSearchClick = { searchOpen = true },
                             onRequestPermission = { permissionLauncher.launch(audioPermission) },
                             onOpenSettings = { openAppSettings(context) },
@@ -315,7 +323,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                     onToggleLike = { viewModel.toggleLike(song.id) },
                     onShare = {
                         menuTarget = null
-                        shareSong(context, song)
+                        shareSongs(context, listOf(song))
                     },
                     onAddToQueue = {
                         menuTarget = null
@@ -327,35 +335,35 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                     },
                     onDelete = {
                         menuTarget = null
-                        deleteSong = song
+                        deleteSongs = listOf(song)
                     },
                     onPlaylist = {
                         menuTarget = null
-                        playlistSongId = song.id
+                        playlistSongIds = listOf(song.id)
                     },
                 )
             }
 
-            playlistSongId?.let { songId ->
+            playlistSongIds?.let { songIds ->
                 AddToPlaylistDrawer(
-                    songId = songId,
+                    songIds = songIds,
                     playlists = uiState.playlists,
-                    onDismissRequest = { playlistSongId = null },
+                    onDismissRequest = { playlistSongIds = null },
                     onCreatePlaylist = viewModel::createPlaylist,
                     onAddToPlaylists = { playlistIds ->
-                        playlistSongId = null
-                        viewModel.addSongToPlaylists(songId, playlistIds)
+                        playlistSongIds = null
+                        viewModel.addSongsToPlaylists(songIds, playlistIds)
                     },
                 )
             }
 
-            deleteSong?.let { song ->
-                DeleteSongDialog(
-                    song = song,
-                    onDismiss = { deleteSong = null },
+            deleteSongs?.let { songs ->
+                DeleteSongsDialog(
+                    songs = songs,
+                    onDismiss = { deleteSongs = null },
                     onConfirm = {
-                        deleteSong = null
-                        requestSongDelete(song)
+                        deleteSongs = null
+                        requestSongsDelete(songs)
                     },
                 )
             }
@@ -443,14 +451,26 @@ private data class SongMenuTarget(
     val index: Int,
 )
 
-private fun shareSong(context: Context, song: Song) {
-    val sendIntent = Intent(Intent.ACTION_SEND).apply {
-        type = "audio/*"
-        putExtra(Intent.EXTRA_STREAM, song.contentUri)
-        putExtra(Intent.EXTRA_SUBJECT, song.title)
-        clipData = ClipData.newUri(context.contentResolver, song.title, song.contentUri)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+private fun shareSongs(context: Context, songs: List<Song>) {
+    if (songs.isEmpty()) return
+    val uris = ArrayList(songs.map { it.contentUri })
+    val sendIntent = if (songs.size == 1) {
+        Intent(Intent.ACTION_SEND).apply {
+            type = "audio/*"
+            putExtra(Intent.EXTRA_STREAM, uris.first())
+            putExtra(Intent.EXTRA_SUBJECT, songs.first().title)
+        }
+    } else {
+        Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+            type = "audio/*"
+            putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            putExtra(Intent.EXTRA_SUBJECT, songs.first().title)
+        }
     }
+    val clipData = ClipData.newUri(context.contentResolver, songs.first().title, uris.first())
+    uris.drop(1).forEach { uri -> clipData.addItem(ClipData.Item(uri)) }
+    sendIntent.clipData = clipData
+    sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.action_share)))
 }
 

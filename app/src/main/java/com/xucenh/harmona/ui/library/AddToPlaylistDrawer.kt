@@ -83,7 +83,7 @@ private val AddToPlaylistListPadding = PaddingValues(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AddToPlaylistDrawer(
-    songId: Long,
+    songIds: List<Long>,
     playlists: List<Playlist>,
     onDismissRequest: () -> Unit,
     onCreatePlaylist: (String, (Long) -> Unit) -> Unit,
@@ -110,7 +110,7 @@ fun AddToPlaylistDrawer(
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             AddToPlaylistSheetContent(
-                songId = songId,
+                songIds = songIds,
                 playlists = playlists,
                 onCreatePlaylist = onCreatePlaylist,
                 onAddToPlaylists = onAddToPlaylists,
@@ -125,7 +125,7 @@ fun AddToPlaylistDrawer(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun AddToPlaylistSheetContent(
-    songId: Long,
+    songIds: List<Long>,
     playlists: List<Playlist>,
     onCreatePlaylist: (String, (Long) -> Unit) -> Unit,
     onAddToPlaylists: (List<Long>) -> Unit,
@@ -144,7 +144,7 @@ internal fun AddToPlaylistSheetContent(
             .imePadding(),
     ) {
         AddToPlaylistContent(
-            songId = songId,
+            songIds = songIds,
             playlists = filteredPlaylists,
             hasAnyPlaylists = playlists.isNotEmpty(),
             query = query,
@@ -184,7 +184,7 @@ internal fun AddToPlaylistSheetContent(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun AddToPlaylistContent(
-    songId: Long,
+    songIds: List<Long>,
     playlists: List<Playlist>,
     hasAnyPlaylists: Boolean,
     query: String,
@@ -277,7 +277,8 @@ internal fun AddToPlaylistContent(
                 contentPadding = AddToPlaylistListPadding,
             ) {
                 items(playlists, key = { it.key }) { playlist ->
-                    val alreadyAdded = !playlist.isDevice && songId in playlist.songIds
+                    val alreadyAdded = !playlist.isDevice && songIds.isNotEmpty() &&
+                        songIds.all { it in playlist.songIds }
                     val selected = !playlist.isDevice && playlist.id in selectedIds
                     AddToPlaylistRow(
                         playlist = playlist,
@@ -456,7 +457,7 @@ private fun AddToPlaylistContentPreview() {
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             AddToPlaylistContent(
-                songId = 42L,
+                songIds = listOf(42L),
                 playlists = listOf(
                     Playlist(
                         id = 1L,

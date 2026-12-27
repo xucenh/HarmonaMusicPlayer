@@ -107,8 +107,18 @@
     <string name="action_delete">Delete</string>
     <string name="delete_song_title">Delete song?</string>
     <string name="delete_song_message">Delete “%1$s” by %2$s from this device? The audio file will be removed permanently.</string>
+    <string name="delete_songs_title">Delete %1$d songs?</string>
+    <string name="delete_songs_message">Delete %1$d selected songs from this device? The audio files will be removed permanently.</string>
     <string name="action_playlist">Playlist</string>
     <string name="action_song_options">Song options</string>
+    <string name="action_selection_menu">Selection options</string>
+    <string name="action_select_song">Select</string>
+    <string name="selection_select_all">All</string>
+    <string name="selection_deselect_all">Deselect</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d song selected</item>
+        <item quantity="other">%1$d songs selected</item>
+    </plurals>
     <string name="action_collapse_player">Close player</string>
     <string name="action_open_queue">Open queue</string>
     <string name="action_close_queue">Close queue</string>

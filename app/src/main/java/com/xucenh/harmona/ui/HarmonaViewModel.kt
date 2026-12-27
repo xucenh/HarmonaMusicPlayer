@@ -395,14 +395,16 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun onSongDeleted(song: Song) {
-        songsById.remove(song.id)
+    fun onSongsDeleted(songs: List<Song>) {
+        if (songs.isEmpty()) return
+        val deletedIds = songs.mapTo(HashSet()) { it.id }
+        deletedIds.forEach(songsById::remove)
         _uiState.update { state ->
             val library = state.library
             if (library is LibraryUiState.Ready) {
                 state.copy(
                     library = LibraryUiState.Ready(
-                        library.songs.filterNot { it.id == song.id },
+                        library.songs.filterNot { it.id in deletedIds },
                     ),
                 )
             } else {
@@ -411,20 +413,22 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         }
         controller?.takeIf { it.isConnected }?.let { player ->
             if (player.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS)) {
-                val mediaId = song.id.toString()
                 for (index in player.mediaItemCount - 1 downTo 0) {
-                    if (player.getMediaItemAt(index).mediaId == mediaId) {
+                    val mediaId = player.getMediaItemAt(index).mediaId.toLongOrNull()
+                    if (mediaId in deletedIds) {
                         player.removeMediaItem(index)
                     }
                 }
             }
         }
-        pendingAddedSongs.removeAll { it.id == song.id }
-        pendingPlayNextSongs.removeAll { it.id == song.id }
-        savedQueueIds = savedQueueIds.filterNot { it == song.id }
+        pendingAddedSongs.removeAll { it.id in deletedIds }
+        pendingPlayNextSongs.removeAll { it.id in deletedIds }
+        savedQueueIds = savedQueueIds.filterNot { it in deletedIds }
         viewModelScope.launch {
-            likedSongsRepository.remove(song.id)
-            playlistRepository.removeSong(song.id)
+            deletedIds.forEach { songId ->
+                likedSongsRepository.remove(songId)
+                playlistRepository.removeSong(songId)
+            }
         }
         refreshLibrary()
     }
@@ -445,10 +449,12 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun addSongToPlaylists(songId: Long, playlistIds: List<Long>) {
-        if (playlistIds.isEmpty()) return
+    fun addSongsToPlaylists(songIds: List<Long>, playlistIds: List<Long>) {
+        if (songIds.isEmpty() || playlistIds.isEmpty()) return
         viewModelScope.launch {
-            playlistRepository.addSongToPlaylists(songId, playlistIds)
+            playlistIds.distinct().forEach { playlistId ->
+                playlistRepository.addSongs(playlistId, songIds)
+            }
         }
     }
 

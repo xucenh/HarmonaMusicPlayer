@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -47,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -236,6 +238,138 @@ internal fun SongMenuContent(
                 containerColor = colorScheme.tertiary,
                 contentColor = colorScheme.onTertiary,
                 onClick = onPlaylist,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun SelectionMenuSheet(
+    songCount: Int,
+    onDismissRequest: () -> Unit,
+    onPlay: () -> Unit,
+    onShuffle: () -> Unit,
+    onAddToQueue: () -> Unit,
+    onAddToPlaylist: () -> Unit,
+    onShare: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
+    val sheetShape = MaterialTheme.shapes.extraLargeIncreased.copy(
+        bottomStart = CornerSize(0),
+        bottomEnd = CornerSize(0),
+    )
+    ModalBottomSheet(
+        onDismissRequest = onDismissRequest,
+        modifier = modifier,
+        sheetState = sheetState,
+        shape = sheetShape,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 6.dp,
+        dragHandle = null,
+        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
+    ) {
+        SelectionMenuContent(
+            songCount = songCount,
+            onPlay = onPlay,
+            onShuffle = onShuffle,
+            onAddToQueue = onAddToQueue,
+            onAddToPlaylist = onAddToPlaylist,
+            onShare = onShare,
+            onDelete = onDelete,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+internal fun SelectionMenuContent(
+    songCount: Int,
+    onPlay: () -> Unit,
+    onShuffle: () -> Unit,
+    onAddToQueue: () -> Unit,
+    onAddToPlaylist: () -> Unit,
+    onShare: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    Column(
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(
+                start = SongMenuHorizontalPadding,
+                end = SongMenuHorizontalPadding,
+                bottom = SongMenuBottomPadding,
+            ),
+        verticalArrangement = Arrangement.spacedBy(SongMenuContentGap),
+    ) {
+        DrawerHandle(Modifier.align(Alignment.CenterHorizontally))
+        Text(
+            text = pluralStringResource(
+                R.plurals.selection_songs_selected,
+                songCount,
+                songCount,
+            ),
+            style = MaterialTheme.typography.headlineSmallEmphasized,
+        )
+        SongMenuActionRow {
+            SongMenuActionButton(
+                icon = Icons.Rounded.PlayArrow,
+                label = stringResource(R.string.action_play),
+                containerColor = colorScheme.primary,
+                contentColor = colorScheme.onPrimary,
+                onClick = onPlay,
+                modifier = Modifier.weight(SongMenuAddToQueueWeight),
+            )
+            SongMenuActionButton(
+                icon = Icons.Rounded.Shuffle,
+                label = stringResource(R.string.shuffle_label),
+                containerColor = colorScheme.tertiary,
+                contentColor = colorScheme.onTertiary,
+                onClick = onShuffle,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        SongMenuActionRow {
+            SongMenuActionButton(
+                icon = Icons.AutoMirrored.Rounded.QueueMusic,
+                label = stringResource(R.string.action_add_to_queue),
+                containerColor = colorScheme.primaryContainer,
+                contentColor = colorScheme.onPrimaryContainer,
+                onClick = onAddToQueue,
+                modifier = Modifier.weight(SongMenuAddToQueueWeight),
+            )
+            SongMenuActionButton(
+                icon = Icons.AutoMirrored.Rounded.PlaylistAdd,
+                label = stringResource(R.string.action_playlist),
+                containerColor = colorScheme.tertiaryContainer,
+                contentColor = colorScheme.onTertiaryContainer,
+                onClick = onAddToPlaylist,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        SongMenuActionRow {
+            SongMenuActionButton(
+                icon = Icons.Rounded.Share,
+                label = stringResource(R.string.action_share),
+                containerColor = colorScheme.secondaryContainer,
+                contentColor = colorScheme.onSecondaryContainer,
+                onClick = onShare,
+                modifier = Modifier.weight(1f),
+            )
+            SongMenuActionButton(
+                icon = Icons.Rounded.Delete,
+                label = stringResource(R.string.action_delete),
+                containerColor = colorScheme.errorContainer,
+                contentColor = colorScheme.onErrorContainer,
+                onClick = onDelete,
                 modifier = Modifier.weight(1f),
             )
         }
