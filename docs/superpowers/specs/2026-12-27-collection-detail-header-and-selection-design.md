@@ -21,9 +21,10 @@ Phase 1 is implemented, built, and device-tested before Phase 2 starts.
   - Playlist keeps `+ Add songs` centered between Shuffle and Sort.
 - Album info line shows `artist • N songs`.
 - Header collapses only when the detail list is scrollable:
-  - artwork and normal header content fade out,
-  - title and info move to beside Back using the same rect-morph technique as the PlayerOverlay mini-player → full-player title/artist,
-  - collapsed header uses the Library `surfaceContainer` curved background and Library action-row placement,
+  - artwork fades out,
+  - one persistent title/info pair moves to beside Back and stays there (same text objects, no hide/show or duplicate replacement string), using rect + text-style interpolation like the PlayerOverlay mini-player → full-player title/artist,
+  - the same Play button travels from the expanded title row to the collapsed header top-right with a 360° rotation while moving, remaining visible and tappable,
+  - collapsed header uses the Library `surfaceContainer` curved background and Library action-row placement, with 64dp reserved after Back's 12dp padding so text sits naturally,
   - Artist tabs sit inside the collapsed header below the title/info.
 - Sorting in detail views uses the existing Sort sheet and is **not** persisted to Room.
 - Long-press selection works in all detail lists with the existing animated border/tint/number visuals and the `All` / `Deselect` / count / menu selection bar; the mini-player hides with its existing slide animation.
@@ -65,7 +66,7 @@ Phase 1 is implemented, built, and device-tested before Phase 2 starts.
 
 ### Layout at rest (Option B)
 
-The centered Play is the existing `FilledTonalIconButton` cookie shape:
+The Play button sits at the right end of the title/info row, vertically centered in that row (user clarification), and is the existing `FilledTonalIconButton` cookie shape:
 
 - shape: `MaterialShapes.Cookie9Sided.toShape()`,
 - pressed shape: `MaterialShapes.Cookie12Sided.toShape()`,
@@ -75,26 +76,24 @@ The centered Play is the existing `FilledTonalIconButton` cookie shape:
 Per view, top to bottom:
 
 - **AlbumDetail**
-  - Square full-width artwork with top status-bar scrim (Back floats top-left; bottom text gradient removed because title moves below art).
-  - Title (`headlineSmallEmphasized`, marquee if needed).
-  - Info: `Artist • N songs` (single artist; `Various artists` fallback for multi-artist albums), dot separator.
-  - Centered Play button.
+  - Square full-width artwork with top status-bar scrim and the original bottom gradient fading into `surface` (Back floats top-left).
+  - Title (`headlineSmallEmphasized`, marquee if needed) and info `Artist • N songs` (single artist; `Various artists` fallback for multi-artist albums), dot separator, overlaid at the bottom of the artwork using the original hero gradient.
+  - Play button at the right end of that overlaid title/info row, vertically centered.
   - Action row: `ShufflePill` left, `SortMenuButton` right.
   - Song list (`SongRow(showArtwork = false)` as today).
 - **ArtistDetail**
-  - Square full-width artwork with top status-bar scrim.
-  - Title.
-  - Info: existing `N songs · N albums` summary.
-  - Centered Play button.
+  - Square full-width artwork with top status-bar scrim and the original bottom gradient fading into `surface`.
+  - Title and info (`N songs · N albums` summary) in the title/info column overlaid at the bottom of the artwork.
+  - Play button at the right end of that overlaid row, vertically centered.
   - Artist `Songs` / `Albums` pill tabs.
   - Action row: Shuffle left, Sort right.
   - Tabs content below: songs or album rows.
 - **GenreDetail**
-  - No artwork. Top padding/status bar, title, `N songs`, centered Play.
+  - No artwork. Top padding/status bar, title and `N songs` in the title/info column with Play at the right end vertically centered.
   - Action row: Shuffle left, Sort right.
 - **PlaylistDetail**
-  - No artwork. Top padding/status bar, title, playlist song-count label (device subtitle preserved), centered Play.
-  - Action row: Shuffle left, `+ Add songs` existing pill centered (omitted for device playlists), Sort right.
+  - No artwork. Top padding/status bar, title and playlist song-count label (device subtitle preserved) in the title/info column with Play at the right end vertically centered.
+  - Action row: Shuffle left with `+ Add songs` existing pill directly beside it at normal 8 dp spacing (omitted for device playlists), Sort right.
   - Empty/device message and song list as today.
 
 Back remains the same `FilledTonalIconButton` style at `TopStart` with status-bar + 12 dp padding in both expanded and collapsed states.
@@ -105,9 +104,9 @@ When collapse progress reaches 1:
 
 - Header is pinned at the top and never scrolls away.
 - Background is the Library curved panel: `surfaceContainer`, bottom corners curved with the existing `HeaderCurveRadius = 32.dp` cubic path; same shape helper as `LibraryHeader`.
-- Inside: Back button on the left, title and info beside it (title `titleLargeEmphasized`, info `bodyMedium` onSurfaceVariant). Artist tabs are below the title/info inside the header.
-- Image and normal header content (expanded title/info/Play/expanded spacing) are completely gone.
-- Below the curved header is the same `RowTopGap = 8.dp` gap and action row on `surface`, with left/right/center positions matching Library (`RowSidePadding = 12.dp`, `ShufflePill` style, `SortMenuButton`/`SortPill` style, `FilledTonalButton` style for `+ Add songs`).
+- Inside: Back button on the left, title and info beside it starting at 76dp from the edge (title `titleLargeEmphasized`, info `bodyMedium` onSurfaceVariant), and the Play button at the top-right, vertically centered with that title/info row. Artist tabs are below the title/info inside the header.
+- Image is completely gone; title/info and Play are the persisted moving elements, not separate replacements.
+  - Below the curved header is the same `RowTopGap = 8.dp` gap and action row on `surface`, with left/right positions matching Library (`RowSidePadding = 12.dp`, `ShufflePill` style, `SortMenuButton`/`SortPill` style, `FilledTonalButton` style for `+ Add songs` directly beside Shuffle at 8 dp gap).
 - The list begins below the pinned header + action row; it never paints underneath the opaque collapsed header.
 
 ### Collapse behavior
@@ -115,9 +114,9 @@ When collapse progress reaches 1:
 - Collapse is enabled only when the list has scroll range in the expanded state; if the list fits without scrolling, the header stays fully expanded and no drag is consumed.
 - Dragging up/collapsing consumes scroll into header collapse until progress = 1, then the `LazyColumn` scrolls normally. Dragging down at the top of the list reverses the same path back to the expanded header.
 - Progress is continuous and reversible; no snap or jump.
-- Artwork (Album/Artist): height collapses to 0 and alpha fades with progress; Back stays fixed.
-- Expanded Play: fades with progress and its reserved height collapses; it is removed at progress 1.
-- Title + info: measured expanded rect and collapsed rect; an overlay copy is drawn at `lerpRect(expanded, collapsed, progress)` with `ui.text.lerp` style interpolation while `0 < progress < 1`, hidden at endpoints. This reuses the PlayerOverlay technique; `lerpRect` and `animatedBounds` are extracted from `PlayerOverlay.kt` into a shared `ui/components/MorphingLayout.kt`.
+- Artwork (Album/Artist): height collapses to 0, artwork and bottom/top gradients fade with progress, Back stays fixed.
+- Play (part of the overlaid/expanded title/info row): the same button is placed at `lerpRect(expandedPlay, collapsedPlay, progress)` with `rotationZ = 360f * progress`; it never fades or disappears and lands top-right in the collapsed header.
+- Title + info: measured expanded rects and collapsed rects; the single persistent text pair is drawn at `lerpRect(expanded, collapsed, progress)` with `ui.text.lerp` style interpolation at every progress 0..1. Placeholder texts only reserve layout/measurement and are invisible once the persistent overlay is ready; there is no swap at the end. This reuses the PlayerOverlay technique; `lerpRect` and `animatedBounds` are extracted from `PlayerOverlay.kt` into a shared `ui/components/MorphingLayout.kt`.
 - Curved `surfaceContainer` header background fades in with progress; at progress 1 it matches LibraryHeader.
 - Tabs in ArtistDetail stay in the header and move smoothly to their collapsed position below the title/info.
 - Non-scrollable details remain static; no collapsed header appears.
@@ -135,7 +134,7 @@ When collapse progress reaches 1:
 
 - **New `ui/components/MorphingLayout.kt`**: shared `lerpRect` and `Modifier.animatedBounds` moved from `PlayerOverlay.kt`; PlayerOverlay imports them.
 - **New `ui/library/CollectionDetailHeader.kt`**:
-  - `CollectionDetailScaffold` owns the pinned header/action-row/list layout, `LazyListState`, nested scroll collapse state, curved header background, play button, tabs slot, and morphing title/info.
+  - `CollectionDetailScaffold` owns the pinned header/action-row/list layout, `LazyListState`, nested scroll collapse state, curved header background, persistent moving title/info + rotating Play overlay, tabs slot, and header background. Progress is read in composition so all fades/moves update smoothly with the scroll.
   - `DetailActionRow` renders normal or selection action bar in the pinned Library-positioned slot (selection slot filled in Plan 2).
   - Header accepts `imageSong`, `title`, `subtitle`, `onPlay`, `tabs` slot, `actions` slot, `back` button, and list content.
 - **New `ui/library/CollectionDetailScreens.kt`**: the four moved detail composables (`AlbumDetail`, `ArtistDetail`, `GenreDetail`, `PlaylistDetail`) built on `CollectionDetailScaffold`, each owning its local sort and list items. `AddSongsScreen`, dialogs, tabs, and main Library remain in `LibraryScreen.kt`.
