@@ -23,8 +23,8 @@ android {
         applicationId = "com.xucenh.harmona"
         minSdk = 24
         targetSdk = 37
-        versionCode = 6
-        versionName = "0.2.3-beta"
+        versionCode = 7
+        versionName = "0.2.4-beta"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

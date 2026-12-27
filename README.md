@@ -2,7 +2,7 @@
 
 A local Android music player built with Jetpack Compose in **Material 3 Expressive**.
 
-> **0.2.3-beta** — early beta. Expect rough edges.
+> **0.2.4-beta** — early beta. Expect rough edges.
 
 <p>
   <img src="docs/screenshots/library.png" alt="Library screen with view tabs, sort controls, and mini player" width="240">
@@ -12,10 +12,13 @@ A local Android music player built with Jetpack Compose in **Material 3 Expressi
 ## Features
 
 - **Local library** — reads audio indexed by Android MediaStore (no folder picker, no cloud).
+- **App icon** — Material 3 blue pinwheel adaptive icon with a monochrome themed layer on Android 13+ and legacy launcher rasters on older devices.
 - **Library views** — fixed Library header with pill tabs for Favorite, Songs, Albums, Artists, Genre, and Playlists (Songs selected by default); each tab shows its own list. Swipe horizontally between tabs and songs, and the active pill follows tab changes and scrolling.
+- **Pull to refresh** — pull down from the top of any Library tab to reload songs, albums, artists, genres, and device playlists from MediaStore. The curved header stays fixed while the loader starts at the action row.
 - **Album, artist, genre, and playlist views** — artwork hero with bottom fade and overlaid marquee title/count (or a title/count header with no artwork), wavy Play at the title-row end, and Shuffle/Sort actions. Scrollable views collapse the artwork to a pinned curved Library-style header with a rotating Play at the top-right; Artist tabs stay in the header. Artists have Songs/Albums tabs; albums open album view from the artist's list. Detail sort is local (not saved) and long titles scroll like player titles.
 - **Playlists** — create a playlist with **New** (name only), then add songs from a multi-select picker. App playlists also support **+ Add** and removing selected songs with **- Remove**, plus **Remove from playlist** in song menus. Playlists are stored locally and play/shuffle in their saved order. Playlists already on the device (MediaStore, including indexed M3U files) also appear in the Playlists tab and are read-only.
 - **Favorites** — tap the heart in the player to save liked songs; they appear in the Favorite tab.
+- **Song menu** — tap the three-dot button on a song row to open an action drawer with Play, Like, Share, Add to queue, Play next, Delete, and Playlist. Playlist opens a multi-select app-playlist picker with inline creation; device playlists stay read-only.
 - **Multi-select** — long-press songs or rows in Library tabs, Search results, and in Album, Artist (Songs/Albums), Genre, and Playlist detail views to select. The action row switches to All/Deselect/count/menu; bulk actions include Play, Shuffle, Add to queue, Play next, Playlist, Share, and Delete where supported (songs, a single album or artist, and app playlists), plus Remove from playlist / Remove in app playlists. Search's All tab allows mixing result types, with Delete shown only when every selected item is a song or a single non-genre item is selected (genres cannot be deleted, and a single device playlist keeps Delete disabled). The mini player slides away during selection.
 - **Sorting** — by Title, Artist, Album, or Newly added; sort opens a bottom sheet and selecting the active field flips the direction. Each tab remembers its own sort field and direction across launches.
 - **Search** — search button below the Library header opens a dedicated search screen with scrollable All, Songs, Albums, Artists, Genre, and Playlists tabs. All combines songs, albums, artists, genres, and playlists in one list; collection results show their album art or type icon. Playlist results carry the same options button as Library playlists.
@@ -28,7 +31,7 @@ A local Android music player built with Jetpack Compose in **Material 3 Expressi
 
 ## Install
 
-Download `Harmona-0.2.3-beta.apk` from [Releases](../../releases), open it on your phone, and allow installing from this source when prompted.
+Download `Harmona-0.2.4-beta.apk` from [Releases](../../releases), open it on your phone, and allow installing from this source when prompted.
 
 - Requires **Android 7.0 (API 24)** or newer.
 - On first launch, tap **Allow access** so Harmona can read the audio files on your device. Harmona has no internet permission.
