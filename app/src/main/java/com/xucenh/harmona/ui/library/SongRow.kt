@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.ui.components.AlbumArt
+import com.xucenh.harmona.ui.components.rememberAnimatedShape
 
 @Composable
 internal fun SongRow(
@@ -57,8 +58,12 @@ internal fun SongRow(
     } else {
         MaterialTheme.colorScheme.onSurface
     }
-    val rowShape = if (isCurrent) CircleShape else MaterialTheme.shapes.largeIncreased
-    val artworkShape = if (isCurrent) CircleShape else MaterialTheme.shapes.medium
+    val rowShape = rememberAnimatedShape(
+        targetShape = if (isCurrent) CircleShape else MaterialTheme.shapes.largeIncreased,
+    )
+    val artworkShape = rememberAnimatedShape(
+        targetShape = if (isCurrent) CircleShape else MaterialTheme.shapes.medium,
+    )
     Row(
         modifier = modifier
             .fillMaxWidth()
