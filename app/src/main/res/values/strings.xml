@@ -106,6 +106,8 @@
     <string name="action_share">Share</string>
     <string name="action_add_to_queue">Add to queue</string>
     <string name="action_delete">Delete</string>
+    <string name="action_remove_songs">Remove songs</string>
+    <string name="action_remove_from_playlist">Remove from playlist</string>
     <string name="delete_song_title">Delete song?</string>
     <string name="delete_song_message">Delete “%1$s” by %2$s from this device? The audio file will be removed permanently.</string>
     <string name="delete_songs_title">Delete %1$d songs?</string>

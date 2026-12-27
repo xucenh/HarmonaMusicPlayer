@@ -57,6 +57,42 @@ class LibrarySelectionTest {
     }
 
     @Test
+    fun resolveSelectedItemsPreservesKeyOrderAndDedupes() {
+        val itemsByKey = mapOf(
+            "song:1" to "first",
+            "song:2" to "second",
+            "song:3" to "third",
+        )
+
+        assertEquals(
+            listOf("second", "first", "third"),
+            resolveSelectedItems(
+                keys = listOf("song:2", "song:1", "song:2", "missing", "song:3"),
+                itemsByKey = itemsByKey,
+            ) { it },
+        )
+    }
+
+    @Test
+    fun albumSelectionMenuDeleteOnlyForSingleAlbum() {
+        val first = AlbumCollection(1L, "One", listOf("Artist"), emptyList())
+        val second = AlbumCollection(2L, "Two", listOf("Artist"), emptyList())
+
+        assertEquals(
+            SelectionKind.Albums,
+            buildAlbumSelectionMenuData(listOf(first)).kind,
+        )
+        assertEquals(
+            true,
+            buildAlbumSelectionMenuData(listOf(first)).delete != null,
+        )
+        assertEquals(
+            false,
+            buildAlbumSelectionMenuData(listOf(first, second)).delete != null,
+        )
+    }
+
+    @Test
     fun deleteRulesMatchSelectionKind() {
         assertEquals(
             SelectionDeleteAvailability.Enabled,

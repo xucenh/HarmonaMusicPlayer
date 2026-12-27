@@ -1,10 +1,53 @@
 package com.xucenh.harmona.ui.library
 
+import androidx.compose.runtime.mutableStateListOf
 import com.xucenh.harmona.data.AlbumCollection
 import com.xucenh.harmona.data.ArtistCollection
 import com.xucenh.harmona.data.GenreCollection
 import com.xucenh.harmona.data.Playlist
+import com.xucenh.harmona.data.Song
 import java.util.Locale
+
+internal class SelectionState {
+    private val selectedKeys = mutableStateListOf<String>()
+
+    val isActive: Boolean
+        get() = selectedKeys.isNotEmpty()
+
+    val count: Int
+        get() = selectedKeys.size
+
+    fun numberFor(key: String): Int? {
+        val index = selectedKeys.indexOf(key)
+        return if (index >= 0) index + 1 else null
+    }
+
+    fun toggle(key: String) {
+        val index = selectedKeys.indexOf(key)
+        if (index >= 0) {
+            selectedKeys.removeAt(index)
+        } else {
+            selectedKeys.add(key)
+        }
+    }
+
+    fun selectAll(keys: List<String>) {
+        selectedKeys.clear()
+        selectedKeys.addAll(keys)
+    }
+
+    fun retain(validKeys: Set<String>) {
+        for (index in selectedKeys.lastIndex downTo 0) {
+            if (selectedKeys[index] !in validKeys) selectedKeys.removeAt(index)
+        }
+    }
+
+    fun clear() {
+        selectedKeys.clear()
+    }
+
+    fun selectedKeys(): List<String> = selectedKeys.toList()
+}
 
 internal enum class SelectionKind {
     Songs,
@@ -63,6 +106,26 @@ internal fun <T> List<T>.distinctByKey(key: (T) -> Any?): List<T> {
     val seen = HashSet<Any?>()
     return filter { seen.add(key(it)) }
 }
+
+internal fun <T> resolveSelectedItems(
+    keys: List<String>,
+    itemsByKey: Map<String, T>,
+    id: (T) -> Any?,
+): List<T> {
+    val seen = HashSet<Any?>()
+    val result = ArrayList<T>(keys.size)
+    keys.forEach { key ->
+        itemsByKey[key]?.let { item ->
+            if (seen.add(id(item))) result.add(item)
+        }
+    }
+    return result
+}
+
+internal fun resolveSelectedSongs(
+    keys: List<String>,
+    songsByKey: Map<String, Song>,
+): List<Song> = resolveSelectedItems(keys, songsByKey) { it.id }
 
 internal fun <T> playlistItemsForSelection(
     playlists: List<Playlist>,

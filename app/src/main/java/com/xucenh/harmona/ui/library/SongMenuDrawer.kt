@@ -1,6 +1,8 @@
 package com.xucenh.harmona.ui.library
 
 import android.net.Uri
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -26,6 +28,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.PlaylistRemove
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
@@ -87,6 +90,7 @@ fun SongMenuDrawer(
     onPlayNext: () -> Unit = {},
     onDelete: () -> Unit = {},
     onPlaylist: () -> Unit = {},
+    onRemoveFromPlaylist: (() -> Unit)? = null,
 ) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
@@ -117,6 +121,7 @@ fun SongMenuDrawer(
                 onPlayNext = onPlayNext,
                 onDelete = onDelete,
                 onPlaylist = onPlaylist,
+                onRemoveFromPlaylist = onRemoveFromPlaylist,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = maxHeight * SongMenuHeightFraction),
@@ -136,9 +141,14 @@ internal fun SongMenuSheetContent(
     onPlayNext: () -> Unit,
     onDelete: () -> Unit,
     onPlaylist: () -> Unit,
+    onRemoveFromPlaylist: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.navigationBarsPadding()) {
+    Column(
+        modifier = modifier
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState()),
+    ) {
         DrawerHandle(Modifier.align(Alignment.CenterHorizontally))
         SongMenuContent(
             song = song,
@@ -150,6 +160,7 @@ internal fun SongMenuSheetContent(
             onPlayNext = onPlayNext,
             onDelete = onDelete,
             onPlaylist = onPlaylist,
+            onRemoveFromPlaylist = onRemoveFromPlaylist,
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -166,6 +177,7 @@ internal fun SongMenuContent(
     onPlayNext: () -> Unit,
     onDelete: () -> Unit,
     onPlaylist: () -> Unit,
+    onRemoveFromPlaylist: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -240,6 +252,18 @@ internal fun SongMenuContent(
                 modifier = Modifier.weight(1f),
             )
         }
+        if (onRemoveFromPlaylist != null) {
+            SongMenuActionRow {
+                SongMenuActionButton(
+                    icon = Icons.Rounded.PlaylistRemove,
+                    label = stringResource(R.string.action_remove_from_playlist),
+                    containerColor = colorScheme.tertiaryContainer,
+                    contentColor = colorScheme.onTertiaryContainer,
+                    onClick = onRemoveFromPlaylist,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
     }
 }
 
@@ -255,6 +279,7 @@ internal fun SelectionMenuSheet(
     onAddToPlaylist: () -> Unit,
     onShare: () -> Unit,
     onDelete: (() -> Unit)?,
+    onRemoveFromPlaylist: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     deleteEnabled: Boolean = true,
     songActionsEnabled: Boolean = true,
@@ -286,6 +311,7 @@ internal fun SelectionMenuSheet(
             onAddToPlaylist = onAddToPlaylist,
             onShare = onShare,
             onDelete = onDelete,
+            onRemoveFromPlaylist = onRemoveFromPlaylist,
             deleteEnabled = deleteEnabled,
             songActionsEnabled = songActionsEnabled,
             modifier = Modifier.fillMaxWidth(),
@@ -303,6 +329,7 @@ internal fun SelectionMenuContent(
     onAddToPlaylist: () -> Unit,
     onShare: () -> Unit,
     onDelete: (() -> Unit)?,
+    onRemoveFromPlaylist: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     deleteEnabled: Boolean = true,
     songActionsEnabled: Boolean = true,
@@ -383,17 +410,30 @@ internal fun SelectionMenuContent(
                 modifier = Modifier.weight(1f),
             )
         }
-        if (onDelete != null) {
+        if (onDelete != null || onRemoveFromPlaylist != null) {
             SongMenuActionRow {
-                SongMenuActionButton(
-                    icon = Icons.Rounded.Delete,
-                    label = stringResource(R.string.action_delete),
-                    containerColor = colorScheme.errorContainer,
-                    contentColor = colorScheme.onErrorContainer,
-                    enabled = deleteEnabled,
-                    onClick = onDelete,
-                    modifier = Modifier.weight(1f),
-                )
+                if (onDelete != null) {
+                    SongMenuActionButton(
+                        icon = Icons.Rounded.Delete,
+                        label = stringResource(R.string.action_delete),
+                        containerColor = colorScheme.errorContainer,
+                        contentColor = colorScheme.onErrorContainer,
+                        enabled = deleteEnabled,
+                        onClick = onDelete,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                if (onRemoveFromPlaylist != null) {
+                    SongMenuActionButton(
+                        icon = Icons.Rounded.PlaylistRemove,
+                        label = stringResource(R.string.action_remove_from_playlist),
+                        containerColor = colorScheme.tertiaryContainer,
+                        contentColor = colorScheme.onTertiaryContainer,
+                        enabled = songActionsEnabled,
+                        onClick = onRemoveFromPlaylist,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
     }

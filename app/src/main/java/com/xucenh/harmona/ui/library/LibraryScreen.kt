@@ -150,60 +150,6 @@ sealed interface LibraryOpenRequest {
     data class Artist(val songId: Long) : LibraryOpenRequest
 }
 
-private class SelectionState {
-    private val selectedKeys = mutableStateListOf<String>()
-
-    val isActive: Boolean
-        get() = selectedKeys.isNotEmpty()
-
-    val count: Int
-        get() = selectedKeys.size
-
-    fun numberFor(key: String): Int? {
-        val index = selectedKeys.indexOf(key)
-        return if (index >= 0) index + 1 else null
-    }
-
-    fun toggle(key: String) {
-        val index = selectedKeys.indexOf(key)
-        if (index >= 0) {
-            selectedKeys.removeAt(index)
-        } else {
-            selectedKeys.add(key)
-        }
-    }
-
-    fun selectAll(keys: List<String>) {
-        selectedKeys.clear()
-        selectedKeys.addAll(keys)
-    }
-
-    fun retain(validKeys: Set<String>) {
-        for (index in selectedKeys.lastIndex downTo 0) {
-            if (selectedKeys[index] !in validKeys) selectedKeys.removeAt(index)
-        }
-    }
-
-    fun clear() {
-        selectedKeys.clear()
-    }
-
-    fun selectedKeys(): List<String> = selectedKeys.toList()
-}
-
-private sealed interface SelectionDelete {
-    data class Songs(val songs: List<Song>) : SelectionDelete
-    data class Playlists(val playlists: List<Playlist>) : SelectionDelete
-}
-
-private data class SelectionMenuData(
-    val kind: SelectionKind,
-    val itemCount: Int,
-    val songs: List<Song>,
-    val delete: SelectionDelete?,
-    val deleteEnabled: Boolean,
-)
-
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LibraryScreen(
@@ -477,7 +423,7 @@ private val LibraryView.labelRes: Int
         LibraryView.Favorite -> R.string.library_view_favorite
     }
 
-private enum class LibraryView {
+internal enum class LibraryView {
     Favorite,
     Tracks,
     Albums,
@@ -498,193 +444,6 @@ private val LibraryView.sortTab: LibraryTab
 
 private fun Map<LibraryTab, LibrarySort>.forView(view: LibraryView): LibrarySort =
     this[view.sortTab] ?: LibrarySort()
-
-private fun buildPlaylistSelectionMenuData(
-    selected: List<Playlist>,
-    allSongs: List<Song>,
-): SelectionMenuData {
-    val songsById = allSongs.associateBy { it.id }
-    val resolvedSongs = playlistItemsForSelection(selected, songsById)
-        .distinctByKey { it.id }
-    val editable = selected.filterNot { it.isDevice }
-    val availability = selectionDeleteAvailability(
-        kind = SelectionKind.Playlists,
-        itemCount = selected.size,
-        editablePlaylistCount = editable.size,
-    )
-    return SelectionMenuData(
-        kind = SelectionKind.Playlists,
-        itemCount = selected.size,
-        songs = resolvedSongs,
-        delete = SelectionDelete.Playlists(editable),
-        deleteEnabled = availability == SelectionDeleteAvailability.Enabled,
-    )
-}
-
-private fun buildSelectionMenuData(
-    view: LibraryView,
-    keys: List<String>,
-    tracks: List<Song>,
-    favorites: List<Song>,
-    albums: List<AlbumCollection>,
-    artists: List<ArtistCollection>,
-    genres: List<GenreCollection>,
-    playlists: List<Playlist>,
-    allSongs: List<Song>,
-): SelectionMenuData = when (view) {
-    LibraryView.Tracks,
-    LibraryView.Favorite,
-    -> {
-        val source = if (view == LibraryView.Tracks) tracks else favorites
-        val byKey = source.associateBy { songSelectionKey(it.id) }
-        val selected = keys.mapNotNull(byKey::get).distinctByKey { it.id }
-        val availability = selectionDeleteAvailability(
-            kind = SelectionKind.Songs,
-            itemCount = selected.size,
-            editablePlaylistCount = 0,
-        )
-        SelectionMenuData(
-            kind = SelectionKind.Songs,
-            itemCount = selected.size,
-            songs = selected,
-            delete = SelectionDelete.Songs(selected),
-            deleteEnabled = availability == SelectionDeleteAvailability.Enabled,
-        )
-    }
-
-    LibraryView.Albums -> {
-        val byKey = albums.associateBy(::albumSelectionKey)
-        val selected = keys.mapNotNull(byKey::get)
-        val resolvedSongs = selected.flatMap { it.songs }.distinctByKey { it.id }
-        val availability = selectionDeleteAvailability(
-            kind = SelectionKind.Albums,
-            itemCount = selected.size,
-            editablePlaylistCount = 0,
-        )
-        SelectionMenuData(
-            kind = SelectionKind.Albums,
-            itemCount = selected.size,
-            songs = resolvedSongs,
-            delete = if (availability == SelectionDeleteAvailability.Enabled) {
-                selected.singleOrNull()?.let { collection ->
-                    SelectionDelete.Songs(collection.songs.distinctByKey { it.id })
-                }
-            } else {
-                null
-            },
-            deleteEnabled = availability == SelectionDeleteAvailability.Enabled,
-        )
-    }
-
-    LibraryView.Artists -> {
-        val byKey = artists.associateBy(::artistSelectionKey)
-        val selected = keys.mapNotNull(byKey::get)
-        val resolvedSongs = selected.flatMap { it.songs }.distinctByKey { it.id }
-        val availability = selectionDeleteAvailability(
-            kind = SelectionKind.Artists,
-            itemCount = selected.size,
-            editablePlaylistCount = 0,
-        )
-        SelectionMenuData(
-            kind = SelectionKind.Artists,
-            itemCount = selected.size,
-            songs = resolvedSongs,
-            delete = if (availability == SelectionDeleteAvailability.Enabled) {
-                selected.singleOrNull()?.let { collection ->
-                    SelectionDelete.Songs(collection.songs.distinctByKey { it.id })
-                }
-            } else {
-                null
-            },
-            deleteEnabled = availability == SelectionDeleteAvailability.Enabled,
-        )
-    }
-
-    LibraryView.Genre -> {
-        val byKey = genres.associateBy(::genreSelectionKey)
-        val selected = keys.mapNotNull(byKey::get)
-        val resolvedSongs = selected.flatMap { it.songs }.distinctByKey { it.id }
-        SelectionMenuData(
-            kind = SelectionKind.Genres,
-            itemCount = selected.size,
-            songs = resolvedSongs,
-            delete = null,
-            deleteEnabled = false,
-        )
-    }
-
-    LibraryView.Playlists -> {
-        val byKey = playlists.associateBy(::playlistSelectionKey)
-        val selected = keys.mapNotNull(byKey::get)
-        buildPlaylistSelectionMenuData(selected, allSongs)
-    }
-}
-
-@Composable
-private fun selectionMenuTitle(kind: SelectionKind, count: Int): String = when (kind) {
-    SelectionKind.Songs -> pluralStringResource(R.plurals.selection_songs_selected, count, count)
-    SelectionKind.Albums -> pluralStringResource(R.plurals.selection_albums_selected, count, count)
-    SelectionKind.Artists -> pluralStringResource(R.plurals.selection_artists_selected, count, count)
-    SelectionKind.Genres -> pluralStringResource(R.plurals.selection_genres_selected, count, count)
-    SelectionKind.Playlists -> pluralStringResource(R.plurals.selection_playlists_selected, count, count)
-}
-
-@Composable
-private fun SelectionActionMenuSheet(
-    data: SelectionMenuData,
-    title: String,
-    onDismissRequest: () -> Unit,
-    onDone: () -> Unit,
-    onSongClick: (List<Song>, Int) -> Unit,
-    onShufflePlay: (List<Song>) -> Unit,
-    onAddToQueue: (List<Song>) -> Unit,
-    onPlayNext: (List<Song>) -> Unit,
-    onAddToPlaylist: (List<Song>) -> Unit,
-    onShareSongs: (List<Song>) -> Unit,
-    onDeleteSongs: (List<Song>) -> Unit,
-    onDeletePlaylists: (List<Playlist>) -> Unit,
-) {
-    val songs = data.songs
-    SelectionMenuSheet(
-        title = title,
-        onDismissRequest = onDismissRequest,
-        onPlay = {
-            onDone()
-            onSongClick(songs, 0)
-        },
-        onShuffle = {
-            onDone()
-            onShufflePlay(songs)
-        },
-        onAddToQueue = {
-            onDone()
-            onAddToQueue(songs)
-        },
-        onPlayNext = {
-            onDone()
-            onPlayNext(songs)
-        },
-        onAddToPlaylist = {
-            onDone()
-            onAddToPlaylist(songs)
-        },
-        onShare = {
-            onDone()
-            onShareSongs(songs)
-        },
-        onDelete = data.delete?.let { delete ->
-            {
-                onDone()
-                when (delete) {
-                    is SelectionDelete.Songs -> onDeleteSongs(delete.songs)
-                    is SelectionDelete.Playlists -> onDeletePlaylists(delete.playlists)
-                }
-            }
-        },
-        deleteEnabled = data.deleteEnabled,
-        songActionsEnabled = songs.isNotEmpty(),
-    )
-}
 
 @Composable
 private fun LibraryContent(
@@ -1833,7 +1592,7 @@ internal fun ShufflePill(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun SelectionActionBar(
+internal fun SelectionActionBar(
     selectedCount: Int,
     onSelectAll: () -> Unit,
     onDeselectAll: () -> Unit,
@@ -1911,7 +1670,7 @@ private fun SelectionActionBar(
     }
 }
 
-private val SelectionPillPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+internal val SelectionPillPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
 
 @Composable
 internal fun NewPlaylistPill(
