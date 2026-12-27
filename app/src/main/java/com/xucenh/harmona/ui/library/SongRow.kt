@@ -65,11 +65,6 @@ internal fun SongRow(
 ) {
     val isSelected = selectionNumber != null
     val motionScheme = MaterialTheme.motionScheme
-    val selectionProgress by animateFloatAsState(
-        targetValue = if (isSelected) 1f else 0f,
-        animationSpec = motionScheme.defaultEffectsSpec(),
-        label = "selectionProgress",
-    )
     val contentColor = if (isCurrent) {
         MaterialTheme.colorScheme.onSecondaryContainer
     } else {
@@ -99,17 +94,7 @@ internal fun SongRow(
             .padding(vertical = 2.dp)
             .clip(rowAnimation.shape)
             .background(containerColor)
-            .background(
-                color = MaterialTheme.colorScheme.primary.copy(
-                    alpha = SelectionTintAlpha * selectionProgress,
-                ),
-                shape = rowAnimation.shape,
-            )
-            .border(
-                width = SelectionBorderWidth,
-                color = MaterialTheme.colorScheme.primary.copy(alpha = selectionProgress),
-                shape = rowAnimation.shape,
-            )
+            .selectionHighlight(isSelected = isSelected, shape = rowAnimation.shape)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,
@@ -235,6 +220,30 @@ internal val MenuButtonShape = object : Shape {
             RoundRect(rect, CornerRadius(radius, radius)),
         )
     }
+}
+
+@Composable
+internal fun Modifier.selectionHighlight(
+    isSelected: Boolean,
+    shape: Shape,
+): Modifier {
+    val progress by animateFloatAsState(
+        targetValue = if (isSelected) 1f else 0f,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "selectionProgress",
+    )
+    return this
+        .background(
+            color = MaterialTheme.colorScheme.primary.copy(
+                alpha = SelectionTintAlpha * progress,
+            ),
+            shape = shape,
+        )
+        .border(
+            width = SelectionBorderWidth,
+            color = MaterialTheme.colorScheme.primary.copy(alpha = progress),
+            shape = shape,
+        )
 }
 
 private const val MenuButtonHorizontalInset = 0.16f

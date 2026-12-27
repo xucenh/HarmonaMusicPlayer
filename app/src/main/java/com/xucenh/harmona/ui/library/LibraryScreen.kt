@@ -207,6 +207,7 @@ fun LibraryScreen(
     onSortSelected: (LibraryTab, SortField) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onAddToQueue: (List<Song>) -> Unit,
+    onPlayNext: (List<Song>) -> Unit,
     onAddToPlaylist: (List<Song>) -> Unit,
     onShareSongs: (List<Song>) -> Unit,
     onDeleteSongs: (List<Song>) -> Unit,
@@ -302,6 +303,7 @@ fun LibraryScreen(
                         onSortSelected = onSortSelected,
                         onShufflePlay = onShufflePlay,
                         onAddToQueue = onAddToQueue,
+                        onPlayNext = onPlayNext,
                         onAddToPlaylist = onAddToPlaylist,
                         onShareSongs = onShareSongs,
                         onDeleteSongs = onDeleteSongs,
@@ -510,6 +512,7 @@ private fun LibraryContent(
     onSortSelected: (LibraryTab, SortField) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onAddToQueue: (List<Song>) -> Unit,
+    onPlayNext: (List<Song>) -> Unit,
     onAddToPlaylist: (List<Song>) -> Unit,
     onShareSongs: (List<Song>) -> Unit,
     onDeleteSongs: (List<Song>) -> Unit,
@@ -960,7 +963,11 @@ private fun LibraryContent(
     }
     selectionMenuSongs?.let { songs ->
         SelectionMenuSheet(
-            songCount = songs.size,
+            title = pluralStringResource(
+                R.plurals.selection_songs_selected,
+                songs.size,
+                songs.size,
+            ),
             onDismissRequest = { selectionMenuSongs = null },
             onPlay = {
                 clearSelection()
@@ -974,6 +981,10 @@ private fun LibraryContent(
                 clearSelection()
                 onAddToQueue(songs)
             },
+            onPlayNext = {
+                clearSelection()
+                onPlayNext(songs)
+            },
             onAddToPlaylist = {
                 clearSelection()
                 onAddToPlaylist(songs)
@@ -986,6 +997,8 @@ private fun LibraryContent(
                 clearSelection()
                 onDeleteSongs(songs)
             },
+            deleteEnabled = true,
+            songActionsEnabled = songs.isNotEmpty(),
         )
     }
 }

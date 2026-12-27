@@ -48,7 +48,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -247,15 +246,18 @@ internal fun SongMenuContent(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SelectionMenuSheet(
-    songCount: Int,
+    title: String,
     onDismissRequest: () -> Unit,
     onPlay: () -> Unit,
     onShuffle: () -> Unit,
     onAddToQueue: () -> Unit,
+    onPlayNext: () -> Unit,
     onAddToPlaylist: () -> Unit,
     onShare: () -> Unit,
-    onDelete: () -> Unit,
+    onDelete: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    deleteEnabled: Boolean = true,
+    songActionsEnabled: Boolean = true,
 ) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
@@ -276,13 +278,16 @@ internal fun SelectionMenuSheet(
         contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
     ) {
         SelectionMenuContent(
-            songCount = songCount,
+            title = title,
             onPlay = onPlay,
             onShuffle = onShuffle,
             onAddToQueue = onAddToQueue,
+            onPlayNext = onPlayNext,
             onAddToPlaylist = onAddToPlaylist,
             onShare = onShare,
             onDelete = onDelete,
+            deleteEnabled = deleteEnabled,
+            songActionsEnabled = songActionsEnabled,
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -290,14 +295,17 @@ internal fun SelectionMenuSheet(
 
 @Composable
 internal fun SelectionMenuContent(
-    songCount: Int,
+    title: String,
     onPlay: () -> Unit,
     onShuffle: () -> Unit,
     onAddToQueue: () -> Unit,
+    onPlayNext: () -> Unit,
     onAddToPlaylist: () -> Unit,
     onShare: () -> Unit,
-    onDelete: () -> Unit,
+    onDelete: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    deleteEnabled: Boolean = true,
+    songActionsEnabled: Boolean = true,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     Column(
@@ -312,11 +320,7 @@ internal fun SelectionMenuContent(
     ) {
         DrawerHandle(Modifier.align(Alignment.CenterHorizontally))
         Text(
-            text = pluralStringResource(
-                R.plurals.selection_songs_selected,
-                songCount,
-                songCount,
-            ),
+            text = title,
             style = MaterialTheme.typography.headlineSmallEmphasized,
         )
         SongMenuActionRow {
@@ -325,6 +329,7 @@ internal fun SelectionMenuContent(
                 label = stringResource(R.string.action_play),
                 containerColor = colorScheme.primary,
                 contentColor = colorScheme.onPrimary,
+                enabled = songActionsEnabled,
                 onClick = onPlay,
                 modifier = Modifier.weight(SongMenuAddToQueueWeight),
             )
@@ -333,6 +338,7 @@ internal fun SelectionMenuContent(
                 label = stringResource(R.string.shuffle_label),
                 containerColor = colorScheme.tertiary,
                 contentColor = colorScheme.onTertiary,
+                enabled = songActionsEnabled,
                 onClick = onShuffle,
                 modifier = Modifier.weight(1f),
             )
@@ -343,35 +349,52 @@ internal fun SelectionMenuContent(
                 label = stringResource(R.string.action_add_to_queue),
                 containerColor = colorScheme.primaryContainer,
                 contentColor = colorScheme.onPrimaryContainer,
+                enabled = songActionsEnabled,
                 onClick = onAddToQueue,
                 modifier = Modifier.weight(SongMenuAddToQueueWeight),
             )
             SongMenuActionButton(
-                icon = Icons.AutoMirrored.Rounded.PlaylistAdd,
-                label = stringResource(R.string.action_playlist),
-                containerColor = colorScheme.tertiaryContainer,
-                contentColor = colorScheme.onTertiaryContainer,
-                onClick = onAddToPlaylist,
+                icon = Icons.Rounded.SkipNext,
+                label = stringResource(R.string.action_play_next),
+                containerColor = colorScheme.secondary,
+                contentColor = colorScheme.onSecondary,
+                enabled = songActionsEnabled,
+                onClick = onPlayNext,
                 modifier = Modifier.weight(1f),
             )
         }
         SongMenuActionRow {
             SongMenuActionButton(
+                icon = Icons.AutoMirrored.Rounded.PlaylistAdd,
+                label = stringResource(R.string.action_playlist),
+                containerColor = colorScheme.tertiaryContainer,
+                contentColor = colorScheme.onTertiaryContainer,
+                enabled = songActionsEnabled,
+                onClick = onAddToPlaylist,
+                modifier = Modifier.weight(1f),
+            )
+            SongMenuActionButton(
                 icon = Icons.Rounded.Share,
                 label = stringResource(R.string.action_share),
                 containerColor = colorScheme.secondaryContainer,
                 contentColor = colorScheme.onSecondaryContainer,
+                enabled = songActionsEnabled,
                 onClick = onShare,
                 modifier = Modifier.weight(1f),
             )
-            SongMenuActionButton(
-                icon = Icons.Rounded.Delete,
-                label = stringResource(R.string.action_delete),
-                containerColor = colorScheme.errorContainer,
-                contentColor = colorScheme.onErrorContainer,
-                onClick = onDelete,
-                modifier = Modifier.weight(1f),
-            )
+        }
+        if (onDelete != null) {
+            SongMenuActionRow {
+                SongMenuActionButton(
+                    icon = Icons.Rounded.Delete,
+                    label = stringResource(R.string.action_delete),
+                    containerColor = colorScheme.errorContainer,
+                    contentColor = colorScheme.onErrorContainer,
+                    enabled = deleteEnabled,
+                    onClick = onDelete,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }
@@ -454,9 +477,11 @@ private fun SongMenuActionButton(
     contentColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     FilledTonalButton(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier.height(SongMenuButtonHeight),
         colors = ButtonDefaults.filledTonalButtonColors(
             containerColor = containerColor,

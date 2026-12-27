@@ -113,11 +113,28 @@
     <string name="action_song_options">Song options</string>
     <string name="action_selection_menu">Selection options</string>
     <string name="action_select_song">Select</string>
+    <string name="action_select_item">Select</string>
     <string name="selection_select_all">All</string>
     <string name="selection_deselect_all">Deselect</string>
     <plurals name="selection_songs_selected">
         <item quantity="one">%1$d song selected</item>
         <item quantity="other">%1$d songs selected</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d album selected</item>
+        <item quantity="other">%1$d albums selected</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d artist selected</item>
+        <item quantity="other">%1$d artists selected</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d genre selected</item>
+        <item quantity="other">%1$d genres selected</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d playlist selected</item>
+        <item quantity="other">%1$d playlists selected</item>
     </plurals>
     <string name="action_collapse_player">Close player</string>
     <string name="action_open_queue">Open queue</string>

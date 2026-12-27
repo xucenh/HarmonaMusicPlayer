@@ -270,7 +270,8 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                             },
                             onSortSelected = viewModel::selectSort,
                             onShufflePlay = viewModel::shufflePlay,
-                            onAddToQueue = { songs -> songs.forEach(viewModel::addToQueue) },
+                            onAddToQueue = { songs -> viewModel.addToQueue(songs) },
+                            onPlayNext = { songs -> viewModel.playNext(songs) },
                             onAddToPlaylist = { songs ->
                                 playlistSongIds = songs.map { it.id }
                             },
