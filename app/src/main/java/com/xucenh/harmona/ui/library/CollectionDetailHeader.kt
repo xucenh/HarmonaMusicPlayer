@@ -2,6 +2,7 @@ package com.xucenh.harmona.ui.library
 
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -57,9 +59,9 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.lerp as lerpTextStyle
@@ -109,24 +111,25 @@ internal fun DetailActionRow(
     modifier: Modifier = Modifier,
     center: (@Composable () -> Unit)? = null,
 ) {
-    Box(
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = RowSidePadding),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        ShufflePill(
-            onClick = onShuffle,
-            modifier = Modifier.align(Alignment.CenterStart),
-        )
-        if (center != null) {
-            Box(modifier = Modifier.align(Alignment.Center)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ShufflePill(onClick = onShuffle)
+            if (center != null) {
                 center()
             }
         }
         SortMenuButton(
             sort = sort,
             onSortSelected = onSortSelected,
-            modifier = Modifier.align(Alignment.CenterEnd),
         )
     }
 }
@@ -157,6 +160,39 @@ internal fun DetailAddSongsPill(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
+private fun DetailPlayButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    rotationZ: Float = 0f,
+) {
+    val cookieShape = MaterialShapes.Cookie9Sided.toShape()
+    val pressedCookieShape = MaterialShapes.Cookie12Sided.toShape()
+    val playShapes = IconButtonDefaults.shapes(
+        shape = cookieShape,
+        pressedShape = pressedCookieShape,
+    )
+    val playColors = IconButtonDefaults.filledTonalIconButtonColors(
+        containerColor = MaterialTheme.colorScheme.tertiary,
+        contentColor = MaterialTheme.colorScheme.onTertiary,
+    )
+    FilledTonalIconButton(
+        onClick = onClick,
+        shapes = playShapes,
+        colors = playColors,
+        modifier = modifier
+            .size(DetailPlayButtonSize)
+            .graphicsLayer { this.rotationZ = rotationZ },
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.PlayArrow,
+            contentDescription = stringResource(R.string.action_play),
+            modifier = Modifier.size(DetailPlayIconSize),
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
 internal fun CollectionDetailScaffold(
     title: String,
     subtitle: String,
@@ -171,6 +207,7 @@ internal fun CollectionDetailScaffold(
     content: @Composable () -> Unit,
 ) {
     val collapse = remember { DetailCollapseState() }
+    val progress = collapse.progress
     val motionScheme = MaterialTheme.motionScheme
     val activeListStateState = rememberUpdatedState(activeListState)
 
@@ -189,26 +226,26 @@ internal fun CollectionDetailScaffold(
     val nestedScrollConnection = remember(collapse, activeListStateState) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                val progress = collapse.progress
+                val currentProgress = collapse.progress
                 val range = collapse.rangePx
                 if (range <= 0f) return Offset.Zero
                 val listState = activeListStateState.value()
-                val canCollapse = progress > 0f ||
+                val canCollapse = currentProgress > 0f ||
                     listState.canScrollForward ||
                     listState.canScrollBackward
                 if (!canCollapse) return Offset.Zero
                 return when {
                     available.y < 0f -> {
-                        val delta = minOf(-available.y, (1f - progress) * range)
+                        val delta = minOf(-available.y, (1f - currentProgress) * range)
                         if (delta <= 0f) return Offset.Zero
-                        collapse.progress = (progress + delta / range).coerceIn(0f, 1f)
+                        collapse.progress = (currentProgress + delta / range).coerceIn(0f, 1f)
                         Offset(0f, -delta)
                     }
 
-                    available.y > 0f && progress > 0f && !listState.canScrollBackward -> {
-                        val delta = minOf(available.y, progress * range)
+                    available.y > 0f && currentProgress > 0f && !listState.canScrollBackward -> {
+                        val delta = minOf(available.y, currentProgress * range)
                         if (delta <= 0f) return Offset.Zero
-                        collapse.progress = (progress - delta / range).coerceIn(0f, 1f)
+                        collapse.progress = (currentProgress - delta / range).coerceIn(0f, 1f)
                         Offset(0f, delta)
                     }
 
@@ -224,6 +261,8 @@ internal fun CollectionDetailScaffold(
     var expandedSubtitleRect by remember { mutableStateOf(Rect.Zero) }
     var collapsedTitleRect by remember { mutableStateOf(Rect.Zero) }
     var collapsedSubtitleRect by remember { mutableStateOf(Rect.Zero) }
+    var expandedPlayRect by remember { mutableStateOf(Rect.Zero) }
+    var collapsedPlayRect by remember { mutableStateOf(Rect.Zero) }
 
     val expandedTitleStyle = MaterialTheme.typography.headlineSmallEmphasized
     val collapsedTitleStyle = MaterialTheme.typography.titleLargeEmphasized
@@ -232,23 +271,22 @@ internal fun CollectionDetailScaffold(
     val titleColor = MaterialTheme.colorScheme.onSurface
     val subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant
     val surface = MaterialTheme.colorScheme.surface
-    val cookieShape = MaterialShapes.Cookie9Sided.toShape()
-    val pressedCookieShape = MaterialShapes.Cookie12Sided.toShape()
-    val playShapes = IconButtonDefaults.shapes(
-        shape = cookieShape,
-        pressedShape = pressedCookieShape,
-    )
-    val playColors = IconButtonDefaults.filledTonalIconButtonColors(
-        containerColor = MaterialTheme.colorScheme.tertiary,
-        contentColor = MaterialTheme.colorScheme.onTertiary,
-    )
-
+    val rootReady = rootWidth > 0 && rootHeight > 0
+    val overlayReady = rootReady &&
+        expandedTitleRect != Rect.Zero &&
+        expandedSubtitleRect != Rect.Zero &&
+        collapsedTitleRect != Rect.Zero &&
+        collapsedSubtitleRect != Rect.Zero &&
+        expandedPlayRect != Rect.Zero &&
+        collapsedPlayRect != Rect.Zero
     Box(
         modifier = modifier
             .fillMaxSize()
             .onSizeChanged {
-                rootWidth = it.width
-                rootHeight = it.height
+                if (rootWidth != it.width || rootHeight != it.height) {
+                    rootWidth = it.width
+                    rootHeight = it.height
+                }
             }
             .nestedScroll(nestedScrollConnection),
     ) {
@@ -259,7 +297,7 @@ internal fun CollectionDetailScaffold(
                     .headerCurveBackground(
                         color = MaterialTheme.colorScheme.surfaceContainer,
                         radius = HeaderCurveRadius,
-                        alpha = { collapse.progress },
+                        alpha = { progress },
                     ),
             ) {
                 DetailHeaderLayout(
@@ -267,7 +305,7 @@ internal fun CollectionDetailScaffold(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .graphicsLayer { alpha = 1f - collapse.progress },
+                                .graphicsLayer { alpha = 1f - progress },
                         ) {
                             if (imageSong != null) {
                                 Box(
@@ -294,128 +332,79 @@ internal fun CollectionDetailScaffold(
                                                 ),
                                             ),
                                     )
-                                }
-                            }
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .then(
-                                        if (imageSong == null) {
-                                            Modifier.statusBarsPadding()
-                                        } else {
-                                            Modifier
-                                        },
+                                    Box(
+                                        modifier = Modifier
+                                            .align(Alignment.BottomCenter)
+                                            .fillMaxWidth()
+                                            .fillMaxHeight(0.55f)
+                                            .background(
+                                                Brush.verticalGradient(
+                                                    0f to Color.Transparent,
+                                                    0.55f to surface.copy(alpha = 0.55f),
+                                                    1f to surface,
+                                                ),
+                                            ),
                                     )
-                                    .padding(
-                                        start = 20.dp,
-                                        end = 20.dp,
-                                        top = if (imageSong == null) 64.dp else 14.dp,
-                                        bottom = 16.dp,
-                                    ),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                Column(
+                                    ExpandedTitleRow(
+                                        title = title,
+                                        subtitle = subtitle,
+                                        onPlay = onPlay,
+                                        overlayReady = overlayReady,
+                                        onTitleBounds = { expandedTitleRect = it },
+                                        onSubtitleBounds = { expandedSubtitleRect = it },
+                                        onPlayBounds = { expandedPlayRect = it },
+                                        modifier = Modifier
+                                            .align(Alignment.BottomCenter)
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 20.dp, vertical = 14.dp),
+                                    )
+                                }
+                            } else {
+                                ExpandedTitleRow(
+                                    title = title,
+                                    subtitle = subtitle,
+                                    onPlay = onPlay,
+                                    overlayReady = overlayReady,
+                                    onTitleBounds = { expandedTitleRect = it },
+                                    onSubtitleBounds = { expandedSubtitleRect = it },
+                                    onPlayBounds = { expandedPlayRect = it },
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .graphicsLayer {
-                                            alpha = if (collapse.progress <= 0f) 1f else 0f
-                                        },
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .onGloballyPositioned { expandedTitleRect = it.boundsInRoot() },
-                                    ) {
-                                        MarqueeText(
-                                            text = title,
-                                            style = expandedTitleStyle,
-                                            color = titleColor,
-                                        )
-                                    }
-                                    Spacer(Modifier.height(4.dp))
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .onGloballyPositioned { expandedSubtitleRect = it.boundsInRoot() },
-                                    ) {
-                                        Text(
-                                            text = subtitle,
-                                            style = subtitleStyle,
-                                            color = subtitleColor,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                }
-                                Spacer(Modifier.height(16.dp))
-                                FilledTonalIconButton(
-                                    onClick = onPlay,
-                                    shapes = playShapes,
-                                    colors = playColors,
-                                    modifier = Modifier.size(DetailPlayButtonSize),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.PlayArrow,
-                                        contentDescription = stringResource(R.string.action_play),
-                                        modifier = Modifier.size(DetailPlayIconSize),
-                                    )
-                                }
+                                        .statusBarsPadding()
+                                        .padding(start = 20.dp, end = 20.dp, top = 64.dp, bottom = 16.dp),
+                                )
                             }
                         }
                     },
                     collapsedContent = {
-                        Box(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .graphicsLayer {
-                                    alpha = if (collapse.progress >= 1f) 1f else 0f
-                                },
+                                .statusBarsPadding()
+                                .padding(top = 8.dp, bottom = 8.dp),
                         ) {
-                            Column(
+                            Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .statusBarsPadding()
-                                    .padding(top = 8.dp, bottom = 8.dp),
+                                    .padding(horizontal = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Row(
+                                Spacer(Modifier.width(64.dp))
+                                CollapsedTitleColumn(
+                                    title = title,
+                                    subtitle = subtitle,
+                                    onTitleBounds = { collapsedTitleRect = it },
+                                    onSubtitleBounds = { collapsedSubtitleRect = it },
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Spacer(Modifier.width(12.dp))
+                                Spacer(
                                     modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Spacer(Modifier.width(48.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .onGloballyPositioned {
-                                                    collapsedTitleRect = it.boundsInRoot()
-                                                },
-                                        ) {
-                                            MarqueeText(
-                                                text = title,
-                                                style = collapsedTitleStyle,
-                                                color = titleColor,
-                                            )
-                                        }
-                                        Spacer(Modifier.height(2.dp))
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .onGloballyPositioned {
-                                                    collapsedSubtitleRect = it.boundsInRoot()
-                                                },
-                                        ) {
-                                            Text(
-                                                text = subtitle,
-                                                style = collapsedSubtitleStyle,
-                                                color = subtitleColor,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                        }
-                                    }
-                                }
+                                        .size(DetailPlayButtonSize)
+                                        .onGloballyPositioned {
+                                            collapsedPlayRect = it.unclippedBoundsInRoot()
+                                        },
+                                )
                             }
                         }
                     },
@@ -439,15 +428,17 @@ internal fun CollectionDetailScaffold(
             }
         }
 
-        if (rootWidth > 0 && rootHeight > 0) {
-            DetailMorphOverlay(
+        if (overlayReady) {
+            PersistentHeaderOverlay(
                 title = title,
                 subtitle = subtitle,
                 expandedTitleRect = expandedTitleRect,
                 expandedSubtitleRect = expandedSubtitleRect,
                 collapsedTitleRect = collapsedTitleRect,
                 collapsedSubtitleRect = collapsedSubtitleRect,
-                progress = { collapse.progress },
+                expandedPlayRect = expandedPlayRect,
+                collapsedPlayRect = collapsedPlayRect,
+                progress = progress,
                 expandedTitleStyle = expandedTitleStyle,
                 collapsedTitleStyle = collapsedTitleStyle,
                 expandedSubtitleStyle = subtitleStyle,
@@ -456,6 +447,7 @@ internal fun CollectionDetailScaffold(
                 subtitleColor = subtitleColor,
                 rootWidth = rootWidth,
                 rootHeight = rootHeight,
+                onPlay = onPlay,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -470,6 +462,174 @@ internal fun CollectionDetailScaffold(
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = stringResource(R.string.action_back),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ExpandedTitleRow(
+    title: String,
+    subtitle: String,
+    onPlay: () -> Unit,
+    overlayReady: Boolean,
+    onTitleBounds: (Rect) -> Unit,
+    onSubtitleBounds: (Rect) -> Unit,
+    onPlayBounds: (Rect) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val titleColor = if (overlayReady) Color.Transparent else MaterialTheme.colorScheme.onSurface
+    val subtitleColor = if (overlayReady) {
+        Color.Transparent
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onGloballyPositioned { onTitleBounds(it.unclippedBoundsInRoot()) }
+                    .then(if (overlayReady) Modifier.clearAndSetSemantics {} else Modifier),
+            ) {
+                MarqueeText(
+                    text = title,
+                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                    color = titleColor,
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onGloballyPositioned { onSubtitleBounds(it.unclippedBoundsInRoot()) }
+                    .then(if (overlayReady) Modifier.clearAndSetSemantics {} else Modifier),
+            ) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = subtitleColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Box(
+            modifier = Modifier
+                .size(DetailPlayButtonSize)
+                .onGloballyPositioned { onPlayBounds(it.unclippedBoundsInRoot()) },
+        ) {
+            if (!overlayReady) {
+                DetailPlayButton(onClick = onPlay)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CollapsedTitleColumn(
+    title: String,
+    subtitle: String,
+    onTitleBounds: (Rect) -> Unit,
+    onSubtitleBounds: (Rect) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.clearAndSetSemantics {}) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .onGloballyPositioned { onTitleBounds(it.unclippedBoundsInRoot()) },
+        ) {
+            MarqueeText(
+                text = title,
+                style = MaterialTheme.typography.titleLargeEmphasized,
+                color = Color.Transparent,
+            )
+        }
+        Spacer(Modifier.height(2.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .onGloballyPositioned { onSubtitleBounds(it.unclippedBoundsInRoot()) },
+        ) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.Transparent,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PersistentHeaderOverlay(
+    title: String,
+    subtitle: String,
+    expandedTitleRect: Rect,
+    expandedSubtitleRect: Rect,
+    collapsedTitleRect: Rect,
+    collapsedSubtitleRect: Rect,
+    expandedPlayRect: Rect,
+    collapsedPlayRect: Rect,
+    progress: Float,
+    expandedTitleStyle: androidx.compose.ui.text.TextStyle,
+    collapsedTitleStyle: androidx.compose.ui.text.TextStyle,
+    expandedSubtitleStyle: androidx.compose.ui.text.TextStyle,
+    collapsedSubtitleStyle: androidx.compose.ui.text.TextStyle,
+    titleColor: Color,
+    subtitleColor: Color,
+    rootWidth: Int,
+    rootHeight: Int,
+    onPlay: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val fraction = progress.coerceIn(0f, 1f)
+    val titleStyle = lerpTextStyle(expandedTitleStyle, collapsedTitleStyle, fraction)
+    val subtitleStyle = lerpTextStyle(expandedSubtitleStyle, collapsedSubtitleStyle, fraction)
+    val titleRect = lerpRect(expandedTitleRect, collapsedTitleRect, fraction)
+    val subtitleRect = lerpRect(expandedSubtitleRect, collapsedSubtitleRect, fraction)
+    val playRect = lerpRect(expandedPlayRect, collapsedPlayRect, fraction)
+    val rotationZ = 360f * fraction
+    Box(modifier = modifier) {
+        Box(
+            modifier = Modifier.animatedBounds(rootWidth, rootHeight) { titleRect },
+        ) {
+            Text(
+                text = title,
+                style = titleStyle,
+                color = titleColor,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        Box(
+            modifier = Modifier.animatedBounds(rootWidth, rootHeight) { subtitleRect },
+        ) {
+            Text(
+                text = subtitle,
+                style = subtitleStyle,
+                color = subtitleColor,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        Box(
+            modifier = Modifier.animatedBounds(rootWidth, rootHeight) { playRect },
+        ) {
+            DetailPlayButton(
+                onClick = onPlay,
+                rotationZ = rotationZ,
             )
         }
     }
@@ -520,64 +680,12 @@ private fun DetailHeaderLayout(
     }
 }
 
-@Composable
-private fun DetailMorphOverlay(
-    title: String,
-    subtitle: String,
-    expandedTitleRect: Rect,
-    expandedSubtitleRect: Rect,
-    collapsedTitleRect: Rect,
-    collapsedSubtitleRect: Rect,
-    progress: () -> Float,
-    expandedTitleStyle: androidx.compose.ui.text.TextStyle,
-    collapsedTitleStyle: androidx.compose.ui.text.TextStyle,
-    expandedSubtitleStyle: androidx.compose.ui.text.TextStyle,
-    collapsedSubtitleStyle: androidx.compose.ui.text.TextStyle,
-    titleColor: Color,
-    subtitleColor: Color,
-    rootWidth: Int,
-    rootHeight: Int,
-    modifier: Modifier = Modifier,
-) {
-    val fraction = progress().coerceIn(0f, 1f)
-    if (fraction <= 0f || fraction >= 1f) return
-    if (expandedTitleRect == Rect.Zero || collapsedTitleRect == Rect.Zero) return
-    val titleStyle = lerpTextStyle(expandedTitleStyle, collapsedTitleStyle, fraction)
-    val subtitleStyle = lerpTextStyle(expandedSubtitleStyle, collapsedSubtitleStyle, fraction)
-    Box(
-        modifier = modifier.clearAndSetSemantics {},
-    ) {
-        Box(
-            modifier = Modifier.animatedBounds(rootWidth, rootHeight) {
-                lerpRect(expandedTitleRect, collapsedTitleRect, fraction)
-            },
-        ) {
-            Text(
-                text = title,
-                style = titleStyle,
-                color = titleColor,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Clip,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-        if (expandedSubtitleRect != Rect.Zero && collapsedSubtitleRect != Rect.Zero) {
-            Box(
-                modifier = Modifier.animatedBounds(rootWidth, rootHeight) {
-                    lerpRect(expandedSubtitleRect, collapsedSubtitleRect, fraction)
-                },
-            ) {
-                Text(
-                    text = subtitle,
-                    style = subtitleStyle,
-                    color = subtitleColor,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Clip,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-        }
-    }
+private fun androidx.compose.ui.layout.LayoutCoordinates.unclippedBoundsInRoot(): Rect {
+    val position = positionInRoot()
+    return Rect(
+        left = position.x,
+        top = position.y,
+        right = position.x + size.width,
+        bottom = position.y + size.height,
+    )
 }
