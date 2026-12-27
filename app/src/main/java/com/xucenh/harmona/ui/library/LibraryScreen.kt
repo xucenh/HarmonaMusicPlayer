@@ -43,6 +43,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.ArrowDownward
@@ -1326,7 +1327,7 @@ private fun SelectableSongRow(
 }
 
 @Composable
-private fun NewPlaylistDialog(
+internal fun NewPlaylistDialog(
     onDismiss: () -> Unit,
     onCreate: (String) -> Unit,
 ) {
@@ -1599,7 +1600,7 @@ private fun collectionAlbumCount(count: Int): String =
     pluralStringResource(R.plurals.library_collection_album_count, count, count)
 
 @Composable
-private fun CollectionTitle(text: String) {
+internal fun CollectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleMediumEmphasized,
@@ -1609,7 +1610,7 @@ private fun CollectionTitle(text: String) {
 }
 
 @Composable
-private fun CollectionSubtitle(text: String) {
+internal fun CollectionSubtitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
@@ -1755,26 +1756,31 @@ private fun PlaylistRow(
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.tertiaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.QueueMusic,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                modifier = Modifier.size(26.dp),
-            )
-        }
+        PlaylistIcon()
         Spacer(Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
             CollectionTitle(playlist.name)
             Spacer(Modifier.height(2.dp))
             CollectionSubtitle(playlistSongCountLabel(playlist.songCount, playlist.isDevice))
         }
+    }
+}
+
+@Composable
+internal fun PlaylistIcon(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(56.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.tertiaryContainer),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.QueueMusic,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onTertiaryContainer,
+            modifier = Modifier.size(26.dp),
+        )
     }
 }
 
@@ -1804,7 +1810,7 @@ private fun ShufflePill(
 
 
 @Composable
-private fun NewPlaylistPill(
+internal fun NewPlaylistPill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {

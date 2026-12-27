@@ -433,6 +433,13 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun addSongToPlaylists(songId: Long, playlistIds: List<Long>) {
+        if (playlistIds.isEmpty()) return
+        viewModelScope.launch {
+            playlistRepository.addSongToPlaylists(songId, playlistIds)
+        }
+    }
+
     fun next() {
         val player = activeController() ?: return
         if (player.hasNextMediaItem()) player.seekToNextMediaItem()

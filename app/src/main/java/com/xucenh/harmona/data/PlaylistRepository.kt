@@ -27,6 +27,12 @@ class PlaylistRepository(private val dao: PlaylistDao) {
             ),
         )
 
+    suspend fun addSongToPlaylists(songId: Long, playlistIds: List<Long>) {
+        playlistIds.distinct().forEach { playlistId ->
+            addSongs(playlistId, listOf(songId))
+        }
+    }
+
     suspend fun addSongs(playlistId: Long, songIds: List<Long>) {
         if (songIds.isEmpty()) return
         val existing = dao.songIdsForPlaylist(playlistId).toSet()

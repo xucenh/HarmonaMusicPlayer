@@ -50,6 +50,7 @@ import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.SongDeleteResult
 import com.xucenh.harmona.ui.components.ArtworkSize
 import com.xucenh.harmona.ui.components.preloadArtwork
+import com.xucenh.harmona.ui.library.AddToPlaylistDrawer
 import com.xucenh.harmona.ui.library.DeleteSongDialog
 import com.xucenh.harmona.ui.library.LibraryOpenRequest
 import com.xucenh.harmona.ui.library.LibraryScreen
@@ -70,6 +71,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var libraryOpenRequest by remember { mutableStateOf<LibraryOpenRequest?>(null) }
     var menuTarget by remember { mutableStateOf<SongMenuTarget?>(null) }
+    var playlistSongId by remember { mutableStateOf<Long?>(null) }
     var deleteSong by remember { mutableStateOf<Song?>(null) }
     val scope = rememberCoroutineScope()
 
@@ -326,6 +328,23 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                     onDelete = {
                         menuTarget = null
                         deleteSong = song
+                    },
+                    onPlaylist = {
+                        menuTarget = null
+                        playlistSongId = song.id
+                    },
+                )
+            }
+
+            playlistSongId?.let { songId ->
+                AddToPlaylistDrawer(
+                    songId = songId,
+                    playlists = uiState.playlists,
+                    onDismissRequest = { playlistSongId = null },
+                    onCreatePlaylist = viewModel::createPlaylist,
+                    onAddToPlaylists = { playlistIds ->
+                        playlistSongId = null
+                        viewModel.addSongToPlaylists(songId, playlistIds)
                     },
                 )
             }

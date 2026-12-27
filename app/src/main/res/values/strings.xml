@@ -40,6 +40,10 @@
     <string name="library_no_playlists_title">No playlists yet</string>
     <string name="library_no_playlists_body">Tap New to create your first playlist.</string>
     <string name="playlist_new">New</string>
+    <string name="playlist_picker_title">Add to playlists</string>
+    <string name="playlist_picker_search_hint">Search playlists</string>
+    <string name="playlist_picker_no_matches_title">No playlists found</string>
+    <string name="playlist_picker_no_matches_body">Try a different search term.</string>
     <string name="playlist_create_title">New playlist</string>
     <string name="playlist_name_label">Playlist name</string>
     <string name="playlist_add_songs">Add songs</string>

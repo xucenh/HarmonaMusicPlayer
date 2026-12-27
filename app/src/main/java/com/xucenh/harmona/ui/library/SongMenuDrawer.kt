@@ -1,7 +1,6 @@
 package com.xucenh.harmona.ui.library
 
 import android.net.Uri
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
@@ -56,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.ui.components.AlbumArt
+import com.xucenh.harmona.ui.components.DrawerHandle
 import com.xucenh.harmona.ui.components.MarqueeText
 import com.xucenh.harmona.ui.theme.HarmonaTheme
 
@@ -72,9 +71,6 @@ private val SongMenuBottomPadding = 16.dp
 private val SongMenuTitleGap = 4.dp
 private val SongMenuTextGap = 8.dp
 private val SongMenuActionPadding = 14.dp
-private val SongMenuHandleWidth = 36.dp
-private val SongMenuHandleHeight = 4.dp
-private val SongMenuHandlePadding = 8.dp
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -142,7 +138,7 @@ internal fun SongMenuSheetContent(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.navigationBarsPadding()) {
-        SongMenuHandle(Modifier.align(Alignment.CenterHorizontally))
+        DrawerHandle(Modifier.align(Alignment.CenterHorizontally))
         SongMenuContent(
             song = song,
             liked = liked,
@@ -347,17 +343,6 @@ private fun SongMenuActionButton(
             overflow = TextOverflow.Ellipsis,
         )
     }
-}
-
-@Composable
-private fun SongMenuHandle(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .padding(vertical = SongMenuHandlePadding)
-            .size(width = SongMenuHandleWidth, height = SongMenuHandleHeight)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
-    )
 }
 
 @Preview(widthDp = 390, heightDp = 420, showBackground = true)
