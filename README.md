@@ -16,6 +16,7 @@ A local Android music player built with Jetpack Compose in **Material 3 Expressi
 - **Album, artist, and genre views** — artwork hero fading into the surface, single-line marquee title, count, and wavy shuffle/play buttons. Artists have Songs/Albums tabs; albums open album view from the artist's list.
 - **Playlists** — create a playlist with **New** (name only), then add songs from a multi-select picker. Playlists are stored locally and play/shuffle in their saved order. Playlists already on the device (MediaStore, including indexed M3U files) also appear in the Playlists tab and are read-only.
 - **Favorites** — tap the heart in the player to save liked songs; they appear in the Favorite tab.
+- **Multi-select** — long-press songs or rows in Albums, Artists, Genre, or Playlists to select. The header switches to All/Deselect/count/menu; bulk actions include Play, Shuffle, Add to queue, Play next, Playlist, Share, and Delete where supported (songs, a single album or artist, and app playlists).
 - **Sorting** — by Title, Artist, Album, or Newly added; sort opens a bottom sheet and selecting the active field flips the direction. Each tab remembers its own sort field and direction across launches.
 - **Search** — search button below the Library header opens a dedicated search screen with scrollable All, Songs, Albums, Artists, Playlists, and Genre tabs. All combines songs, albums, artists, playlists, and genres in one list; collection results show their album art or type icon.
 - **Mini player → fullscreen player** — a persistent bar at the bottom; tap or drag it up to expand into the full player, with artwork, title, and artist moving and scaling between the two views. Drag down, press Back, or tap the chevron to collapse. Tap the title or artist in the full player to open the track's album or artist view.
@@ -51,4 +52,4 @@ Release signing reads `keystore.properties` from the repo root (`storeFile`, `st
 
 ## Known beta limitations
 
-- Device MediaStore playlists are read-only. App playlists support adding songs only (no remove, reorder, or delete yet).
+- Device MediaStore playlists are read-only. App playlists support creating, adding songs, and deleting the playlist (no removing songs or reordering inside a playlist yet).
