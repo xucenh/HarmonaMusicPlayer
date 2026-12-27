@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -60,13 +61,14 @@ import com.xucenh.harmona.ui.theme.HarmonaTheme
 
 private const val SongMenuHeightFraction = 0.6f
 private const val SongMenuAddToQueueWeight = 1.4f
-private val SongMenuButtonHeight = 56.dp
+private val SongMenuButtonHeight = 64.dp
 private val SongMenuIconSize = 24.dp
 private val SongMenuArtworkSize = 72.dp
 private val SongMenuArtworkGap = 16.dp
 private val SongMenuGap = 10.dp
+private val SongMenuContentGap = 12.dp
 private val SongMenuHorizontalPadding = 20.dp
-private val SongMenuVerticalPadding = 8.dp
+private val SongMenuBottomPadding = 16.dp
 private val SongMenuTitleGap = 4.dp
 private val SongMenuTextGap = 8.dp
 private val SongMenuActionPadding = 14.dp
@@ -120,7 +122,7 @@ fun SongMenuDrawer(
                 onPlaylist = onPlaylist,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(maxHeight * SongMenuHeightFraction),
+                    .heightIn(max = maxHeight * SongMenuHeightFraction),
             )
         }
     }
@@ -151,7 +153,7 @@ internal fun SongMenuSheetContent(
             onNext = onNext,
             onDelete = onDelete,
             onPlaylist = onPlaylist,
-            modifier = Modifier.fillMaxWidth().weight(1f),
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
@@ -172,10 +174,11 @@ internal fun SongMenuContent(
     val colorScheme = MaterialTheme.colorScheme
     Column(
         modifier = modifier.padding(
-            horizontal = SongMenuHorizontalPadding,
-            vertical = SongMenuVerticalPadding,
+            start = SongMenuHorizontalPadding,
+            end = SongMenuHorizontalPadding,
+            bottom = SongMenuBottomPadding,
         ),
-        verticalArrangement = Arrangement.SpaceEvenly,
+        verticalArrangement = Arrangement.spacedBy(SongMenuContentGap),
     ) {
         SongMenuHeader(song = song)
         SongMenuActionRow {
@@ -357,7 +360,7 @@ private fun SongMenuHandle(modifier: Modifier = Modifier) {
     )
 }
 
-@Preview(widthDp = 390, heightDp = 500, showBackground = true)
+@Preview(widthDp = 390, heightDp = 420, showBackground = true)
 @Composable
 private fun SongMenuContentPreview() {
     HarmonaTheme(dynamicColor = false) {
@@ -365,29 +368,34 @@ private fun SongMenuContentPreview() {
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
-            SongMenuSheetContent(
-                song = Song(
-                    id = 1L,
-                    title = "Long song title that keeps scrolling across the menu header",
-                    artist = "The Example Artist",
-                    album = "Example Album",
-                    genre = "Pop",
-                    albumId = 10L,
-                    durationMs = 210_000L,
-                    dateAddedSeconds = 0L,
-                    contentUri = Uri.EMPTY,
-                    artworkUri = null,
-                ),
-                liked = true,
-                onPlay = {},
-                onToggleLike = {},
-                onShare = {},
-                onAddToQueue = {},
-                onNext = {},
-                onDelete = {},
-                onPlaylist = {},
+            Box(
                 modifier = Modifier.fillMaxSize(),
-            )
+                contentAlignment = Alignment.BottomCenter,
+            ) {
+                SongMenuSheetContent(
+                    song = Song(
+                        id = 1L,
+                        title = "Long song title that keeps scrolling across the menu header",
+                        artist = "The Example Artist",
+                        album = "Example Album",
+                        genre = "Pop",
+                        albumId = 10L,
+                        durationMs = 210_000L,
+                        dateAddedSeconds = 0L,
+                        contentUri = Uri.EMPTY,
+                        artworkUri = null,
+                    ),
+                    liked = true,
+                    onPlay = {},
+                    onToggleLike = {},
+                    onShare = {},
+                    onAddToQueue = {},
+                    onNext = {},
+                    onDelete = {},
+                    onPlaylist = {},
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 }
