@@ -59,10 +59,14 @@ internal fun SongRow(
         MaterialTheme.colorScheme.onSurface
     }
     val rowShape = rememberAnimatedShape(
-        targetShape = if (isCurrent) CircleShape else MaterialTheme.shapes.largeIncreased,
+        fromShape = MaterialTheme.shapes.largeIncreased,
+        toShape = CircleShape,
+        targetSelected = isCurrent,
     )
     val artworkShape = rememberAnimatedShape(
-        targetShape = if (isCurrent) CircleShape else MaterialTheme.shapes.medium,
+        fromShape = MaterialTheme.shapes.medium,
+        toShape = CircleShape,
+        targetSelected = isCurrent,
     )
     Row(
         modifier = modifier

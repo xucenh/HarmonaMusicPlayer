@@ -283,7 +283,15 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun playNow(player: Player, songs: List<Song>, index: Int) {
-        savedQueueIds = songs.map { it.id }
+        _currentSongId.value = songs[index].id
+        val queueIds = songs.map { it.id }
+        if (savedQueueIds == queueIds && player.mediaItemCount == songs.size) {
+            player.seekTo(index, 0L)
+            if (player.playbackState == Player.STATE_IDLE) player.prepare()
+            player.play()
+            return
+        }
+        savedQueueIds = queueIds
         player.setMediaItems(songs.map { it.toMediaItem() }, index, 0L)
         player.prepare()
         player.play()
