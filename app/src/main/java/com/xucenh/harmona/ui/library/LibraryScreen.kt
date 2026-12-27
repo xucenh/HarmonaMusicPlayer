@@ -1316,7 +1316,7 @@ private sealed interface CollectionRowTrailing {
 }
 
 @Composable
-private fun CollectionRowShell(
+internal fun CollectionRowShell(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
     selectionNumber: Int?,
@@ -1515,6 +1515,24 @@ private fun GenreRow(
 }
 
 @Composable
+internal fun PlaylistMenuButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier,
+        shape = MenuButtonShape,
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.MoreVert,
+            contentDescription = stringResource(R.string.action_playlist_options),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
 private fun PlaylistRow(
     playlist: Playlist,
     onClick: () -> Unit,
@@ -1532,18 +1550,7 @@ private fun PlaylistRow(
         trailingWidth = 48.dp,
         modifier = modifier,
         normalTrailing = onMenuClick?.let { menuClick ->
-            {
-                IconButton(
-                    onClick = menuClick,
-                    shape = MenuButtonShape,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.MoreVert,
-                        contentDescription = stringResource(R.string.action_playlist_options),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            { PlaylistMenuButton(onClick = menuClick) }
         },
     ) {
         PlaylistIcon()

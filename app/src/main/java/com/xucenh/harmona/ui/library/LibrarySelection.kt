@@ -55,6 +55,7 @@ internal enum class SelectionKind {
     Artists,
     Genres,
     Playlists,
+    Mixed,
 }
 
 internal enum class SelectionDeleteAvailability {
@@ -77,12 +78,41 @@ internal fun selectionDeleteAvailability(
         SelectionDeleteAvailability.Hidden
     }
 
-    SelectionKind.Genres -> SelectionDeleteAvailability.Hidden
+    SelectionKind.Genres,
+    SelectionKind.Mixed,
+    -> SelectionDeleteAvailability.Hidden
+
     SelectionKind.Playlists -> if (editablePlaylistCount > 0) {
         SelectionDeleteAvailability.Enabled
     } else {
         SelectionDeleteAvailability.Disabled
     }
+}
+
+internal fun searchAllSelectionDeleteAvailability(
+    kinds: List<SelectionKind>,
+    singlePlaylistEditable: Boolean,
+): SelectionDeleteAvailability = when {
+    kinds.isEmpty() -> SelectionDeleteAvailability.Hidden
+    kinds.all { it == SelectionKind.Songs } -> SelectionDeleteAvailability.Enabled
+    kinds.size == 1 -> when (kinds.single()) {
+        SelectionKind.Genres,
+        SelectionKind.Mixed,
+        -> SelectionDeleteAvailability.Hidden
+
+        SelectionKind.Playlists -> if (singlePlaylistEditable) {
+            SelectionDeleteAvailability.Enabled
+        } else {
+            SelectionDeleteAvailability.Disabled
+        }
+
+        SelectionKind.Songs,
+        SelectionKind.Albums,
+        SelectionKind.Artists,
+        -> SelectionDeleteAvailability.Enabled
+    }
+
+    else -> SelectionDeleteAvailability.Hidden
 }
 
 internal fun songSelectionKey(songId: Long): String = "song:$songId"

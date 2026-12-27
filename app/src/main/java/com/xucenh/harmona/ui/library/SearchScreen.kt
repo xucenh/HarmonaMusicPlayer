@@ -1,8 +1,11 @@
 package com.xucenh.harmona.ui.library
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +68,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.AlbumCollection
@@ -89,6 +94,14 @@ fun SearchScreen(
     onSongClick: (List<Song>, Int) -> Unit,
     onSongMenuClick: (List<Song>, Int) -> Unit,
     onPlayCollection: (List<Song>) -> Unit,
+    onShufflePlay: (List<Song>) -> Unit,
+    onAddToQueue: (List<Song>) -> Unit,
+    onPlayNext: (List<Song>) -> Unit,
+    onAddToPlaylist: (List<Song>) -> Unit,
+    onShareSongs: (List<Song>) -> Unit,
+    onDeleteSongs: (List<Song>) -> Unit,
+    onDeletePlaylists: (List<Playlist>) -> Unit,
+    onSelectionActiveChange: (Boolean) -> Unit,
     onBack: () -> Unit,
     searchBarModifier: Modifier = Modifier,
     searchIconModifier: Modifier = Modifier,
@@ -99,163 +112,300 @@ fun SearchScreen(
     val pagerState = rememberPagerState(initialPage = SearchView.All.ordinal) {
         SearchView.entries.size
     }
+    val selectedView = SearchView.entries[pagerState.currentPage]
+    val selection = remember(selectedView) { SelectionState() }
+    var selectionMenu by remember(selectedView) { mutableStateOf<SelectionMenuData?>(null) }
+    var playlistRowMenu by remember(selectedView) { mutableStateOf<Playlist?>(null) }
+    val selectionKeys = remember(selectedView, results) {
+        selectedView.items(results).map { it.selectionKey }
+    }
+    val clearSelection: () -> Unit = {
+        selection.clear()
+        selectionMenu = null
+    }
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val motionScheme = MaterialTheme.motionScheme
 
-    BackHandler(onBack = onBack)
+    BackHandler {
+        if (selection.isActive) clearSelection() else onBack()
+    }
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
         keyboardController?.show()
     }
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .systemBarsPadding()
-            .imePadding(),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(R.string.action_back),
-                )
-            }
-            Spacer(Modifier.width(4.dp))
-            TextField(
-                value = query,
-                onValueChange = { query = it },
-                modifier = Modifier
-                    .weight(1f)
-                    .then(searchBarModifier)
-                    .height(SearchFieldHeight)
-                    .focusRequester(focusRequester),
-                singleLine = true,
-                shape = MaterialTheme.shapes.extraLarge,
-                placeholder = {
-                    Text(
-                        text = stringResource(R.string.search_field_placeholder),
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Rounded.Search,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp).then(searchIconModifier),
-                    )
-                },
-                trailingIcon = if (query.isNotEmpty()) {
-                    {
-                        IconButton(onClick = { query = "" }) {
-                            Icon(
-                                imageVector = Icons.Rounded.Close,
-                                contentDescription = stringResource(R.string.action_clear_search),
-                            )
-                        }
-                    }
-                } else {
-                    null
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    disabledIndicatorColor = Color.Transparent,
-                ),
-            )
+    LaunchedEffect(selection.isActive) {
+        if (selection.isActive) keyboardController?.hide()
+        onSelectionActiveChange(selection.isActive)
+    }
+    LaunchedEffect(selectionKeys) {
+        if (selection.isActive) {
+            selection.retain(selectionKeys.toSet())
         }
+    }
+    DisposableEffect(Unit) {
+        onDispose { onSelectionActiveChange(false) }
+    }
 
-        PillTabRow(
-            tabs = SearchView.entries.map { view ->
-                PillTab(icon = view.icon, label = stringResource(view.labelRes))
-            },
-            pagerState = pagerState,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-        )
-
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxWidth().weight(1f),
-            key = { SearchView.entries[it].name },
-        ) { page ->
-            val view = SearchView.entries[page]
-            val resultCount = view.resultCount(results)
-            val listState = rememberLazyListState()
-            val resultItems = remember(view, results) { view.items(results) }
-
-            LaunchedEffect(query) {
-                if (resultCount > 0) listState.scrollToItem(0)
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surface)
+                .systemBarsPadding()
+                .imePadding(),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = stringResource(R.string.action_back),
+                    )
+                }
+                Spacer(Modifier.width(4.dp))
+                TextField(
+                    value = query,
+                    onValueChange = { value ->
+                        if (value != query) {
+                            clearSelection()
+                            query = value
+                        }
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .then(searchBarModifier)
+                        .height(SearchFieldHeight)
+                        .focusRequester(focusRequester),
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.extraLarge,
+                    placeholder = {
+                        Text(
+                            text = stringResource(R.string.search_field_placeholder),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Rounded.Search,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp).then(searchIconModifier),
+                        )
+                    },
+                    trailingIcon = if (query.isNotEmpty()) {
+                        {
+                            IconButton(
+                                onClick = {
+                                    clearSelection()
+                                    query = ""
+                                },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = stringResource(R.string.action_clear_search),
+                                )
+                            }
+                        }
+                    } else {
+                        null
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        disabledIndicatorColor = Color.Transparent,
+                    ),
+                )
             }
 
-            when {
-                query.isBlank() -> SearchMessage(
-                    icon = Icons.Rounded.Search,
-                    title = stringResource(R.string.search_prompt_title),
-                    body = stringResource(R.string.search_prompt_body),
-                )
+            PillTabRow(
+                tabs = SearchView.entries.map { view ->
+                    PillTab(icon = view.icon, label = stringResource(view.labelRes))
+                },
+                pagerState = pagerState,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            )
 
-                resultCount == 0 -> SearchMessage(
-                    icon = Icons.Rounded.MusicOff,
-                    title = stringResource(R.string.search_empty_title),
-                    body = stringResource(R.string.search_empty_body),
-                )
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                key = { SearchView.entries[it].name },
+            ) { page ->
+                val view = SearchView.entries[page]
+                val resultCount = view.resultCount(results)
+                val listState = rememberLazyListState()
+                val resultItems = remember(view, results) { view.items(results) }
+                val isCurrentView = view == selectedView
+                val selectionMode = isCurrentView && selection.isActive
 
-                else -> {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        Text(
-                            text = pluralStringResource(
-                                R.plurals.search_result_count,
-                                resultCount,
-                                resultCount,
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 28.dp, vertical = 6.dp),
-                        )
-                        LazyColumn(
-                            state = listState,
-                            modifier = Modifier.fillMaxWidth().weight(1f),
-                            contentPadding = PaddingValues(
-                                start = 12.dp,
-                                end = 12.dp,
-                                top = 4.dp,
-                                bottom = 128.dp,
-                            ),
-                        ) {
-                            items(resultItems, key = { it.key }) { item ->
-                                SearchResultRow(
-                                    item = item,
-                                    results = results,
-                                    currentSongId = currentSongId,
-                                    canLoadArtwork = { !listState.isScrollInProgress },
-                                    onSongClick = onSongClick,
-                                    onSongMenuClick = { songs, index ->
-                                        keyboardController?.hide()
-                                        onSongMenuClick(songs, index)
-                                    },
-                                    onPlayCollection = onPlayCollection,
-                                )
+                LaunchedEffect(query) {
+                    if (resultCount > 0) listState.scrollToItem(0)
+                }
+
+                when {
+                    query.isBlank() -> SearchMessage(
+                        icon = Icons.Rounded.Search,
+                        title = stringResource(R.string.search_prompt_title),
+                        body = stringResource(R.string.search_prompt_body),
+                    )
+
+                    resultCount == 0 -> SearchMessage(
+                        icon = Icons.Rounded.MusicOff,
+                        title = stringResource(R.string.search_empty_title),
+                        body = stringResource(R.string.search_empty_body),
+                    )
+
+                    else -> {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            Box(
+                                modifier = Modifier.fillMaxWidth().height(48.dp),
+                                contentAlignment = Alignment.CenterStart,
+                            ) {
+                                if (isCurrentView) {
+                                    AnimatedContent(
+                                        targetState = selection.isActive,
+                                        transitionSpec = {
+                                            fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
+                                                fadeOut(motionScheme.defaultEffectsSpec())
+                                        },
+                                        label = "searchSelectionActions",
+                                        modifier = Modifier.fillMaxWidth(),
+                                        contentAlignment = Alignment.CenterStart,
+                                    ) { selecting ->
+                                        if (selecting) {
+                                            SelectionActionBar(
+                                                selectedCount = selection.count,
+                                                onSelectAll = { selection.selectAll(selectionKeys) },
+                                                onDeselectAll = clearSelection,
+                                                onMenuClick = {
+                                                    selectionMenu = buildSearchSelectionMenuData(
+                                                        view = selectedView,
+                                                        keys = selection.selectedKeys(),
+                                                        results = results,
+                                                        allSongs = songs,
+                                                    )
+                                                },
+                                                modifier = Modifier.padding(horizontal = 12.dp),
+                                            )
+                                        } else {
+                                            SearchResultCount(resultCount = resultCount)
+                                        }
+                                    }
+                                } else {
+                                    SearchResultCount(resultCount = resultCount)
+                                }
+                            }
+                            LazyColumn(
+                                state = listState,
+                                modifier = Modifier.fillMaxWidth().weight(1f),
+                                contentPadding = PaddingValues(
+                                    start = 12.dp,
+                                    end = 12.dp,
+                                    top = 4.dp,
+                                    bottom = 128.dp,
+                                ),
+                            ) {
+                                items(resultItems, key = { it.key }) { item ->
+                                    SearchResultRow(
+                                        item = item,
+                                        results = results,
+                                        currentSongId = currentSongId,
+                                        canLoadArtwork = { !listState.isScrollInProgress },
+                                        selectionNumber = if (isCurrentView) {
+                                            selection.numberFor(item.selectionKey)
+                                        } else {
+                                            null
+                                        },
+                                        selectionMode = selectionMode,
+                                        onSelectToggle = if (isCurrentView) {
+                                            { selection.toggle(item.selectionKey) }
+                                        } else {
+                                            null
+                                        },
+                                        onSongClick = onSongClick,
+                                        onSongMenuClick = { resultSongs, index ->
+                                            keyboardController?.hide()
+                                            onSongMenuClick(resultSongs, index)
+                                        },
+                                        onPlayCollection = onPlayCollection,
+                                        onPlaylistMenuClick = { playlist ->
+                                            keyboardController?.hide()
+                                            playlistRowMenu = playlist
+                                        },
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
         }
+
+        selectionMenu?.let { data ->
+            SelectionActionMenuSheet(
+                data = data,
+                title = selectionMenuTitle(data.kind, data.itemCount),
+                onDismissRequest = { selectionMenu = null },
+                onDone = clearSelection,
+                onSongClick = onSongClick,
+                onShufflePlay = onShufflePlay,
+                onAddToQueue = onAddToQueue,
+                onPlayNext = onPlayNext,
+                onAddToPlaylist = onAddToPlaylist,
+                onShareSongs = onShareSongs,
+                onDeleteSongs = onDeleteSongs,
+                onDeletePlaylists = onDeletePlaylists,
+            )
+        }
+
+        playlistRowMenu?.let { playlist ->
+            val data = remember(playlist, songs) {
+                buildPlaylistSelectionMenuData(listOf(playlist), songs)
+            }
+            SelectionActionMenuSheet(
+                data = data,
+                title = playlist.name,
+                onDismissRequest = { playlistRowMenu = null },
+                onDone = { playlistRowMenu = null },
+                onSongClick = onSongClick,
+                onShufflePlay = onShufflePlay,
+                onAddToQueue = onAddToQueue,
+                onPlayNext = onPlayNext,
+                onAddToPlaylist = onAddToPlaylist,
+                onShareSongs = onShareSongs,
+                onDeleteSongs = onDeleteSongs,
+                onDeletePlaylists = onDeletePlaylists,
+            )
+        }
     }
+}
+
+@Composable
+private fun SearchResultCount(
+    resultCount: Int,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = pluralStringResource(
+            R.plurals.search_result_count,
+            resultCount,
+            resultCount,
+        ),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(horizontal = 28.dp),
+    )
 }
 
 @Composable
@@ -264,17 +414,31 @@ private fun SearchResultRow(
     results: LibrarySearchResults,
     currentSongId: () -> Long?,
     canLoadArtwork: () -> Boolean,
+    selectionNumber: Int?,
+    selectionMode: Boolean,
+    onSelectToggle: (() -> Unit)?,
     onSongClick: (List<Song>, Int) -> Unit,
     onSongMenuClick: (List<Song>, Int) -> Unit,
     onPlayCollection: (List<Song>) -> Unit,
+    onPlaylistMenuClick: (Playlist) -> Unit,
 ) {
+    val onRowClick: (() -> Unit) -> Unit = { normalAction ->
+        if (selectionMode) {
+            onSelectToggle?.invoke()
+        } else {
+            normalAction()
+        }
+    }
     when (item) {
         is SearchResultItem.SongItem -> SongRow(
             song = item.song,
             isCurrent = item.song.id == currentSongId(),
             canLoadArtwork = canLoadArtwork,
-            onClick = { onSongClick(results.songs, item.index) },
+            onClick = { onRowClick { onSongClick(results.songs, item.index) } },
             onMenuClick = { onSongMenuClick(results.songs, item.index) },
+            selectionNumber = selectionNumber,
+            selectionMode = selectionMode,
+            onLongClick = onSelectToggle,
         )
 
         is SearchResultItem.AlbumItem -> CollectionSearchRow(
@@ -286,7 +450,8 @@ private fun SearchResultRow(
                 item.album.songCount,
                 item.album.songCount,
             ),
-            onPlay = { onPlayCollection(item.album.songs) },
+            trailingWidth = 64.dp,
+            onPlay = { onRowClick { onPlayCollection(item.album.songs) } },
             leading = {
                 AlbumArt(
                     song = item.album.songs.first(),
@@ -296,6 +461,9 @@ private fun SearchResultRow(
                     canLoad = canLoadArtwork,
                 )
             },
+            selectionNumber = selectionNumber,
+            selectionMode = selectionMode,
+            onLongClick = onSelectToggle,
         )
 
         is SearchResultItem.ArtistItem -> CollectionSearchRow(
@@ -313,7 +481,7 @@ private fun SearchResultRow(
                     item.artist.albumCount,
                 ),
             ),
-            onPlay = { onPlayCollection(item.artist.songs) },
+            onPlay = { onRowClick { onPlayCollection(item.artist.songs) } },
             leading = {
                 Box(
                     modifier = Modifier
@@ -329,6 +497,9 @@ private fun SearchResultRow(
                     )
                 }
             },
+            selectionNumber = selectionNumber,
+            selectionMode = selectionMode,
+            onLongClick = onSelectToggle,
         )
 
         is SearchResultItem.PlaylistItem -> CollectionSearchRow(
@@ -337,24 +508,18 @@ private fun SearchResultRow(
                 count = item.playlist.songs.size,
                 isDevice = item.playlist.playlist.isDevice,
             ),
-            enabled = item.playlist.songs.isNotEmpty(),
-            onPlay = { onPlayCollection(item.playlist.songs) },
-            leading = {
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(MaterialTheme.colorScheme.tertiaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.QueueMusic,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                        modifier = Modifier.size(26.dp),
-                    )
+            onPlay = {
+                onRowClick {
+                    if (item.playlist.songs.isNotEmpty()) {
+                        onPlayCollection(item.playlist.songs)
+                    }
                 }
             },
+            leading = { PlaylistIcon() },
+            onMenuClick = { onPlaylistMenuClick(item.playlist.playlist) },
+            selectionNumber = selectionNumber,
+            selectionMode = selectionMode,
+            onLongClick = onSelectToggle,
         )
 
         is SearchResultItem.GenreItem -> CollectionSearchRow(
@@ -364,7 +529,7 @@ private fun SearchResultRow(
                 item.genre.songCount,
                 item.genre.songCount,
             ),
-            onPlay = { onPlayCollection(item.genre.songs) },
+            onPlay = { onRowClick { onPlayCollection(item.genre.songs) } },
             leading = {
                 Box(
                     modifier = Modifier
@@ -381,6 +546,9 @@ private fun SearchResultRow(
                     )
                 }
             },
+            selectionNumber = selectionNumber,
+            selectionMode = selectionMode,
+            onLongClick = onSelectToggle,
         )
     }
 }
@@ -393,17 +561,38 @@ private fun CollectionSearchRow(
     leading: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     trailingText: String? = null,
-    enabled: Boolean = true,
+    onMenuClick: (() -> Unit)? = null,
+    trailingWidth: Dp = 48.dp,
+    selectionNumber: Int? = null,
+    selectionMode: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp)
-            .clip(MaterialTheme.shapes.largeIncreased)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable(enabled = enabled, onClick = onPlay)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    CollectionRowShell(
+        onClick = onPlay,
+        onLongClick = onLongClick,
+        selectionNumber = selectionNumber,
+        selectionMode = selectionMode,
+        trailingWidth = trailingWidth,
+        modifier = modifier,
+        normalTrailing = when {
+            onMenuClick != null -> {
+                { PlaylistMenuButton(onClick = onMenuClick) }
+            }
+
+            trailingText != null -> {
+                {
+                    Text(
+                        text = trailingText,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
+            else -> null
+        },
     ) {
         leading()
         Spacer(Modifier.width(14.dp))
@@ -423,24 +612,16 @@ private fun CollectionSearchRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (trailingText != null) {
-            Spacer(Modifier.width(10.dp))
-            Text(
-                text = trailingText,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }
 
-private enum class SearchView {
+internal enum class SearchView {
     All,
     Songs,
     Albums,
     Artists,
-    Playlists,
     Genre,
+    Playlists,
 }
 
 private val SearchView.labelRes: Int
@@ -449,8 +630,8 @@ private val SearchView.labelRes: Int
         SearchView.Songs -> R.string.library_view_songs
         SearchView.Albums -> R.string.library_view_albums
         SearchView.Artists -> R.string.library_view_artists
-        SearchView.Playlists -> R.string.library_view_playlists
         SearchView.Genre -> R.string.library_view_genre
+        SearchView.Playlists -> R.string.library_view_playlists
     }
 
 private val SearchView.icon: ImageVector
@@ -459,8 +640,8 @@ private val SearchView.icon: ImageVector
         SearchView.Songs -> Icons.Rounded.MusicNote
         SearchView.Albums -> Icons.Rounded.Album
         SearchView.Artists -> Icons.Rounded.Person
-        SearchView.Playlists -> Icons.Rounded.QueueMusic
         SearchView.Genre -> Icons.Rounded.Category
+        SearchView.Playlists -> Icons.Rounded.QueueMusic
     }
 
 private fun SearchView.resultCount(results: LibrarySearchResults): Int = when (this) {
@@ -468,8 +649,8 @@ private fun SearchView.resultCount(results: LibrarySearchResults): Int = when (t
     SearchView.Songs -> results.songs.size
     SearchView.Albums -> results.albums.size
     SearchView.Artists -> results.artists.size
-    SearchView.Playlists -> results.playlists.size
     SearchView.Genre -> results.genres.size
+    SearchView.Playlists -> results.playlists.size
 }
 
 private fun SearchView.items(results: LibrarySearchResults): List<SearchResultItem> = when (this) {
@@ -479,8 +660,8 @@ private fun SearchView.items(results: LibrarySearchResults): List<SearchResultIt
         }
         results.albums.forEach { add(SearchResultItem.AlbumItem(it)) }
         results.artists.forEach { add(SearchResultItem.ArtistItem(it)) }
-        results.playlists.forEach { add(SearchResultItem.PlaylistItem(it)) }
         results.genres.forEach { add(SearchResultItem.GenreItem(it)) }
+        results.playlists.forEach { add(SearchResultItem.PlaylistItem(it)) }
     }
 
     SearchView.Songs -> results.songs.mapIndexed { index, song ->
@@ -489,31 +670,37 @@ private fun SearchView.items(results: LibrarySearchResults): List<SearchResultIt
 
     SearchView.Albums -> results.albums.map { SearchResultItem.AlbumItem(it) }
     SearchView.Artists -> results.artists.map { SearchResultItem.ArtistItem(it) }
-    SearchView.Playlists -> results.playlists.map { SearchResultItem.PlaylistItem(it) }
     SearchView.Genre -> results.genres.map { SearchResultItem.GenreItem(it) }
+    SearchView.Playlists -> results.playlists.map { SearchResultItem.PlaylistItem(it) }
 }
 
 private sealed interface SearchResultItem {
     val key: String
+    val selectionKey: String
 
     data class SongItem(val song: Song, val index: Int) : SearchResultItem {
         override val key: String get() = "song-${song.id}"
+        override val selectionKey: String get() = songSelectionKey(song.id)
     }
 
     data class AlbumItem(val album: AlbumCollection) : SearchResultItem {
         override val key: String get() = "album-${album.id}-${album.name}"
+        override val selectionKey: String get() = albumSelectionKey(album)
     }
 
     data class ArtistItem(val artist: ArtistCollection) : SearchResultItem {
         override val key: String get() = "artist-${artist.name}"
+        override val selectionKey: String get() = artistSelectionKey(artist)
     }
 
     data class PlaylistItem(val playlist: PlaylistSearchResult) : SearchResultItem {
         override val key: String get() = "playlist-${playlist.playlist.key}"
+        override val selectionKey: String get() = playlistSelectionKey(playlist.playlist)
     }
 
     data class GenreItem(val genre: GenreCollection) : SearchResultItem {
         override val key: String get() = "genre-${genre.name}"
+        override val selectionKey: String get() = genreSelectionKey(genre)
     }
 }
 

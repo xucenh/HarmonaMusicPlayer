@@ -144,6 +144,10 @@
         <item quantity="one">%1$d playlist selected</item>
         <item quantity="other">%1$d playlists selected</item>
     </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d item selected</item>
+        <item quantity="other">%1$d items selected</item>
+    </plurals>
     <string name="action_collapse_player">Close player</string>
     <string name="action_open_queue">Open queue</string>
     <string name="action_close_queue">Close queue</string>

@@ -3,9 +3,14 @@ package com.xucenh.harmona.ui.library
 import com.xucenh.harmona.data.AlbumCollection
 import com.xucenh.harmona.data.ArtistCollection
 import com.xucenh.harmona.data.GenreCollection
+import com.xucenh.harmona.data.LibrarySearchResults
 import com.xucenh.harmona.data.Playlist
+import com.xucenh.harmona.data.PlaylistSearchResult
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LibrarySelectionTest {
@@ -126,5 +131,189 @@ class LibrarySelectionTest {
             SelectionDeleteAvailability.Enabled,
             selectionDeleteAvailability(SelectionKind.Playlists, itemCount = 2, editablePlaylistCount = 1),
         )
+        assertEquals(
+            SelectionDeleteAvailability.Hidden,
+            selectionDeleteAvailability(SelectionKind.Mixed, itemCount = 1, editablePlaylistCount = 0),
+        )
+    }
+
+    @Test
+    fun searchAllDeletePolicyAllowsOnlyAllSongsOrOneDeletableItem() {
+        assertEquals(
+            SelectionDeleteAvailability.Enabled,
+            searchAllSelectionDeleteAvailability(
+                listOf(SelectionKind.Songs, SelectionKind.Songs),
+                singlePlaylistEditable = false,
+            ),
+        )
+        assertEquals(
+            SelectionDeleteAvailability.Enabled,
+            searchAllSelectionDeleteAvailability(
+                listOf(SelectionKind.Albums),
+                singlePlaylistEditable = false,
+            ),
+        )
+        assertEquals(
+            SelectionDeleteAvailability.Enabled,
+            searchAllSelectionDeleteAvailability(
+                listOf(SelectionKind.Artists),
+                singlePlaylistEditable = false,
+            ),
+        )
+        assertEquals(
+            SelectionDeleteAvailability.Enabled,
+            searchAllSelectionDeleteAvailability(
+                listOf(SelectionKind.Playlists),
+                singlePlaylistEditable = true,
+            ),
+        )
+        assertEquals(
+            SelectionDeleteAvailability.Disabled,
+            searchAllSelectionDeleteAvailability(
+                listOf(SelectionKind.Playlists),
+                singlePlaylistEditable = false,
+            ),
+        )
+        assertEquals(
+            SelectionDeleteAvailability.Hidden,
+            searchAllSelectionDeleteAvailability(
+                listOf(SelectionKind.Genres),
+                singlePlaylistEditable = true,
+            ),
+        )
+        assertEquals(
+            SelectionDeleteAvailability.Hidden,
+            searchAllSelectionDeleteAvailability(
+                listOf(SelectionKind.Albums, SelectionKind.Albums),
+                singlePlaylistEditable = true,
+            ),
+        )
+        assertEquals(
+            SelectionDeleteAvailability.Hidden,
+            searchAllSelectionDeleteAvailability(
+                listOf(SelectionKind.Playlists, SelectionKind.Playlists),
+                singlePlaylistEditable = true,
+            ),
+        )
+        assertEquals(
+            SelectionDeleteAvailability.Hidden,
+            searchAllSelectionDeleteAvailability(
+                listOf(SelectionKind.Songs, SelectionKind.Albums),
+                singlePlaylistEditable = true,
+            ),
+        )
+        assertEquals(
+            SelectionDeleteAvailability.Hidden,
+            searchAllSelectionDeleteAvailability(emptyList(), singlePlaylistEditable = true),
+        )
+    }
+
+    @Test
+    fun searchAllMenuDataAllowsMixedActionsButRestrictsDelete() {
+        val album = AlbumCollection(1L, "One", listOf("Artist"), emptyList())
+        val artist = ArtistCollection("Artist", emptyList(), 1)
+        val genre = GenreCollection("Metal", emptyList())
+        val results = LibrarySearchResults(
+            albums = listOf(album),
+            artists = listOf(artist),
+            genres = listOf(genre),
+        )
+        val mixed = buildSearchSelectionMenuData(
+            view = SearchView.All,
+            keys = listOf(
+                albumSelectionKey(album),
+                artistSelectionKey(artist),
+                genreSelectionKey(genre),
+            ),
+            results = results,
+            allSongs = emptyList(),
+        )
+        assertEquals(SelectionKind.Mixed, mixed.kind)
+        assertEquals(3, mixed.itemCount)
+        assertNull(mixed.delete)
+        assertFalse(mixed.deleteEnabled)
+
+        val singleAlbum = buildSearchSelectionMenuData(
+            view = SearchView.All,
+            keys = listOf(albumSelectionKey(album)),
+            results = results,
+            allSongs = emptyList(),
+        )
+        assertEquals(SelectionKind.Albums, singleAlbum.kind)
+        assertTrue(singleAlbum.delete is SelectionDelete.Songs)
+        assertTrue(singleAlbum.deleteEnabled)
+
+        val singleGenre = buildSearchSelectionMenuData(
+            view = SearchView.All,
+            keys = listOf(genreSelectionKey(genre)),
+            results = results,
+            allSongs = emptyList(),
+        )
+        assertEquals(SelectionKind.Genres, singleGenre.kind)
+        assertNull(singleGenre.delete)
+        assertFalse(singleGenre.deleteEnabled)
+    }
+
+    @Test
+    fun searchAllDeleteRequiresSinglePlaylistButPlaylistTabKeepsLibraryRule() {
+        val localOne = PlaylistSearchResult(Playlist(1L, "Local one", 0L), emptyList())
+        val localTwo = PlaylistSearchResult(Playlist(2L, "Local two", 0L), emptyList())
+        val device = PlaylistSearchResult(
+            Playlist(3L, "Device", 0L, isDevice = true),
+            emptyList(),
+        )
+        val results = LibrarySearchResults(playlists = listOf(localOne, localTwo, device))
+
+        val singleLocal = buildSearchSelectionMenuData(
+            view = SearchView.All,
+            keys = listOf(playlistSelectionKey(localOne.playlist)),
+            results = results,
+            allSongs = emptyList(),
+        )
+        assertEquals(SelectionKind.Playlists, singleLocal.kind)
+        assertEquals(
+            listOf(localOne.playlist),
+            (singleLocal.delete as SelectionDelete.Playlists).playlists,
+        )
+        assertTrue(singleLocal.deleteEnabled)
+
+        val singleDevice = buildSearchSelectionMenuData(
+            view = SearchView.All,
+            keys = listOf(playlistSelectionKey(device.playlist)),
+            results = results,
+            allSongs = emptyList(),
+        )
+        assertEquals(SelectionKind.Playlists, singleDevice.kind)
+        assertTrue(singleDevice.delete is SelectionDelete.Playlists)
+        assertTrue((singleDevice.delete as SelectionDelete.Playlists).playlists.isEmpty())
+        assertFalse(singleDevice.deleteEnabled)
+
+        val twoLocalsInAll = buildSearchSelectionMenuData(
+            view = SearchView.All,
+            keys = listOf(
+                playlistSelectionKey(localOne.playlist),
+                playlistSelectionKey(localTwo.playlist),
+            ),
+            results = results,
+            allSongs = emptyList(),
+        )
+        assertEquals(SelectionKind.Playlists, twoLocalsInAll.kind)
+        assertNull(twoLocalsInAll.delete)
+        assertFalse(twoLocalsInAll.deleteEnabled)
+
+        val twoLocalsInPlaylists = buildSearchSelectionMenuData(
+            view = SearchView.Playlists,
+            keys = listOf(
+                playlistSelectionKey(localOne.playlist),
+                playlistSelectionKey(localTwo.playlist),
+            ),
+            results = results,
+            allSongs = emptyList(),
+        )
+        assertEquals(
+            listOf(localOne.playlist, localTwo.playlist),
+            (twoLocalsInPlaylists.delete as SelectionDelete.Playlists).playlists,
+        )
+        assertTrue(twoLocalsInPlaylists.deleteEnabled)
     }
 }

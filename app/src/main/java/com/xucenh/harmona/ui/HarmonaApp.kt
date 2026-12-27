@@ -253,6 +253,16 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                             onPlayCollection = { resultSongs ->
                                 viewModel.play(resultSongs, 0)
                             },
+                            onShufflePlay = viewModel::shufflePlay,
+                            onAddToQueue = { songs -> viewModel.addToQueue(songs) },
+                            onPlayNext = { songs -> viewModel.playNext(songs) },
+                            onAddToPlaylist = { songs ->
+                                playlistSongIds = songs.map { it.id }
+                            },
+                            onShareSongs = { songs -> shareSongs(context, songs) },
+                            onDeleteSongs = { songs -> deleteSongs = songs },
+                            onDeletePlaylists = { playlists -> deletePlaylists = playlists },
+                            onSelectionActiveChange = { selectionActive = it },
                             onBack = { searchOpen = false },
                             searchBarModifier = searchBarModifier,
                             searchIconModifier = searchIconModifier,
