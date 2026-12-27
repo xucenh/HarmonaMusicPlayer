@@ -18,6 +18,7 @@ Android music player built with Jetpack Compose in the newest Google Material De
 - Theme everything through `HarmonaTheme` (dynamic color on Android 12+, fallback schemes otherwise). Colors, typography, and shapes come from `MaterialTheme` tokens; literals stay in `ui/theme/`.
 - Every screen is edge-to-edge (`enableEdgeToEdge`) and consumes `Scaffold` / `WindowInsets` padding.
 - Motion follows Material motion tokens, not ad-hoc durations or easing.
+- **Roundness changes animate; never snap.** Whenever an element changes its border radius or shape between states (e.g., a song row becoming the active track's fully rounded shape), transition it with a transform animation using the theme's motion scheme (`rememberAnimatedShape`). This applies to every roundness change across the app.
 
 ## UI patterns
 
