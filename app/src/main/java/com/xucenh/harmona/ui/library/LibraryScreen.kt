@@ -83,6 +83,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -253,6 +256,8 @@ fun LibraryScreen(
                 } else {
                     LibraryContent(
                         songs = state.songs,
+                        isRefreshing = state.isRefreshing,
+                        onRefresh = onRefresh,
                         playlists = playlists,
                         sorts = sorts,
                         currentSongId = currentSongId,
@@ -448,9 +453,12 @@ private val LibraryView.sortTab: LibraryTab
 private fun Map<LibraryTab, LibrarySort>.forView(view: LibraryView): LibrarySort =
     this[view.sortTab] ?: LibrarySort()
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LibraryContent(
     songs: List<Song>,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
     playlists: List<Playlist>,
     sorts: Map<LibraryTab, LibrarySort>,
     currentSongId: () -> Long?,
@@ -478,6 +486,7 @@ private fun LibraryContent(
     val pagerState = rememberPagerState(initialPage = LibraryView.Tracks.ordinal) {
         LibraryView.entries.size
     }
+    val pullToRefreshState = rememberPullToRefreshState()
     val listStates = remember { LibraryView.entries.map { LazyListState() } }
     val selectedView = LibraryView.entries[pagerState.currentPage]
     var openedAlbumKey by rememberSaveable { mutableStateOf<String?>(null) }
@@ -782,174 +791,188 @@ private fun LibraryContent(
                     searchBarModifier = searchBarModifier,
                     searchIconModifier = searchIconModifier,
                 )
-                HorizontalPager(
-                    state = pagerState,
+                PullToRefreshBox(
+                    isRefreshing = isRefreshing,
+                    onRefresh = onRefresh,
+                    state = pullToRefreshState,
                     modifier = Modifier.fillMaxWidth().weight(1f),
-                    key = { LibraryView.entries[it].name },
-                ) { page ->
-                    val view = LibraryView.entries[page]
-                    val listState = listStates[page]
-                    when {
-                        view == LibraryView.Favorite && favorites.isEmpty() -> {
-                            LibraryEmptyMessage(
-                                icon = Icons.Rounded.Favorite,
-                                title = stringResource(R.string.library_no_favorites_title),
-                                body = stringResource(R.string.library_no_favorites_body),
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        }
-
-                        view == LibraryView.Playlists && sortedPlaylists.isEmpty() -> {
-                            LibraryEmptyMessage(
-                                icon = Icons.Rounded.QueueMusic,
-                                title = stringResource(R.string.library_no_playlists_title),
-                                body = stringResource(R.string.library_no_playlists_body),
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        }
-
-                        else -> {
-                            val canLoadArtwork = {
-                                !listState.isScrollInProgress && !pagerState.isScrollInProgress
+                    indicator = {
+                        PullToRefreshDefaults.LoadingIndicator(
+                            state = pullToRefreshState,
+                            isRefreshing = isRefreshing,
+                            modifier = Modifier.align(Alignment.TopCenter),
+                        )
+                    },
+                ) {
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.fillMaxSize(),
+                        key = { LibraryView.entries[it].name },
+                    ) { page ->
+                        val view = LibraryView.entries[page]
+                        val listState = listStates[page]
+                        when {
+                            view == LibraryView.Favorite && favorites.isEmpty() -> {
+                                PullableEmptyTab(
+                                    listState = listState,
+                                    icon = Icons.Rounded.Favorite,
+                                    title = stringResource(R.string.library_no_favorites_title),
+                                    body = stringResource(R.string.library_no_favorites_body),
+                                )
                             }
-                            LazyColumn(
-                                state = listState,
-                                modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(bottom = 128.dp),
-                            ) {
-                                when (view) {
-                                    LibraryView.Tracks -> itemsIndexed(
-                                        sortedTracks,
-                                        key = { _, song -> "track-${song.id}" },
-                                    ) { index, song ->
-                                        val selectionKey = songSelectionKey(song.id)
-                                        SongRow(
-                                            song = song,
-                                            isCurrent = song.id == currentSongId(),
-                                            canLoadArtwork = canLoadArtwork,
-                                            onClick = {
-                                                if (selection.isActive) {
-                                                    selection.toggle(selectionKey)
-                                                } else {
-                                                    onSongClick(sortedTracks, index)
-                                                }
-                                            },
-                                            onMenuClick = { onSongMenuClick(sortedTracks, index, null) },
-                                            modifier = Modifier.padding(horizontal = 12.dp),
-                                            selectionNumber = selection.numberFor(selectionKey),
-                                            selectionMode = selection.isActive,
-                                            onLongClick = { selection.toggle(selectionKey) },
-                                        )
-                                    }
 
-                                    LibraryView.Albums -> items(
-                                        albums,
-                                        key = { "album-${it.id}-${it.name}" },
-                                    ) { albumItem ->
-                                        val selectionKey = albumSelectionKey(albumItem)
-                                        AlbumRow(
-                                            album = albumItem,
-                                            canLoadArtwork = canLoadArtwork,
-                                            onClick = {
-                                                if (selection.isActive) {
-                                                    selection.toggle(selectionKey)
-                                                } else {
-                                                    openedAlbumKey = albumItem.detailKey()
-                                                }
-                                            },
-                                            modifier = Modifier.padding(horizontal = 12.dp),
-                                            selectionNumber = selection.numberFor(selectionKey),
-                                            selectionMode = selection.isActive,
-                                            onLongClick = { selection.toggle(selectionKey) },
-                                        )
-                                    }
+                            view == LibraryView.Playlists && sortedPlaylists.isEmpty() -> {
+                                PullableEmptyTab(
+                                    listState = listState,
+                                    icon = Icons.Rounded.QueueMusic,
+                                    title = stringResource(R.string.library_no_playlists_title),
+                                    body = stringResource(R.string.library_no_playlists_body),
+                                )
+                            }
 
-                                    LibraryView.Artists -> items(
-                                        artists,
-                                        key = { "artist-${it.name}" },
-                                    ) { artist ->
-                                        val selectionKey = artistSelectionKey(artist)
-                                        ArtistRow(
-                                            artist = artist,
-                                            onClick = {
-                                                if (selection.isActive) {
-                                                    selection.toggle(selectionKey)
-                                                } else {
-                                                    openedArtistKey = artist.detailKey()
-                                                }
-                                            },
-                                            modifier = Modifier.padding(horizontal = 12.dp),
-                                            selectionNumber = selection.numberFor(selectionKey),
-                                            selectionMode = selection.isActive,
-                                            onLongClick = { selection.toggle(selectionKey) },
-                                        )
-                                    }
+                            else -> {
+                                val canLoadArtwork = {
+                                    !listState.isScrollInProgress && !pagerState.isScrollInProgress
+                                }
+                                LazyColumn(
+                                    state = listState,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding = PaddingValues(bottom = 128.dp),
+                                ) {
+                                    when (view) {
+                                        LibraryView.Tracks -> itemsIndexed(
+                                            sortedTracks,
+                                            key = { _, song -> "track-${song.id}" },
+                                        ) { index, song ->
+                                            val selectionKey = songSelectionKey(song.id)
+                                            SongRow(
+                                                song = song,
+                                                isCurrent = song.id == currentSongId(),
+                                                canLoadArtwork = canLoadArtwork,
+                                                onClick = {
+                                                    if (selection.isActive) {
+                                                        selection.toggle(selectionKey)
+                                                    } else {
+                                                        onSongClick(sortedTracks, index)
+                                                    }
+                                                },
+                                                onMenuClick = { onSongMenuClick(sortedTracks, index, null) },
+                                                modifier = Modifier.padding(horizontal = 12.dp),
+                                                selectionNumber = selection.numberFor(selectionKey),
+                                                selectionMode = selection.isActive,
+                                                onLongClick = { selection.toggle(selectionKey) },
+                                            )
+                                        }
 
-                                    LibraryView.Genre -> items(
-                                        genres,
-                                        key = { "genre-${it.name}" },
-                                    ) { genre ->
-                                        val selectionKey = genreSelectionKey(genre)
-                                        GenreRow(
-                                            genre = genre,
-                                            onClick = {
-                                                if (selection.isActive) {
-                                                    selection.toggle(selectionKey)
-                                                } else {
-                                                    openedGenreKey = genre.detailKey()
-                                                }
-                                            },
-                                            modifier = Modifier.padding(horizontal = 12.dp),
-                                            selectionNumber = selection.numberFor(selectionKey),
-                                            selectionMode = selection.isActive,
-                                            onLongClick = { selection.toggle(selectionKey) },
-                                        )
-                                    }
+                                        LibraryView.Albums -> items(
+                                            albums,
+                                            key = { "album-${it.id}-${it.name}" },
+                                        ) { albumItem ->
+                                            val selectionKey = albumSelectionKey(albumItem)
+                                            AlbumRow(
+                                                album = albumItem,
+                                                canLoadArtwork = canLoadArtwork,
+                                                onClick = {
+                                                    if (selection.isActive) {
+                                                        selection.toggle(selectionKey)
+                                                    } else {
+                                                        openedAlbumKey = albumItem.detailKey()
+                                                    }
+                                                },
+                                                modifier = Modifier.padding(horizontal = 12.dp),
+                                                selectionNumber = selection.numberFor(selectionKey),
+                                                selectionMode = selection.isActive,
+                                                onLongClick = { selection.toggle(selectionKey) },
+                                            )
+                                        }
 
-                                    LibraryView.Playlists -> items(
-                                        sortedPlaylists,
-                                        key = { it.key },
-                                    ) { playlist ->
-                                        val selectionKey = playlistSelectionKey(playlist)
-                                        PlaylistRow(
-                                            playlist = playlist,
-                                            onClick = {
-                                                if (selection.isActive) {
-                                                    selection.toggle(selectionKey)
-                                                } else {
-                                                    openedPlaylistKey = playlist.key
-                                                }
-                                            },
-                                            modifier = Modifier.padding(horizontal = 12.dp),
-                                            selectionNumber = selection.numberFor(selectionKey),
-                                            selectionMode = selection.isActive,
-                                            onLongClick = { selection.toggle(selectionKey) },
-                                            onMenuClick = { playlistRowMenu = playlist },
-                                        )
-                                    }
+                                        LibraryView.Artists -> items(
+                                            artists,
+                                            key = { "artist-${it.name}" },
+                                        ) { artist ->
+                                            val selectionKey = artistSelectionKey(artist)
+                                            ArtistRow(
+                                                artist = artist,
+                                                onClick = {
+                                                    if (selection.isActive) {
+                                                        selection.toggle(selectionKey)
+                                                    } else {
+                                                        openedArtistKey = artist.detailKey()
+                                                    }
+                                                },
+                                                modifier = Modifier.padding(horizontal = 12.dp),
+                                                selectionNumber = selection.numberFor(selectionKey),
+                                                selectionMode = selection.isActive,
+                                                onLongClick = { selection.toggle(selectionKey) },
+                                            )
+                                        }
 
-                                    LibraryView.Favorite -> itemsIndexed(
-                                        favorites,
-                                        key = { _, song -> "favorite-${song.id}" },
-                                    ) { index, song ->
-                                        val selectionKey = songSelectionKey(song.id)
-                                        SongRow(
-                                            song = song,
-                                            isCurrent = song.id == currentSongId(),
-                                            canLoadArtwork = canLoadArtwork,
-                                            onClick = {
-                                                if (selection.isActive) {
-                                                    selection.toggle(selectionKey)
-                                                } else {
-                                                    onSongClick(favorites, index)
-                                                }
-                                            },
-                                            onMenuClick = { onSongMenuClick(favorites, index, null) },
-                                            modifier = Modifier.padding(horizontal = 12.dp),
-                                            selectionNumber = selection.numberFor(selectionKey),
-                                            selectionMode = selection.isActive,
-                                            onLongClick = { selection.toggle(selectionKey) },
-                                        )
+                                        LibraryView.Genre -> items(
+                                            genres,
+                                            key = { "genre-${it.name}" },
+                                        ) { genre ->
+                                            val selectionKey = genreSelectionKey(genre)
+                                            GenreRow(
+                                                genre = genre,
+                                                onClick = {
+                                                    if (selection.isActive) {
+                                                        selection.toggle(selectionKey)
+                                                    } else {
+                                                        openedGenreKey = genre.detailKey()
+                                                    }
+                                                },
+                                                modifier = Modifier.padding(horizontal = 12.dp),
+                                                selectionNumber = selection.numberFor(selectionKey),
+                                                selectionMode = selection.isActive,
+                                                onLongClick = { selection.toggle(selectionKey) },
+                                            )
+                                        }
+
+                                        LibraryView.Playlists -> items(
+                                            sortedPlaylists,
+                                            key = { it.key },
+                                        ) { playlist ->
+                                            val selectionKey = playlistSelectionKey(playlist)
+                                            PlaylistRow(
+                                                playlist = playlist,
+                                                onClick = {
+                                                    if (selection.isActive) {
+                                                        selection.toggle(selectionKey)
+                                                    } else {
+                                                        openedPlaylistKey = playlist.key
+                                                    }
+                                                },
+                                                modifier = Modifier.padding(horizontal = 12.dp),
+                                                selectionNumber = selection.numberFor(selectionKey),
+                                                selectionMode = selection.isActive,
+                                                onLongClick = { selection.toggle(selectionKey) },
+                                                onMenuClick = { playlistRowMenu = playlist },
+                                            )
+                                        }
+
+                                        LibraryView.Favorite -> itemsIndexed(
+                                            favorites,
+                                            key = { _, song -> "favorite-${song.id}" },
+                                        ) { index, song ->
+                                            val selectionKey = songSelectionKey(song.id)
+                                            SongRow(
+                                                song = song,
+                                                isCurrent = song.id == currentSongId(),
+                                                canLoadArtwork = canLoadArtwork,
+                                                onClick = {
+                                                    if (selection.isActive) {
+                                                        selection.toggle(selectionKey)
+                                                    } else {
+                                                        onSongClick(favorites, index)
+                                                    }
+                                                },
+                                                onMenuClick = { onSongMenuClick(favorites, index, null) },
+                                                modifier = Modifier.padding(horizontal = 12.dp),
+                                                selectionNumber = selection.numberFor(selectionKey),
+                                                selectionMode = selection.isActive,
+                                                onLongClick = { selection.toggle(selectionKey) },
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -1860,6 +1883,28 @@ private fun StateMessage(
         StateMessageContent(icon = icon, title = title, body = body)
         Spacer(Modifier.height(24.dp))
         actions()
+    }
+}
+
+@Composable
+private fun PullableEmptyTab(
+    listState: LazyListState,
+    icon: ImageVector,
+    title: String,
+    body: String,
+) {
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        item(key = "empty") {
+            LibraryEmptyMessage(
+                icon = icon,
+                title = title,
+                body = body,
+                modifier = Modifier.fillParentMaxSize(),
+            )
+        }
     }
 }
 
