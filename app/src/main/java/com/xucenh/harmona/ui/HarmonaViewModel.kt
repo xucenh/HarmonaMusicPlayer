@@ -458,6 +458,14 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun deletePlaylists(playlists: List<Playlist>) {
+        val ids = playlists.filterNot { it.isDevice }.map { it.id }.distinct()
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            playlistRepository.deletePlaylists(ids)
+        }
+    }
+
     fun next() {
         val player = activeController() ?: return
         if (player.hasNextMediaItem()) player.seekToNextMediaItem()
