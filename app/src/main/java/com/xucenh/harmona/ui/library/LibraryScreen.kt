@@ -514,6 +514,28 @@ private val LibraryView.sortTab: LibraryTab
 private fun Map<LibraryTab, LibrarySort>.forView(view: LibraryView): LibrarySort =
     this[view.sortTab] ?: LibrarySort()
 
+private fun buildPlaylistSelectionMenuData(
+    selected: List<Playlist>,
+    allSongs: List<Song>,
+): SelectionMenuData {
+    val songsById = allSongs.associateBy { it.id }
+    val resolvedSongs = playlistItemsForSelection(selected, songsById)
+        .distinctByKey { it.id }
+    val editable = selected.filterNot { it.isDevice }
+    val availability = selectionDeleteAvailability(
+        kind = SelectionKind.Playlists,
+        itemCount = selected.size,
+        editablePlaylistCount = editable.size,
+    )
+    return SelectionMenuData(
+        kind = SelectionKind.Playlists,
+        itemCount = selected.size,
+        songs = resolvedSongs,
+        delete = SelectionDelete.Playlists(editable),
+        deleteEnabled = availability == SelectionDeleteAvailability.Enabled,
+    )
+}
+
 private fun buildSelectionMenuData(
     view: LibraryView,
     keys: List<String>,
@@ -609,22 +631,7 @@ private fun buildSelectionMenuData(
     LibraryView.Playlists -> {
         val byKey = playlists.associateBy(::playlistSelectionKey)
         val selected = keys.mapNotNull(byKey::get)
-        val songsById = allSongs.associateBy { it.id }
-        val resolvedSongs = playlistItemsForSelection(selected, songsById)
-            .distinctByKey { it.id }
-        val editable = selected.filterNot { it.isDevice }
-        val availability = selectionDeleteAvailability(
-            kind = SelectionKind.Playlists,
-            itemCount = selected.size,
-            editablePlaylistCount = editable.size,
-        )
-        SelectionMenuData(
-            kind = SelectionKind.Playlists,
-            itemCount = selected.size,
-            songs = resolvedSongs,
-            delete = SelectionDelete.Playlists(editable),
-            deleteEnabled = availability == SelectionDeleteAvailability.Enabled,
-        )
+        buildPlaylistSelectionMenuData(selected, allSongs)
     }
 }
 
@@ -635,6 +642,63 @@ private fun selectionMenuTitle(kind: SelectionKind, count: Int): String = when (
     SelectionKind.Artists -> pluralStringResource(R.plurals.selection_artists_selected, count, count)
     SelectionKind.Genres -> pluralStringResource(R.plurals.selection_genres_selected, count, count)
     SelectionKind.Playlists -> pluralStringResource(R.plurals.selection_playlists_selected, count, count)
+}
+
+@Composable
+private fun SelectionActionMenuSheet(
+    data: SelectionMenuData,
+    title: String,
+    onDismissRequest: () -> Unit,
+    onDone: () -> Unit,
+    onSongClick: (List<Song>, Int) -> Unit,
+    onShufflePlay: (List<Song>) -> Unit,
+    onAddToQueue: (List<Song>) -> Unit,
+    onPlayNext: (List<Song>) -> Unit,
+    onAddToPlaylist: (List<Song>) -> Unit,
+    onShareSongs: (List<Song>) -> Unit,
+    onDeleteSongs: (List<Song>) -> Unit,
+    onDeletePlaylists: (List<Playlist>) -> Unit,
+) {
+    val songs = data.songs
+    SelectionMenuSheet(
+        title = title,
+        onDismissRequest = onDismissRequest,
+        onPlay = {
+            onDone()
+            onSongClick(songs, 0)
+        },
+        onShuffle = {
+            onDone()
+            onShufflePlay(songs)
+        },
+        onAddToQueue = {
+            onDone()
+            onAddToQueue(songs)
+        },
+        onPlayNext = {
+            onDone()
+            onPlayNext(songs)
+        },
+        onAddToPlaylist = {
+            onDone()
+            onAddToPlaylist(songs)
+        },
+        onShare = {
+            onDone()
+            onShareSongs(songs)
+        },
+        onDelete = data.delete?.let { delete ->
+            {
+                onDone()
+                when (delete) {
+                    is SelectionDelete.Songs -> onDeleteSongs(delete.songs)
+                    is SelectionDelete.Playlists -> onDeletePlaylists(delete.playlists)
+                }
+            }
+        },
+        deleteEnabled = data.deleteEnabled,
+        songActionsEnabled = songs.isNotEmpty(),
+    )
 }
 
 @Composable
@@ -676,6 +740,7 @@ private fun LibraryContent(
     var showNewPlaylistDialog by rememberSaveable { mutableStateOf(false) }
     val selection = remember(selectedView) { SelectionState() }
     var selectionMenu by remember(selectedView) { mutableStateOf<SelectionMenuData?>(null) }
+    var playlistRowMenu by remember(selectedView) { mutableStateOf<Playlist?>(null) }
     val clearSelection: () -> Unit = {
         selection.clear()
         selectionMenu = null
@@ -1105,6 +1170,7 @@ private fun LibraryContent(
                                             selectionNumber = selection.numberFor(selectionKey),
                                             selectionMode = selection.isActive,
                                             onLongClick = { selection.toggle(selectionKey) },
+                                            onMenuClick = { playlistRowMenu = playlist },
                                         )
                                     }
 
@@ -1151,45 +1217,38 @@ private fun LibraryContent(
         )
     }
     selectionMenu?.let { data ->
-        val songs = data.songs
-        SelectionMenuSheet(
+        SelectionActionMenuSheet(
+            data = data,
             title = selectionMenuTitle(data.kind, data.itemCount),
             onDismissRequest = { selectionMenu = null },
-            onPlay = {
-                clearSelection()
-                onSongClick(songs, 0)
-            },
-            onShuffle = {
-                clearSelection()
-                onShufflePlay(songs)
-            },
-            onAddToQueue = {
-                clearSelection()
-                onAddToQueue(songs)
-            },
-            onPlayNext = {
-                clearSelection()
-                onPlayNext(songs)
-            },
-            onAddToPlaylist = {
-                clearSelection()
-                onAddToPlaylist(songs)
-            },
-            onShare = {
-                clearSelection()
-                onShareSongs(songs)
-            },
-            onDelete = data.delete?.let { delete ->
-                {
-                    clearSelection()
-                    when (delete) {
-                        is SelectionDelete.Songs -> onDeleteSongs(delete.songs)
-                        is SelectionDelete.Playlists -> onDeletePlaylists(delete.playlists)
-                    }
-                }
-            },
-            deleteEnabled = data.deleteEnabled,
-            songActionsEnabled = songs.isNotEmpty(),
+            onDone = clearSelection,
+            onSongClick = onSongClick,
+            onShufflePlay = onShufflePlay,
+            onAddToQueue = onAddToQueue,
+            onPlayNext = onPlayNext,
+            onAddToPlaylist = onAddToPlaylist,
+            onShareSongs = onShareSongs,
+            onDeleteSongs = onDeleteSongs,
+            onDeletePlaylists = onDeletePlaylists,
+        )
+    }
+    playlistRowMenu?.let { playlist ->
+        val data = remember(playlist, songs) {
+            buildPlaylistSelectionMenuData(listOf(playlist), songs)
+        }
+        SelectionActionMenuSheet(
+            data = data,
+            title = playlist.name,
+            onDismissRequest = { playlistRowMenu = null },
+            onDone = { playlistRowMenu = null },
+            onSongClick = onSongClick,
+            onShufflePlay = onShufflePlay,
+            onAddToQueue = onAddToQueue,
+            onPlayNext = onPlayNext,
+            onAddToPlaylist = onAddToPlaylist,
+            onShareSongs = onShareSongs,
+            onDeleteSongs = onDeleteSongs,
+            onDeletePlaylists = onDeletePlaylists,
         )
     }
 }
@@ -2209,6 +2268,7 @@ private fun PlaylistRow(
     selectionNumber: Int? = null,
     selectionMode: Boolean = false,
     onLongClick: (() -> Unit)? = null,
+    onMenuClick: (() -> Unit)? = null,
 ) {
     CollectionRowShell(
         onClick = onClick,
@@ -2217,6 +2277,20 @@ private fun PlaylistRow(
         selectionMode = selectionMode,
         trailingWidth = 48.dp,
         modifier = modifier,
+        normalTrailing = onMenuClick?.let { menuClick ->
+            {
+                IconButton(
+                    onClick = menuClick,
+                    shape = MenuButtonShape,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.MoreVert,
+                        contentDescription = stringResource(R.string.action_playlist_options),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
     ) {
         PlaylistIcon()
         Spacer(Modifier.width(14.dp))

@@ -115,6 +115,7 @@
     <string name="delete_playlists_message">Delete %1$d selected playlists from the app? The songs themselves won\'t be deleted.</string>
     <string name="action_playlist">Playlist</string>
     <string name="action_song_options">Song options</string>
+    <string name="action_playlist_options">Playlist options</string>
     <string name="action_selection_menu">Selection options</string>
     <string name="action_select_song">Select</string>
     <string name="action_select_item">Select</string>
