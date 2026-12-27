@@ -116,9 +116,9 @@ When collapse progress reaches 1:
 - Progress is continuous and reversible; no snap or jump.
 - Artwork (Album/Artist): height collapses to 0, artwork and bottom/top gradients fade with progress, Back stays fixed.
 - Play (part of the overlaid/expanded title/info row): the same button is placed at `lerpRect(expandedPlay, collapsedPlay, progress)` with `rotationZ = 360f * progress`; it never fades or disappears and lands top-right in the collapsed header.
-- Title + info: measured expanded rects and collapsed rects; the single persistent text pair is drawn at `lerpRect(expanded, collapsed, progress)` with `ui.text.lerp` style interpolation at every progress 0..1. Placeholder texts only reserve layout/measurement and are invisible once the persistent overlay is ready; there is no swap at the end. This reuses the PlayerOverlay technique; `lerpRect` and `animatedBounds` are extracted from `PlayerOverlay.kt` into a shared `ui/components/MorphingLayout.kt`.
+- Title + info: measured expanded rects and collapsed rects; the single persistent text pair is drawn at `lerpRect(expanded, collapsed, progress)` with `ui.text.lerp` style interpolation at every progress 0..1. The title uses `MarqueeText` so long album/artist/genre/playlist names scroll in the available area before the Play button (matching player title/artist behavior); placeholders only reserve layout/measurement and are invisible once the persistent overlay is ready; there is no swap at the end. This reuses the PlayerOverlay technique; `lerpRect` and `animatedBounds` are extracted from `PlayerOverlay.kt` into a shared `ui/components/MorphingLayout.kt`.
 - Curved `surfaceContainer` header background fades in with progress; at progress 1 it matches LibraryHeader.
-- Tabs in ArtistDetail stay in the header and move smoothly to their collapsed position below the title/info.
+- Tabs in ArtistDetail stay in the header and move smoothly to their collapsed position below the title/info. Switching Artist tabs keeps the current collapse state (if the collapsed scaffold is visible it stays pinned instead of resetting/re-expanding); pulling down still expands it.
 - Non-scrollable details remain static; no collapsed header appears.
 
 ### Detail sorting
@@ -134,7 +134,7 @@ When collapse progress reaches 1:
 
 - **New `ui/components/MorphingLayout.kt`**: shared `lerpRect` and `Modifier.animatedBounds` moved from `PlayerOverlay.kt`; PlayerOverlay imports them.
 - **New `ui/library/CollectionDetailHeader.kt`**:
-  - `CollectionDetailScaffold` owns the pinned header/action-row/list layout, `LazyListState`, nested scroll collapse state, curved header background, persistent moving title/info + rotating Play overlay, tabs slot, and header background. Progress is read in composition so all fades/moves update smoothly with the scroll.
+  - `CollectionDetailScaffold` owns the pinned header/action-row/list layout, `LazyListState`, nested scroll collapse state, curved header background, persistent moving title/info + rotating Play overlay, moving title marquee, tabs slot, and header background. Progress is read in composition so all fades/moves update smoothly with the scroll; Artist tab changes preserve collapse progress.
   - `DetailActionRow` renders normal or selection action bar in the pinned Library-positioned slot (selection slot filled in Plan 2).
   - Header accepts `imageSong`, `title`, `subtitle`, `onPlay`, `tabs` slot, `actions` slot, `back` button, and list content.
 - **New `ui/library/CollectionDetailScreens.kt`**: the four moved detail composables (`AlbumDetail`, `ArtistDetail`, `GenreDetail`, `PlaylistDetail`) built on `CollectionDetailScaffold`, each owning its local sort and list items. `AddSongsScreen`, dialogs, tabs, and main Library remain in `LibraryScreen.kt`.
