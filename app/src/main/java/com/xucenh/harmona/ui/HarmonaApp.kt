@@ -239,7 +239,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                             onSongClick = { resultSongs, index ->
                                 viewModel.play(resultSongs, index)
                             },
-                            onSongLongClick = { songs, index ->
+                            onSongMenuClick = { songs, index ->
                                 if (index in songs.indices) {
                                     menuTarget = SongMenuTarget(songs[index], songs, index)
                                 }
@@ -260,7 +260,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                             playlists = uiState.playlists,
                             permissionDenied = permissionDenied,
                             onSongClick = viewModel::play,
-                            onSongLongClick = { songs, index ->
+                            onSongMenuClick = { songs, index ->
                                 if (index in songs.indices) {
                                     menuTarget = SongMenuTarget(songs[index], songs, index)
                                 }

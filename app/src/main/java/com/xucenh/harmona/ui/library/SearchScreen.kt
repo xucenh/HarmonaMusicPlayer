@@ -87,7 +87,7 @@ fun SearchScreen(
     playlists: List<Playlist>,
     currentSongId: () -> Long?,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongLongClick: (List<Song>, Int) -> Unit,
+    onSongMenuClick: (List<Song>, Int) -> Unit,
     onPlayCollection: (List<Song>) -> Unit,
     onBack: () -> Unit,
     searchBarModifier: Modifier = Modifier,
@@ -243,9 +243,9 @@ fun SearchScreen(
                                     currentSongId = currentSongId,
                                     canLoadArtwork = { !listState.isScrollInProgress },
                                     onSongClick = onSongClick,
-                                    onSongLongClick = { songs, index ->
+                                    onSongMenuClick = { songs, index ->
                                         keyboardController?.hide()
-                                        onSongLongClick(songs, index)
+                                        onSongMenuClick(songs, index)
                                     },
                                     onPlayCollection = onPlayCollection,
                                 )
@@ -265,7 +265,7 @@ private fun SearchResultRow(
     currentSongId: () -> Long?,
     canLoadArtwork: () -> Boolean,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongLongClick: (List<Song>, Int) -> Unit,
+    onSongMenuClick: (List<Song>, Int) -> Unit,
     onPlayCollection: (List<Song>) -> Unit,
 ) {
     when (item) {
@@ -274,7 +274,7 @@ private fun SearchResultRow(
             isCurrent = item.song.id == currentSongId(),
             canLoadArtwork = canLoadArtwork,
             onClick = { onSongClick(results.songs, item.index) },
-            onLongClick = { onSongLongClick(results.songs, item.index) },
+            onMenuClick = { onSongMenuClick(results.songs, item.index) },
         )
 
         is SearchResultItem.AlbumItem -> CollectionSearchRow(
@@ -400,6 +400,7 @@ private fun CollectionSearchRow(
             .fillMaxWidth()
             .padding(vertical = 2.dp)
             .clip(MaterialTheme.shapes.largeIncreased)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(enabled = enabled, onClick = onPlay)
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

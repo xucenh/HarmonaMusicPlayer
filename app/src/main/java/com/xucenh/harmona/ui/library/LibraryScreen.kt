@@ -155,7 +155,7 @@ fun LibraryScreen(
     playlists: List<Playlist>,
     permissionDenied: Boolean,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongLongClick: (List<Song>, Int) -> Unit,
+    onSongMenuClick: (List<Song>, Int) -> Unit,
     onSortSelected: (LibraryTab, SortField) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onSearchClick: () -> Unit,
@@ -245,7 +245,7 @@ fun LibraryScreen(
                         currentSongId = currentSongId,
                         likedSongIds = likedSongIds,
                         onSongClick = onSongClick,
-                        onSongLongClick = onSongLongClick,
+                        onSongMenuClick = onSongMenuClick,
                         onSortSelected = onSortSelected,
                         onShufflePlay = onShufflePlay,
                         onSearchClick = onSearchClick,
@@ -421,7 +421,7 @@ private fun LibraryContent(
     currentSongId: () -> Long?,
     likedSongIds: Set<Long>,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongLongClick: (List<Song>, Int) -> Unit,
+    onSongMenuClick: (List<Song>, Int) -> Unit,
     onSortSelected: (LibraryTab, SortField) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onSearchClick: () -> Unit,
@@ -571,7 +571,7 @@ private fun LibraryContent(
                     album = album,
                     currentSongId = currentSongId,
                     onSongClick = onSongClick,
-                    onSongLongClick = onSongLongClick,
+                    onSongMenuClick = onSongMenuClick,
                     onShufflePlay = onShufflePlay,
                     onBack = { openedAlbumKey = null },
                 )
@@ -582,7 +582,7 @@ private fun LibraryContent(
                     artist = artist,
                     currentSongId = currentSongId,
                     onSongClick = onSongClick,
-                    onSongLongClick = onSongLongClick,
+                    onSongMenuClick = onSongMenuClick,
                     onShufflePlay = onShufflePlay,
                     onAlbumClick = { openedAlbumKey = it.detailKey() },
                     onBack = { openedArtistKey = null },
@@ -594,7 +594,7 @@ private fun LibraryContent(
                     genre = genre,
                     currentSongId = currentSongId,
                     onSongClick = onSongClick,
-                    onSongLongClick = onSongLongClick,
+                    onSongMenuClick = onSongMenuClick,
                     onShufflePlay = onShufflePlay,
                     onBack = { openedGenreKey = null },
                 )
@@ -606,7 +606,7 @@ private fun LibraryContent(
                     songs = songs,
                     currentSongId = currentSongId,
                     onSongClick = onSongClick,
-                    onSongLongClick = onSongLongClick,
+                    onSongMenuClick = onSongMenuClick,
                     onShufflePlay = onShufflePlay,
                     onAddSongs = if (playlist.isDevice) {
                         null
@@ -728,7 +728,7 @@ private fun LibraryContent(
                                             isCurrent = song.id == currentSongId(),
                                             canLoadArtwork = canLoadArtwork,
                                             onClick = { onSongClick(sortedTracks, index) },
-                                            onLongClick = { onSongLongClick(sortedTracks, index) },
+                                            onMenuClick = { onSongMenuClick(sortedTracks, index) },
                                             modifier = Modifier.padding(horizontal = 12.dp),
                                         )
                                     }
@@ -787,7 +787,7 @@ private fun LibraryContent(
                                             isCurrent = song.id == currentSongId(),
                                             canLoadArtwork = canLoadArtwork,
                                             onClick = { onSongClick(favorites, index) },
-                                            onLongClick = { onSongLongClick(favorites, index) },
+                                            onMenuClick = { onSongMenuClick(favorites, index) },
                                             modifier = Modifier.padding(horizontal = 12.dp),
                                         )
                                     }
@@ -832,7 +832,7 @@ private fun AlbumDetail(
     album: AlbumCollection,
     currentSongId: () -> Long?,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongLongClick: (List<Song>, Int) -> Unit,
+    onSongMenuClick: (List<Song>, Int) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -862,7 +862,7 @@ private fun AlbumDetail(
                     isCurrent = song.id == currentSongId(),
                     canLoadArtwork = { !listState.isScrollInProgress },
                     onClick = { onSongClick(album.songs, index) },
-                    onLongClick = { onSongLongClick(album.songs, index) },
+                    onMenuClick = { onSongMenuClick(album.songs, index) },
                     modifier = Modifier.padding(horizontal = 12.dp),
                     showArtwork = false,
                 )
@@ -890,7 +890,7 @@ private fun ArtistDetail(
     artist: ArtistCollection,
     currentSongId: () -> Long?,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongLongClick: (List<Song>, Int) -> Unit,
+    onSongMenuClick: (List<Song>, Int) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onAlbumClick: (AlbumCollection) -> Unit,
     onBack: () -> Unit,
@@ -946,7 +946,7 @@ private fun ArtistDetail(
                             isCurrent = song.id == currentSongId(),
                             canLoadArtwork = canLoadArtwork,
                             onClick = { onSongClick(artist.songs, index) },
-                            onLongClick = { onSongLongClick(artist.songs, index) },
+                            onMenuClick = { onSongMenuClick(artist.songs, index) },
                             modifier = Modifier.padding(horizontal = 12.dp),
                         )
                     }
@@ -1026,7 +1026,7 @@ private fun GenreDetail(
     genre: GenreCollection,
     currentSongId: () -> Long?,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongLongClick: (List<Song>, Int) -> Unit,
+    onSongMenuClick: (List<Song>, Int) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -1056,7 +1056,7 @@ private fun GenreDetail(
                     isCurrent = song.id == currentSongId(),
                     canLoadArtwork = { !listState.isScrollInProgress },
                     onClick = { onSongClick(genre.songs, index) },
-                    onLongClick = { onSongLongClick(genre.songs, index) },
+                    onMenuClick = { onSongMenuClick(genre.songs, index) },
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
             }
@@ -1082,7 +1082,7 @@ private fun PlaylistDetail(
     songs: List<Song>,
     currentSongId: () -> Long?,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongLongClick: (List<Song>, Int) -> Unit,
+    onSongMenuClick: (List<Song>, Int) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onAddSongs: (() -> Unit)?,
     onBack: () -> Unit,
@@ -1154,7 +1154,7 @@ private fun PlaylistDetail(
                         isCurrent = song.id == currentSongId(),
                         canLoadArtwork = { !listState.isScrollInProgress },
                         onClick = { onSongClick(playlistSongs, index) },
-                        onLongClick = { onSongLongClick(playlistSongs, index) },
+                        onMenuClick = { onSongMenuClick(playlistSongs, index) },
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
                 }
@@ -1277,6 +1277,7 @@ private fun SelectableSongRow(
             .fillMaxWidth()
             .padding(vertical = 2.dp)
             .clip(MaterialTheme.shapes.largeIncreased)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .selectable(
                 selected = checked,
                 enabled = !alreadyAdded,
@@ -1632,6 +1633,7 @@ private fun AlbumRow(
             .fillMaxWidth()
             .padding(vertical = 2.dp)
             .clip(MaterialTheme.shapes.largeIncreased)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1671,6 +1673,7 @@ private fun ArtistRow(
             .fillMaxWidth()
             .padding(vertical = 2.dp)
             .clip(MaterialTheme.shapes.largeIncreased)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1714,6 +1717,7 @@ private fun GenreRow(
             .fillMaxWidth()
             .padding(vertical = 2.dp)
             .clip(MaterialTheme.shapes.largeIncreased)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1752,6 +1756,7 @@ private fun PlaylistRow(
             .fillMaxWidth()
             .padding(vertical = 2.dp)
             .clip(MaterialTheme.shapes.largeIncreased)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -1,8 +1,7 @@
 package com.xucenh.harmona.ui.library
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,57 +10,63 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Equalizer
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.ui.components.AlbumArt
-import com.xucenh.harmona.ui.formatDuration
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun SongRow(
     song: Song,
     isCurrent: Boolean,
     canLoadArtwork: () -> Boolean,
     onClick: () -> Unit,
-    onLongClick: (() -> Unit)? = null,
+    onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
     showArtwork: Boolean = true,
 ) {
     val containerColor = if (isCurrent) {
         MaterialTheme.colorScheme.secondaryContainer
     } else {
-        Color.Transparent
+        MaterialTheme.colorScheme.surfaceContainerLow
     }
     val contentColor = if (isCurrent) {
         MaterialTheme.colorScheme.onSecondaryContainer
     } else {
         MaterialTheme.colorScheme.onSurface
     }
-    val longClickLabel = stringResource(R.string.action_song_options)
+    val rowShape = if (isCurrent) CircleShape else MaterialTheme.shapes.largeIncreased
+    val artworkShape = if (isCurrent) CircleShape else MaterialTheme.shapes.medium
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
-            .clip(MaterialTheme.shapes.largeIncreased)
+            .clip(rowShape)
             .background(containerColor)
-            .combinedClickable(
+            .clickable(
                 onClick = onClick,
-                onLongClick = onLongClick,
-                onLongClickLabel = longClickLabel,
                 role = Role.Button,
             )
             .padding(horizontal = 8.dp, vertical = 8.dp),
@@ -70,7 +75,7 @@ internal fun SongRow(
         if (showArtwork) {
             AlbumArt(
                 song = song,
-                shape = MaterialTheme.shapes.medium,
+                shape = artworkShape,
                 modifier = Modifier.size(56.dp),
                 iconSize = 26.dp,
                 canLoad = canLoadArtwork,
@@ -107,15 +112,36 @@ internal fun SongRow(
                 modifier = Modifier.size(20.dp),
             )
         }
-        Spacer(Modifier.width(10.dp))
-        Text(
-            text = formatDuration(song.durationMs),
-            style = MaterialTheme.typography.labelMedium,
-            color = if (isCurrent) {
-                MaterialTheme.colorScheme.onSecondaryContainer
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        )
+        Spacer(Modifier.width(4.dp))
+        IconButton(onClick = onMenuClick, shape = MenuButtonHoverShape) {
+            Icon(
+                imageVector = Icons.Rounded.MoreVert,
+                contentDescription = stringResource(R.string.action_song_options),
+                tint = if (isCurrent) {
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+        }
     }
+}
+
+private val MenuButtonHoverShape = object : Shape {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline = Outline.Generic(
+        Path().apply {
+            addOval(
+                Rect(
+                    left = size.width * 0.16f,
+                    top = 0f,
+                    right = size.width * 0.84f,
+                    bottom = size.height,
+                ),
+            )
+        },
+    )
 }
