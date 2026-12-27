@@ -328,40 +328,51 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         player.play()
     }
 
-    fun addToQueue(song: Song) {
+    fun addToQueue(song: Song) = addToQueue(listOf(song))
+
+    fun addToQueue(songs: List<Song>) {
+        if (songs.isEmpty()) return
         val player = activeController()
         if (player == null) {
-            pendingAddedSongs += song
+            pendingAddedSongs += songs
             return
         }
-        addToQueueNow(player, song)
+        addToQueueNow(player, songs)
     }
 
-    private fun addToQueueNow(player: Player, song: Song) {
+    private fun addToQueueNow(player: Player, songs: List<Song>) {
+        if (songs.isEmpty()) return
         val wasEmpty = player.mediaItemCount == 0
-        player.addMediaItem(song.toMediaItem())
+        songs.forEach { song -> player.addMediaItem(song.toMediaItem()) }
         if (wasEmpty) {
             player.prepare()
         }
     }
 
-    fun playNext(song: Song) {
+    fun playNext(song: Song) = playNext(listOf(song))
+
+    fun playNext(songs: List<Song>) {
+        if (songs.isEmpty()) return
         val player = activeController()
         if (player == null) {
-            pendingPlayNextSongs += song
+            pendingPlayNextSongs += songs
             return
         }
-        playNextNow(player, song)
+        playNextNow(player, songs)
     }
 
-    private fun playNextNow(player: Player, song: Song) {
+    private fun playNextNow(player: Player, songs: List<Song>) {
+        if (songs.isEmpty()) return
         val wasEmpty = player.mediaItemCount == 0
-        val insertIndex = if (wasEmpty) {
+        var insertIndex = if (wasEmpty) {
             0
         } else {
             (player.currentMediaItemIndex + 1).coerceIn(0, player.mediaItemCount)
         }
-        player.addMediaItem(insertIndex, song.toMediaItem())
+        songs.forEach { song ->
+            player.addMediaItem(insertIndex, song.toMediaItem())
+            insertIndex += 1
+        }
         if (wasEmpty) {
             player.prepare()
         }
@@ -657,12 +668,12 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         if (pendingAddedSongs.isNotEmpty()) {
             val songs = pendingAddedSongs.toList()
             pendingAddedSongs.clear()
-            songs.forEach { addToQueueNow(connected, it) }
+            addToQueueNow(connected, songs)
         }
         if (pendingPlayNextSongs.isNotEmpty()) {
             val songs = pendingPlayNextSongs.toList()
             pendingPlayNextSongs.clear()
-            songs.forEach { playNextNow(connected, it) }
+            playNextNow(connected, songs)
         }
         maybeRestorePlayback()
         updatePlaybackState(connected, refreshQueue = true)
