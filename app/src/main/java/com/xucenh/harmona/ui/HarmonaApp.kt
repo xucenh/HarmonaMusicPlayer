@@ -350,6 +350,17 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                         menuTarget = null
                         playlistSongIds = listOf(song.id)
                     },
+                    onRemoveFromPlaylist = target.playlist
+                        ?.takeIf { !it.isDevice }
+                        ?.let { playlist ->
+                            {
+                                menuTarget = null
+                                viewModel.removeSongsFromPlaylist(
+                                    playlist.id,
+                                    listOf(song.id),
+                                )
+                            }
+                        },
                 )
             }
 

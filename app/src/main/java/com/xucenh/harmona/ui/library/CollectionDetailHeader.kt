@@ -153,7 +153,7 @@ internal fun DetailAddSongsPill(
         )
         Spacer(Modifier.width(6.dp))
         Text(
-            text = stringResource(R.string.playlist_add_songs),
+            text = stringResource(R.string.action_add),
             style = MaterialTheme.typography.labelLargeEmphasized,
             maxLines = 1,
         )

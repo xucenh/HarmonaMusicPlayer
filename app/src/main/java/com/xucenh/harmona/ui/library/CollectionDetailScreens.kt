@@ -1,10 +1,15 @@
 package com.xucenh.harmona.ui.library
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -16,7 +21,19 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.Deselect
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.PlaylistRemove
+import androidx.compose.material.icons.rounded.SelectAll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -532,6 +550,106 @@ private fun ArtistTabs(
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun PlaylistSelectionActionBar(
+    selectedCount: Int,
+    onSelectAll: () -> Unit,
+    onDeselectAll: () -> Unit,
+    onRemoveSongs: (() -> Unit)?,
+    onMenuClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val pillPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FilledTonalButton(
+                onClick = onSelectAll,
+                contentPadding = pillPadding,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.SelectAll,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = stringResource(R.string.selection_select_all),
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                    maxLines = 1,
+                )
+            }
+            Button(
+                onClick = onDeselectAll,
+                contentPadding = pillPadding,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Deselect,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = stringResource(R.string.selection_deselect_all),
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                    maxLines = 1,
+                )
+            }
+            if (onRemoveSongs != null) {
+                FilledTonalButton(
+                    onClick = onRemoveSongs,
+                    contentPadding = pillPadding,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PlaylistRemove,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = stringResource(R.string.action_remove),
+                        style = MaterialTheme.typography.labelLargeEmphasized,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = selectedCount.toString(),
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            FilledTonalIconButton(
+                onClick = onMenuClick,
+                shapes = IconButtonDefaults.shapes(
+                    shape = MenuButtonShape,
+                    pressedShape = MenuButtonShape,
+                ),
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.MoreVert,
+                    contentDescription = stringResource(R.string.action_selection_menu),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 internal fun PlaylistDetail(
     playlist: Playlist,
@@ -552,19 +670,77 @@ internal fun PlaylistDetail(
     val sortedSongs = remember(playlistSongs, sort) {
         playlistSongs.sortFor(sort)
     }
+    val songsByKey = remember(sortedSongs) {
+        sortedSongs.associateBy { songSelectionKey(it.id) }
+    }
+    val selection = remember { SelectionState() }
+    var selectionMenu by remember { mutableStateOf<SelectionMenuData?>(null) }
+    val clearSelection: () -> Unit = {
+        selection.clear()
+        selectionMenu = null
+    }
+    DetailSelectionLifecycle(
+        selection = selection,
+        clearSelection = clearSelection,
+        onSelectionActiveChange = actions.onSelectionActiveChange,
+    )
+    val selectedSongs = resolveSelectedSongs(selection.selectedKeys(), songsByKey)
     CollectionDetailScaffold(
         title = playlist.name,
         subtitle = playlistSongCountLabel(playlist.songCount, playlist.isDevice),
         imageSong = null,
-        onPlay = { actions.onSongClick(sortedSongs, 0) },
-        onBack = onBack,
+        onPlay = {
+            if (selection.isActive) clearSelection()
+            actions.onSongClick(sortedSongs, 0)
+        },
+        onBack = {
+            if (selection.isActive) clearSelection() else onBack()
+        },
         actions = {
-            DetailActionRow(
-                onShuffle = { actions.onShufflePlay(sortedSongs) },
-                sort = sort,
-                onSortSelected = { field -> sortState.value = sort.select(field) },
-                center = onAddSongs?.let { add ->
-                    { DetailAddSongsPill(onClick = add) }
+            DetailSelectionActionSlot(
+                selectionActive = selection.isActive,
+                normalContent = {
+                    DetailActionRow(
+                        onShuffle = { actions.onShufflePlay(sortedSongs) },
+                        sort = sort,
+                        onSortSelected = { field -> sortState.value = sort.select(field) },
+                        center = onAddSongs?.let { add ->
+                            { DetailAddSongsPill(onClick = add) }
+                        },
+                    )
+                },
+                selectedContent = {
+                    val selectAll = {
+                        selection.selectAll(sortedSongs.map { songSelectionKey(it.id) })
+                    }
+                    val openMenu = {
+                        selectionMenu = buildSongSelectionMenuData(selectedSongs)
+                    }
+                    val barModifier = Modifier.padding(horizontal = RowSidePadding)
+                    if (playlist.isDevice) {
+                        SelectionActionBar(
+                            selectedCount = selection.count,
+                            onSelectAll = selectAll,
+                            onDeselectAll = clearSelection,
+                            onMenuClick = openMenu,
+                            modifier = barModifier,
+                        )
+                    } else {
+                        PlaylistSelectionActionBar(
+                            selectedCount = selection.count,
+                            onSelectAll = selectAll,
+                            onDeselectAll = clearSelection,
+                            onRemoveSongs = {
+                                actions.onRemoveSongsFromPlaylist(
+                                    playlist.id,
+                                    selectedSongs.map { it.id },
+                                )
+                                clearSelection()
+                            },
+                            onMenuClick = openMenu,
+                            modifier = barModifier,
+                        )
+                    }
                 },
             )
         },
@@ -596,17 +772,55 @@ internal fun PlaylistDetail(
                         sortedSongs,
                         key = { _, song -> "playlist-song-${song.id}" },
                     ) { index, song ->
+                        val selectionKey = songSelectionKey(song.id)
                         SongRow(
                             song = song,
                             isCurrent = song.id == currentSongId(),
                             canLoadArtwork = { !listState.isScrollInProgress },
-                            onClick = { actions.onSongClick(sortedSongs, index) },
-                            onMenuClick = { actions.onSongMenuClick(sortedSongs, index, playlist) },
+                            onClick = {
+                                if (selection.isActive) {
+                                    selection.toggle(selectionKey)
+                                } else {
+                                    actions.onSongClick(sortedSongs, index)
+                                }
+                            },
+                            onMenuClick = {
+                                actions.onSongMenuClick(sortedSongs, index, playlist)
+                            },
                             modifier = Modifier.padding(horizontal = 12.dp),
+                            selectionNumber = selection.numberFor(selectionKey),
+                            selectionMode = selection.isActive,
+                            onLongClick = { selection.toggle(selectionKey) },
                         )
                     }
                 }
             }
         },
     )
+    selectionMenu?.let { data ->
+        SelectionActionMenuSheet(
+            data = data,
+            title = selectionMenuTitle(data.kind, data.itemCount),
+            onDismissRequest = { selectionMenu = null },
+            onDone = clearSelection,
+            onSongClick = actions.onSongClick,
+            onShufflePlay = actions.onShufflePlay,
+            onAddToQueue = actions.onAddToQueue,
+            onPlayNext = actions.onPlayNext,
+            onAddToPlaylist = actions.onAddToPlaylist,
+            onShareSongs = actions.onShareSongs,
+            onDeleteSongs = actions.onDeleteSongs,
+            onDeletePlaylists = {},
+            onRemoveFromPlaylist = if (playlist.isDevice) {
+                null
+            } else {
+                {
+                    actions.onRemoveSongsFromPlaylist(
+                        playlist.id,
+                        data.songs.map { it.id },
+                    )
+                }
+            },
+        )
+    }
 }
