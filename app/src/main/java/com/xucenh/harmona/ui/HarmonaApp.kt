@@ -266,9 +266,9 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                             playlists = uiState.playlists,
                             permissionDenied = permissionDenied,
                             onSongClick = viewModel::play,
-                            onSongMenuClick = { songs, index ->
+                            onSongMenuClick = { songs, index, playlist ->
                                 if (index in songs.indices) {
-                                    menuTarget = SongMenuTarget(songs[index], songs, index)
+                                    menuTarget = SongMenuTarget(songs[index], songs, index, playlist)
                                 }
                             },
                             onSortSelected = viewModel::selectSort,
@@ -287,6 +287,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                             onRefresh = viewModel::refreshLibrary,
                             onCreatePlaylist = viewModel::createPlaylist,
                             onAddSongsToPlaylist = viewModel::addSongsToPlaylist,
+                            onRemoveSongsFromPlaylist = viewModel::removeSongsFromPlaylist,
                             onSelectionActiveChange = { selectionActive = it },
                             openRequest = libraryOpenRequest,
                             onOpenRequestHandled = { libraryOpenRequest = null },
@@ -470,6 +471,7 @@ private data class SongMenuTarget(
     val song: Song,
     val queue: List<Song>,
     val index: Int,
+    val playlist: Playlist? = null,
 )
 
 private fun shareSongs(context: Context, songs: List<Song>) {

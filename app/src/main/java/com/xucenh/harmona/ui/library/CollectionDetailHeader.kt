@@ -1,5 +1,9 @@
 package com.xucenh.harmona.ui.library
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -153,6 +157,31 @@ internal fun DetailAddSongsPill(
             style = MaterialTheme.typography.labelLargeEmphasized,
             maxLines = 1,
         )
+    }
+}
+
+@Composable
+internal fun DetailSelectionActionSlot(
+    selectionActive: Boolean,
+    normalContent: @Composable () -> Unit,
+    selectedContent: @Composable () -> Unit,
+) {
+    val motionScheme = MaterialTheme.motionScheme
+    AnimatedContent(
+        targetState = selectionActive,
+        transitionSpec = {
+            fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
+                fadeOut(motionScheme.defaultEffectsSpec())
+        },
+        label = "detailHeaderActions",
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center,
+    ) { selecting ->
+        if (selecting) {
+            selectedContent()
+        } else {
+            normalContent()
+        }
     }
 }
 

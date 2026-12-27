@@ -160,7 +160,7 @@ fun LibraryScreen(
     playlists: List<Playlist>,
     permissionDenied: Boolean,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongMenuClick: (List<Song>, Int) -> Unit,
+    onSongMenuClick: (List<Song>, Int, Playlist?) -> Unit,
     onSortSelected: (LibraryTab, SortField) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onAddToQueue: (List<Song>) -> Unit,
@@ -175,6 +175,7 @@ fun LibraryScreen(
     onRefresh: () -> Unit,
     onCreatePlaylist: (String, (Long) -> Unit) -> Unit,
     onAddSongsToPlaylist: (Long, List<Long>) -> Unit,
+    onRemoveSongsFromPlaylist: (Long, List<Long>) -> Unit,
     onSelectionActiveChange: (Boolean) -> Unit,
     openRequest: LibraryOpenRequest? = null,
     onOpenRequestHandled: () -> Unit = {},
@@ -269,6 +270,7 @@ fun LibraryScreen(
                         onSearchClick = onSearchClick,
                         onCreatePlaylist = onCreatePlaylist,
                         onAddSongsToPlaylist = onAddSongsToPlaylist,
+                        onRemoveSongsFromPlaylist = onRemoveSongsFromPlaylist,
                         onSelectionActiveChange = onSelectionActiveChange,
                         openRequest = openRequest,
                         onOpenRequestHandled = onOpenRequestHandled,
@@ -453,7 +455,7 @@ private fun LibraryContent(
     currentSongId: () -> Long?,
     likedSongIds: Set<Long>,
     onSongClick: (List<Song>, Int) -> Unit,
-    onSongMenuClick: (List<Song>, Int) -> Unit,
+    onSongMenuClick: (List<Song>, Int, Playlist?) -> Unit,
     onSortSelected: (LibraryTab, SortField) -> Unit,
     onShufflePlay: (List<Song>) -> Unit,
     onAddToQueue: (List<Song>) -> Unit,
@@ -465,6 +467,7 @@ private fun LibraryContent(
     onSearchClick: () -> Unit,
     onCreatePlaylist: (String, (Long) -> Unit) -> Unit,
     onAddSongsToPlaylist: (Long, List<Long>) -> Unit,
+    onRemoveSongsFromPlaylist: (Long, List<Long>) -> Unit,
     onSelectionActiveChange: (Boolean) -> Unit,
     openRequest: LibraryOpenRequest? = null,
     onOpenRequestHandled: () -> Unit = {},
@@ -485,6 +488,7 @@ private fun LibraryContent(
     val selection = remember(selectedView) { SelectionState() }
     var selectionMenu by remember(selectedView) { mutableStateOf<SelectionMenuData?>(null) }
     var playlistRowMenu by remember(selectedView) { mutableStateOf<Playlist?>(null) }
+    var detailSelectionActive by remember { mutableStateOf(false) }
     val clearSelection: () -> Unit = {
         selection.clear()
         selectionMenu = null
@@ -579,7 +583,7 @@ private fun LibraryContent(
         LibraryView.Genre -> genres.map(::genreSelectionKey)
         LibraryView.Playlists -> sortedPlaylists.map(::playlistSelectionKey)
     }
-    val selectionActive = selection.isActive
+    val selectionActive = selection.isActive || detailSelectionActive
     LaunchedEffect(selectionActive) {
         onSelectionActiveChange(selectionActive)
     }
@@ -611,7 +615,7 @@ private fun LibraryContent(
         openedPlaylist != null -> LibraryDestination.Playlist(openedPlaylist.key)
         else -> null
     }
-    BackHandler(enabled = destination != null) {
+    BackHandler(enabled = destination != null && !detailSelectionActive) {
         when {
             addingSongsPlaylistId != null -> addingSongsPlaylistId = null
             openedAlbumKey != null -> openedAlbumKey = null
@@ -624,8 +628,21 @@ private fun LibraryContent(
         clearSelection()
     }
     LaunchedEffect(destination) {
+        detailSelectionActive = false
         if (destination != null) clearSelection()
     }
+    val detailActions = CollectionDetailActions(
+        onSongClick = onSongClick,
+        onSongMenuClick = onSongMenuClick,
+        onShufflePlay = onShufflePlay,
+        onAddToQueue = onAddToQueue,
+        onPlayNext = onPlayNext,
+        onAddToPlaylist = onAddToPlaylist,
+        onShareSongs = onShareSongs,
+        onDeleteSongs = onDeleteSongs,
+        onRemoveSongsFromPlaylist = onRemoveSongsFromPlaylist,
+        onSelectionActiveChange = { detailSelectionActive = it },
+    )
     val motionScheme = MaterialTheme.motionScheme
 
     AnimatedContent(
@@ -642,9 +659,7 @@ private fun LibraryContent(
                 AlbumDetail(
                     album = album,
                     currentSongId = currentSongId,
-                    onSongClick = onSongClick,
-                    onSongMenuClick = onSongMenuClick,
-                    onShufflePlay = onShufflePlay,
+                    actions = detailActions,
                     onBack = { openedAlbumKey = null },
                 )
             }
@@ -653,9 +668,7 @@ private fun LibraryContent(
                 ArtistDetail(
                     artist = artist,
                     currentSongId = currentSongId,
-                    onSongClick = onSongClick,
-                    onSongMenuClick = onSongMenuClick,
-                    onShufflePlay = onShufflePlay,
+                    actions = detailActions,
                     onAlbumClick = { openedAlbumKey = it.detailKey() },
                     onBack = { openedArtistKey = null },
                 )
@@ -665,9 +678,7 @@ private fun LibraryContent(
                 GenreDetail(
                     genre = genre,
                     currentSongId = currentSongId,
-                    onSongClick = onSongClick,
-                    onSongMenuClick = onSongMenuClick,
-                    onShufflePlay = onShufflePlay,
+                    actions = detailActions,
                     onBack = { openedGenreKey = null },
                 )
             }
@@ -677,9 +688,7 @@ private fun LibraryContent(
                     playlist = playlist,
                     songs = songs,
                     currentSongId = currentSongId,
-                    onSongClick = onSongClick,
-                    onSongMenuClick = onSongMenuClick,
-                    onShufflePlay = onShufflePlay,
+                    actions = detailActions,
                     onAddSongs = if (playlist.isDevice) {
                         null
                     } else {
@@ -824,7 +833,7 @@ private fun LibraryContent(
                                                     onSongClick(sortedTracks, index)
                                                 }
                                             },
-                                            onMenuClick = { onSongMenuClick(sortedTracks, index) },
+                                            onMenuClick = { onSongMenuClick(sortedTracks, index, null) },
                                             modifier = Modifier.padding(horizontal = 12.dp),
                                             selectionNumber = selection.numberFor(selectionKey),
                                             selectionMode = selection.isActive,
@@ -934,7 +943,7 @@ private fun LibraryContent(
                                                     onSongClick(favorites, index)
                                                 }
                                             },
-                                            onMenuClick = { onSongMenuClick(favorites, index) },
+                                            onMenuClick = { onSongMenuClick(favorites, index, null) },
                                             modifier = Modifier.padding(horizontal = 12.dp),
                                             selectionNumber = selection.numberFor(selectionKey),
                                             selectionMode = selection.isActive,
