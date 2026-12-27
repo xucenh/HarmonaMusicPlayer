@@ -142,7 +142,6 @@ import com.xucenh.harmona.ui.components.ArtworkSize
 import com.xucenh.harmona.ui.components.MarqueeText
 import com.xucenh.harmona.ui.components.PillTab
 import com.xucenh.harmona.ui.components.PillTabRow
-import java.util.Locale
 import kotlinx.coroutines.launch
 
 sealed interface LibraryOpenRequest {
@@ -998,13 +997,6 @@ private sealed interface LibraryDestination {
     data class Playlist(val key: String) : LibraryDestination
     data class AddSongs(val playlistId: Long) : LibraryDestination
 }
-
-private fun AlbumCollection.detailKey(): String =
-    if (id > 0L) "id:$id" else "name:$name"
-
-private fun ArtistCollection.detailKey(): String = name.lowercase(Locale.ROOT)
-
-private fun GenreCollection.detailKey(): String = name.lowercase(Locale.ROOT)
 
 @Composable
 private fun AlbumDetail(

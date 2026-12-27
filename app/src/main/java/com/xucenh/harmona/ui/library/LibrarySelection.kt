@@ -1,0 +1,81 @@
+package com.xucenh.harmona.ui.library
+
+import com.xucenh.harmona.data.AlbumCollection
+import com.xucenh.harmona.data.ArtistCollection
+import com.xucenh.harmona.data.GenreCollection
+import com.xucenh.harmona.data.Playlist
+import java.util.Locale
+
+internal enum class SelectionKind {
+    Songs,
+    Albums,
+    Artists,
+    Genres,
+    Playlists,
+}
+
+internal enum class SelectionDeleteAvailability {
+    Hidden,
+    Enabled,
+    Disabled,
+}
+
+internal fun selectionDeleteAvailability(
+    kind: SelectionKind,
+    itemCount: Int,
+    editablePlaylistCount: Int,
+): SelectionDeleteAvailability = when (kind) {
+    SelectionKind.Songs -> SelectionDeleteAvailability.Enabled
+    SelectionKind.Albums,
+    SelectionKind.Artists,
+    -> if (itemCount == 1) {
+        SelectionDeleteAvailability.Enabled
+    } else {
+        SelectionDeleteAvailability.Hidden
+    }
+
+    SelectionKind.Genres -> SelectionDeleteAvailability.Hidden
+    SelectionKind.Playlists -> if (editablePlaylistCount > 0) {
+        SelectionDeleteAvailability.Enabled
+    } else {
+        SelectionDeleteAvailability.Disabled
+    }
+}
+
+internal fun songSelectionKey(songId: Long): String = "song:$songId"
+
+internal fun AlbumCollection.detailKey(): String =
+    if (id > 0L) "id:$id" else "name:${name.lowercase(Locale.ROOT)}"
+
+internal fun ArtistCollection.detailKey(): String = name.lowercase(Locale.ROOT)
+
+internal fun GenreCollection.detailKey(): String = name.lowercase(Locale.ROOT)
+
+internal fun albumSelectionKey(album: AlbumCollection): String = "album:${album.detailKey()}"
+
+internal fun artistSelectionKey(artist: ArtistCollection): String = "artist:${artist.detailKey()}"
+
+internal fun genreSelectionKey(genre: GenreCollection): String = "genre:${genre.detailKey()}"
+
+internal fun playlistSelectionKey(playlist: Playlist): String = "playlist:${playlist.key}"
+
+internal fun <T> List<T>.distinctByKey(key: (T) -> Any?): List<T> {
+    val seen = HashSet<Any?>()
+    return filter { seen.add(key(it)) }
+}
+
+internal fun <T> playlistItemsForSelection(
+    playlists: List<Playlist>,
+    itemsById: Map<Long, T>,
+): List<T> {
+    val seen = HashSet<Long>()
+    val result = ArrayList<T>()
+    playlists.forEach { playlist ->
+        playlist.songIds.forEach { songId ->
+            if (seen.add(songId)) {
+                itemsById[songId]?.let(result::add)
+            }
+        }
+    }
+    return result
+}
