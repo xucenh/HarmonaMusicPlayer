@@ -84,7 +84,12 @@ internal fun SongRow(
                 onClick = onClick,
                 role = Role.Button,
             )
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .padding(
+                start = if (showArtwork) 8.dp else 24.dp,
+                end = 8.dp,
+                top = 8.dp,
+                bottom = 8.dp,
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (showArtwork) {
