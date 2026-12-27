@@ -51,8 +51,16 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 sealed interface LibraryUiState {
     data object Loading : LibraryUiState
     data object PermissionRequired : LibraryUiState
-    data class Ready(val songs: List<Song>) : LibraryUiState
+    data class Ready(
+        val songs: List<Song>,
+        val isRefreshing: Boolean = false,
+    ) : LibraryUiState
     data object Error : LibraryUiState
+}
+
+internal fun LibraryUiState.beginRefresh(): LibraryUiState = when (this) {
+    is LibraryUiState.Ready -> copy(isRefreshing = true)
+    else -> LibraryUiState.Loading
 }
 
 data class PlaybackUiState(
@@ -234,10 +242,10 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             return
         }
         libraryJob?.cancel()
+        _uiState.update { state ->
+            state.copy(library = state.library.beginRefresh())
+        }
         libraryJob = viewModelScope.launch {
-            if (_uiState.value.library !is LibraryUiState.Ready) {
-                _uiState.update { it.copy(library = LibraryUiState.Loading) }
-            }
             val app = getApplication<Application>()
             val result = try {
                 val songs = MusicLibrary.load(app)
