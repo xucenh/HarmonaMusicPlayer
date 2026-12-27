@@ -4,7 +4,7 @@
 
 **Goal:** Add one global pull-to-refresh gesture to the Library root that reloads MediaStore songs (picking up added and deleted songs) plus device playlists, animated with the Material 3 Expressive pull-to-refresh loader.
 
-**Architecture:** `LibraryUiState.Ready` carries a single `isRefreshing` flag owned by `HarmonaViewModel.refreshLibrary()`. The root Library destination keeps its fixed header and wraps the shared `HorizontalPager` in one `PullToRefreshBox` with `PullToRefreshDefaults.LoadingIndicator`, so all six tabs share one gesture, one indicator, and one global reload.
+**Architecture:** `LibraryUiState.Ready` carries a single `isRefreshing` flag owned by `HarmonaViewModel.refreshLibrary()`. The root Library destination keeps its curved title/tabs header fixed and wraps the shared action row plus `HorizontalPager` in one `PullToRefreshBox` with `PullToRefreshDefaults.LoadingIndicator`, so all six tabs share one gesture, one indicator, and one global reload. The indicator originates at the top of the action row (between the curved header and the Shuffle/Sort row).
 
 **Tech Stack:** Kotlin, Jetpack Compose, Material3 1.5.0 (`PullToRefreshBox`, `PullToRefreshDefaults.LoadingIndicator`, `ContainedLoadingIndicator`), JUnit 4.
 
@@ -25,7 +25,7 @@
 2. **Refreshing keeps content:** a refresh started while `Ready` must keep the current songs visible and mark `isRefreshing = true`, not fall back to the full-screen `Loading` state. Pinned by Task 1 unit tests.
 3. **Cancelled refresh:** a superseded refresh job must not overwrite newer `Ready` data, publish `Error`, or clear the newer refresh flag. Pinned by Task 1 implementation review and Task 3 rapid double-pull check.
 4. **Scroll containment:** pulling down mid-list must only scroll the list; pull-to-refresh must trigger only at the top, and horizontal tab swipes must remain independent. Pinned by Task 3 device checks.
-5. **Empty tabs and indicator placement:** empty Favorite/Playlists tabs must still accept the pull, and the loader must appear below the fixed header, stay clipped when idle, and not overlap the header. Pinned by Task 3 device checks.
+5. **Empty tabs and indicator placement:** empty Favorite/Playlists tabs must still accept the pull, and the loader must start at the top of the action row (between the fixed curved title/tabs header and the Shuffle/Sort row), stay clipped when idle, and never overlap the curved header. Pinned by Task 3 device checks.
 
 ---
 
@@ -124,7 +124,7 @@ Commit only `HarmonaViewModel.kt` and `LibraryRefreshStateTest.kt` with subject 
 
 ---
 
-### Task 2: Wrap the shared Library pager in one Expressive pull-to-refresh container
+### Task 2: Wrap the shared Library action row and pager in one Expressive pull-to-refresh container
 
 **Files:**
 - Modify: `app/src/main/java/com/xucenh/harmona/ui/library/LibraryScreen.kt` (imports; `Ready` branch ~236; `LibraryContent` signature ~452 and root destination ~785; pager empty branches ~820; add private helper near `LibraryEmptyMessage`)
@@ -132,17 +132,19 @@ Commit only `HarmonaViewModel.kt` and `LibraryRefreshStateTest.kt` with subject 
 **Interfaces:**
 - Consumes: `LibraryUiState.Ready.isRefreshing`, existing `onRefresh: () -> Unit` parameter on `LibraryScreen`.
 - Produces:
+  - `private fun LibraryHeader(pagerState: PagerState, subtitle: String, onSearchClick: () -> Unit, searchBarModifier: Modifier = Modifier, searchIconModifier: Modifier = Modifier)`
+  - `private fun LibraryActionRow(view: LibraryView, sort: LibrarySort, onSortSelected: (SortField) -> Unit, onShufflePlay: () -> Unit, selectionActive: Boolean, selectionCount: Int, onSelectAll: () -> Unit, onDeselectAll: () -> Unit, onSelectionMenuClick: () -> Unit, onCreatePlaylist: () -> Unit)`
   - `private fun LibraryContent(..., isRefreshing: Boolean, onRefresh: () -> Unit, ...)`
   - `private fun PullableEmptyTab(listState: LazyListState, icon: ImageVector, title: String, body: String)`
-  - One `PullToRefreshBox` around the shared `HorizontalPager`; no per-tab refresh state.
+  - One `PullToRefreshBox` around the shared action row + `HorizontalPager`; no per-tab refresh state.
 
 - [ ] **Step 1: Wire the flag and callback from `Ready` into `LibraryContent`**
 
 In the `is LibraryUiState.Ready` non-empty branch of `LibraryScreen`, pass `isRefreshing = state.isRefreshing` and `onRefresh = onRefresh` into `LibraryContent`. Add those parameters to `LibraryContent` and annotate it with `@OptIn(ExperimentalMaterial3ExpressiveApi::class)`.
 
-- [ ] **Step 2: Add one `PullToRefreshBox` around the shared pager**
+- [ ] **Step 2: Add one `PullToRefreshBox` around the shared action row and pager**
 
-Create `val pullToRefreshState = rememberPullToRefreshState()` in `LibraryContent`. Keep `LibraryHeader` fixed and replace the direct `HorizontalPager(modifier = Modifier.fillMaxWidth().weight(1f), ...)` with:
+Create `val pullToRefreshState = rememberPullToRefreshState()` in `LibraryContent`. Split the curved title/tabs top section (`LibraryHeader`) from the action row (`LibraryActionRow`) while preserving their resting positions. Keep `LibraryHeader` + `RowTopGap` fixed, then wrap a `Column` containing `LibraryActionRow`, a 2 dp spacer, and the `HorizontalPager(weight(1f))` in the box so the box top edge is the top of the action row:
 
 ```kotlin
 PullToRefreshBox(
@@ -158,17 +160,21 @@ PullToRefreshBox(
         )
     },
 ) {
-    HorizontalPager(
-        state = pagerState,
-        modifier = Modifier.fillMaxSize(),
-        key = { LibraryView.entries[it].name },
-    ) { page ->
-        // existing page content, with the two empty branches replaced in Step 3
+    Column(modifier = Modifier.fillMaxSize()) {
+        LibraryActionRow(/* selection and action callbacks */)
+        Spacer(Modifier.height(2.dp))
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            key = { LibraryView.entries[it].name },
+        ) { page ->
+            // existing page content, with the two empty branches replaced in Step 3
+        }
     }
 }
 ```
 
-Add imports for `PullToRefreshBox`, `PullToRefreshDefaults`, and `rememberPullToRefreshState` from `androidx.compose.material3.pulltorefresh`. Keep default indicator colors, shape, elevation, threshold, and motion.
+Add imports for `PullToRefreshBox`, `PullToRefreshDefaults`, and `rememberPullToRefreshState` from `androidx.compose.material3.pulltorefresh`. Keep default indicator colors, shape, elevation, threshold, and motion. The indicator starts at the top of the action row and overlays the action row/list as it drops while the curved title/tabs header stays fixed.
 
 - [ ] **Step 3: Make the empty Favorite and Playlists tabs pullable**
 
@@ -250,7 +256,7 @@ Expected: app launches to the Library screen.
 
 - [ ] **Step 3: Verify the global pull gesture and loader**
 
-On the phone, with the Tracks tab at the top, perform a slow downward drag from the first list row and capture a screenshot while pulling and immediately after release. Expected: the contained morphing loader drops from directly below the fixed header (never over it), stays animating during the MediaStore reload, disappears after completion, and the header stays stationary. Pull from a second tab (e.g. Albums) and confirm the same single loader and global refresh behavior. Scroll a long tab down, drag downward: the list scrolls up to the top and no refresh starts; drag downward again from the top to trigger it. Swipe horizontally between tabs and confirm pager swiping still works.
+On the phone, with the Tracks tab at the top, perform a slow downward drag from the first list row and capture a screenshot while pulling and immediately after release. Expected: the contained morphing loader drops from the top of the Shuffle/Sort action row (between the fixed curved title/tabs header and the list, never over the curved header), overlays the action row/list, stays animating during the MediaStore reload, disappears after completion, and the title/tabs header stays stationary. Pull from a second tab (e.g. Albums) and confirm the same single loader and global refresh behavior. Scroll a long tab down, drag downward: the list scrolls up to the top and no refresh starts; drag downward again from the top to trigger it. Swipe horizontally between tabs and confirm pager swiping still works.
 
 - [ ] **Step 4: Verify added and deleted songs are fetched**
 
