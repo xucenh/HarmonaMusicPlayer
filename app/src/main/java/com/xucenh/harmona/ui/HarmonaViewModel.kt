@@ -13,7 +13,6 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
-import androidx.media3.common.Timeline
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.xucenh.harmona.data.LibraryPreferencesRepository
@@ -30,6 +29,7 @@ import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.SortField
 import com.xucenh.harmona.playback.PlaybackService
 import com.xucenh.harmona.playback.RepeatMode
+import com.xucenh.harmona.playback.collectAdjacentWindowItems
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -849,43 +849,18 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private fun adjacentSongs(player: Player): Pair<List<Song>, List<Song>> {
         val currentId = player.currentMediaItem?.mediaId?.toLongOrNull()
             ?: return emptyList<Song>() to emptyList()
-        val timeline = player.currentTimeline
-        if (timeline.isEmpty || player.mediaItemCount == 0) {
-            return emptyList<Song>() to emptyList()
-        }
-        return collectAdjacent(player, timeline, currentId, forward = false) to
-            collectAdjacent(player, timeline, currentId, forward = true)
-    }
-
-    private fun collectAdjacent(
-        player: Player,
-        timeline: Timeline,
-        currentId: Long,
-        forward: Boolean,
-    ): List<Song> {
-        val result = ArrayList<Song>(ADJACENT_LOOKAHEAD)
-        var windowIndex = player.currentMediaItemIndex
-        val maxSteps = player.mediaItemCount.coerceAtMost(ADJACENT_SCAN_LIMIT)
-        for (step in 0 until maxSteps) {
-            if (result.size >= ADJACENT_LOOKAHEAD) break
-            windowIndex = if (forward) {
-                timeline.getNextWindowIndex(windowIndex, player.repeatMode, player.shuffleModeEnabled)
-            } else {
-                timeline.getPreviousWindowIndex(
-                    windowIndex,
-                    player.repeatMode,
-                    player.shuffleModeEnabled,
-                )
-            }
-            if (windowIndex == C.INDEX_UNSET || windowIndex !in 0 until player.mediaItemCount) {
-                break
-            }
-            val mediaId = player.getMediaItemAt(windowIndex).mediaId.toLongOrNull() ?: break
-            if (mediaId == currentId || result.any { it.id == mediaId }) break
-            val song = songsById[mediaId] ?: break
-            result += song
-        }
-        return result
+        return collectAdjacentWindowItems(
+            timeline = player.currentTimeline,
+            currentWindowIndex = player.currentMediaItemIndex,
+            currentId = currentId,
+            mediaItemCount = player.mediaItemCount,
+            repeatMode = player.repeatMode,
+            shuffleModeEnabled = player.shuffleModeEnabled,
+            lookahead = ADJACENT_LOOKAHEAD,
+            scanLimit = ADJACENT_SCAN_LIMIT,
+            mediaIdAt = { index -> player.getMediaItemAt(index).mediaId.toLongOrNull() },
+            lookup = { mediaId -> songsById[mediaId] },
+        )
     }
 
     override fun onCleared() {
