@@ -18,7 +18,14 @@ Android music player built with Jetpack Compose in the newest Google Material De
 - Theme everything through `HarmonaTheme` (dynamic color on Android 12+, fallback schemes otherwise). Colors, typography, and shapes come from `MaterialTheme` tokens; literals stay in `ui/theme/`.
 - Every screen is edge-to-edge (`enableEdgeToEdge`) and consumes `Scaffold` / `WindowInsets` padding.
 - Motion follows Material motion tokens, not ad-hoc durations or easing.
-- **Roundness changes animate; never snap.** Whenever an element changes its border radius or shape between states (e.g., a song row becoming the active track's fully rounded shape), transition it with a transform animation using the theme's motion scheme (`rememberAnimatedShape`). This applies to every roundness change across the app.
+- **Roundness changes animate; never snap.** Whenever an element changes its border radius or shape between states (e.g., a song row becoming the active track's fully rounded shape), transition it with a transform animation using the theme's motion scheme (`rememberAnimatedShape`). This applies to every roundness change across the app. See [Animation rules](#animation-rules) for show/hide and movement rules.
+
+## Animation rules
+
+- **Nothing pops, snaps, or jumps.** Every appearance, disappearance, show/hide, enter/exit, expand/collapse, selection-mode change, header action swap, or trailing control change must animate smoothly in both directions using `MaterialTheme.motionScheme` tokens (`defaultEffectsSpec()` for fades/crossfades, `defaultSpatialSpec()` for slides, bounds, and shape). Never remove content at the start of an exit or snap visibility with an `if`.
+- Keep exiting content composed until its exit animation finishes, and make hidden layers stop accepting touch input.
+- Hiding a surface mirrors how it appears: for example, the mini player slides/fades up when shown and slides/fades back down when hidden with the same motion specs.
+- Selection visuals (border, tint, number/menu swaps) and the top action-bar swap animate with those same motion tokens; no hardcoded durations or easing.
 
 ## UI patterns
 
@@ -89,7 +96,8 @@ Android music player built with Jetpack Compose in the newest Google Material De
 ./emulator.sh --headless &                    # omit --headless for a visible window
 adb wait-for-device
 until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
-./gradlew :app:assembleDebug
+JOBS=$(( $(nproc) / 2 )); [ "$JOBS" -lt 1 ] && JOBS=1; [ "$JOBS" -gt 4 ] && JOBS=4
+nice -n 10 ./gradlew --max-workers="$JOBS" :app:assembleDebug
 adb -s emulator-5554 install -r app/build/outputs/apk/debug/app-debug.apk
 adb -s emulator-5554 shell am start -n com.xucenh.harmona/.MainActivity
 adb -s emulator-5554 logcat -d | grep -E 'com.xucenh.harmona|AndroidRuntime'
@@ -101,21 +109,24 @@ adb -s emulator-5554 emu kill                 # always stop the emulator when do
 
 ## Build CPU limit
 
-- **Cap every Gradle build at 80% of available CPU cores.** Never run Gradle with unrestricted workers, including debug, test, lint, release, and emulator builds. Compute the worker cap once (rounded down, minimum 1; 12 cores → 9 workers) and pass it explicitly:
+- **Never let a build pin the laptop.** Cap every Gradle build at half of available CPU cores and never more than 4 workers, and run it at low scheduling priority. Never run Gradle with unrestricted workers, including debug, test, lint, release, and emulator builds. Compute the worker cap once (12 cores → 4 workers) and pass it explicitly:
 
 ```sh
-JOBS=$(( $(nproc) * 80 / 100 )); [ "$JOBS" -lt 1 ] && JOBS=1
-./gradlew --max-workers="$JOBS" :app:assembleDebug
+JOBS=$(( $(nproc) / 2 )); [ "$JOBS" -lt 1 ] && JOBS=1; [ "$JOBS" -gt 4 ] && JOBS=4
+nice -n 10 ./gradlew --max-workers="$JOBS" :app:assembleDebug
 ```
 
-- Apply `--max-workers="$JOBS"` to every `./gradlew` invocation.
+- Apply `--max-workers="$JOBS"` and `nice -n 10` to every `./gradlew` invocation.
+- Run only one Gradle invocation at a time; never leave builds running in parallel.
+- `nice` only affects processes it starts, including the Gradle and Kotlin daemons they spawn, so run `./gradlew --stop` once if existing daemons were started without it.
+- If the laptop still feels taxed, lower `JOBS` to 2 or stop the daemons (`./gradlew --stop`). Do not raise the cap, use `--parallel`, or add higher concurrency/heap settings to `gradle.properties`.
 
 ## Checks
 
 ```sh
-JOBS=$(( $(nproc) * 80 / 100 )); [ "$JOBS" -lt 1 ] && JOBS=1
-./gradlew --max-workers="$JOBS" :app:assembleDebug
-./gradlew --max-workers="$JOBS" :app:testDebugUnitTest
-./gradlew --max-workers="$JOBS" :app:lintDebug
-./gradlew --max-workers="$JOBS" :app:assembleRelease   # for performance checks
+JOBS=$(( $(nproc) / 2 )); [ "$JOBS" -lt 1 ] && JOBS=1; [ "$JOBS" -gt 4 ] && JOBS=4
+nice -n 10 ./gradlew --max-workers="$JOBS" :app:assembleDebug
+nice -n 10 ./gradlew --max-workers="$JOBS" :app:testDebugUnitTest
+nice -n 10 ./gradlew --max-workers="$JOBS" :app:lintDebug
+nice -n 10 ./gradlew --max-workers="$JOBS" :app:assembleRelease   # for performance checks
 ```
