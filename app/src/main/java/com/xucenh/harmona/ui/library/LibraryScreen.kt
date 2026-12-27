@@ -1246,62 +1246,6 @@ private sealed interface LibraryDestination {
     data class AddSongs(val playlistId: Long) : LibraryDestination
 }
 
-@Composable
-private fun AlbumDetail(
-    album: AlbumCollection,
-    currentSongId: () -> Long?,
-    onSongClick: (List<Song>, Int) -> Unit,
-    onSongMenuClick: (List<Song>, Int) -> Unit,
-    onShufflePlay: (List<Song>) -> Unit,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val listState = rememberLazyListState()
-    Box(modifier = modifier.fillMaxSize()) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 128.dp),
-        ) {
-            item(key = "album-hero") {
-                CollectionHero(
-                    imageSong = album.songs.first(),
-                    title = album.name,
-                    subtitle = collectionSongCount(album.songCount),
-                    onShuffle = { onShufflePlay(album.songs) },
-                    onPlay = { onSongClick(album.songs, 0) },
-                )
-            }
-            itemsIndexed(
-                album.songs,
-                key = { _, song -> "album-song-${song.id}" },
-            ) { index, song ->
-                SongRow(
-                    song = song,
-                    isCurrent = song.id == currentSongId(),
-                    canLoadArtwork = { !listState.isScrollInProgress },
-                    onClick = { onSongClick(album.songs, index) },
-                    onMenuClick = { onSongMenuClick(album.songs, index) },
-                    modifier = Modifier.padding(horizontal = 12.dp),
-                    showArtwork = false,
-                )
-            }
-        }
-        FilledTonalIconButton(
-            onClick = onBack,
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .statusBarsPadding()
-                .padding(12.dp),
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = stringResource(R.string.action_back),
-            )
-        }
-    }
-}
-
 private enum class ArtistTab { Songs, Albums }
 
 @Composable
@@ -1438,61 +1382,6 @@ private fun ArtistTabs(
         pagerState = pagerState,
         modifier = modifier.padding(horizontal = 12.dp, vertical = 6.dp),
     )
-}
-
-@Composable
-private fun GenreDetail(
-    genre: GenreCollection,
-    currentSongId: () -> Long?,
-    onSongClick: (List<Song>, Int) -> Unit,
-    onSongMenuClick: (List<Song>, Int) -> Unit,
-    onShufflePlay: (List<Song>) -> Unit,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val listState = rememberLazyListState()
-    Box(modifier = modifier.fillMaxSize()) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 128.dp),
-        ) {
-            item(key = "genre-hero") {
-                CollectionHero(
-                    imageSong = null,
-                    title = genre.name,
-                    subtitle = collectionSongCount(genre.songCount),
-                    onShuffle = { onShufflePlay(genre.songs) },
-                    onPlay = { onSongClick(genre.songs, 0) },
-                )
-            }
-            itemsIndexed(
-                genre.songs,
-                key = { _, song -> "genre-song-${song.id}" },
-            ) { index, song ->
-                SongRow(
-                    song = song,
-                    isCurrent = song.id == currentSongId(),
-                    canLoadArtwork = { !listState.isScrollInProgress },
-                    onClick = { onSongClick(genre.songs, index) },
-                    onMenuClick = { onSongMenuClick(genre.songs, index) },
-                    modifier = Modifier.padding(horizontal = 12.dp),
-                )
-            }
-        }
-        FilledTonalIconButton(
-            onClick = onBack,
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .statusBarsPadding()
-                .padding(12.dp),
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = stringResource(R.string.action_back),
-            )
-        }
-    }
 }
 
 @Composable
@@ -1987,7 +1876,7 @@ private fun HeroTextRow(
     }
 }
 
-private fun <T> List<T>.sortedFor(
+internal fun <T> List<T>.sortedFor(
     sort: LibrarySort,
     name: (T) -> String,
     newest: (T) -> Long,
@@ -2002,7 +1891,7 @@ private fun <T> List<T>.sortedFor(
 }
 
 @Composable
-private fun collectionSongCount(count: Int): String =
+internal fun collectionSongCount(count: Int): String =
     pluralStringResource(R.plurals.library_collection_song_count, count, count)
 
 @Composable
@@ -2116,7 +2005,7 @@ private fun CollectionRowShell(
 }
 
 @Composable
-private fun AlbumRow(
+internal fun AlbumRow(
     album: AlbumCollection,
     canLoadArtwork: () -> Boolean,
     onClick: () -> Unit,
@@ -2306,7 +2195,7 @@ internal fun PlaylistIcon(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ShufflePill(
+internal fun ShufflePill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -2436,12 +2325,12 @@ internal fun NewPlaylistPill(
     }
 }
 
-private val RowSidePadding = 12.dp
-private val RowTopGap = 8.dp
+internal val RowSidePadding = 12.dp
+internal val RowTopGap = 8.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SortMenuButton(
+internal fun SortMenuButton(
     sort: LibrarySort,
     onSortSelected: (SortField) -> Unit,
     modifier: Modifier = Modifier,
@@ -2485,7 +2374,7 @@ private fun SortMenuButton(
 }
 
 @Composable
-private fun SortPill(
+internal fun SortPill(
     sort: LibrarySort,
     direction: String,
     arrow: ImageVector,
