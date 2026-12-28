@@ -137,6 +137,7 @@ internal fun buildSelectionMenuData(
     albums: List<AlbumCollection>,
     artists: List<ArtistCollection>,
     genres: List<GenreCollection>,
+    folders: List<FolderCollection>,
     playlists: List<Playlist>,
     allSongs: List<Song>,
 ): SelectionMenuData = when (view) {
@@ -161,6 +162,11 @@ internal fun buildSelectionMenuData(
     LibraryView.Genre -> {
         val byKey = genres.associateBy(::genreSelectionKey)
         buildGenreSelectionMenuData(keys.mapNotNull(byKey::get))
+    }
+
+    LibraryView.Folders -> {
+        val byKey = folders.associateBy(::folderSelectionKey)
+        buildFolderSelectionMenuData(keys.mapNotNull(byKey::get))
     }
 
     LibraryView.Playlists -> {

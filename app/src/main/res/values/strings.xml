@@ -25,6 +25,10 @@
         <item quantity="one">%1$d playlist</item>
         <item quantity="other">%1$d playlists</item>
     </plurals>
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
     <string name="library_title">Library</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d song</item>
@@ -61,6 +65,7 @@
     <string name="library_view_genre">Genre</string>
     <string name="library_view_playlists">Playlists</string>
     <string name="library_view_favorite">Favorite</string>
+    <string name="library_view_folders">Folders</string>
 
     <string name="search_hint">Search library</string>
     <string name="search_field_placeholder">Search songs, albums, artists, playlists, or genres</string>
@@ -88,6 +93,11 @@
     <string name="unknown_album">Unknown album</string>
     <string name="unknown_genre">Unknown genre</string>
     <string name="unknown_playlist">Unknown playlist</string>
+    <string name="folder_internal_storage">Internal storage</string>
+    <string name="folder_root_path" translatable="false">/</string>
+    <string name="folder_unknown_name">Unknown folder</string>
+    <string name="folder_unknown_path">Unknown path</string>
+    <string name="folder_detail_summary">%1$s • %2$s</string>
     <string name="various_artists">Various artists</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 

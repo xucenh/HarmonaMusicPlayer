@@ -355,4 +355,29 @@ class LibrarySelectionTest {
             ),
         )
     }
+
+    @Test
+    fun foldersTabIsLast() {
+        assertEquals(LibraryView.Folders, LibraryView.entries.last())
+    }
+
+    @Test
+    fun buildSelectionMenuDataForFoldersUsesFolderSelection() {
+        val folder = FolderCollection("Music", emptyList())
+        val data = buildSelectionMenuData(
+            view = LibraryView.Folders,
+            keys = listOf(folderSelectionKey(folder)),
+            tracks = emptyList(),
+            favorites = emptyList(),
+            albums = emptyList(),
+            artists = emptyList(),
+            genres = emptyList(),
+            folders = listOf(folder),
+            playlists = emptyList(),
+            allSongs = emptyList(),
+        )
+        assertEquals(SelectionKind.Folders, data.kind)
+        assertEquals(1, data.itemCount)
+        assertNull(data.delete)
+    }
 }

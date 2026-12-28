@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.AlbumCollection
 import com.xucenh.harmona.data.ArtistCollection
+import com.xucenh.harmona.data.FolderCollection
 import com.xucenh.harmona.data.GenreCollection
 import com.xucenh.harmona.data.Playlist
 import com.xucenh.harmona.data.SortField
@@ -219,11 +220,58 @@ internal fun GenreDetail(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    SongCollectionDetail(
+        title = genre.name,
+        subtitle = collectionSongCount(genre.songCount),
+        songs = genre.songs,
+        songKeyPrefix = "genre-song",
+        currentSongId = currentSongId,
+        actions = actions,
+        onBack = onBack,
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun FolderDetail(
+    folder: FolderCollection,
+    currentSongId: () -> Long?,
+    actions: CollectionDetailActions,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SongCollectionDetail(
+        title = folderDisplayName(folder),
+        subtitle = stringResource(
+            R.string.folder_detail_summary,
+            folderPathLabel(folder),
+            collectionSongCount(folder.songCount),
+        ),
+        songs = folder.songs,
+        songKeyPrefix = "folder-song",
+        currentSongId = currentSongId,
+        actions = actions,
+        onBack = onBack,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun SongCollectionDetail(
+    title: String,
+    subtitle: String,
+    songs: List<Song>,
+    songKeyPrefix: String,
+    currentSongId: () -> Long?,
+    actions: CollectionDetailActions,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val listState = rememberLazyListState()
     val sortState = rememberDetailSort()
     val sort = sortState.value
-    val sortedSongs = remember(genre.songs, sort) {
-        genre.songs.sortFor(sort)
+    val sortedSongs = remember(songs, sort) {
+        songs.sortFor(sort)
     }
     val songsByKey = remember(sortedSongs) {
         sortedSongs.associateBy { songSelectionKey(it.id) }
@@ -240,8 +288,8 @@ internal fun GenreDetail(
         onSelectionActiveChange = actions.onSelectionActiveChange,
     )
     CollectionDetailScaffold(
-        title = genre.name,
-        subtitle = collectionSongCount(genre.songCount),
+        title = title,
+        subtitle = subtitle,
         imageSong = null,
         onPlay = {
             if (selection.isActive) clearSelection()
@@ -287,7 +335,7 @@ internal fun GenreDetail(
             ) {
                 itemsIndexed(
                     sortedSongs,
-                    key = { _, song -> "genre-song-${song.id}" },
+                    key = { _, song -> "$songKeyPrefix-${song.id}" },
                 ) { index, song ->
                     val selectionKey = songSelectionKey(song.id)
                     SongRow(

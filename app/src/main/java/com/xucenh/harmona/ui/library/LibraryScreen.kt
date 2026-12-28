@@ -54,6 +54,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Deselect
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MusicNote
@@ -129,6 +130,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.AlbumCollection
 import com.xucenh.harmona.data.ArtistCollection
+import com.xucenh.harmona.data.FolderCollection
 import com.xucenh.harmona.data.GenreCollection
 import com.xucenh.harmona.data.LibrarySort
 import com.xucenh.harmona.data.LibraryTab
@@ -138,6 +140,7 @@ import com.xucenh.harmona.data.SortField
 import com.xucenh.harmona.data.sortFor
 import com.xucenh.harmona.data.toAlbums
 import com.xucenh.harmona.data.toArtists
+import com.xucenh.harmona.data.toFolders
 import com.xucenh.harmona.data.toGenres
 import com.xucenh.harmona.ui.LibraryUiState
 import com.xucenh.harmona.ui.components.AlbumArt
@@ -394,6 +397,11 @@ private fun LibraryActionRow(
                 SortMenuButton(
                     sort = sort,
                     onSortSelected = onSortSelected,
+                    fields = if (view == LibraryView.Folders) {
+                        FolderSortFields
+                    } else {
+                        SortField.entries
+                    },
                 )
             }
         }
@@ -423,6 +431,7 @@ private val LibraryView.icon: ImageVector
         LibraryView.Genre -> Icons.Rounded.Category
         LibraryView.Playlists -> Icons.Rounded.QueueMusic
         LibraryView.Favorite -> Icons.Rounded.Favorite
+        LibraryView.Folders -> Icons.Rounded.Folder
     }
 
 private val LibraryView.labelRes: Int
@@ -433,6 +442,7 @@ private val LibraryView.labelRes: Int
         LibraryView.Genre -> R.string.library_view_genre
         LibraryView.Playlists -> R.string.library_view_playlists
         LibraryView.Favorite -> R.string.library_view_favorite
+        LibraryView.Folders -> R.string.library_view_folders
     }
 
 internal enum class LibraryView {
@@ -442,7 +452,10 @@ internal enum class LibraryView {
     Artists,
     Genre,
     Playlists,
+    Folders,
 }
+
+private val FolderSortFields = listOf(SortField.Title, SortField.NewlyAdded)
 
 private val LibraryView.sortTab: LibraryTab
     get() = when (this) {
@@ -452,6 +465,7 @@ private val LibraryView.sortTab: LibraryTab
         LibraryView.Artists -> LibraryTab.Artists
         LibraryView.Genre -> LibraryTab.Genre
         LibraryView.Playlists -> LibraryTab.Playlists
+        LibraryView.Folders -> LibraryTab.Folders
     }
 
 private fun Map<LibraryTab, LibrarySort>.forView(view: LibraryView): LibrarySort =
@@ -496,6 +510,7 @@ private fun LibraryContent(
     var openedAlbumKey by rememberSaveable { mutableStateOf<String?>(null) }
     var openedArtistKey by rememberSaveable { mutableStateOf<String?>(null) }
     var openedGenreKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var openedFolderKey by rememberSaveable { mutableStateOf<String?>(null) }
     var openedPlaylistKey by rememberSaveable { mutableStateOf<String?>(null) }
     var addingSongsPlaylistId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showNewPlaylistDialog by rememberSaveable { mutableStateOf(false) }
@@ -511,6 +526,7 @@ private fun LibraryContent(
     val albumsSort = sorts.forView(LibraryView.Albums)
     val artistsSort = sorts.forView(LibraryView.Artists)
     val genresSort = sorts.forView(LibraryView.Genre)
+    val foldersSort = sorts.forView(LibraryView.Folders)
     val playlistsSort = sorts.forView(LibraryView.Playlists)
     val favoriteSort = sorts.forView(LibraryView.Favorite)
     LibraryView.entries.forEach { view ->
@@ -551,6 +567,7 @@ private fun LibraryContent(
                 if (album != null) {
                     openedArtistKey = null
                     openedGenreKey = null
+                    openedFolderKey = null
                     openedPlaylistKey = null
                     addingSongsPlaylistId = null
                     openedAlbumKey = album.detailKey()
@@ -564,6 +581,7 @@ private fun LibraryContent(
                 if (artist != null) {
                     openedAlbumKey = null
                     openedGenreKey = null
+                    openedFolderKey = null
                     openedPlaylistKey = null
                     addingSongsPlaylistId = null
                     openedArtistKey = artist.detailKey()
@@ -576,6 +594,13 @@ private fun LibraryContent(
         songs.toGenres().sortedFor(
             sort = genresSort,
             name = { it.name },
+            newest = { it.newestAddedSeconds },
+        )
+    }
+    val folders = remember(songs, foldersSort) {
+        songs.toFolders().sortedFor(
+            sort = foldersSort,
+            name = { it.sortKey },
             newest = { it.newestAddedSeconds },
         )
     }
@@ -595,6 +620,7 @@ private fun LibraryContent(
         LibraryView.Albums -> albums.map(::albumSelectionKey)
         LibraryView.Artists -> artists.map(::artistSelectionKey)
         LibraryView.Genre -> genres.map(::genreSelectionKey)
+        LibraryView.Folders -> folders.map(::folderSelectionKey)
         LibraryView.Playlists -> sortedPlaylists.map(::playlistSelectionKey)
     }
     val selectionActive = selection.isActive || detailSelectionActive
@@ -618,6 +644,9 @@ private fun LibraryContent(
     val openedGenre = openedGenreKey?.let { key ->
         genres.firstOrNull { it.detailKey() == key }
     }
+    val openedFolder = openedFolderKey?.let { key ->
+        folders.firstOrNull { it.detailKey() == key }
+    }
     val openedPlaylist = openedPlaylistKey?.let { key ->
         playlists.firstOrNull { it.key == key }
     }
@@ -626,6 +655,7 @@ private fun LibraryContent(
         openedAlbum != null -> LibraryDestination.Album(openedAlbum.detailKey())
         openedArtist != null -> LibraryDestination.Artist(openedArtist.detailKey())
         openedGenre != null -> LibraryDestination.Genre(openedGenre.detailKey())
+        openedFolder != null -> LibraryDestination.Folder(openedFolder.detailKey())
         openedPlaylist != null -> LibraryDestination.Playlist(openedPlaylist.key)
         else -> null
     }
@@ -633,6 +663,7 @@ private fun LibraryContent(
         when {
             addingSongsPlaylistId != null -> addingSongsPlaylistId = null
             openedAlbumKey != null -> openedAlbumKey = null
+            openedFolderKey != null -> openedFolderKey = null
             openedPlaylistKey != null -> openedPlaylistKey = null
             openedGenreKey != null -> openedGenreKey = null
             else -> openedArtistKey = null
@@ -694,6 +725,15 @@ private fun LibraryContent(
                     currentSongId = currentSongId,
                     actions = detailActions,
                     onBack = { openedGenreKey = null },
+                )
+            }
+
+            is LibraryDestination.Folder -> folders.firstOrNull { it.detailKey() == detail.key }?.let { folder ->
+                FolderDetail(
+                    folder = folder,
+                    currentSongId = currentSongId,
+                    actions = detailActions,
+                    onBack = { openedFolderKey = null },
                 )
             }
 
@@ -763,6 +803,12 @@ private fun LibraryContent(
                         sortedPlaylists.size,
                         sortedPlaylists.size,
                     )
+
+                    LibraryView.Folders -> pluralStringResource(
+                        R.plurals.library_folder_count,
+                        folders.size,
+                        folders.size,
+                    )
                 }
                 LibraryHeader(
                     pagerState = pagerState,
@@ -806,6 +852,7 @@ private fun LibraryContent(
                                     albums = albums,
                                     artists = artists,
                                     genres = genres,
+                                    folders = folders,
                                     playlists = sortedPlaylists,
                                     allSongs = songs,
                                 )
@@ -959,6 +1006,27 @@ private fun LibraryContent(
                                                 )
                                             }
 
+                                            LibraryView.Folders -> items(
+                                                folders,
+                                                key = { "folder-${it.detailKey()}" },
+                                            ) { folder ->
+                                                val selectionKey = folderSelectionKey(folder)
+                                                FolderRow(
+                                                    folder = folder,
+                                                    onClick = {
+                                                        if (selection.isActive) {
+                                                            selection.toggle(selectionKey)
+                                                        } else {
+                                                            openedFolderKey = folder.detailKey()
+                                                        }
+                                                    },
+                                                    modifier = Modifier.padding(horizontal = 12.dp),
+                                                    selectionNumber = selection.numberFor(selectionKey),
+                                                    selectionMode = selection.isActive,
+                                                    onLongClick = { selection.toggle(selectionKey) },
+                                                )
+                                            }
+
                                             LibraryView.Favorite -> itemsIndexed(
                                                 favorites,
                                                 key = { _, song -> "favorite-${song.id}" },
@@ -1044,6 +1112,7 @@ private sealed interface LibraryDestination {
     data class Album(val key: String) : LibraryDestination
     data class Artist(val key: String) : LibraryDestination
     data class Genre(val key: String) : LibraryDestination
+    data class Folder(val key: String) : LibraryDestination
     data class Playlist(val key: String) : LibraryDestination
     data class AddSongs(val playlistId: Long) : LibraryDestination
 }
@@ -1549,6 +1618,69 @@ private fun GenreRow(
 }
 
 @Composable
+internal fun folderDisplayName(folder: FolderCollection): String = when (val path = folder.path) {
+    null -> stringResource(R.string.folder_unknown_name)
+    "" -> stringResource(R.string.folder_internal_storage)
+    else -> path.substringAfterLast('/')
+}
+
+@Composable
+internal fun folderPathLabel(folder: FolderCollection): String = when (val path = folder.path) {
+    null -> stringResource(R.string.folder_unknown_path)
+    "" -> stringResource(R.string.folder_root_path)
+    else -> path
+}
+
+@Composable
+private fun FolderRow(
+    folder: FolderCollection,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    selectionNumber: Int? = null,
+    selectionMode: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
+) {
+    CollectionRowShell(
+        onClick = onClick,
+        onLongClick = onLongClick,
+        selectionNumber = selectionNumber,
+        selectionMode = selectionMode,
+        trailingWidth = 64.dp,
+        modifier = modifier,
+        normalTrailing = {
+            Text(
+                text = collectionSongCount(folder.songCount),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+    ) {
+        Box(
+            modifier = Modifier
+                .size(56.dp)
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.secondaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Folder,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(26.dp),
+            )
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            CollectionTitle(folderDisplayName(folder))
+            Spacer(Modifier.height(2.dp))
+            CollectionSubtitle(folderPathLabel(folder))
+        }
+    }
+}
+
+@Composable
 internal fun PlaylistMenuButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -1755,6 +1887,7 @@ internal fun SortMenuButton(
     sort: LibrarySort,
     onSortSelected: (SortField) -> Unit,
     modifier: Modifier = Modifier,
+    fields: List<SortField> = SortField.entries,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val direction = stringResource(
@@ -1782,6 +1915,7 @@ internal fun SortMenuButton(
                 sort = sort,
                 direction = direction,
                 arrow = arrow,
+                fields = fields,
                 onSortSelected = { field ->
                     onSortSelected(field)
                     scope.launch {
@@ -1829,6 +1963,7 @@ private fun SortSheet(
     arrow: ImageVector,
     onSortSelected: (SortField) -> Unit,
     modifier: Modifier = Modifier,
+    fields: List<SortField> = SortField.entries,
 ) {
     Column(modifier.fillMaxWidth().padding(bottom = 24.dp)) {
         Text(
@@ -1836,7 +1971,7 @@ private fun SortSheet(
             style = MaterialTheme.typography.titleLargeEmphasized,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
         )
-        SortField.entries.forEach { field ->
+        fields.forEach { field ->
             val selected = field == sort.field
             Row(
                 modifier = Modifier
