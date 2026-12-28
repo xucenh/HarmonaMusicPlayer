@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">Bu enjamda %1$d aýdym</item>
+        <item quantity="other">Bu enjamda %1$d aýdym</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d halaýan aýdym</item>
+        <item quantity="other">%1$d halaýan aýdym</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d albom</item>
+        <item quantity="other">%1$d albom</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d artist</item>
+        <item quantity="other">%1$d artist</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d janr</item>
+        <item quantity="other">%1$d janr</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d pleýlist</item>
+        <item quantity="other">%1$d pleýlist</item>
+    </plurals>
+    <string name="library_title">Kitaphana</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d aýdym</item>
+        <item quantity="other">%1$d aýdym</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d albom</item>
+        <item quantity="other">%1$d albom</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Häzirçe halaýan ýok</string>
+    <string name="library_no_favorites_body">Aýdym çalynýarka ýürek belgisini basyp, ony şu ýerde saklaň.</string>
+    <string name="library_no_playlists_title">Häzirçe pleýlist ýok</string>
+    <string name="library_no_playlists_body">Ilkinji pleýlistiňizi döretmek üçin «Täze» düwmesine basyň.</string>
+    <string name="playlist_new">Täze</string>
+    <string name="playlist_picker_title">Pleýlistlere goşmak</string>
+    <string name="playlist_picker_search_hint">Pleýlistlerde gözlemek</string>
+    <string name="playlist_picker_no_matches_title">Pleýlist tapylmady</string>
+    <string name="playlist_picker_no_matches_body">Başga gözleg sözüni synanyşyň.</string>
+    <string name="playlist_create_title">Täze pleýlist</string>
+    <string name="playlist_name_label">Pleýlistiň ady</string>
+    <string name="playlist_add_songs">Aýdym goşmak</string>
+    <string name="playlist_empty_title">Häzirçe aýdym ýok</string>
+    <string name="playlist_empty_body">Bu pleýliste aýdym goşuň.</string>
+    <string name="playlist_device_subtitle">%1$s · Enjamda</string>
+    <string name="playlist_device_empty_body">Bu enjam pleýlistinde kitaphanaňyzda aýdym ýok.</string>
+    <string name="action_create">Döretmek</string>
+    <string name="action_cancel">Ýatyrmak</string>
+    <string name="action_add">Goşmak</string>
+    <string name="action_add_count">Goşmak (%1$d)</string>
+    <string name="library_view_songs">Aýdymlar</string>
+    <string name="library_view_albums">Albomlar</string>
+    <string name="library_view_artists">Artistler</string>
+    <string name="library_view_genre">Janrlar</string>
+    <string name="library_view_playlists">Pleýlistler</string>
+    <string name="library_view_favorite">Halaýanlar</string>
+
+    <string name="search_hint">Kitaphanada gözlemek</string>
+    <string name="search_field_placeholder">Aýdym, albom, artist, pleýlist ýa-da janr gözlemek</string>
+    <string name="search_prompt_title">Kitaphanaňyzda gözläň</string>
+    <string name="search_prompt_body">Aýdymlary, albomlary, artistleri, pleýlistleri we janrlary tapyň.</string>
+    <string name="search_empty_title">Netije tapylmady</string>
+    <string name="search_empty_body">Başga gözleg sözüni synanyşyň.</string>
+    <string name="search_view_all">Hemmesi</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d netije</item>
+        <item quantity="other">%1$d netije</item>
+    </plurals>
+
+    <string name="shuffle_label">Tötänleýin</string>
+    <string name="sort_by_title">Ady</string>
+    <string name="sort_by_artist">Artist</string>
+    <string name="sort_by_album">Albom</string>
+    <string name="sort_newly_added">Ýakynda goşulanlar</string>
+    <string name="sort_sheet_title">Tertiplemek</string>
+    <string name="sort_ascending">Ösýän tertipde</string>
+    <string name="sort_descending">Peselýän tertipde</string>
+
+    <string name="unknown_title">Nämälim ady</string>
+    <string name="unknown_artist">Nämälim artist</string>
+    <string name="unknown_album">Nämälim albom</string>
+    <string name="unknown_genre">Nämälim janr</string>
+    <string name="unknown_playlist">Nämälim pleýlist</string>
+    <string name="various_artists">Dürli artistler</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Çalmak</string>
+    <string name="action_pause">Pauza</string>
+    <string name="action_next">Indiki</string>
+    <string name="action_play_next">Indiki bolup çalmak</string>
+    <string name="action_previous">Öňki</string>
+    <string name="action_shuffle_on">Tötänleýin çalma açyk</string>
+    <string name="action_shuffle_off">Tötänleýin çalma ýapyk</string>
+    <string name="action_repeat_off">Gaýtalamak ýapyk</string>
+    <string name="action_repeat_list">Listi gaýtalamak</string>
+    <string name="action_repeat_track">Aýdymy gaýtalamak</string>
+    <string name="action_like">Halaýanlara goşmak</string>
+    <string name="action_unlike">Halaýanlardan aýyrmak</string>
+    <string name="action_share">Paýlaşmak</string>
+    <string name="action_add_to_queue">Nobata goşmak</string>
+    <string name="action_delete">Pozmak</string>
+    <string name="action_remove">Aýyrmak</string>
+    <string name="action_remove_from_playlist">Pleýlistden aýyrmak</string>
+    <string name="delete_song_title">Aýdym pozulsynmy?</string>
+    <string name="delete_song_message">«%1$s» (%2$s) aýdymy bu enjamdan pozulsynmy? Ses faýly hemişelik pozular.</string>
+    <string name="delete_songs_title">%1$d aýdym pozulsynmy?</string>
+    <string name="delete_songs_message">Saýlanan %1$d aýdym bu enjamdan pozulsynmy? Ses faýllary hemişelik pozular.</string>
+    <string name="delete_playlist_title">Pleýlist pozulsynmy?</string>
+    <string name="delete_playlist_message">«%1$s» programmadan pozulsynmy? Aýdymlaryň özleri pozulmaýar.</string>
+    <string name="delete_playlists_title">%1$d pleýlist pozulsynmy?</string>
+    <string name="delete_playlists_message">Saýlanan %1$d pleýlist programmadan pozulsynmy? Aýdymlaryň özleri pozulmaýar.</string>
+    <string name="action_playlist">Pleýlist</string>
+    <string name="action_song_options">Aýdym amallary</string>
+    <string name="action_playlist_options">Pleýlist amallary</string>
+    <string name="action_selection_menu">Saýlama amallary</string>
+    <string name="action_select_song">Saýlamak</string>
+    <string name="action_select_item">Saýlamak</string>
+    <string name="selection_select_all">Hemmesi</string>
+    <string name="selection_deselect_all">Saýlamany aýyrmak</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d aýdym saýlandy</item>
+        <item quantity="other">%1$d aýdym saýlandy</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d albom saýlandy</item>
+        <item quantity="other">%1$d albom saýlandy</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d artist saýlandy</item>
+        <item quantity="other">%1$d artist saýlandy</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d janr saýlandy</item>
+        <item quantity="other">%1$d janr saýlandy</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d pleýlist saýlandy</item>
+        <item quantity="other">%1$d pleýlist saýlandy</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d element saýlandy</item>
+        <item quantity="other">%1$d element saýlandy</item>
+    </plurals>
+    <string name="action_collapse_player">Pleýeri ýapmak</string>
+    <string name="action_open_queue">Nobaty açmak</string>
+    <string name="action_close_queue">Nobaty ýapmak</string>
+    <string name="action_remove_from_queue">Nobatdan aýyrmak</string>
+    <string name="action_back">Yza</string>
+    <string name="action_clear_search">Gözlegi arassalamak</string>
+    <string name="action_refresh">Täzelemek</string>
+    <string name="action_retry">Täzeden synanyşmak</string>
+    <string name="action_allow_access">Rugsat bermek</string>
+    <string name="action_open_settings">Sazlamalary açmak</string>
+
+    <string name="now_playing">Häzir çalynýar</string>
+    <string name="queue_title">Nobat</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">Nobatda %1$d aýdym</item>
+        <item quantity="other">Nobatda %1$d aýdym</item>
+    </plurals>
+    <string name="queue_reorder_handle">Tertibini üýtgetmek üçin çekele</string>
+    <string name="queue_empty_title">Nobatda başga zat ýok</string>
+    <string name="queue_empty_body">Häzirki aýdymdan soňky aýdymlar şu ýerde görüner.</string>
+    <string name="album_art_description">Albomyň gapagy</string>
+    <string name="loading_library">Kitaphana ýüklenýär</string>
+
+    <string name="permission_title">Musygyňyza giriş</string>
+    <string name="permission_body">Harmona bu enjamda saklanýan ses faýllaryny çalýar. Hiç zat telefonyňyzdan çykanok.</string>
+    <string name="permission_denied">Musyga giriş ýapyk. Aýdymlaryňyzy görmek üçin ony açyň.</string>
+
+    <string name="empty_title">Häzirçe musyka ýok</string>
+    <string name="empty_body">Bu enjama ses faýllaryny göçüriň, soňra kitaphanaňyzy täzeläň.</string>
+
+    <string name="library_error_title">Kitaphanaňyz ýüklenmedi</string>
+    <string name="library_error_body">Ses faýllaryňyzy okanyňyzda ýalňyşlyk boldy.</string>
+</resources>
