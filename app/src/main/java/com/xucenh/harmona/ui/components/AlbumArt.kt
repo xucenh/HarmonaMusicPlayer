@@ -163,9 +163,23 @@ private fun decodeSampled(bytes: ByteArray, sizePx: Int): Bitmap? {
     return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
 }
 
+internal suspend fun loadArtworkForPalette(context: Context, song: Song): ImageBitmap? {
+    ArtworkCache.get(song.albumId, ArtworkSize.Thumbnail)?.let { return it }
+    ArtworkCache.get(song.albumId, ArtworkSize.Large)?.let { return it }
+    return cachedArtwork(context, song, ArtworkSize.Thumbnail)
+}
+
 suspend fun preloadArtwork(context: Context, song: Song, size: ArtworkSize) {
-    if (ArtworkCache.get(song.albumId, size) != null) return
-    if (ArtworkCache.isMissing(song)) return
+    cachedArtwork(context, song, size)
+}
+
+private suspend fun cachedArtwork(
+    context: Context,
+    song: Song,
+    size: ArtworkSize,
+): ImageBitmap? {
+    ArtworkCache.get(song.albumId, size)?.let { return it }
+    if (ArtworkCache.isMissing(song)) return null
     val loaded = withContext(Dispatchers.IO) {
         loadArtwork(context, song, size.pixels)
     }
@@ -174,6 +188,7 @@ suspend fun preloadArtwork(context: Context, song: Song, size: ArtworkSize) {
     } else {
         ArtworkCache.markMissing(song)
     }
+    return loaded
 }
 
 private object ArtworkCache {

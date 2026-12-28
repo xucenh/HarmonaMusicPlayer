@@ -69,11 +69,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -311,6 +309,8 @@ fun PlayerOverlay(
         val rootHeight = constraints.maxHeight
         val widthPx = rootWidth.toFloat()
         val heightPx = rootHeight.toFloat()
+        val playerSurfaceColor = MaterialTheme.colorScheme.surface
+        val miniPlayerSurfaceColor = MaterialTheme.colorScheme.surfaceContainerHigh
 
         val miniHorizontalPx = with(density) { MiniPlayerBarMarginHorizontal.toPx() }
         val miniVerticalPx = with(density) { MiniPlayerBarMarginVertical.toPx() }
@@ -355,9 +355,6 @@ fun PlayerOverlay(
             val revealValue = reveal.value.coerceIn(0f, 1f)
             miniRect.translate(0f, (1f - revealValue) * miniBarHeightPx)
         }
-
-        val miniBarColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        val fullBackgroundBrush = playerBackgroundBrush()
 
         val miniInteractive = miniPlayerVisible && ((!visible && !rendered) || miniDragging)
         val fullInteractive = ((visible && (settledExpanded || dragging)) || miniDragging) &&
@@ -486,10 +483,10 @@ fun PlayerOverlay(
                         alpha = reveal.value.coerceIn(0f, 1f)
                     }
                     .drawBehind {
-                        drawRect(brush = fullBackgroundBrush)
+                        drawRect(color = playerSurfaceColor)
                         val p = progress.value.coerceIn(0f, 1f)
                         if (p < 1f) {
-                            drawRect(color = miniBarColor, alpha = 1f - p)
+                            drawRect(color = miniPlayerSurfaceColor, alpha = 1f - p)
                         }
                     },
             )
@@ -740,22 +737,6 @@ fun PlayerOverlay(
             }
         }
     }
-}
-
-@Composable
-internal fun playerBackgroundBrush(): Brush {
-    // Composite the translucent tint over the app surface up front so the player surface is fully
-    // opaque: the library underneath must not show through the gradient while it grows.
-    val surfaceColor = MaterialTheme.colorScheme.surface
-    return Brush.verticalGradient(
-        colors = listOf(
-            MaterialTheme.colorScheme.primaryContainer
-                .copy(alpha = 0.5f)
-                .compositeOver(surfaceColor),
-            surfaceColor,
-        ),
-        endY = 1500f,
-    )
 }
 
 private fun morphContainerRect(

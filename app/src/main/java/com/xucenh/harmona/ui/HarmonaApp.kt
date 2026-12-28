@@ -59,6 +59,7 @@ import com.xucenh.harmona.ui.library.LibraryOpenRequest
 import com.xucenh.harmona.ui.library.LibraryScreen
 import com.xucenh.harmona.ui.library.SearchScreen
 import com.xucenh.harmona.ui.library.SongMenuDrawer
+import com.xucenh.harmona.ui.player.AlbumColorTheme
 import com.xucenh.harmona.ui.player.PlayerOverlay
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
@@ -456,35 +457,37 @@ private fun PlayerHost(
     }
 
     Box(modifier = modifier) {
-        PlayerOverlay(
-            visible = playerExpanded && currentSong != null,
-            miniPlayerVisible = miniPlayerVisible,
-            song = currentSong,
-            previousSongs = trackWindow.previousSongs,
-            nextSongs = trackWindow.nextSongs,
-            queueTracks = queue.tracks,
-            currentQueueMediaIndex = queue.currentMediaIndex,
-            onMoveQueueTrack = viewModel::moveQueueTrack,
-            onRemoveQueueTrack = viewModel::removeQueueTrack,
-            onPlayQueueTrack = viewModel::playQueueTrack,
-            isPlaying = isPlaying,
-            playbackFlow = viewModel.playback,
-            positionMs = viewModel.positionMs,
-            liked = currentSong?.id?.let { it in likedSongIds } == true,
-            onExpand = onExpand,
-            onTogglePlay = viewModel::togglePlayPause,
-            onNext = viewModel::next,
-            onPrevious = viewModel::previous,
-            onPreviousTrack = viewModel::previousTrack,
-            onToggleShuffle = viewModel::toggleShuffle,
-            onCycleRepeat = viewModel::cycleRepeatMode,
-            onToggleLike = { currentSong?.let { viewModel.toggleLike(it.id) } },
-            onSeek = viewModel::seekTo,
-            onCollapse = onCollapse,
-            onTitleClick = { currentSong?.let { onOpenAlbum(it.id) } },
-            onArtistClick = { currentSong?.let { onOpenArtist(it.id) } },
-            libraryVisibleFraction = libraryVisibleFraction,
-        )
+        AlbumColorTheme(song = currentSong) {
+            PlayerOverlay(
+                visible = playerExpanded && currentSong != null,
+                miniPlayerVisible = miniPlayerVisible,
+                song = currentSong,
+                previousSongs = trackWindow.previousSongs,
+                nextSongs = trackWindow.nextSongs,
+                queueTracks = queue.tracks,
+                currentQueueMediaIndex = queue.currentMediaIndex,
+                onMoveQueueTrack = viewModel::moveQueueTrack,
+                onRemoveQueueTrack = viewModel::removeQueueTrack,
+                onPlayQueueTrack = viewModel::playQueueTrack,
+                isPlaying = isPlaying,
+                playbackFlow = viewModel.playback,
+                positionMs = viewModel.positionMs,
+                liked = currentSong?.id?.let { it in likedSongIds } == true,
+                onExpand = onExpand,
+                onTogglePlay = viewModel::togglePlayPause,
+                onNext = viewModel::next,
+                onPrevious = viewModel::previous,
+                onPreviousTrack = viewModel::previousTrack,
+                onToggleShuffle = viewModel::toggleShuffle,
+                onCycleRepeat = viewModel::cycleRepeatMode,
+                onToggleLike = { currentSong?.let { viewModel.toggleLike(it.id) } },
+                onSeek = viewModel::seekTo,
+                onCollapse = onCollapse,
+                onTitleClick = { currentSong?.let { onOpenAlbum(it.id) } },
+                onArtistClick = { currentSong?.let { onOpenArtist(it.id) } },
+                libraryVisibleFraction = libraryVisibleFraction,
+            )
+        }
     }
 }
 
