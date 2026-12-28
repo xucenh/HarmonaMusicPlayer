@@ -1,0 +1,165 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="other">この端末に%1$d曲</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="other">お気に入り%1$d曲</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="other">%1$dアルバム</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="other">%1$dアーティスト</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="other">%1$dジャンル</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="other">%1$dプレイリスト</item>
+    </plurals>
+    <string name="library_title">ライブラリ</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="other">%1$d曲</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="other">%1$dアルバム</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">お気に入りはまだありません</string>
+    <string name="library_no_favorites_body">曲の再生中にハートをタップして保存します。</string>
+    <string name="library_no_playlists_title">プレイリストはまだありません</string>
+    <string name="library_no_playlists_body">「新規」をタップして最初のプレイリストを作成します。</string>
+    <string name="playlist_new">新規</string>
+    <string name="playlist_picker_title">プレイリストに追加</string>
+    <string name="playlist_picker_search_hint">プレイリストを検索</string>
+    <string name="playlist_picker_no_matches_title">プレイリストが見つかりません</string>
+    <string name="playlist_picker_no_matches_body">別の検索語を試してください。</string>
+    <string name="playlist_create_title">新しいプレイリスト</string>
+    <string name="playlist_name_label">プレイリスト名</string>
+    <string name="playlist_add_songs">曲を追加</string>
+    <string name="playlist_empty_title">曲はまだありません</string>
+    <string name="playlist_empty_body">このプレイリストに曲を追加してください。</string>
+    <string name="playlist_device_subtitle">%1$s · 端末内</string>
+    <string name="playlist_device_empty_body">この端末のプレイリストには、ライブラリの曲がありません。</string>
+    <string name="action_create">作成</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_add">追加</string>
+    <string name="action_add_count">追加 (%1$d)</string>
+    <string name="library_view_songs">曲</string>
+    <string name="library_view_albums">アルバム</string>
+    <string name="library_view_artists">アーティスト</string>
+    <string name="library_view_genre">ジャンル</string>
+    <string name="library_view_playlists">プレイリスト</string>
+    <string name="library_view_favorite">お気に入り</string>
+
+    <string name="search_hint">ライブラリを検索</string>
+    <string name="search_field_placeholder">曲、アルバム、アーティスト、プレイリスト、ジャンルを検索</string>
+    <string name="search_prompt_title">ライブラリを検索</string>
+    <string name="search_prompt_body">曲、アルバム、アーティスト、プレイリスト、ジャンルを見つけます。</string>
+    <string name="search_empty_title">結果が見つかりません</string>
+    <string name="search_empty_body">別の検索語を試してください。</string>
+    <string name="search_view_all">すべて</string>
+    <plurals name="search_result_count">
+        <item quantity="other">%1$d件の結果</item>
+    </plurals>
+
+    <string name="shuffle_label">シャッフル</string>
+    <string name="sort_by_title">タイトル</string>
+    <string name="sort_by_artist">アーティスト</string>
+    <string name="sort_by_album">アルバム</string>
+    <string name="sort_newly_added">最近追加</string>
+    <string name="sort_sheet_title">並び替え</string>
+    <string name="sort_ascending">昇順</string>
+    <string name="sort_descending">降順</string>
+
+    <string name="unknown_title">不明なタイトル</string>
+    <string name="unknown_artist">不明なアーティスト</string>
+    <string name="unknown_album">不明なアルバム</string>
+    <string name="unknown_genre">不明なジャンル</string>
+    <string name="unknown_playlist">不明なプレイリスト</string>
+    <string name="various_artists">さまざまなアーティスト</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">再生</string>
+    <string name="action_pause">一時停止</string>
+    <string name="action_next">次へ</string>
+    <string name="action_play_next">次に再生</string>
+    <string name="action_previous">前へ</string>
+    <string name="action_shuffle_on">シャッフル オン</string>
+    <string name="action_shuffle_off">シャッフル オフ</string>
+    <string name="action_repeat_off">リピート オフ</string>
+    <string name="action_repeat_list">リストをリピート</string>
+    <string name="action_repeat_track">曲をリピート</string>
+    <string name="action_like">お気に入りに追加</string>
+    <string name="action_unlike">お気に入りから削除</string>
+    <string name="action_share">共有</string>
+    <string name="action_add_to_queue">キューに追加</string>
+    <string name="action_delete">削除</string>
+    <string name="action_remove">外す</string>
+    <string name="action_remove_from_playlist">プレイリストから外す</string>
+    <string name="delete_song_title">曲を削除しますか？</string>
+    <string name="delete_song_message">「%1$s」（%2$s）をこの端末から削除しますか？音声ファイルは完全に削除されます。</string>
+    <string name="delete_songs_title">%1$d曲を削除しますか？</string>
+    <string name="delete_songs_message">選択した%1$d曲をこの端末から削除しますか？音声ファイルは完全に削除されます。</string>
+    <string name="delete_playlist_title">プレイリストを削除しますか？</string>
+    <string name="delete_playlist_message">「%1$s」をアプリから削除しますか？曲自体は削除されません。</string>
+    <string name="delete_playlists_title">%1$d件のプレイリストを削除しますか？</string>
+    <string name="delete_playlists_message">選択した%1$d件のプレイリストをアプリから削除しますか？曲自体は削除されません。</string>
+    <string name="action_playlist">プレイリスト</string>
+    <string name="action_song_options">曲のオプション</string>
+    <string name="action_playlist_options">プレイリストのオプション</string>
+    <string name="action_selection_menu">選択オプション</string>
+    <string name="action_select_song">選択</string>
+    <string name="action_select_item">選択</string>
+    <string name="selection_select_all">すべて</string>
+    <string name="selection_deselect_all">選択解除</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="other">%1$d曲を選択中</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="other">%1$dアルバムを選択中</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="other">%1$dアーティストを選択中</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="other">%1$dジャンルを選択中</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="other">%1$dプレイリストを選択中</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="other">%1$d件を選択中</item>
+    </plurals>
+    <string name="action_collapse_player">プレーヤーを閉じる</string>
+    <string name="action_open_queue">キューを開く</string>
+    <string name="action_close_queue">キューを閉じる</string>
+    <string name="action_remove_from_queue">キューから外す</string>
+    <string name="action_back">戻る</string>
+    <string name="action_clear_search">検索をクリア</string>
+    <string name="action_refresh">更新</string>
+    <string name="action_retry">再試行</string>
+    <string name="action_allow_access">アクセスを許可</string>
+    <string name="action_open_settings">設定を開く</string>
+
+    <string name="now_playing">再生中</string>
+    <string name="queue_title">キュー</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="other">次は%1$d曲</item>
+    </plurals>
+    <string name="queue_reorder_handle">ドラッグして並び替え</string>
+    <string name="queue_empty_title">次の曲はありません</string>
+    <string name="queue_empty_body">現在の曲の後に再生される曲がここに表示されます。</string>
+    <string name="album_art_description">アルバムアート</string>
+    <string name="loading_library">ライブラリを読み込み中</string>
+
+    <string name="permission_title">音楽へのアクセス</string>
+    <string name="permission_body">Harmona はこの端末に保存された音声ファイルを再生します。データが端末から外部に送られることはありません。</string>
+    <string name="permission_denied">音楽へのアクセスがオフになっています。曲を表示するにはオンにしてください。</string>
+
+    <string name="empty_title">音楽はまだありません</string>
+    <string name="empty_body">この端末に音声ファイルをコピーしてから、ライブラリを更新してください。</string>
+
+    <string name="library_error_title">ライブラリを読み込めませんでした</string>
+    <string name="library_error_body">音声ファイルの読み込み中にエラーが発生しました。</string>
+</resources>
