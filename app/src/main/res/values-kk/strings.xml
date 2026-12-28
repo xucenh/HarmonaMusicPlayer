@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">Осы құрылғыда %1$d ән</item>
+        <item quantity="other">Осы құрылғыда %1$d ән</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d таңдаулы ән</item>
+        <item quantity="other">%1$d таңдаулы ән</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d альбом</item>
+        <item quantity="other">%1$d альбом</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d орындаушы</item>
+        <item quantity="other">%1$d орындаушы</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d жанр</item>
+        <item quantity="other">%1$d жанр</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d плейлист</item>
+        <item quantity="other">%1$d плейлист</item>
+    </plurals>
+    <string name="library_title">Кітапхана</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d ән</item>
+        <item quantity="other">%1$d ән</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d альбом</item>
+        <item quantity="other">%1$d альбом</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Әзірге таңдаулылар жоқ</string>
+    <string name="library_no_favorites_body">Әнді ойнатып жатқанда жүрек белгісін басып, оны осында сақтаңыз.</string>
+    <string name="library_no_playlists_title">Әзірге плейлисттер жоқ</string>
+    <string name="library_no_playlists_body">Алғашқы плейлистіңізді жасау үшін «Жаңа» түймесін басыңыз.</string>
+    <string name="playlist_new">Жаңа</string>
+    <string name="playlist_picker_title">Плейлисттерге қосу</string>
+    <string name="playlist_picker_search_hint">Плейлисттерді іздеу</string>
+    <string name="playlist_picker_no_matches_title">Плейлисттер табылмады</string>
+    <string name="playlist_picker_no_matches_body">Басқа іздеу сөзін қолданып көріңіз.</string>
+    <string name="playlist_create_title">Жаңа плейлист</string>
+    <string name="playlist_name_label">Плейлист атауы</string>
+    <string name="playlist_add_songs">Ән қосу</string>
+    <string name="playlist_empty_title">Әзірге әндер жоқ</string>
+    <string name="playlist_empty_body">Осы плейлистке ән қосыңыз.</string>
+    <string name="playlist_device_subtitle">%1$s · Құрылғыда</string>
+    <string name="playlist_device_empty_body">Бұл құрылғы плейлистінде кітапханаңыздан әндер жоқ.</string>
+    <string name="action_create">Жасау</string>
+    <string name="action_cancel">Болдырмау</string>
+    <string name="action_add">Қосу</string>
+    <string name="action_add_count">Қосу (%1$d)</string>
+    <string name="library_view_songs">Әндер</string>
+    <string name="library_view_albums">Альбомдар</string>
+    <string name="library_view_artists">Орындаушылар</string>
+    <string name="library_view_genre">Жанрлар</string>
+    <string name="library_view_playlists">Плейлисттер</string>
+    <string name="library_view_favorite">Таңдаулылар</string>
+
+    <string name="search_hint">Кітапханадан іздеу</string>
+    <string name="search_field_placeholder">Ән, альбом, орындаушы, плейлист немесе жанрды іздеу</string>
+    <string name="search_prompt_title">Кітапханаңыздан іздеңіз</string>
+    <string name="search_prompt_body">Әндер, альбомдар, орындаушылар, плейлисттер және жанрларды табыңыз.</string>
+    <string name="search_empty_title">Нәтижелер табылмады</string>
+    <string name="search_empty_body">Басқа іздеу сөзін қолданып көріңіз.</string>
+    <string name="search_view_all">Барлығы</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d нәтиже</item>
+        <item quantity="other">%1$d нәтиже</item>
+    </plurals>
+
+    <string name="shuffle_label">Кездейсоқ</string>
+    <string name="sort_by_title">Атауы</string>
+    <string name="sort_by_artist">Орындаушы</string>
+    <string name="sort_by_album">Альбом</string>
+    <string name="sort_newly_added">Жақында қосылғандар</string>
+    <string name="sort_sheet_title">Сұрыптау</string>
+    <string name="sort_ascending">Өсу тәртібімен</string>
+    <string name="sort_descending">Кему тәртібімен</string>
+
+    <string name="unknown_title">Белгісіз атау</string>
+    <string name="unknown_artist">Белгісіз орындаушы</string>
+    <string name="unknown_album">Белгісіз альбом</string>
+    <string name="unknown_genre">Белгісіз жанр</string>
+    <string name="unknown_playlist">Белгісіз плейлист</string>
+    <string name="various_artists">Түрлі орындаушылар</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Ойнату</string>
+    <string name="action_pause">Кідірту</string>
+    <string name="action_next">Келесі</string>
+    <string name="action_play_next">Келесі болып ойнату</string>
+    <string name="action_previous">Алдыңғы</string>
+    <string name="action_shuffle_on">Кездейсоқ ойнату қосулы</string>
+    <string name="action_shuffle_off">Кездейсоқ ойнату өшірулі</string>
+    <string name="action_repeat_off">Қайталау өшірулі</string>
+    <string name="action_repeat_list">Тізімді қайталау</string>
+    <string name="action_repeat_track">Әнді қайталау</string>
+    <string name="action_like">Таңдаулыларға қосу</string>
+    <string name="action_unlike">Таңдаулылардан алу</string>
+    <string name="action_share">Бөлісу</string>
+    <string name="action_add_to_queue">Кезекке қосу</string>
+    <string name="action_delete">Жою</string>
+    <string name="action_remove">Алып тастау</string>
+    <string name="action_remove_from_playlist">Плейлисттен алып тастау</string>
+    <string name="delete_song_title">Ән жойылсын ба?</string>
+    <string name="delete_song_message">%2$s орындаушысының «%1$s» әні осы құрылғыдан жойылсын ба? Аудио файл біржола жойылады.</string>
+    <string name="delete_songs_title">%1$d ән жойылсын ба?</string>
+    <string name="delete_songs_message">Таңдалған %1$d ән осы құрылғыдан жойылсын ба? Аудио файлдар біржола жойылады.</string>
+    <string name="delete_playlist_title">Плейлист жойылсын ба?</string>
+    <string name="delete_playlist_message">«%1$s» қосымшадан жойылсын ба? Әндердің өздері жойылмайды.</string>
+    <string name="delete_playlists_title">%1$d плейлист жойылсын ба?</string>
+    <string name="delete_playlists_message">Таңдалған %1$d плейлист қосымшадан жойылсын ба? Әндердің өздері жойылмайды.</string>
+    <string name="action_playlist">Плейлист</string>
+    <string name="action_song_options">Ән әрекеттері</string>
+    <string name="action_playlist_options">Плейлист әрекеттері</string>
+    <string name="action_selection_menu">Таңдау әрекеттері</string>
+    <string name="action_select_song">Таңдау</string>
+    <string name="action_select_item">Таңдау</string>
+    <string name="selection_select_all">Барлығы</string>
+    <string name="selection_deselect_all">Таңдауды жою</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d ән таңдалды</item>
+        <item quantity="other">%1$d ән таңдалды</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d альбом таңдалды</item>
+        <item quantity="other">%1$d альбом таңдалды</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d орындаушы таңдалды</item>
+        <item quantity="other">%1$d орындаушы таңдалды</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d жанр таңдалды</item>
+        <item quantity="other">%1$d жанр таңдалды</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d плейлист таңдалды</item>
+        <item quantity="other">%1$d плейлист таңдалды</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d элемент таңдалды</item>
+        <item quantity="other">%1$d элемент таңдалды</item>
+    </plurals>
+    <string name="action_collapse_player">Ойнатқышты жабу</string>
+    <string name="action_open_queue">Кезекті ашу</string>
+    <string name="action_close_queue">Кезекті жабу</string>
+    <string name="action_remove_from_queue">Кезектен алып тастау</string>
+    <string name="action_back">Артқа</string>
+    <string name="action_clear_search">Іздеуді тазалау</string>
+    <string name="action_refresh">Жаңарту</string>
+    <string name="action_retry">Қайталап көру</string>
+    <string name="action_allow_access">Қолжетімділікке рұқсат беру</string>
+    <string name="action_open_settings">Параметрлерді ашу</string>
+
+    <string name="now_playing">Қазір ойнап тұр</string>
+    <string name="queue_title">Кезек</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">Кезекте %1$d ән</item>
+        <item quantity="other">Кезекте %1$d ән</item>
+    </plurals>
+    <string name="queue_reorder_handle">Ретін өзгерту үшін сүйреңіз</string>
+    <string name="queue_empty_title">Кезекте басқа ештеңе жоқ</string>
+    <string name="queue_empty_body">Ағымдағы әннен кейінгі әндер осында көрсетіледі.</string>
+    <string name="album_art_description">Альбом мұқабасы</string>
+    <string name="loading_library">Кітапхана жүктелуде</string>
+
+    <string name="permission_title">Музыкаңызға қолжетімділік</string>
+    <string name="permission_body">Harmona осы құрылғыда сақталған аудио файлдарды ойнатады. Ештеңе телефоныңыздан шықпайды.</string>
+    <string name="permission_denied">Музыкаға қолжетімділік өшірулі. Әндеріңізді көру үшін оны қосыңыз.</string>
+
+    <string name="empty_title">Әзірге музыка жоқ</string>
+    <string name="empty_body">Осы құрылғыға аудио файлдарды көшіріңіз, содан кейін кітапханаңызды жаңартыңыз.</string>
+
+    <string name="library_error_title">Кітапханаңыз жүктелмеді</string>
+    <string name="library_error_body">Аудио файлдарыңызды оқу кезінде қате орын алды.</string>
+</resources>
