@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">Bu cihazda %1$d şarkı</item>
+        <item quantity="other">Bu cihazda %1$d şarkı</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d favori şarkı</item>
+        <item quantity="other">%1$d favori şarkı</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d albüm</item>
+        <item quantity="other">%1$d albüm</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d sanatçı</item>
+        <item quantity="other">%1$d sanatçı</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d tür</item>
+        <item quantity="other">%1$d tür</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d çalma listesi</item>
+        <item quantity="other">%1$d çalma listesi</item>
+    </plurals>
+    <string name="library_title">Kitaplık</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d şarkı</item>
+        <item quantity="other">%1$d şarkı</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d albüm</item>
+        <item quantity="other">%1$d albüm</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Henüz favori yok</string>
+    <string name="library_no_favorites_body">Bir şarkı çalarken kalbe dokunarak buraya kaydedin.</string>
+    <string name="library_no_playlists_title">Henüz çalma listesi yok</string>
+    <string name="library_no_playlists_body">İlk çalma listenizi oluşturmak için Yeni düğmesine dokunun.</string>
+    <string name="playlist_new">Yeni</string>
+    <string name="playlist_picker_title">Çalma listelerine ekle</string>
+    <string name="playlist_picker_search_hint">Çalma listesi ara</string>
+    <string name="playlist_picker_no_matches_title">Çalma listesi bulunamadı</string>
+    <string name="playlist_picker_no_matches_body">Farklı bir arama terimi deneyin.</string>
+    <string name="playlist_create_title">Yeni çalma listesi</string>
+    <string name="playlist_name_label">Çalma listesi adı</string>
+    <string name="playlist_add_songs">Şarkı ekle</string>
+    <string name="playlist_empty_title">Henüz şarkı yok</string>
+    <string name="playlist_empty_body">Bu çalma listesine şarkı ekleyin.</string>
+    <string name="playlist_device_subtitle">%1$s · Cihazda</string>
+    <string name="playlist_device_empty_body">Cihazdaki bu çalma listesinde kitaplığınıza ait şarkı yok.</string>
+    <string name="action_create">Oluştur</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_add">Ekle</string>
+    <string name="action_add_count">Ekle (%1$d)</string>
+    <string name="library_view_songs">Şarkılar</string>
+    <string name="library_view_albums">Albümler</string>
+    <string name="library_view_artists">Sanatçılar</string>
+    <string name="library_view_genre">Türler</string>
+    <string name="library_view_playlists">Çalma listeleri</string>
+    <string name="library_view_favorite">Favoriler</string>
+
+    <string name="search_hint">Kitaplıkta ara</string>
+    <string name="search_field_placeholder">Şarkı, albüm, sanatçı, çalma listesi veya tür ara</string>
+    <string name="search_prompt_title">Kitaplığınızda arayın</string>
+    <string name="search_prompt_body">Şarkıları, albümleri, sanatçıları, çalma listelerini ve türleri bulun.</string>
+    <string name="search_empty_title">Sonuç bulunamadı</string>
+    <string name="search_empty_body">Farklı bir arama terimi deneyin.</string>
+    <string name="search_view_all">Tümü</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d sonuç</item>
+        <item quantity="other">%1$d sonuç</item>
+    </plurals>
+
+    <string name="shuffle_label">Karıştır</string>
+    <string name="sort_by_title">Başlık</string>
+    <string name="sort_by_artist">Sanatçı</string>
+    <string name="sort_by_album">Albüm</string>
+    <string name="sort_newly_added">Yeni eklenenler</string>
+    <string name="sort_sheet_title">Sıralama ölçütü</string>
+    <string name="sort_ascending">Artan</string>
+    <string name="sort_descending">Azalan</string>
+
+    <string name="unknown_title">Bilinmeyen başlık</string>
+    <string name="unknown_artist">Bilinmeyen sanatçı</string>
+    <string name="unknown_album">Bilinmeyen albüm</string>
+    <string name="unknown_genre">Bilinmeyen tür</string>
+    <string name="unknown_playlist">Bilinmeyen çalma listesi</string>
+    <string name="various_artists">Çeşitli sanatçılar</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Çal</string>
+    <string name="action_pause">Duraklat</string>
+    <string name="action_next">Sonraki</string>
+    <string name="action_play_next">Sonra çal</string>
+    <string name="action_previous">Önceki</string>
+    <string name="action_shuffle_on">Karıştırma açık</string>
+    <string name="action_shuffle_off">Karıştırma kapalı</string>
+    <string name="action_repeat_off">Tekrar kapalı</string>
+    <string name="action_repeat_list">Listeyi tekrarla</string>
+    <string name="action_repeat_track">Şarkıyı tekrarla</string>
+    <string name="action_like">Favorilere ekle</string>
+    <string name="action_unlike">Favorilerden kaldır</string>
+    <string name="action_share">Paylaş</string>
+    <string name="action_add_to_queue">Çalma sırasına ekle</string>
+    <string name="action_delete">Sil</string>
+    <string name="action_remove">Kaldır</string>
+    <string name="action_remove_from_playlist">Çalma listesinden kaldır</string>
+    <string name="delete_song_title">Şarkı silinsin mi?</string>
+    <string name="delete_song_message">“%1$s” (%2$s) şarkısı bu cihazdan silinsin mi? Ses dosyası kalıcı olarak kaldırılacak.</string>
+    <string name="delete_songs_title">%1$d şarkı silinsin mi?</string>
+    <string name="delete_songs_message">Seçilen %1$d şarkı bu cihazdan silinsin mi? Ses dosyaları kalıcı olarak kaldırılacak.</string>
+    <string name="delete_playlist_title">Çalma listesi silinsin mi?</string>
+    <string name="delete_playlist_message">“%1$s” adlı çalma listesi uygulamadan silinsin mi? Şarkıların kendisi silinmez.</string>
+    <string name="delete_playlists_title">%1$d çalma listesi silinsin mi?</string>
+    <string name="delete_playlists_message">Seçilen %1$d çalma listesi uygulamadan silinsin mi? Şarkıların kendisi silinmez.</string>
+    <string name="action_playlist">Çalma listesi</string>
+    <string name="action_song_options">Şarkı seçenekleri</string>
+    <string name="action_playlist_options">Çalma listesi seçenekleri</string>
+    <string name="action_selection_menu">Seçim seçenekleri</string>
+    <string name="action_select_song">Seç</string>
+    <string name="action_select_item">Seç</string>
+    <string name="selection_select_all">Tümü</string>
+    <string name="selection_deselect_all">Hiçbiri</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d şarkı seçildi</item>
+        <item quantity="other">%1$d şarkı seçildi</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d albüm seçildi</item>
+        <item quantity="other">%1$d albüm seçildi</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d sanatçı seçildi</item>
+        <item quantity="other">%1$d sanatçı seçildi</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d tür seçildi</item>
+        <item quantity="other">%1$d tür seçildi</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d çalma listesi seçildi</item>
+        <item quantity="other">%1$d çalma listesi seçildi</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d öğe seçildi</item>
+        <item quantity="other">%1$d öğe seçildi</item>
+    </plurals>
+    <string name="action_collapse_player">Oynatıcıyı kapat</string>
+    <string name="action_open_queue">Çalma sırasını aç</string>
+    <string name="action_close_queue">Çalma sırasını kapat</string>
+    <string name="action_remove_from_queue">Çalma sırasından kaldır</string>
+    <string name="action_back">Geri</string>
+    <string name="action_clear_search">Aramayı temizle</string>
+    <string name="action_refresh">Yenile</string>
+    <string name="action_retry">Tekrar dene</string>
+    <string name="action_allow_access">Erişime izin ver</string>
+    <string name="action_open_settings">Ayarları aç</string>
+
+    <string name="now_playing">Şimdi çalıyor</string>
+    <string name="queue_title">Çalma sırası</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">%1$d şarkı sırada</item>
+        <item quantity="other">%1$d şarkı sırada</item>
+    </plurals>
+    <string name="queue_reorder_handle">Yeniden sıralamak için sürükleyin</string>
+    <string name="queue_empty_title">Sırada başka şarkı yok</string>
+    <string name="queue_empty_body">Geçerli şarkıdan sonraki şarkılar burada görünür.</string>
+    <string name="album_art_description">Albüm kapağı</string>
+    <string name="loading_library">Kitaplık yükleniyor</string>
+
+    <string name="permission_title">Müziğinize erişin</string>
+    <string name="permission_body">Harmona bu cihazda depolanan ses dosyalarını çalar. Hiçbir veri telefonunuzdan dışarı gönderilmez.</string>
+    <string name="permission_denied">Müzik erişimi kapalı. Şarkılarınızı görmek için açın.</string>
+
+    <string name="empty_title">Henüz müzik yok</string>
+    <string name="empty_body">Bu cihaza ses dosyaları kopyalayın, ardından kitaplığınızı yenileyin.</string>
+
+    <string name="library_error_title">Kitaplığınız yüklenemedi</string>
+    <string name="library_error_body">Ses dosyalarınız okunurken bir sorun oluştu.</string>
+</resources>
