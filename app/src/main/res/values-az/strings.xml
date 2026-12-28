@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">Bu cihazda %1$d mahnı</item>
+        <item quantity="other">Bu cihazda %1$d mahnı</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d sevimli mahnı</item>
+        <item quantity="other">%1$d sevimli mahnı</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d albom</item>
+        <item quantity="other">%1$d albom</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d ifaçı</item>
+        <item quantity="other">%1$d ifaçı</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d janr</item>
+        <item quantity="other">%1$d janr</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d pleylist</item>
+        <item quantity="other">%1$d pleylist</item>
+    </plurals>
+    <string name="library_title">Kitabxana</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d mahnı</item>
+        <item quantity="other">%1$d mahnı</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d albom</item>
+        <item quantity="other">%1$d albom</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Hələ sevimli yoxdur</string>
+    <string name="library_no_favorites_body">Mahnı oxuyarkən ürəyə toxunun ki, onu burada saxlayasınız.</string>
+    <string name="library_no_playlists_title">Hələ pleylist yoxdur</string>
+    <string name="library_no_playlists_body">İlk pleylistinizi yaratmaq üçün Yeni düyməsinə toxunun.</string>
+    <string name="playlist_new">Yeni</string>
+    <string name="playlist_picker_title">Pleylistlərə əlavə et</string>
+    <string name="playlist_picker_search_hint">Pleylistlərdə axtar</string>
+    <string name="playlist_picker_no_matches_title">Pleylist tapılmadı</string>
+    <string name="playlist_picker_no_matches_body">Başqa axtarış sözü yoxlayın.</string>
+    <string name="playlist_create_title">Yeni pleylist</string>
+    <string name="playlist_name_label">Pleylistin adı</string>
+    <string name="playlist_add_songs">Mahnı əlavə et</string>
+    <string name="playlist_empty_title">Hələ mahnı yoxdur</string>
+    <string name="playlist_empty_body">Bu pleylistə mahnı əlavə edin.</string>
+    <string name="playlist_device_subtitle">%1$s · Cihazda</string>
+    <string name="playlist_device_empty_body">Bu cihaz pleylistində kitabxananızda olan mahnı yoxdur.</string>
+    <string name="action_create">Yarat</string>
+    <string name="action_cancel">Ləğv et</string>
+    <string name="action_add">Əlavə et</string>
+    <string name="action_add_count">Əlavə et (%1$d)</string>
+    <string name="library_view_songs">Mahnılar</string>
+    <string name="library_view_albums">Albomlar</string>
+    <string name="library_view_artists">İfaçılar</string>
+    <string name="library_view_genre">Janrlar</string>
+    <string name="library_view_playlists">Pleylistlər</string>
+    <string name="library_view_favorite">Sevimlilər</string>
+
+    <string name="search_hint">Kitabxanada axtar</string>
+    <string name="search_field_placeholder">Mahnı, albom, ifaçı, pleylist və ya janr axtar</string>
+    <string name="search_prompt_title">Kitabxananızda axtarın</string>
+    <string name="search_prompt_body">Mahnıları, albomları, ifaçıları, pleylistləri və janrları tapın.</string>
+    <string name="search_empty_title">Nəticə tapılmadı</string>
+    <string name="search_empty_body">Başqa axtarış sözü yoxlayın.</string>
+    <string name="search_view_all">Hamısı</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d nəticə</item>
+        <item quantity="other">%1$d nəticə</item>
+    </plurals>
+
+    <string name="shuffle_label">Qarışdır</string>
+    <string name="sort_by_title">Başlıq</string>
+    <string name="sort_by_artist">İfaçı</string>
+    <string name="sort_by_album">Albom</string>
+    <string name="sort_newly_added">Yeni əlavə edilənlər</string>
+    <string name="sort_sheet_title">Sıralama ölçütü</string>
+    <string name="sort_ascending">Artan</string>
+    <string name="sort_descending">Azalan</string>
+
+    <string name="unknown_title">Naməlum başlıq</string>
+    <string name="unknown_artist">Naməlum ifaçı</string>
+    <string name="unknown_album">Naməlum albom</string>
+    <string name="unknown_genre">Naməlum janr</string>
+    <string name="unknown_playlist">Naməlum pleylist</string>
+    <string name="various_artists">Müxtəlif ifaçılar</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Oxut</string>
+    <string name="action_pause">Pauza</string>
+    <string name="action_next">Növbəti</string>
+    <string name="action_play_next">Növbəti oxut</string>
+    <string name="action_previous">Əvvəlki</string>
+    <string name="action_shuffle_on">Qarışdırma aktivdir</string>
+    <string name="action_shuffle_off">Qarışdırma deaktivdir</string>
+    <string name="action_repeat_off">Təkrar deaktivdir</string>
+    <string name="action_repeat_list">Siyahını təkrarla</string>
+    <string name="action_repeat_track">Mahnını təkrarla</string>
+    <string name="action_like">Sevimlilərə əlavə et</string>
+    <string name="action_unlike">Sevimlilərdən çıxar</string>
+    <string name="action_share">Paylaş</string>
+    <string name="action_add_to_queue">Növbəyə əlavə et</string>
+    <string name="action_delete">Sil</string>
+    <string name="action_remove">Çıxar</string>
+    <string name="action_remove_from_playlist">Pleylistdən çıxar</string>
+    <string name="delete_song_title">Mahnı silinsin?</string>
+    <string name="delete_song_message">“%1$s” mahnısı (%2$s) bu cihazdan silinsin? Audio faylı həmişəlik silinəcək.</string>
+    <string name="delete_songs_title">%1$d mahnı silinsin?</string>
+    <string name="delete_songs_message">Seçilmiş %1$d mahnı bu cihazdan silinsin? Audio faylları həmişəlik silinəcək.</string>
+    <string name="delete_playlist_title">Pleylist silinsin?</string>
+    <string name="delete_playlist_message">“%1$s” tətbiqdən silinsin? Mahnıların özləri silinməyəcək.</string>
+    <string name="delete_playlists_title">%1$d pleylist silinsin?</string>
+    <string name="delete_playlists_message">Seçilmiş %1$d pleylist tətbiqdən silinsin? Mahnıların özləri silinməyəcək.</string>
+    <string name="action_playlist">Pleylist</string>
+    <string name="action_song_options">Mahnı əməliyyatları</string>
+    <string name="action_playlist_options">Pleylist əməliyyatları</string>
+    <string name="action_selection_menu">Seçim əməliyyatları</string>
+    <string name="action_select_song">Seç</string>
+    <string name="action_select_item">Seç</string>
+    <string name="selection_select_all">Hamısı</string>
+    <string name="selection_deselect_all">Seçimi ləğv et</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d mahnı seçildi</item>
+        <item quantity="other">%1$d mahnı seçildi</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d albom seçildi</item>
+        <item quantity="other">%1$d albom seçildi</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d ifaçı seçildi</item>
+        <item quantity="other">%1$d ifaçı seçildi</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d janr seçildi</item>
+        <item quantity="other">%1$d janr seçildi</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d pleylist seçildi</item>
+        <item quantity="other">%1$d pleylist seçildi</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d element seçildi</item>
+        <item quantity="other">%1$d element seçildi</item>
+    </plurals>
+    <string name="action_collapse_player">Pleyeri bağla</string>
+    <string name="action_open_queue">Növbəni aç</string>
+    <string name="action_close_queue">Növbəni bağla</string>
+    <string name="action_remove_from_queue">Növbədən çıxar</string>
+    <string name="action_back">Geri</string>
+    <string name="action_clear_search">Axtarışı təmizlə</string>
+    <string name="action_refresh">Yenilə</string>
+    <string name="action_retry">Yenidən cəhd et</string>
+    <string name="action_allow_access">Girişə icazə ver</string>
+    <string name="action_open_settings">Tənzimləmələri aç</string>
+
+    <string name="now_playing">İndi oxuyur</string>
+    <string name="queue_title">Növbə</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">Növbədə %1$d mahnı</item>
+        <item quantity="other">Növbədə %1$d mahnı</item>
+    </plurals>
+    <string name="queue_reorder_handle">Sıralamaq üçün sürükləyin</string>
+    <string name="queue_empty_title">Növbədə başqa mahnı yoxdur</string>
+    <string name="queue_empty_body">Cari mahnıdan sonrakı mahnılar burada görünəcək.</string>
+    <string name="album_art_description">Albom üzlüyü</string>
+    <string name="loading_library">Kitabxana yüklənir</string>
+
+    <string name="permission_title">Musiqinizə giriş</string>
+    <string name="permission_body">Harmona bu cihazda saxlanılan audio faylları oxuyur. Heç bir şey telefonunuzdan çıxmır.</string>
+    <string name="permission_denied">Musiqiyə giriş deaktivdir. Mahnılarınızı görmək üçün onu aktivləşdirin.</string>
+
+    <string name="empty_title">Hələ musiqi yoxdur</string>
+    <string name="empty_body">Bu cihaza audio fayllar köçürün, sonra kitabxananızı yeniləyin.</string>
+
+    <string name="library_error_title">Kitabxananız yüklənmədi</string>
+    <string name="library_error_body">Audio fayllarınız oxunarkən xəta baş verdi.</string>
+</resources>
