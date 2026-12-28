@@ -1,0 +1,245 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="zero">%1$d أغنية على هذا الجهاز</item>
+        <item quantity="one">%1$d أغنية على هذا الجهاز</item>
+        <item quantity="two">%1$d أغنيتان على هذا الجهاز</item>
+        <item quantity="few">%1$d أغانٍ على هذا الجهاز</item>
+        <item quantity="many">%1$d أغنية على هذا الجهاز</item>
+        <item quantity="other">%1$d أغنية على هذا الجهاز</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="zero">%1$d أغنية مفضلة</item>
+        <item quantity="one">%1$d أغنية مفضلة</item>
+        <item quantity="two">%1$d أغنيتان مفضلتان</item>
+        <item quantity="few">%1$d أغانٍ مفضلة</item>
+        <item quantity="many">%1$d أغنية مفضلة</item>
+        <item quantity="other">%1$d أغنية مفضلة</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="zero">%1$d ألبوم</item>
+        <item quantity="one">%1$d ألبوم</item>
+        <item quantity="two">%1$d ألبومان</item>
+        <item quantity="few">%1$d ألبومات</item>
+        <item quantity="many">%1$d ألبومًا</item>
+        <item quantity="other">%1$d ألبوم</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="zero">%1$d فنان</item>
+        <item quantity="one">%1$d فنان</item>
+        <item quantity="two">%1$d فنانان</item>
+        <item quantity="few">%1$d فنانين</item>
+        <item quantity="many">%1$d فنانًا</item>
+        <item quantity="other">%1$d فنان</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="zero">%1$d نوع</item>
+        <item quantity="one">%1$d نوع</item>
+        <item quantity="two">%1$d نوعان</item>
+        <item quantity="few">%1$d أنواع</item>
+        <item quantity="many">%1$d نوعًا</item>
+        <item quantity="other">%1$d نوع</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="zero">%1$d قائمة تشغيل</item>
+        <item quantity="one">%1$d قائمة تشغيل</item>
+        <item quantity="two">%1$d قائمتا تشغيل</item>
+        <item quantity="few">%1$d قوائم تشغيل</item>
+        <item quantity="many">%1$d قائمة تشغيل</item>
+        <item quantity="other">%1$d قائمة تشغيل</item>
+    </plurals>
+    <string name="library_title">المكتبة</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="zero">%1$d أغنية</item>
+        <item quantity="one">%1$d أغنية</item>
+        <item quantity="two">%1$d أغنيتان</item>
+        <item quantity="few">%1$d أغانٍ</item>
+        <item quantity="many">%1$d أغنية</item>
+        <item quantity="other">%1$d أغنية</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="zero">%1$d ألبوم</item>
+        <item quantity="one">%1$d ألبوم</item>
+        <item quantity="two">%1$d ألبومان</item>
+        <item quantity="few">%1$d ألبومات</item>
+        <item quantity="many">%1$d ألبومًا</item>
+        <item quantity="other">%1$d ألبوم</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">لا توجد مفضلات بعد</string>
+    <string name="library_no_favorites_body">اضغط على القلب أثناء تشغيل أغنية لحفظها هنا.</string>
+    <string name="library_no_playlists_title">لا توجد قوائم تشغيل بعد</string>
+    <string name="library_no_playlists_body">اضغط على «جديدة» لإنشاء أول قائمة تشغيل.</string>
+    <string name="playlist_new">جديدة</string>
+    <string name="playlist_picker_title">إضافة إلى قوائم التشغيل</string>
+    <string name="playlist_picker_search_hint">البحث في قوائم التشغيل</string>
+    <string name="playlist_picker_no_matches_title">لم يتم العثور على قوائم تشغيل</string>
+    <string name="playlist_picker_no_matches_body">جرّب كلمة بحث أخرى.</string>
+    <string name="playlist_create_title">قائمة تشغيل جديدة</string>
+    <string name="playlist_name_label">اسم قائمة التشغيل</string>
+    <string name="playlist_add_songs">إضافة أغانٍ</string>
+    <string name="playlist_empty_title">لا توجد أغانٍ بعد</string>
+    <string name="playlist_empty_body">أضف أغانٍ إلى قائمة التشغيل هذه.</string>
+    <string name="playlist_device_subtitle">%1$s · على الجهاز</string>
+    <string name="playlist_device_empty_body">لا تحتوي قائمة التشغيل هذه على الجهاز على أغانٍ من مكتبتك.</string>
+    <string name="action_create">إنشاء</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_add">إضافة</string>
+    <string name="action_add_count">إضافة (%1$d)</string>
+    <string name="library_view_songs">الأغاني</string>
+    <string name="library_view_albums">الألبومات</string>
+    <string name="library_view_artists">الفنانون</string>
+    <string name="library_view_genre">الأنواع</string>
+    <string name="library_view_playlists">قوائم التشغيل</string>
+    <string name="library_view_favorite">المفضلة</string>
+
+    <string name="search_hint">البحث في المكتبة</string>
+    <string name="search_field_placeholder">البحث عن أغانٍ وألبومات وفنانين وقوائم تشغيل وأنواع</string>
+    <string name="search_prompt_title">ابحث في مكتبتك</string>
+    <string name="search_prompt_body">اعثر على أغانٍ وألبومات وفنانين وقوائم تشغيل وأنواع.</string>
+    <string name="search_empty_title">لم يتم العثور على نتائج</string>
+    <string name="search_empty_body">جرّب كلمة بحث أخرى.</string>
+    <string name="search_view_all">الكل</string>
+    <plurals name="search_result_count">
+        <item quantity="zero">%1$d نتيجة</item>
+        <item quantity="one">%1$d نتيجة</item>
+        <item quantity="two">%1$d نتيجتان</item>
+        <item quantity="few">%1$d نتائج</item>
+        <item quantity="many">%1$d نتيجة</item>
+        <item quantity="other">%1$d نتيجة</item>
+    </plurals>
+
+    <string name="shuffle_label">عشوائي</string>
+    <string name="sort_by_title">العنوان</string>
+    <string name="sort_by_artist">الفنان</string>
+    <string name="sort_by_album">الألبوم</string>
+    <string name="sort_newly_added">أُضيفت مؤخرًا</string>
+    <string name="sort_sheet_title">الترتيب حسب</string>
+    <string name="sort_ascending">تصاعدي</string>
+    <string name="sort_descending">تنازلي</string>
+
+    <string name="unknown_title">عنوان غير معروف</string>
+    <string name="unknown_artist">فنان غير معروف</string>
+    <string name="unknown_album">ألبوم غير معروف</string>
+    <string name="unknown_genre">نوع غير معروف</string>
+    <string name="unknown_playlist">قائمة تشغيل غير معروفة</string>
+    <string name="various_artists">فنانون مختلفون</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">تشغيل</string>
+    <string name="action_pause">إيقاف مؤقت</string>
+    <string name="action_next">التالي</string>
+    <string name="action_play_next">تشغيل التالي</string>
+    <string name="action_previous">السابق</string>
+    <string name="action_shuffle_on">العشوائي مفعّل</string>
+    <string name="action_shuffle_off">العشوائي معطّل</string>
+    <string name="action_repeat_off">التكرار معطّل</string>
+    <string name="action_repeat_list">تكرار القائمة</string>
+    <string name="action_repeat_track">تكرار الأغنية</string>
+    <string name="action_like">إضافة إلى المفضلة</string>
+    <string name="action_unlike">إزالة من المفضلة</string>
+    <string name="action_share">مشاركة</string>
+    <string name="action_add_to_queue">إضافة إلى قائمة الانتظار</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_remove">إزالة</string>
+    <string name="action_remove_from_playlist">إزالة من قائمة التشغيل</string>
+    <string name="delete_song_title">حذف الأغنية؟</string>
+    <string name="delete_song_message">هل تريد حذف «%1$s» للفنان %2$s من هذا الجهاز؟ سيتم حذف الملف الصوتي نهائيًا.</string>
+    <string name="delete_songs_title">هل تريد حذف %1$d أغانٍ؟</string>
+    <string name="delete_songs_message">هل تريد حذف %1$d أغانٍ محددة من هذا الجهاز؟ ستتم إزالة الملفات الصوتية نهائيًا.</string>
+    <string name="delete_playlist_title">حذف قائمة التشغيل؟</string>
+    <string name="delete_playlist_message">هل تريد حذف «%1$s» من التطبيق؟ لن تُحذف الأغاني نفسها.</string>
+    <string name="delete_playlists_title">هل تريد حذف %1$d قوائم تشغيل؟</string>
+    <string name="delete_playlists_message">هل تريد حذف %1$d قوائم تشغيل محددة من التطبيق؟ لن تُحذف الأغاني نفسها.</string>
+    <string name="action_playlist">قائمة تشغيل</string>
+    <string name="action_song_options">خيارات الأغنية</string>
+    <string name="action_playlist_options">خيارات قائمة التشغيل</string>
+    <string name="action_selection_menu">خيارات التحديد</string>
+    <string name="action_select_song">تحديد</string>
+    <string name="action_select_item">تحديد</string>
+    <string name="selection_select_all">الكل</string>
+    <string name="selection_deselect_all">إلغاء التحديد</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="zero">%1$d أغنية محددة</item>
+        <item quantity="one">%1$d أغنية محددة</item>
+        <item quantity="two">%1$d أغنيتان محددتان</item>
+        <item quantity="few">%1$d أغانٍ محددة</item>
+        <item quantity="many">%1$d أغنية محددة</item>
+        <item quantity="other">%1$d أغنية محددة</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="zero">%1$d ألبوم محدد</item>
+        <item quantity="one">%1$d ألبوم محدد</item>
+        <item quantity="two">%1$d ألبومان محددان</item>
+        <item quantity="few">%1$d ألبومات محددة</item>
+        <item quantity="many">%1$d ألبومًا محددًا</item>
+        <item quantity="other">%1$d ألبوم محدد</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="zero">%1$d فنان محدد</item>
+        <item quantity="one">%1$d فنان محدد</item>
+        <item quantity="two">%1$d فنانان محددان</item>
+        <item quantity="few">%1$d فنانين محددين</item>
+        <item quantity="many">%1$d فنانًا محددًا</item>
+        <item quantity="other">%1$d فنان محدد</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="zero">%1$d نوع محدد</item>
+        <item quantity="one">%1$d نوع محدد</item>
+        <item quantity="two">%1$d نوعان محددان</item>
+        <item quantity="few">%1$d أنواع محددة</item>
+        <item quantity="many">%1$d نوعًا محددًا</item>
+        <item quantity="other">%1$d نوع محدد</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="zero">%1$d قائمة تشغيل محددة</item>
+        <item quantity="one">%1$d قائمة تشغيل محددة</item>
+        <item quantity="two">%1$d قائمتا تشغيل محددتان</item>
+        <item quantity="few">%1$d قوائم تشغيل محددة</item>
+        <item quantity="many">%1$d قائمة تشغيل محددة</item>
+        <item quantity="other">%1$d قائمة تشغيل محددة</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="zero">%1$d عنصر محدد</item>
+        <item quantity="one">%1$d عنصر محدد</item>
+        <item quantity="two">%1$d عنصران محددان</item>
+        <item quantity="few">%1$d عناصر محددة</item>
+        <item quantity="many">%1$d عنصرًا محددًا</item>
+        <item quantity="other">%1$d عنصر محدد</item>
+    </plurals>
+    <string name="action_collapse_player">إغلاق المشغّل</string>
+    <string name="action_open_queue">فتح قائمة الانتظار</string>
+    <string name="action_close_queue">إغلاق قائمة الانتظار</string>
+    <string name="action_remove_from_queue">إزالة من قائمة الانتظار</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_clear_search">مسح البحث</string>
+    <string name="action_refresh">تحديث</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_allow_access">السماح بالوصول</string>
+    <string name="action_open_settings">فتح الإعدادات</string>
+
+    <string name="now_playing">قيد التشغيل</string>
+    <string name="queue_title">قائمة الانتظار</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="zero">%1$d مقطع تالٍ</item>
+        <item quantity="one">%1$d مقطع تالٍ</item>
+        <item quantity="two">%1$d مقطعان تاليان</item>
+        <item quantity="few">%1$d مقاطع تالية</item>
+        <item quantity="many">%1$d مقطعًا تاليًا</item>
+        <item quantity="other">%1$d مقطع تالٍ</item>
+    </plurals>
+    <string name="queue_reorder_handle">اسحب لإعادة الترتيب</string>
+    <string name="queue_empty_title">لا يوجد شيء تالٍ</string>
+    <string name="queue_empty_body">ستظهر هنا المقاطع التي تلي الأغنية الحالية.</string>
+    <string name="album_art_description">غلاف الألبوم</string>
+    <string name="loading_library">جارٍ تحميل المكتبة</string>
+
+    <string name="permission_title">الوصول إلى موسيقاك</string>
+    <string name="permission_body">يشغّل Harmona الملفات الصوتية المخزّنة على هذا الجهاز. لا يخرج أي شيء من هاتفك.</string>
+    <string name="permission_denied">الوصول إلى الموسيقى متوقف. فعّله لرؤية أغانيك.</string>
+
+    <string name="empty_title">لا توجد موسيقى بعد</string>
+    <string name="empty_body">انسخ الملفات الصوتية إلى هذا الجهاز، ثم حدّث مكتبتك.</string>
+
+    <string name="library_error_title">تعذّر تحميل مكتبتك</string>
+    <string name="library_error_body">حدث خطأ أثناء قراءة ملفاتك الصوتية.</string>
+</resources>
