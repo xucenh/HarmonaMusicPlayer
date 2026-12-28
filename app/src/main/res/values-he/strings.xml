@@ -24,10 +24,10 @@
         <item quantity="other">%1$d אמנים</item>
     </plurals>
     <plurals name="library_genre_count">
-        <item quantity="one">%1$d ז'אנר</item>
-        <item quantity="two">%1$d ז'אנרים</item>
-        <item quantity="many">%1$d ז'אנרים</item>
-        <item quantity="other">%1$d ז'אנרים</item>
+        <item quantity="one">%1$d ז\'אנר</item>
+        <item quantity="two">%1$d ז\'אנרים</item>
+        <item quantity="many">%1$d ז\'אנרים</item>
+        <item quantity="other">%1$d ז\'אנרים</item>
     </plurals>
     <plurals name="library_playlist_count">
         <item quantity="one">%1$d רשימת השמעה</item>
@@ -72,14 +72,14 @@
     <string name="library_view_songs">שירים</string>
     <string name="library_view_albums">אלבומים</string>
     <string name="library_view_artists">אמנים</string>
-    <string name="library_view_genre">ז'אנרים</string>
+    <string name="library_view_genre">ז\'אנרים</string>
     <string name="library_view_playlists">רשימות השמעה</string>
     <string name="library_view_favorite">מועדפים</string>
 
     <string name="search_hint">חיפוש בספרייה</string>
-    <string name="search_field_placeholder">חיפוש שירים, אלבומים, אמנים, רשימות השמעה או ז'אנרים</string>
+    <string name="search_field_placeholder">חיפוש שירים, אלבומים, אמנים, רשימות השמעה או ז\'אנרים</string>
     <string name="search_prompt_title">חיפוש בספרייה שלכם</string>
-    <string name="search_prompt_body">מצאו שירים, אלבומים, אמנים, רשימות השמעה וז'אנרים.</string>
+    <string name="search_prompt_body">מצאו שירים, אלבומים, אמנים, רשימות השמעה וז\'אנרים.</string>
     <string name="search_empty_title">לא נמצאו תוצאות</string>
     <string name="search_empty_body">נסו מונח חיפוש אחר.</string>
     <string name="search_view_all">הכל</string>
@@ -102,7 +102,7 @@
     <string name="unknown_title">כותרת לא ידועה</string>
     <string name="unknown_artist">אמן לא ידוע</string>
     <string name="unknown_album">אלבום לא ידוע</string>
-    <string name="unknown_genre">ז'אנר לא ידוע</string>
+    <string name="unknown_genre">ז\'אנר לא ידוע</string>
     <string name="unknown_playlist">רשימת השמעה לא ידועה</string>
     <string name="various_artists">אמנים שונים</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
@@ -159,10 +159,10 @@
         <item quantity="other">%1$d אמנים נבחרו</item>
     </plurals>
     <plurals name="selection_genres_selected">
-        <item quantity="one">%1$d ז'אנר נבחר</item>
-        <item quantity="two">%1$d ז'אנרים נבחרו</item>
-        <item quantity="many">%1$d ז'אנרים נבחרו</item>
-        <item quantity="other">%1$d ז'אנרים נבחרו</item>
+        <item quantity="one">%1$d ז\'אנר נבחר</item>
+        <item quantity="two">%1$d ז\'אנרים נבחרו</item>
+        <item quantity="many">%1$d ז\'אנרים נבחרו</item>
+        <item quantity="other">%1$d ז\'אנרים נבחרו</item>
     </plurals>
     <plurals name="selection_playlists_selected">
         <item quantity="one">%1$d רשימת השמעה נבחרה</item>
