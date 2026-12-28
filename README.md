@@ -12,7 +12,7 @@ A local Android music player built with Jetpack Compose in **Material 3 Expressi
 ## Features
 
 - **Local library** — reads audio indexed by Android MediaStore (no folder picker, no cloud).
-- **System language** — follows the Android system language, with English, French, German, Spanish, Italian, Turkish, Russian, Portuguese, Azerbaijani, Persian, Arabic, Uzbek, Kazakh, Kyrgyz, Turkmen, and Japanese resources and no in-app language setting.
+- **System language** — follows the Android system language, with English, French, German, Spanish, Italian, Turkish, Russian, Portuguese, Azerbaijani, Persian, Arabic, Uzbek, Kazakh, Kyrgyz, Turkmen, Japanese, and Korean resources and no in-app language setting.
 - **App icon** — Material 3 blue pinwheel adaptive icon with a monochrome themed layer on Android 13+ and legacy launcher rasters on older devices.
 - **Library views** — fixed Library header with pill tabs for Favorite, Songs, Albums, Artists, Genre, and Playlists (Songs selected by default); each tab shows its own list. Swipe horizontally between tabs and songs, and the active pill follows tab changes and scrolling.
 - **Pull to refresh** — pull down from the top of any Library tab to reload songs, albums, artists, genres, and device playlists from MediaStore. The curved header stays fixed while the loader starts at the action row.
