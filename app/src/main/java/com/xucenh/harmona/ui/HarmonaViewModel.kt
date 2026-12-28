@@ -30,6 +30,7 @@ import com.xucenh.harmona.data.SortField
 import com.xucenh.harmona.playback.PlaybackService
 import com.xucenh.harmona.playback.RepeatMode
 import com.xucenh.harmona.playback.collectAdjacentWindowItems
+import java.util.Locale
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -143,6 +144,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private val pendingAddedSongs = mutableListOf<Song>()
     private val pendingPlayNextSongs = mutableListOf<Song>()
     private var libraryJob: Job? = null
+    private var loadedLocale: Locale? = null
     private var savedQueueIds: List<Long> = emptyList()
     private var loadedPlaybackSnapshot: PlaybackSnapshot? = null
     private var playbackSnapshotLoaded = false
@@ -230,10 +232,18 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
 
     fun onResume() {
         ensurePlaybackConnection()
-        if (!hasAudioPermission() || _uiState.value.library is LibraryUiState.PermissionRequired) {
+        val currentLocale = currentLocale()
+        if (
+            !hasAudioPermission() ||
+            _uiState.value.library is LibraryUiState.PermissionRequired ||
+            (loadedLocale != null && loadedLocale != currentLocale)
+        ) {
             refreshLibrary()
         }
     }
+
+    private fun currentLocale(): Locale =
+        getApplication<Application>().resources.configuration.locales[0]
 
     fun refreshLibrary() {
         if (!hasAudioPermission()) {
@@ -247,6 +257,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         }
         libraryJob = viewModelScope.launch {
             val app = getApplication<Application>()
+            val locale = app.resources.configuration.locales[0]
             val result = try {
                 val songs = MusicLibrary.load(app)
                 val devicePlaylists = MediaStorePlaylists.load(app, songs)
@@ -261,6 +272,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
                     this@HarmonaViewModel.devicePlaylists.value = devicePlaylists
                     songsById.clear()
                     songs.forEach { songsById[it.id] = it }
+                    loadedLocale = locale
                     _uiState.update { state ->
                         state.copy(library = LibraryUiState.Ready(songs))
                     }

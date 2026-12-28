@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Harmona</string>
+    <string name="app_name" translatable="false">Harmona</string>
 
     <plurals name="library_song_count">
         <item quantity="one">%1$d song on this device</item>

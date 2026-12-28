@@ -8,6 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.Icon
@@ -139,6 +140,16 @@ class PlaybackService : MediaSessionService() {
 
     @Deprecated("Deprecated in Media3; handled by our background notification updater.")
     override fun onUpdateNotification(session: MediaSession) {
+        updateNotification(session)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        createNotificationChannel()
+        mediaSession?.let(::updateNotification)
+    }
+
+    private fun updateNotification(session: MediaSession) {
         val player = session.player
         val state = player.playbackState
         val hasMedia = player.mediaItemCount > 0 && player.currentMediaItem != null
