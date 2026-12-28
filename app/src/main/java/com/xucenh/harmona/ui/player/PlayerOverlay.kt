@@ -170,6 +170,7 @@ fun PlayerOverlay(
     var settledExpanded by remember { mutableStateOf(false) }
     var dragging by remember { mutableStateOf(false) }
     var miniDragging by remember { mutableStateOf(false) }
+    val fullPullGesture = remember { PlayerPullGesture() }
     var queueMounted by remember { mutableStateOf(false) }
     var queueOpen by remember { mutableStateOf(false) }
     var queueProgress by remember { mutableFloatStateOf(0f) }
@@ -283,6 +284,7 @@ fun PlayerOverlay(
             settledExpanded = false
             dragging = false
             miniDragging = false
+            fullPullGesture.end()
             if (rendered) {
                 progress.animateTo(0f, spatialSpec)
                 rendered = false
@@ -346,7 +348,6 @@ fun PlayerOverlay(
         val fullArtRadiusPx = with(density) {
             MaterialTheme.shapes.extraExtraLarge.topStart.toPx(Size(widthPx, heightPx), density)
         }
-        val collapseTravel = (heightPx - miniTop).coerceAtLeast(1f)
 
         val containerRect = {
             morphContainerRect(progress.value, reveal.value, miniRect, fullRect, miniBarHeightPx)
@@ -360,9 +361,10 @@ fun PlayerOverlay(
         val fullInteractive = ((visible && (settledExpanded || dragging)) || miniDragging) &&
             !queueActive
 
-        val onMorphDrag: (Float) -> Unit = { delta ->
+        val morphTravelPx = playerMorphTravel(miniTop)
+        val onMorphDrag: (Float, Float) -> Unit = { delta, travel ->
             scope.launch {
-                progress.snapTo((progress.value - delta / collapseTravel).coerceIn(0f, 1f))
+                progress.snapTo(morphProgressAfterDrag(progress.value, delta, travel))
             }
         }
         val onQueueDrag: (Float) -> Unit = { deltaY ->
@@ -371,13 +373,15 @@ fun PlayerOverlay(
             queueProgress = (queueProgress - deltaY / heightPx).coerceIn(0f, 1f)
         }
         val dragState = rememberDraggableState { delta ->
-            if (progress.value >= 1f && (delta < 0f || queueMounted)) {
-                onQueueDrag(delta)
-            } else {
-                onMorphDrag(delta)
+            when (fullPullGesture.targetFor(delta)) {
+                PlayerPullTarget.Queue -> onQueueDrag(delta)
+                PlayerPullTarget.Morph -> onMorphDrag(delta, morphTravelPx)
+                null -> Unit
             }
         }
-        val miniDragState = rememberDraggableState(onMorphDrag)
+        val miniDragState = rememberDraggableState { delta ->
+            onMorphDrag(delta, morphTravelPx)
+        }
 
         val artBoundsModifier = Modifier.onGloballyPositioned { coords: LayoutCoordinates ->
             val bounds = coords.boundsInRoot()
@@ -542,6 +546,7 @@ fun PlayerOverlay(
                             onDragStarted = {
                                 rendered = true
                                 miniDragging = true
+                                fullPullGesture.end()
                             },
                             onDragStopped = { velocity ->
                                 scope.launch {
@@ -574,12 +579,17 @@ fun PlayerOverlay(
                         enabled = visible && !queueActive,
                         state = dragState,
                         onDragStarted = {
+                            fullPullGesture.begin(
+                                queueEligible = queueMounted ||
+                                    (settledExpanded && progress.value >= 1f),
+                            )
                             settledExpanded = false
                             dragging = true
                         },
                         onDragStopped = { velocity ->
                             scope.launch {
                                 dragging = false
+                                fullPullGesture.end()
                                 if (queueMounted) {
                                     settledExpanded = true
                                     settleQueueOpenDrag(velocity)
