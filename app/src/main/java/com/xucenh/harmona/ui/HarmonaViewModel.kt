@@ -13,6 +13,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionResult
@@ -29,12 +30,14 @@ import com.xucenh.harmona.data.Playlist
 import com.xucenh.harmona.data.PlaylistRepository
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.SortField
+import com.xucenh.harmona.diagnostics.AppLog
 import com.xucenh.harmona.playback.PlaybackService
 import com.xucenh.harmona.playback.RepeatMode
 import com.xucenh.harmona.playback.SHUFFLE_FINGERPRINT_KEY
 import com.xucenh.harmona.playback.SHUFFLE_ORDER_KEY
 import com.xucenh.harmona.playback.collectAdjacentWindowItems
 import com.xucenh.harmona.playback.isValidShuffleOrder
+import com.xucenh.harmona.playback.pickShuffleStartIndex
 import com.xucenh.harmona.playback.queueFingerprint
 import com.xucenh.harmona.playback.remapShuffleOrder
 import com.xucenh.harmona.playback.remappedCurrentIndex
@@ -43,6 +46,7 @@ import com.xucenh.harmona.playback.shuffledWindowOrder
 import java.util.Locale
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -184,11 +188,36 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
             if (player is MediaController && !player.isConnected) return
-            updatePlaybackState(
-                player,
-                refreshQueue = events.contains(Player.EVENT_TIMELINE_CHANGED),
-                forcePersist = true,
-            )
+            try {
+                updatePlaybackState(
+                    player,
+                    refreshQueue = events.contains(Player.EVENT_TIMELINE_CHANGED),
+                    forcePersist = true,
+                )
+            } catch (e: Exception) {
+                AppLog.error("Playback", "Failed to update playback state after player event", e)
+            }
+        }
+
+        override fun onPlayerError(error: PlaybackException) {
+            val player = controller ?: return
+            try {
+                val item = player.currentMediaItem
+                val report = "MediaController received playback error: " +
+                    "errorCode=${error.errorCodeName} (${error.errorCode}), " +
+                    "mediaId=${item?.mediaId}, " +
+                    "title=${item?.mediaMetadata?.title}, " +
+                    "index=${player.currentMediaItemIndex}, " +
+                    "queueSize=${player.mediaItemCount}, " +
+                    "shuffle=${player.shuffleModeEnabled}, " +
+                    "shuffleOrderSize=${cachedShuffleOrder.size}, " +
+                    "repeat=${RepeatMode.fromPlayerMode(player.repeatMode)}, " +
+                    "state=${player.playbackState}, " +
+                    "playWhenReady=${player.playWhenReady}"
+                AppLog.error("Playback", report, error)
+            } catch (e: Exception) {
+                AppLog.error("Playback", "Failed to record playback error details", e)
+            }
         }
     }
 
@@ -198,6 +227,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             this@HarmonaViewModel.controller = null
             controller.removeListener(playerListener)
             controller.release()
+            AppLog.warn("Playback", "Media controller disconnected; reconnecting")
             ensurePlaybackConnection()
         }
     }
@@ -205,33 +235,39 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     init {
         ensurePlaybackConnection()
         refreshLibrary()
-        viewModelScope.launch {
+        launchGuarded("load sort preferences") {
             val savedSorts = libraryPreferencesRepository.loadSorts()
             if (savedSorts.isNotEmpty()) {
                 _uiState.update { state -> state.copy(sorts = savedSorts + state.sorts) }
             }
         }
-        viewModelScope.launch {
+        launchGuarded("load playback snapshot") {
             loadedPlaybackSnapshot = libraryPreferencesRepository.loadPlaybackSnapshot()
             playbackSnapshotLoaded = true
             maybeRestorePlayback()
         }
-        viewModelScope.launch {
+        launchGuarded("observe liked songs") {
             likedSongsRepository.likedSongIds.collect { likedIds ->
                 _uiState.update { it.copy(likedSongIds = likedIds) }
             }
         }
-        viewModelScope.launch {
+        launchGuarded("observe playlists") {
             combine(playlistRepository.playlists, devicePlaylists) { local, device ->
                 local + device
             }.collect { playlists ->
                 _uiState.update { it.copy(playlists = playlists) }
             }
         }
-        viewModelScope.launch {
+        launchGuarded("poll playback position") {
             while (isActive) {
                 controller?.takeIf { it.isConnected }?.let {
-                    if (it.isPlaying) updatePlaybackState(it, refreshQueue = false)
+                    if (it.isPlaying) {
+                        try {
+                            updatePlaybackState(it, refreshQueue = false)
+                        } catch (e: Exception) {
+                            AppLog.error("Playback", "Failed while polling playback state", e)
+                        }
+                    }
                 }
                 delay(POSITION_POLL_MS)
             }
@@ -273,7 +309,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         _uiState.update { state ->
             state.copy(library = state.library.beginRefresh())
         }
-        libraryJob = viewModelScope.launch {
+        libraryJob = launchGuarded("refresh library") {
             val app = getApplication<Application>()
             val locale = app.resources.configuration.locales[0]
             val result = try {
@@ -283,6 +319,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                AppLog.error("Library", "Failed to load the music library", e)
                 Result.failure(e)
             }
             result.fold(
@@ -308,7 +345,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         val current = _uiState.value.sorts[tab] ?: LibrarySort()
         val next = current.select(field)
         _uiState.update { state -> state.copy(sorts = state.sorts + (tab to next)) }
-        viewModelScope.launch {
+        launchGuarded("save sort preference") {
             libraryPreferencesRepository.saveSort(tab, next)
         }
     }
@@ -328,16 +365,24 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         cancelPendingRestore()
         _currentSongId.value = songs[index].id
         val queueIds = songs.map { it.id }
-        if (savedQueueIds == queueIds && player.mediaItemCount == songs.size) {
-            player.seekTo(index, 0L)
-            if (player.playbackState == Player.STATE_IDLE) player.prepare()
+        try {
+            if (savedQueueIds == queueIds && player.mediaItemCount == songs.size) {
+                player.seekTo(index, 0L)
+                if (player.playbackState == Player.STATE_IDLE) player.prepare()
+                player.play()
+                return
+            }
+            savedQueueIds = queueIds
+            player.setMediaItems(songs.map { it.toMediaItem() }, index, 0L)
+            player.prepare()
             player.play()
-            return
+        } catch (e: Exception) {
+            AppLog.error(
+                "Playback",
+                "Failed to start playback (songs=${songs.size}, index=$index, songId=${songs[index].id})",
+                e,
+            )
         }
-        savedQueueIds = queueIds
-        player.setMediaItems(songs.map { it.toMediaItem() }, index, 0L)
-        player.prepare()
-        player.play()
     }
 
     fun shufflePlay(songs: List<Song>) {
@@ -354,18 +399,30 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private fun startShufflePlay(player: Player, songs: List<Song>) {
         cancelPendingRestore()
         val currentId = player.currentMediaItem?.mediaId?.toLongOrNull()
-        val candidates = if (songs.size > 1 && currentId != null) {
-            songs.filter { it.id != currentId }
-        } else {
-            songs
+        val queueIds = songs.map { it.id }
+        val index = pickShuffleStartIndex(queueIds, currentId) ?: run {
+            AppLog.warn(
+                "Shuffle",
+                "Cannot start shuffle playback for an empty queue (currentId=$currentId)",
+            )
+            return
         }
-        val index = songs.indexOf(candidates.random())
-        player.shuffleModeEnabled = true
-        savedQueueIds = songs.map { it.id }
-        player.setMediaItems(songs.map { it.toMediaItem() }, index, 0L)
-        player.seekTo(index, 0L)
-        player.prepare()
-        player.play()
+        try {
+            player.shuffleModeEnabled = true
+            savedQueueIds = queueIds
+            player.setMediaItems(songs.map { it.toMediaItem() }, index, 0L)
+            player.seekTo(index, 0L)
+            player.prepare()
+            player.play()
+        } catch (e: Exception) {
+            AppLog.error(
+                "Shuffle",
+                "Failed to start shuffle playback (songs=${songs.size}, currentId=$currentId, " +
+                    "startIndex=$index, queueState=${player.playbackState}, " +
+                    "shuffle=${player.shuffleModeEnabled})",
+                e,
+            )
+        }
     }
 
     fun addToQueue(song: Song) = addToQueue(listOf(song))
@@ -383,9 +440,13 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private fun addToQueueNow(player: Player, songs: List<Song>) {
         if (songs.isEmpty()) return
         val wasEmpty = player.mediaItemCount == 0
-        songs.forEach { song -> player.addMediaItem(song.toMediaItem()) }
-        if (wasEmpty) {
-            player.prepare()
+        try {
+            songs.forEach { song -> player.addMediaItem(song.toMediaItem()) }
+            if (wasEmpty) {
+                player.prepare()
+            }
+        } catch (e: Exception) {
+            AppLog.error("Playback", "Failed to add ${songs.size} songs to the queue", e)
         }
     }
 
@@ -404,44 +465,69 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private fun playNextNow(player: Player, songs: List<Song>) {
         if (songs.isEmpty()) return
         val wasEmpty = player.mediaItemCount == 0
-        var insertIndex = if (wasEmpty) {
-            0
-        } else {
-            (player.currentMediaItemIndex + 1).coerceIn(0, player.mediaItemCount)
-        }
-        songs.forEach { song ->
-            player.addMediaItem(insertIndex, song.toMediaItem())
-            insertIndex += 1
-        }
-        if (wasEmpty) {
-            player.prepare()
+        try {
+            var insertIndex = if (wasEmpty) {
+                0
+            } else {
+                (player.currentMediaItemIndex + 1).coerceIn(0, player.mediaItemCount)
+            }
+            songs.forEach { song ->
+                player.addMediaItem(insertIndex, song.toMediaItem())
+                insertIndex += 1
+            }
+            if (wasEmpty) {
+                player.prepare()
+            }
+        } catch (e: Exception) {
+            AppLog.error("Playback", "Failed to insert ${songs.size} songs as play next", e)
         }
     }
 
     fun togglePlayPause() {
         val player = activeController() ?: return
-        when {
-            player.playbackState == Player.STATE_ENDED -> {
-                player.seekTo(0L)
-                player.play()
+        try {
+            when {
+                player.playbackState == Player.STATE_ENDED -> {
+                    player.seekTo(0L)
+                    player.prepare()
+                    player.play()
+                }
+                player.isPlaying || player.playWhenReady -> player.pause()
+                else -> {
+                    if (player.playbackState == Player.STATE_IDLE) player.prepare()
+                    player.play()
+                }
             }
-            player.isPlaying || player.playWhenReady -> player.pause()
-            else -> player.play()
+        } catch (e: Exception) {
+            AppLog.error(
+                "Playback",
+                "Failed to toggle play/pause (state=${player.playbackState}, " +
+                    "playWhenReady=${player.playWhenReady})",
+                e,
+            )
         }
     }
 
     fun toggleShuffle() {
         val player = activeController() ?: return
-        player.shuffleModeEnabled = !player.shuffleModeEnabled
+        try {
+            player.shuffleModeEnabled = !player.shuffleModeEnabled
+        } catch (e: Exception) {
+            AppLog.error("Shuffle", "Failed to toggle shuffle mode", e)
+        }
     }
 
     fun cycleRepeatMode() {
         val player = activeController() ?: return
-        player.repeatMode = RepeatMode.fromPlayerMode(player.repeatMode).next().toPlayerMode()
+        try {
+            player.repeatMode = RepeatMode.fromPlayerMode(player.repeatMode).next().toPlayerMode()
+        } catch (e: Exception) {
+            AppLog.error("Playback", "Failed to cycle repeat mode", e)
+        }
     }
 
     fun toggleLike(songId: Long) {
-        viewModelScope.launch {
+        launchGuarded("toggle liked song $songId") {
             likedSongsRepository.toggle(songId)
         }
     }
@@ -463,13 +549,17 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             }
         }
         controller?.takeIf { it.isConnected }?.let { player ->
-            if (player.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS)) {
-                for (index in player.mediaItemCount - 1 downTo 0) {
-                    val mediaId = player.getMediaItemAt(index).mediaId.toLongOrNull()
-                    if (mediaId in deletedIds) {
-                        player.removeMediaItem(index)
+            try {
+                if (player.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS)) {
+                    for (index in player.mediaItemCount - 1 downTo 0) {
+                        val mediaId = player.getMediaItemAt(index).mediaId.toLongOrNull()
+                        if (mediaId in deletedIds) {
+                            player.removeMediaItem(index)
+                        }
                     }
                 }
+            } catch (e: Exception) {
+                AppLog.error("Playback", "Failed to remove ${deletedIds.size} deleted songs from queue", e)
             }
         }
         pendingAddedSongs.removeAll { it.id in deletedIds }
@@ -478,7 +568,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         if (savedQueueIds.isEmpty()) {
             clearSavedPlaybackSnapshot()
         }
-        viewModelScope.launch {
+        launchGuarded("delete liked and playlist references") {
             deletedIds.forEach { songId ->
                 likedSongsRepository.remove(songId)
                 playlistRepository.removeSong(songId)
@@ -490,7 +580,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     fun createPlaylist(name: String, onCreated: (Long) -> Unit) {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return
-        viewModelScope.launch {
+        launchGuarded("create playlist") {
             val id = playlistRepository.create(trimmed)
             onCreated(id)
         }
@@ -498,21 +588,21 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
 
     fun addSongsToPlaylist(playlistId: Long, songIds: List<Long>) {
         if (songIds.isEmpty()) return
-        viewModelScope.launch {
+        launchGuarded("add songs to playlist $playlistId") {
             playlistRepository.addSongs(playlistId, songIds)
         }
     }
 
     fun removeSongsFromPlaylist(playlistId: Long, songIds: List<Long>) {
         if (songIds.isEmpty()) return
-        viewModelScope.launch {
+        launchGuarded("remove songs from playlist $playlistId") {
             playlistRepository.removeSongsFromPlaylist(playlistId, songIds)
         }
     }
 
     fun addSongsToPlaylists(songIds: List<Long>, playlistIds: List<Long>) {
         if (songIds.isEmpty() || playlistIds.isEmpty()) return
-        viewModelScope.launch {
+        launchGuarded("add songs to playlists") {
             playlistIds.distinct().forEach { playlistId ->
                 playlistRepository.addSongs(playlistId, songIds)
             }
@@ -522,34 +612,50 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     fun deletePlaylists(playlists: List<Playlist>) {
         val ids = playlists.filterNot { it.isDevice }.map { it.id }.distinct()
         if (ids.isEmpty()) return
-        viewModelScope.launch {
+        launchGuarded("delete playlists") {
             playlistRepository.deletePlaylists(ids)
         }
     }
 
     fun next() {
         val player = activeController() ?: return
-        if (player.hasNextMediaItem()) player.seekToNextMediaItem()
+        try {
+            if (player.hasNextMediaItem()) player.seekToNextMediaItem()
+        } catch (e: Exception) {
+            AppLog.error("Playback", "Failed to skip to the next track", e)
+        }
     }
 
     fun previous() {
         val player = activeController() ?: return
-        if (player.currentPosition > RESTART_THRESHOLD_MS || !player.hasPreviousMediaItem()) {
-            player.seekTo(0L)
-        } else {
-            player.seekToPreviousMediaItem()
+        try {
+            if (player.currentPosition > RESTART_THRESHOLD_MS || !player.hasPreviousMediaItem()) {
+                player.seekTo(0L)
+            } else {
+                player.seekToPreviousMediaItem()
+            }
+        } catch (e: Exception) {
+            AppLog.error("Playback", "Failed to skip to the previous track", e)
         }
     }
 
     fun previousTrack() {
         val player = activeController() ?: return
-        if (player.hasPreviousMediaItem()) player.seekToPreviousMediaItem()
+        try {
+            if (player.hasPreviousMediaItem()) player.seekToPreviousMediaItem()
+        } catch (e: Exception) {
+            AppLog.error("Playback", "Failed to restart the previous track", e)
+        }
     }
 
     fun seekTo(positionMs: Long) {
         val player = activeController() ?: return
-        player.seekTo(positionMs.coerceAtLeast(0L))
-        updatePlaybackState(player, forcePersist = true)
+        try {
+            player.seekTo(positionMs.coerceAtLeast(0L))
+            updatePlaybackState(player, forcePersist = true)
+        } catch (e: Exception) {
+            AppLog.error("Playback", "Failed to seek to ${positionMs.coerceAtLeast(0L)} ms", e)
+        }
     }
 
     fun moveQueueTrack(fromMediaIndex: Int, toMediaIndex: Int) {
@@ -578,7 +684,16 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             currentMediaIndex = newCurrentMediaIndex,
         )
         if (_queue.value != nextQueue) _queue.value = nextQueue
-        player.moveMediaItem(fromMediaIndex, toMediaIndex)
+        try {
+            player.moveMediaItem(fromMediaIndex, toMediaIndex)
+        } catch (e: Exception) {
+            AppLog.error(
+                "Playback",
+                "Failed to move queue item from $fromMediaIndex to $toMediaIndex",
+                e,
+            )
+            resyncQueueAfterError(player)
+        }
     }
 
     fun removeQueueTrack(mediaIndex: Int) {
@@ -615,14 +730,19 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             )
             if (_queue.value != nextQueue) _queue.value = nextQueue
         }
-        player.removeMediaItem(mediaIndex)
-        if (itemCount <= 1) {
-            clearSavedPlaybackSnapshot()
-        }
-        if (removingCurrent && itemCount > 1) {
-            // Removing the current item moves the player onto the following item; make sure
-            // that item starts playing even if the removed track was paused.
-            player.play()
+        try {
+            player.removeMediaItem(mediaIndex)
+            if (itemCount <= 1) {
+                clearSavedPlaybackSnapshot()
+            }
+            if (removingCurrent && itemCount > 1) {
+                // Removing the current item moves the player onto the following item; make sure
+                // that item starts playing even if the removed track was paused.
+                player.play()
+            }
+        } catch (e: Exception) {
+            AppLog.error("Playback", "Failed to remove queue item $mediaIndex", e)
+            resyncQueueAfterError(player)
         }
     }
 
@@ -635,8 +755,21 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         if (queue.currentMediaIndex != mediaIndex) {
             _queue.value = queue.copy(currentMediaIndex = mediaIndex)
         }
-        player.seekTo(mediaIndex, 0L)
-        player.play()
+        try {
+            player.seekTo(mediaIndex, 0L)
+            player.play()
+        } catch (e: Exception) {
+            AppLog.error("Playback", "Failed to play queue item $mediaIndex", e)
+            resyncQueueAfterError(player)
+        }
+    }
+
+    private fun resyncQueueAfterError(player: Player) {
+        try {
+            refreshQueueState(player)
+        } catch (e: Exception) {
+            AppLog.error("Playback", "Failed to resync queue state after player error", e)
+        }
     }
 
     private fun shiftedMediaIndex(index: Int, from: Int, to: Int): Int = when {
@@ -666,13 +799,29 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             if (!immediate) return
             running.cancel()
         }
-        connectJob = viewModelScope.launch {
+        connectJob = launchGuarded("connect to playback service") {
             var retryDelayMs = INITIAL_RECONNECT_DELAY_MS
             while (isActive) {
-                val connected = connectToPlaybackOnce()
+                val connected = try {
+                    connectToPlaybackOnce()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    AppLog.error("Playback", "Playback service connection attempt failed", e)
+                    null
+                }
                 if (connected != null) {
-                    attachController(connected)
-                    return@launch
+                    try {
+                        attachController(connected)
+                        return@launchGuarded
+                    } catch (e: Exception) {
+                        AppLog.error("Playback", "Failed to attach the playback controller", e)
+                        try {
+                            connected.release()
+                        } catch (_: Exception) {
+                            // Release is best-effort after a failed attach.
+                        }
+                    }
                 }
                 delay(retryDelayMs)
                 retryDelayMs = (retryDelayMs * 2).coerceAtMost(MAX_RECONNECT_DELAY_MS)
@@ -690,7 +839,13 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             continuation.invokeOnCancellation { MediaController.releaseFuture(future) }
             future.addListener(
                 {
-                    val connected = runCatching { future.get() }.getOrNull()
+                    if (!continuation.isActive) return@addListener
+                    val connected = try {
+                        future.get()
+                    } catch (e: Exception) {
+                        AppLog.warn("Playback", "Could not connect to the playback service", e)
+                        null
+                    }
                     if (continuation.isActive) continuation.resume(connected)
                 },
                 ContextCompat.getMainExecutor(app),
@@ -729,8 +884,12 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             pendingPlayNextSongs.clear()
             playNextNow(connected, songs)
         }
-        maybeRestorePlayback()
-        updatePlaybackState(connected, refreshQueue = true)
+        try {
+            maybeRestorePlayback()
+            updatePlaybackState(connected, refreshQueue = true)
+        } catch (e: Exception) {
+            AppLog.error("Playback", "Failed to sync playback state after connecting", e)
+        }
     }
 
     private fun maybeRestorePlayback() {
@@ -745,31 +904,50 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             clearSavedPlaybackSnapshot()
             return
         }
-        restoreJob = viewModelScope.launch {
-            if (!player.isConnected || controller !== player) return@launch
-            if (player.mediaItemCount > 0 || player.playbackState != Player.STATE_IDLE) return@launch
-            val queueIds = restored.songs.map { it.id }
-            savedQueueIds = queueIds
-            cachedShuffleOrder = restored.shuffleOrder.orEmpty()
-            pendingShuffleOrder = restored.shuffleOrder?.let { queueIds to it }
-            player.repeatMode = snapshot.repeatMode
-            player.shuffleModeEnabled = snapshot.shuffleEnabled
-            player.setMediaItems(
-                restored.songs.map { it.toMediaItem() },
-                restored.currentIndex,
-                snapshot.positionMs.coerceAtLeast(0L),
-            )
-            val shuffleOrder = restored.shuffleOrder
-            if (shuffleOrder != null) {
-                val applied = applyShuffleOrder(player, queueIds, shuffleOrder)
-                if (!applied && pendingShuffleOrder?.second == shuffleOrder) {
-                    pendingShuffleOrder = null
-                    cachedShuffleOrder = emptyList()
-                }
+        restoreJob = launchGuarded("restore saved playback") {
+            if (!player.isConnected || controller !== player) return@launchGuarded
+            if (player.mediaItemCount > 0 || player.playbackState != Player.STATE_IDLE) {
+                return@launchGuarded
             }
-            if (!player.isConnected || controller !== player) return@launch
-            player.prepare()
-            updatePlaybackState(player, refreshQueue = true, forcePersist = true)
+            try {
+                val queueIds = restored.songs.map { it.id }
+                savedQueueIds = queueIds
+                cachedShuffleOrder = restored.shuffleOrder.orEmpty()
+                pendingShuffleOrder = restored.shuffleOrder?.let { queueIds to it }
+                player.repeatMode = snapshot.repeatMode
+                player.shuffleModeEnabled = snapshot.shuffleEnabled
+                player.setMediaItems(
+                    restored.songs.map { it.toMediaItem() },
+                    restored.currentIndex,
+                    snapshot.positionMs.coerceAtLeast(0L),
+                )
+                val shuffleOrder = restored.shuffleOrder
+                if (shuffleOrder != null) {
+                    val applied = applyShuffleOrder(player, queueIds, shuffleOrder)
+                    if (!applied) {
+                        AppLog.warn(
+                            "Shuffle",
+                            "Saved shuffle order was rejected during restore; using a fresh order " +
+                                "(queueSize=${queueIds.size}, shuffleEnabled=${snapshot.shuffleEnabled})",
+                        )
+                        if (pendingShuffleOrder?.second == shuffleOrder) {
+                            pendingShuffleOrder = null
+                            cachedShuffleOrder = emptyList()
+                        }
+                    }
+                }
+                if (!player.isConnected || controller !== player) return@launchGuarded
+                player.prepare()
+                updatePlaybackState(player, refreshQueue = true, forcePersist = true)
+            } catch (e: Exception) {
+                AppLog.error(
+                    "Playback",
+                    "Failed to restore the saved playback queue " +
+                        "(queueSize=${snapshot.queueIds.size}, currentIndex=${snapshot.currentIndex}, " +
+                        "shuffle=${snapshot.shuffleEnabled}, repeat=${snapshot.repeatMode})",
+                    e,
+                )
+            }
         }
     }
 
@@ -802,17 +980,54 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         order: List<Int>,
     ): Boolean {
         val command = setShuffleOrderCommand()
-        if (!player.isSessionCommandAvailable(command)) return false
+        if (!player.isSessionCommandAvailable(command)) {
+            AppLog.warn(
+                "Shuffle",
+                "Playback service does not support saved shuffle orders " +
+                    "(queueSize=${queueIds.size})",
+            )
+            return false
+        }
         val args = Bundle().apply {
             putIntArray(SHUFFLE_ORDER_KEY, order.toIntArray())
             putLong(SHUFFLE_FINGERPRINT_KEY, queueFingerprint(queueIds))
         }
-        val future = player.sendCustomCommand(command, args)
+        val future = try {
+            player.sendCustomCommand(command, args)
+        } catch (e: Exception) {
+            AppLog.error(
+                "Shuffle",
+                "Failed to send saved shuffle order to the playback service " +
+                    "(queueSize=${queueIds.size}, orderSize=${order.size})",
+                e,
+            )
+            return false
+        }
         return suspendCancellableCoroutine { continuation ->
             future.addListener(
                 {
-                    val result = runCatching { future.get() }.getOrNull()
+                    val result = try {
+                        future.get()
+                    } catch (e: Exception) {
+                        if (continuation.isActive) {
+                            AppLog.warn(
+                                "Shuffle",
+                                "Saved shuffle order command failed " +
+                                    "(queueSize=${queueIds.size}, orderSize=${order.size})",
+                                e,
+                            )
+                        }
+                        null
+                    }
                     if (continuation.isActive) {
+                        if (result != null && result.resultCode != SessionResult.RESULT_SUCCESS) {
+                            AppLog.warn(
+                                "Shuffle",
+                                "Playback service rejected saved shuffle order " +
+                                    "(queueSize=${queueIds.size}, orderSize=${order.size}, " +
+                                    "resultCode=${result.resultCode})",
+                            )
+                        }
                         continuation.resume(
                             result?.resultCode == SessionResult.RESULT_SUCCESS,
                         )
@@ -835,7 +1050,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         pendingShuffleOrder = null
         loadedPlaybackSnapshot = null
         lastPersistedPlayback = null
-        viewModelScope.launch {
+        launchGuarded("clear playback snapshot") {
             libraryPreferencesRepository.clearPlaybackSnapshot()
         }
     }
@@ -877,7 +1092,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         if (!shouldSave) return
         lastPersistedPlayback = candidate
         lastPlaybackPersistAtMs = now
-        viewModelScope.launch {
+        launchGuarded("persist playback snapshot") {
             libraryPreferencesRepository.savePlaybackSnapshot(candidate)
         }
     }
@@ -994,6 +1209,19 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             mediaIdAt = { index -> player.getMediaItemAt(index).mediaId.toLongOrNull() },
             lookup = { mediaId -> songsById[mediaId] },
         )
+    }
+
+    private fun launchGuarded(
+        operation: String,
+        block: suspend CoroutineScope.() -> Unit,
+    ): Job = viewModelScope.launch {
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            AppLog.error("ViewModel", "Unexpected failure while attempting to $operation", e)
+        }
     }
 
     override fun onCleared() {

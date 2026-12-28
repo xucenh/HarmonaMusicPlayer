@@ -3,6 +3,7 @@ package com.xucenh.harmona.playback
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import kotlin.random.Random
 
 internal fun Timeline.shuffledWindowOrder(): List<Int> {
     if (isEmpty) return emptyList()
@@ -17,6 +18,34 @@ internal fun Timeline.shuffledWindowOrder(): List<Int> {
         windowIndex = getNextWindowIndex(windowIndex, Player.REPEAT_MODE_OFF, true)
     }
     return if (order.size == count) order else emptyList()
+}
+
+/**
+ * Picks the first track for shuffle playback without ever returning an invalid index.
+ * When more than one song exists, the current track is avoided if possible; queues containing
+ * only the current song (or duplicate ids) still pick one of their entries.
+ */
+internal fun pickShuffleStartIndex(
+    songIds: List<Long>,
+    currentSongId: Long?,
+    random: Random = Random.Default,
+): Int? {
+    if (songIds.isEmpty()) return null
+    val excludeCurrent = songIds.size > 1 && currentSongId != null
+    var candidateCount = songIds.size
+    if (excludeCurrent) {
+        candidateCount = songIds.count { it != currentSongId }
+    }
+    if (candidateCount == 0) return random.nextInt(songIds.size)
+    if (!excludeCurrent) return random.nextInt(songIds.size)
+
+    var remaining = random.nextInt(candidateCount)
+    for (index in songIds.indices) {
+        if (songIds[index] == currentSongId) continue
+        if (remaining == 0) return index
+        remaining -= 1
+    }
+    return null
 }
 
 internal fun isValidShuffleOrder(order: List<Int>, size: Int): Boolean {

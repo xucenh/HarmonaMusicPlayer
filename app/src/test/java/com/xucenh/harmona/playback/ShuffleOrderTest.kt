@@ -2,9 +2,11 @@ package com.xucenh.harmona.playback
 
 import androidx.media3.common.C
 import androidx.media3.common.Timeline
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ShuffleOrderTest {
@@ -82,6 +84,58 @@ class ShuffleOrderTest {
                 oldToNew = intArrayOf(-1, 0),
             ),
         )
+    }
+
+    @Test
+    fun pickShuffleStartIndex_emptyQueueReturnsNull() {
+        assertNull(pickShuffleStartIndex(emptyList(), currentSongId = null, random = Random(0)))
+    }
+
+    @Test
+    fun pickShuffleStartIndex_excludesCurrentSongWhenOtherSongsExist() {
+        val queue = listOf(10L, 20L, 30L)
+        repeat(50) { seed ->
+            val index = requireNotNull(
+                pickShuffleStartIndex(queue, currentSongId = 20L, random = Random(seed)),
+            )
+            assertTrue(index in queue.indices)
+            assertNotEquals(1, index)
+        }
+    }
+
+    @Test
+    fun pickShuffleStartIndex_singleSongAlwaysReturnsZero() {
+        repeat(20) { seed ->
+            assertEquals(
+                0,
+                pickShuffleStartIndex(listOf(10L), currentSongId = 10L, random = Random(seed)),
+            )
+        }
+    }
+
+    @Test
+    fun pickShuffleStartIndex_allSongsMatchCurrentStillReturnsValidIndex() {
+        val queue = listOf(10L, 10L, 10L)
+        repeat(20) { seed ->
+            val index = requireNotNull(
+                pickShuffleStartIndex(queue, currentSongId = 10L, random = Random(seed)),
+            )
+            assertTrue(index in queue.indices)
+        }
+    }
+
+    @Test
+    fun pickShuffleStartIndex_usesFullQueueWhenCurrentSongIsAbsent() {
+        val queue = listOf(10L, 20L, 30L)
+        val seen = HashSet<Int>()
+        repeat(100) { seed ->
+            val index = requireNotNull(
+                pickShuffleStartIndex(queue, currentSongId = 99L, random = Random(seed)),
+            )
+            assertTrue(index in queue.indices)
+            seen += index
+        }
+        assertEquals(setOf(0, 1, 2), seen)
     }
 
     @Test

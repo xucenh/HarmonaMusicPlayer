@@ -22,6 +22,7 @@ import androidx.core.content.ContextCompat
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.BitmapLoader
@@ -41,6 +42,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
 import com.xucenh.harmona.MainActivity
 import com.xucenh.harmona.R
+import com.xucenh.harmona.diagnostics.AppLog
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -63,6 +65,7 @@ class PlaybackService : MediaSessionService() {
     private val notificationGeneration = AtomicLong()
     private var notificationArtworkCache: LruCache<Uri, Bitmap>? = null
     private var pendingShuffleOrder: PendingShuffleOrder? = null
+    private var consecutivePlaybackErrorSkips = 0
     @Volatile
     private var foregroundStarted = false
 
@@ -95,6 +98,14 @@ class PlaybackService : MediaSessionService() {
             object : Player.Listener {
                 override fun onTimelineChanged(timeline: Timeline, reason: Int) {
                     applyPendingShuffleOrder(player)
+                }
+
+                override fun onPlayerError(error: PlaybackException) {
+                    handlePlayerError(player, error)
+                }
+
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    if (isPlaying) consecutivePlaybackErrorSkips = 0
                 }
             },
         )
@@ -151,13 +162,19 @@ class PlaybackService : MediaSessionService() {
                             )
                         }
                         val player = session.player as? ExoPlayer
-                            ?: return Futures.immediateFuture(
-                                SessionResult(SessionError.ERROR_INVALID_STATE),
-                            )
+                            ?: run {
+                                AppLog.warn("Shuffle", "Rejected shuffle order: player is not an ExoPlayer")
+                                return Futures.immediateFuture(
+                                    SessionResult(SessionError.ERROR_INVALID_STATE),
+                                )
+                            }
                         val order = args.getIntArray(SHUFFLE_ORDER_KEY)?.toList()
-                            ?: return Futures.immediateFuture(
-                                SessionResult(SessionError.ERROR_BAD_VALUE),
-                            )
+                            ?: run {
+                                AppLog.warn("Shuffle", "Rejected shuffle order: missing order data")
+                                return Futures.immediateFuture(
+                                    SessionResult(SessionError.ERROR_BAD_VALUE),
+                                )
+                            }
                         val fingerprint = args.getLong(
                             SHUFFLE_FINGERPRINT_KEY,
                             Long.MIN_VALUE,
@@ -167,6 +184,11 @@ class PlaybackService : MediaSessionService() {
                             !isValidShuffleOrder(order, order.size) ||
                             fingerprint == Long.MIN_VALUE
                         ) {
+                            AppLog.warn(
+                                "Shuffle",
+                                "Rejected shuffle order: invalid payload " +
+                                    "(orderSize=${order.size}, fingerprint=$fingerprint)",
+                            )
                             return Futures.immediateFuture(
                                 SessionResult(SessionError.ERROR_BAD_VALUE),
                             )
@@ -174,6 +196,12 @@ class PlaybackService : MediaSessionService() {
                         when {
                             player.mediaItemCount == order.size -> {
                                 if (playerQueueFingerprint(player) != fingerprint) {
+                                    AppLog.warn(
+                                        "Shuffle",
+                                        "Rejected shuffle order: queue fingerprint mismatch " +
+                                            "(queueSize=${player.mediaItemCount}, " +
+                                            "orderSize=${order.size})",
+                                    )
                                     return Futures.immediateFuture(
                                         SessionResult(SessionError.ERROR_BAD_VALUE),
                                     )
@@ -188,9 +216,17 @@ class PlaybackService : MediaSessionService() {
                                 player.playbackState == Player.STATE_IDLE -> {
                                 pendingShuffleOrder = PendingShuffleOrder(order, fingerprint)
                             }
-                            else -> return Futures.immediateFuture(
-                                SessionResult(SessionError.ERROR_BAD_VALUE),
-                            )
+                            else -> {
+                                AppLog.warn(
+                                    "Shuffle",
+                                    "Rejected shuffle order: queue not ready " +
+                                        "(queueSize=${player.mediaItemCount}, " +
+                                        "queueState=${player.playbackState}, orderSize=${order.size})",
+                                )
+                                return Futures.immediateFuture(
+                                    SessionResult(SessionError.ERROR_BAD_VALUE),
+                                )
+                            }
                         }
                         return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
                     }
@@ -214,20 +250,95 @@ class PlaybackService : MediaSessionService() {
         val pending = pendingShuffleOrder ?: return
         if (player.mediaItemCount == 0) return
         pendingShuffleOrder = null
+        if (pending.order.isEmpty() || !isValidShuffleOrder(pending.order, pending.order.size)) {
+            AppLog.warn(
+                "Shuffle",
+                "Dropped invalid pending shuffle order (orderSize=${pending.order.size})",
+            )
+            return
+        }
         if (player.mediaItemCount != pending.order.size) return
         if (playerQueueFingerprint(player) != pending.fingerprint) return
-        applyShuffleOrder(player, pending.order)
+        if (!applyShuffleOrder(player, pending.order)) {
+            AppLog.warn(
+                "Shuffle",
+                "Pending shuffle order could not be applied (queueSize=${player.mediaItemCount})",
+            )
+        }
     }
 
     private fun applyShuffleOrder(player: Player, order: List<Int>): Boolean {
-        val exoPlayer = player as? ExoPlayer ?: return false
+        val exoPlayer = player as? ExoPlayer
+            ?: run {
+                AppLog.warn("Shuffle", "Cannot apply shuffle order: player is not an ExoPlayer")
+                return false
+            }
         return try {
             exoPlayer.setShuffleOrder(
                 ShuffleOrder.DefaultShuffleOrder(order.toIntArray(), System.nanoTime()),
             )
             true
-        } catch (_: IllegalArgumentException) {
+        } catch (e: Exception) {
+            AppLog.error(
+                "Shuffle",
+                "Failed to apply shuffle order " +
+                    "(queueSize=${player.mediaItemCount}, orderSize=${order.size})",
+                e,
+            )
             false
+        }
+    }
+
+    private fun handlePlayerError(player: Player, error: PlaybackException) {
+        val item = player.currentMediaItem
+        val resumePlayback = player.playWhenReady || player.isPlaying
+        AppLog.error(
+            "Playback",
+            "Playback error: code=${error.errorCodeName} (${error.errorCode}), " +
+                "mediaId=${item?.mediaId}, title=${item?.mediaMetadata?.title}, " +
+                "uri=${item?.localConfiguration?.uri}, " +
+                "index=${player.currentMediaItemIndex}, queueSize=${player.mediaItemCount}, " +
+                "shuffle=${player.shuffleModeEnabled}, repeat=${player.repeatMode}, " +
+                "state=${player.playbackState}, playWhenReady=${player.playWhenReady}, " +
+                "failedTrackSkips=$consecutivePlaybackErrorSkips",
+            error,
+        )
+        if (consecutivePlaybackErrorSkips >= MAX_CONSECUTIVE_SKIPS) {
+            AppLog.error(
+                "Playback",
+                "Stopping playback after $consecutivePlaybackErrorSkips failed tracks",
+            )
+            pauseAfterPlaybackError(player)
+            return
+        }
+        if (!player.hasNextMediaItem()) {
+            AppLog.error("Playback", "No next track available after playback error")
+            pauseAfterPlaybackError(player)
+            return
+        }
+        consecutivePlaybackErrorSkips += 1
+        try {
+            player.seekToNextMediaItem()
+            player.prepare()
+            if (resumePlayback) player.play()
+            AppLog.warn(
+                "Playback",
+                "Skipped an unplayable track and " +
+                    (if (resumePlayback) "continued" else "stayed paused") +
+                    " (${consecutivePlaybackErrorSkips}/$MAX_CONSECUTIVE_SKIPS)",
+            )
+        } catch (e: Exception) {
+            AppLog.error("Playback", "Failed to skip the unplayable track", e)
+            pauseAfterPlaybackError(player)
+        }
+    }
+
+    private fun pauseAfterPlaybackError(player: Player) {
+        consecutivePlaybackErrorSkips = 0
+        try {
+            player.pause()
+        } catch (e: Exception) {
+            AppLog.error("Playback", "Failed to pause after playback error", e)
         }
     }
 
@@ -270,23 +381,27 @@ class PlaybackService : MediaSessionService() {
         notificationFuture = notificationExecutor.schedule(
             {
                 if (generation != notificationGeneration.get()) return@schedule
-                val notification = buildNotification(snapshot) ?: return@schedule
-                if (!foregroundStarted) {
-                    foregroundStarted = true
-                    ContextCompat.startForegroundService(this, startSelfIntent)
-                    val foregroundType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+                try {
+                    val notification = buildNotification(snapshot) ?: return@schedule
+                    if (!foregroundStarted) {
+                        foregroundStarted = true
+                        ContextCompat.startForegroundService(this, startSelfIntent)
+                        val foregroundType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+                        } else {
+                            0
+                        }
+                        ServiceCompat.startForeground(
+                            this,
+                            NOTIFICATION_ID,
+                            notification,
+                            foregroundType,
+                        )
                     } else {
-                        0
+                        notificationManager.notify(NOTIFICATION_ID, notification)
                     }
-                    ServiceCompat.startForeground(
-                        this,
-                        NOTIFICATION_ID,
-                        notification,
-                        foregroundType,
-                    )
-                } else {
-                    notificationManager.notify(NOTIFICATION_ID, notification)
+                } catch (e: Exception) {
+                    AppLog.error("Notification", "Failed to post playback notification", e)
                 }
             },
             delayMs,
@@ -300,11 +415,15 @@ class PlaybackService : MediaSessionService() {
         notificationFuture = notificationExecutor.schedule(
             {
                 if (generation != notificationGeneration.get()) return@schedule
-                if (foregroundStarted) {
-                    foregroundStarted = false
-                    ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+                try {
+                    if (foregroundStarted) {
+                        foregroundStarted = false
+                        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+                    }
+                    notificationManager.cancel(NOTIFICATION_ID)
+                } catch (e: Exception) {
+                    AppLog.error("Notification", "Failed to remove playback notification", e)
                 }
-                notificationManager.cancel(NOTIFICATION_ID)
             },
             0L,
             TimeUnit.MILLISECONDS,
@@ -439,11 +558,15 @@ class PlaybackService : MediaSessionService() {
         notificationFuture?.cancel(false)
         notificationFuture = null
         notificationExecutor.execute {
-            if (foregroundStarted) {
-                foregroundStarted = false
-                ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+            try {
+                if (foregroundStarted) {
+                    foregroundStarted = false
+                    ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+                }
+                notificationManager.cancel(NOTIFICATION_ID)
+            } catch (e: Exception) {
+                AppLog.error("Notification", "Failed to clean up playback notification", e)
             }
-            notificationManager.cancel(NOTIFICATION_ID)
         }
         notificationExecutor.shutdown()
         super.onDestroy()
@@ -467,6 +590,7 @@ class PlaybackService : MediaSessionService() {
         const val CHANNEL_ID = "harmona_playback"
         const val NOTIFICATION_ID = 1001
         const val NOTIFICATION_DEBOUNCE_MS = 120L
+        const val MAX_CONSECUTIVE_SKIPS = 5
         const val MEDIA_NOTIFICATION_CONTROLLER_HINT =
             "androidx.media3.session.MediaNotificationManager"
     }
