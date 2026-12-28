@@ -49,6 +49,16 @@ Download `Harmona-0.2.4-beta.apk` from [Releases](../../releases), open it on yo
 
 Release signing reads `keystore.properties` from the repo root (`storeFile`, `storePassword`, `keyAlias`, `keyPassword` — details in `AGENTS.md`); without it, release builds fall back to the debug key so the project still builds anywhere.
 
+## Diagnostics
+
+Harmona records playback failures, library/load errors, and uncaught crashes with stack traces. Entries are mirrored to logcat under the `Harmona` tag and kept in a size-capped file on the device (rotated when it reaches 512 KiB).
+
+- Live log: `adb logcat -s Harmona`
+- Saved log: `adb shell cat /sdcard/Android/data/com.xucenh.harmona/files/logs/harmona.log`
+- Pull saved log: `adb pull /sdcard/Android/data/com.xucenh.harmona/files/logs/harmona.log`
+
+No diagnostic data leaves the device; the app has no internet permission.
+
 ## Stack
 
 - Kotlin 2.2, Jetpack Compose (BOM 2026.12.00), Material 3 Expressive

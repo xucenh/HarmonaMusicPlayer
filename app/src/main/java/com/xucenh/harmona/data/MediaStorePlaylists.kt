@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import com.xucenh.harmona.R
+import com.xucenh.harmona.diagnostics.AppLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -51,8 +52,9 @@ object MediaStorePlaylists {
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 // Device playlists are optional; never fail the library load.
+                AppLog.warn("Playlists", "Failed to load device playlists", e)
             }
             playlists
         }
@@ -98,8 +100,9 @@ object MediaStorePlaylists {
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             // Skip playlists whose members the provider can't read.
+            AppLog.warn("Playlists", "Failed to read members of device playlist id=$playlistId", e)
         }
         return songIds.toList()
     }

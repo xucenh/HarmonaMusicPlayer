@@ -12,6 +12,7 @@ import android.provider.MediaStore
 import androidx.annotation.RequiresApi
 import androidx.core.net.toUri
 import com.xucenh.harmona.R
+import com.xucenh.harmona.diagnostics.AppLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -37,18 +38,30 @@ object MusicLibrary {
     private fun deleteSongWithUserAction(context: Context, song: Song): SongDeleteResult =
         try {
             val deleted = context.contentResolver.delete(song.contentUri, null, null)
-            if (deleted > 0) SongDeleteResult.Deleted else SongDeleteResult.Failed
+            if (deleted > 0) {
+                SongDeleteResult.Deleted
+            } else {
+                AppLog.warn("Library", "Delete returned no rows for song id=${song.id} title=${song.title}")
+                SongDeleteResult.Failed
+            }
         } catch (e: RecoverableSecurityException) {
             SongDeleteResult.UserActionRequired(e.userAction.actionIntent.intentSender)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            AppLog.error("Library", "Failed to delete song id=${song.id} title=${song.title}", e)
             SongDeleteResult.Failed
         }
 
     private fun deleteSongDirect(context: Context, song: Song): SongDeleteResult =
         try {
             val deleted = context.contentResolver.delete(song.contentUri, null, null)
-            if (deleted > 0) SongDeleteResult.Deleted else SongDeleteResult.Failed
-        } catch (_: Exception) {
+            if (deleted > 0) {
+                SongDeleteResult.Deleted
+            } else {
+                AppLog.warn("Library", "Delete returned no rows for song id=${song.id} title=${song.title}")
+                SongDeleteResult.Failed
+            }
+        } catch (e: Exception) {
+            AppLog.error("Library", "Failed to delete song id=${song.id} title=${song.title}", e)
             SongDeleteResult.Failed
         }
 
@@ -57,8 +70,9 @@ object MusicLibrary {
             try {
                 // Android 11+ MediaProvider exposes `genre` on the audio table.
                 loadSongs(context, includeGenreColumn = true, genreBySongId = null)
-            } catch (_: IllegalArgumentException) {
+            } catch (e: IllegalArgumentException) {
                 // Some OEM providers still reject the column; use the legacy path.
+                AppLog.warn("Library", "MediaStore rejected the genre column; using legacy queries", e)
                 loadLegacy(context)
             }
         } else {
@@ -205,12 +219,14 @@ object MusicLibrary {
                             genreBySongId.putIfAbsent(members.getLong(audioIdColumn), name)
                         }
                     }
-                } catch (_: Exception) {
+                } catch (e: Exception) {
                     // Keep loading the remaining genres if one entry is malformed.
+                    AppLog.warn("Library", "Failed to load members for genre id=$genreId", e)
                 }
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             // Genres are optional metadata; never fail the whole library load.
+            AppLog.warn("Library", "Failed to load genre metadata; continuing without genres", e)
         }
         return genreBySongId
     }

@@ -47,6 +47,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.core.content.ContextCompat
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.MusicLibrary
+import com.xucenh.harmona.diagnostics.AppLog
 import com.xucenh.harmona.data.Playlist
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.SongDeleteResult
@@ -125,12 +126,19 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
         if (songs.isNotEmpty()) scope.launch {
             when {
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> {
-                    val request = runCatching {
+                    val request = try {
                         MediaStore.createDeleteRequest(
                             context.contentResolver,
                             songs.map { it.contentUri },
                         )
-                    }.getOrNull()
+                    } catch (e: Exception) {
+                        AppLog.error(
+                            "Library",
+                            "Failed to create delete request for ${songs.size} songs",
+                            e,
+                        )
+                        null
+                    }
                     if (request != null && awaitDeleteConsent(request.intentSender)) {
                         // MediaStore performs the deletion itself after the user approves.
                         viewModel.onSongsDeleted(songs)
@@ -518,7 +526,11 @@ private fun shareSongs(context: Context, songs: List<Song>) {
     uris.drop(1).forEach { uri -> clipData.addItem(ClipData.Item(uri)) }
     sendIntent.clipData = clipData
     sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.action_share)))
+    try {
+        context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.action_share)))
+    } catch (e: Exception) {
+        AppLog.error("Share", "Failed to open share sheet for ${songs.size} songs", e)
+    }
 }
 
 @Suppress("DEPRECATION")
