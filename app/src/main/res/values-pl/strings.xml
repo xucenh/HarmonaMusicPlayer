@@ -1,0 +1,213 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">%1$d utwór na tym urządzeniu</item>
+        <item quantity="few">%1$d utwory na tym urządzeniu</item>
+        <item quantity="many">%1$d utworów na tym urządzeniu</item>
+        <item quantity="other">%1$d utworu na tym urządzeniu</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d ulubiony utwór</item>
+        <item quantity="few">%1$d ulubione utwory</item>
+        <item quantity="many">%1$d ulubionych utworów</item>
+        <item quantity="other">%1$d ulubionego utworu</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="few">%1$d albumy</item>
+        <item quantity="many">%1$d albumów</item>
+        <item quantity="other">%1$d albumu</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d artysta</item>
+        <item quantity="few">%1$d artystów</item>
+        <item quantity="many">%1$d artystów</item>
+        <item quantity="other">%1$d artysty</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d gatunek</item>
+        <item quantity="few">%1$d gatunki</item>
+        <item quantity="many">%1$d gatunków</item>
+        <item quantity="other">%1$d gatunku</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d playlista</item>
+        <item quantity="few">%1$d playlisty</item>
+        <item quantity="many">%1$d playlist</item>
+        <item quantity="other">%1$d playlisty</item>
+    </plurals>
+    <string name="library_title">Biblioteka</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d utwór</item>
+        <item quantity="few">%1$d utwory</item>
+        <item quantity="many">%1$d utworów</item>
+        <item quantity="other">%1$d utworu</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="few">%1$d albumy</item>
+        <item quantity="many">%1$d albumów</item>
+        <item quantity="other">%1$d albumu</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Brak ulubionych</string>
+    <string name="library_no_favorites_body">Dotknij serca podczas odtwarzania utworu, aby zapisać go tutaj.</string>
+    <string name="library_no_playlists_title">Brak playlist</string>
+    <string name="library_no_playlists_body">Dotknij Nowa, aby utworzyć pierwszą playlistę.</string>
+    <string name="playlist_new">Nowa</string>
+    <string name="playlist_picker_title">Dodaj do playlist</string>
+    <string name="playlist_picker_search_hint">Szukaj playlist</string>
+    <string name="playlist_picker_no_matches_title">Nie znaleziono playlist</string>
+    <string name="playlist_picker_no_matches_body">Spróbuj innego wyszukiwanego terminu.</string>
+    <string name="playlist_create_title">Nowa playlista</string>
+    <string name="playlist_name_label">Nazwa playlisty</string>
+    <string name="playlist_add_songs">Dodaj utwory</string>
+    <string name="playlist_empty_title">Brak utworów</string>
+    <string name="playlist_empty_body">Dodaj utwory do tej playlisty.</string>
+    <string name="playlist_device_subtitle">%1$s · Na urządzeniu</string>
+    <string name="playlist_device_empty_body">Ta playlista na urządzeniu nie zawiera utworów z Twojej biblioteki.</string>
+    <string name="action_create">Utwórz</string>
+    <string name="action_cancel">Anuluj</string>
+    <string name="action_add">Dodaj</string>
+    <string name="action_add_count">Dodaj (%1$d)</string>
+    <string name="library_view_songs">Utwory</string>
+    <string name="library_view_albums">Albumy</string>
+    <string name="library_view_artists">Artyści</string>
+    <string name="library_view_genre">Gatunki</string>
+    <string name="library_view_playlists">Playlisty</string>
+    <string name="library_view_favorite">Ulubione</string>
+
+    <string name="search_hint">Szukaj w bibliotece</string>
+    <string name="search_field_placeholder">Szukaj utworów, albumów, artystów, playlist lub gatunków</string>
+    <string name="search_prompt_title">Szukaj w swojej bibliotece</string>
+    <string name="search_prompt_body">Znajdź utwory, albumy, artystów, playlisty i gatunki.</string>
+    <string name="search_empty_title">Brak wyników</string>
+    <string name="search_empty_body">Spróbuj innego wyszukiwanego terminu.</string>
+    <string name="search_view_all">Wszystkie</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d wynik</item>
+        <item quantity="few">%1$d wyniki</item>
+        <item quantity="many">%1$d wyników</item>
+        <item quantity="other">%1$d wyniku</item>
+    </plurals>
+
+    <string name="shuffle_label">Losowo</string>
+    <string name="sort_by_title">Tytuł</string>
+    <string name="sort_by_artist">Artysta</string>
+    <string name="sort_by_album">Album</string>
+    <string name="sort_newly_added">Ostatnio dodane</string>
+    <string name="sort_sheet_title">Sortuj według</string>
+    <string name="sort_ascending">Rosnąco</string>
+    <string name="sort_descending">Malejąco</string>
+
+    <string name="unknown_title">Nieznany tytuł</string>
+    <string name="unknown_artist">Nieznany artysta</string>
+    <string name="unknown_album">Nieznany album</string>
+    <string name="unknown_genre">Nieznany gatunek</string>
+    <string name="unknown_playlist">Nieznana playlista</string>
+    <string name="various_artists">Różni artyści</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Odtwórz</string>
+    <string name="action_pause">Wstrzymaj</string>
+    <string name="action_next">Następny</string>
+    <string name="action_play_next">Odtwórz następnie</string>
+    <string name="action_previous">Poprzedni</string>
+    <string name="action_shuffle_on">Losowe włączone</string>
+    <string name="action_shuffle_off">Losowe wyłączone</string>
+    <string name="action_repeat_off">Powtarzanie wyłączone</string>
+    <string name="action_repeat_list">Powtarzaj listę</string>
+    <string name="action_repeat_track">Powtarzaj utwór</string>
+    <string name="action_like">Dodaj do ulubionych</string>
+    <string name="action_unlike">Usuń z ulubionych</string>
+    <string name="action_share">Udostępnij</string>
+    <string name="action_add_to_queue">Dodaj do kolejki</string>
+    <string name="action_delete">Usuń</string>
+    <string name="action_remove">Usuń</string>
+    <string name="action_remove_from_playlist">Usuń z playlisty</string>
+    <string name="delete_song_title">Usunąć utwór?</string>
+    <string name="delete_song_message">Usunąć „%1$s” (%2$s) z tego urządzenia? Plik audio zostanie trwale usunięty.</string>
+    <string name="delete_songs_title">Usunąć utwory (%1$d)?</string>
+    <string name="delete_songs_message">Usunąć wybrane utwory (%1$d) z tego urządzenia? Pliki audio zostaną trwale usunięte.</string>
+    <string name="delete_playlist_title">Usunąć playlistę?</string>
+    <string name="delete_playlist_message">Usunąć „%1$s” z aplikacji? Utwory nie zostaną usunięte.</string>
+    <string name="delete_playlists_title">Usunąć playlisty (%1$d)?</string>
+    <string name="delete_playlists_message">Usunąć wybrane playlisty (%1$d) z aplikacji? Utwory nie zostaną usunięte.</string>
+    <string name="action_playlist">Playlista</string>
+    <string name="action_song_options">Opcje utworu</string>
+    <string name="action_playlist_options">Opcje playlisty</string>
+    <string name="action_selection_menu">Opcje zaznaczenia</string>
+    <string name="action_select_song">Wybierz</string>
+    <string name="action_select_item">Wybierz</string>
+    <string name="selection_select_all">Wszystkie</string>
+    <string name="selection_deselect_all">Odznacz wszystko</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d utwór wybrany</item>
+        <item quantity="few">%1$d utwory wybrane</item>
+        <item quantity="many">%1$d utworów wybranych</item>
+        <item quantity="other">%1$d utworu wybranego</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d album wybrany</item>
+        <item quantity="few">%1$d albumy wybrane</item>
+        <item quantity="many">%1$d albumów wybranych</item>
+        <item quantity="other">%1$d albumu wybranego</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d artysta wybrany</item>
+        <item quantity="few">%1$d artystów wybranych</item>
+        <item quantity="many">%1$d artystów wybranych</item>
+        <item quantity="other">%1$d artysty wybranego</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d gatunek wybrany</item>
+        <item quantity="few">%1$d gatunki wybrane</item>
+        <item quantity="many">%1$d gatunków wybranych</item>
+        <item quantity="other">%1$d gatunku wybranego</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d playlista wybrana</item>
+        <item quantity="few">%1$d playlisty wybrane</item>
+        <item quantity="many">%1$d playlist wybranych</item>
+        <item quantity="other">%1$d playlisty wybranej</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d element wybrany</item>
+        <item quantity="few">%1$d elementy wybrane</item>
+        <item quantity="many">%1$d elementów wybranych</item>
+        <item quantity="other">%1$d elementu wybranego</item>
+    </plurals>
+    <string name="action_collapse_player">Zwiń odtwarzacz</string>
+    <string name="action_open_queue">Otwórz kolejkę</string>
+    <string name="action_close_queue">Zamknij kolejkę</string>
+    <string name="action_remove_from_queue">Usuń z kolejki</string>
+    <string name="action_back">Wstecz</string>
+    <string name="action_clear_search">Wyczyść wyszukiwanie</string>
+    <string name="action_refresh">Odśwież</string>
+    <string name="action_retry">Spróbuj ponownie</string>
+    <string name="action_allow_access">Zezwól na dostęp</string>
+    <string name="action_open_settings">Otwórz ustawienia</string>
+
+    <string name="now_playing">Teraz odtwarzane</string>
+    <string name="queue_title">Kolejka</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">Następny %1$d utwór</item>
+        <item quantity="few">Następne %1$d utwory</item>
+        <item quantity="many">Następnych %1$d utworów</item>
+        <item quantity="other">Następne %1$d utworu</item>
+    </plurals>
+    <string name="queue_reorder_handle">Przeciągnij, aby zmienić kolejność</string>
+    <string name="queue_empty_title">Nic więcej nie czeka</string>
+    <string name="queue_empty_body">Utwory po bieżącym pojawią się tutaj.</string>
+    <string name="album_art_description">Okładka albumu</string>
+    <string name="loading_library">Ładowanie biblioteki</string>
+
+    <string name="permission_title">Dostęp do Twojej muzyki</string>
+    <string name="permission_body">Harmona odtwarza pliki audio zapisane na tym urządzeniu. Twoje dane nie opuszczają telefonu.</string>
+    <string name="permission_denied">Dostęp do muzyki jest wyłączony. Włącz go, aby zobaczyć swoje utwory.</string>
+
+    <string name="empty_title">Brak muzyki</string>
+    <string name="empty_body">Skopiuj pliki audio na to urządzenie, a następnie odśwież bibliotekę.</string>
+
+    <string name="library_error_title">Nie udało się załadować biblioteki</string>
+    <string name="library_error_body">Wystąpił błąd podczas odczytywania Twoich plików audio.</string>
+</resources>

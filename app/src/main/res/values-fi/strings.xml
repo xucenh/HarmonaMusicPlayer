@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">%1$d kappale tällä laitteella</item>
+        <item quantity="other">%1$d kappaletta tällä laitteella</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d suosikkikappale</item>
+        <item quantity="other">%1$d suosikkikappaletta</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d albumi</item>
+        <item quantity="other">%1$d albumia</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d artisti</item>
+        <item quantity="other">%1$d artistia</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d genre</item>
+        <item quantity="other">%1$d genreä</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d soittolista</item>
+        <item quantity="other">%1$d soittolistaa</item>
+    </plurals>
+    <string name="library_title">Kirjasto</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d kappale</item>
+        <item quantity="other">%1$d kappaletta</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d albumi</item>
+        <item quantity="other">%1$d albumia</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Ei vielä suosikkeja</string>
+    <string name="library_no_favorites_body">Napauta sydäntä kappaleen soidessa tallentaaksesi sen tänne.</string>
+    <string name="library_no_playlists_title">Ei vielä soittolistoja</string>
+    <string name="library_no_playlists_body">Napauta Uusi luodaksesi ensimmäisen soittolistasi.</string>
+    <string name="playlist_new">Uusi</string>
+    <string name="playlist_picker_title">Lisää soittolistoihin</string>
+    <string name="playlist_picker_search_hint">Hae soittolistoja</string>
+    <string name="playlist_picker_no_matches_title">Soittolistoja ei löytynyt</string>
+    <string name="playlist_picker_no_matches_body">Kokeile toista hakusanaa.</string>
+    <string name="playlist_create_title">Uusi soittolista</string>
+    <string name="playlist_name_label">Soittolistan nimi</string>
+    <string name="playlist_add_songs">Lisää kappaleita</string>
+    <string name="playlist_empty_title">Ei vielä kappaleita</string>
+    <string name="playlist_empty_body">Lisää kappaleita tähän soittolistaan.</string>
+    <string name="playlist_device_subtitle">%1$s · Laitteella</string>
+    <string name="playlist_device_empty_body">Tässä laitteen soittolistassa ei ole kirjastosi kappaleita.</string>
+    <string name="action_create">Luo</string>
+    <string name="action_cancel">Peruuta</string>
+    <string name="action_add">Lisää</string>
+    <string name="action_add_count">Lisää (%1$d)</string>
+    <string name="library_view_songs">Kappaleet</string>
+    <string name="library_view_albums">Albumit</string>
+    <string name="library_view_artists">Artistit</string>
+    <string name="library_view_genre">Genret</string>
+    <string name="library_view_playlists">Soittolistat</string>
+    <string name="library_view_favorite">Suosikit</string>
+
+    <string name="search_hint">Hae kirjastosta</string>
+    <string name="search_field_placeholder">Hae kappaleita, albumeita, artisteja, soittolistoja tai genrejä</string>
+    <string name="search_prompt_title">Hae kirjastostasi</string>
+    <string name="search_prompt_body">Löydä kappaleet, albumit, artistit, soittolistat ja genret.</string>
+    <string name="search_empty_title">Ei tuloksia</string>
+    <string name="search_empty_body">Kokeile toista hakusanaa.</string>
+    <string name="search_view_all">Kaikki</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d tulos</item>
+        <item quantity="other">%1$d tulosta</item>
+    </plurals>
+
+    <string name="shuffle_label">Sekoita</string>
+    <string name="sort_by_title">Otsikko</string>
+    <string name="sort_by_artist">Artisti</string>
+    <string name="sort_by_album">Albumi</string>
+    <string name="sort_newly_added">Äskettäin lisätyt</string>
+    <string name="sort_sheet_title">Lajittele</string>
+    <string name="sort_ascending">Nouseva</string>
+    <string name="sort_descending">Laskeva</string>
+
+    <string name="unknown_title">Tuntematon otsikko</string>
+    <string name="unknown_artist">Tuntematon artisti</string>
+    <string name="unknown_album">Tuntematon albumi</string>
+    <string name="unknown_genre">Tuntematon genre</string>
+    <string name="unknown_playlist">Tuntematon soittolista</string>
+    <string name="various_artists">Useita artisteja</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Toista</string>
+    <string name="action_pause">Keskeytä</string>
+    <string name="action_next">Seuraava</string>
+    <string name="action_play_next">Toista seuraavaksi</string>
+    <string name="action_previous">Edellinen</string>
+    <string name="action_shuffle_on">Sekoitus käytössä</string>
+    <string name="action_shuffle_off">Sekoitus pois</string>
+    <string name="action_repeat_off">Toisto pois</string>
+    <string name="action_repeat_list">Toista lista</string>
+    <string name="action_repeat_track">Toista kappale</string>
+    <string name="action_like">Lisää suosikkeihin</string>
+    <string name="action_unlike">Poista suosikeista</string>
+    <string name="action_share">Jaa</string>
+    <string name="action_add_to_queue">Lisää jonoon</string>
+    <string name="action_delete">Poista</string>
+    <string name="action_remove">Poista</string>
+    <string name="action_remove_from_playlist">Poista soittolistalta</string>
+    <string name="delete_song_title">Poistetaanko kappale?</string>
+    <string name="delete_song_message">Poistetaanko ”%1$s” (%2$s) tältä laitteelta? Äänitiedosto poistetaan pysyvästi.</string>
+    <string name="delete_songs_title">Poistetaanko %1$d kappaletta?</string>
+    <string name="delete_songs_message">Poistetaanko %1$d valittua kappaletta tältä laitteelta? Äänitiedostot poistetaan pysyvästi.</string>
+    <string name="delete_playlist_title">Poistetaanko soittolista?</string>
+    <string name="delete_playlist_message">Poistetaanko ”%1$s” sovelluksesta? Kappaleita ei poisteta.</string>
+    <string name="delete_playlists_title">Poistetaanko %1$d soittolistaa?</string>
+    <string name="delete_playlists_message">Poistetaanko %1$d valittua soittolistaa sovelluksesta? Kappaleita ei poisteta.</string>
+    <string name="action_playlist">Soittolista</string>
+    <string name="action_song_options">Kappaleen asetukset</string>
+    <string name="action_playlist_options">Soittolistan asetukset</string>
+    <string name="action_selection_menu">Valintaasetukset</string>
+    <string name="action_select_song">Valitse</string>
+    <string name="action_select_item">Valitse</string>
+    <string name="selection_select_all">Kaikki</string>
+    <string name="selection_deselect_all">Poista valinnat</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d kappale valittu</item>
+        <item quantity="other">%1$d kappaletta valittu</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d albumi valittu</item>
+        <item quantity="other">%1$d albumia valittu</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d artisti valittu</item>
+        <item quantity="other">%1$d artistia valittu</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d genre valittu</item>
+        <item quantity="other">%1$d genreä valittu</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d soittolista valittu</item>
+        <item quantity="other">%1$d soittolistaa valittu</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d kohde valittu</item>
+        <item quantity="other">%1$d kohdetta valittu</item>
+    </plurals>
+    <string name="action_collapse_player">Pienennä soitin</string>
+    <string name="action_open_queue">Avaa jono</string>
+    <string name="action_close_queue">Sulje jono</string>
+    <string name="action_remove_from_queue">Poista jonosta</string>
+    <string name="action_back">Takaisin</string>
+    <string name="action_clear_search">Tyhjennä haku</string>
+    <string name="action_refresh">Päivitä</string>
+    <string name="action_retry">Yritä uudelleen</string>
+    <string name="action_allow_access">Salli käyttö</string>
+    <string name="action_open_settings">Avaa asetukset</string>
+
+    <string name="now_playing">Soi nyt</string>
+    <string name="queue_title">Jono</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">%1$d kappale seuraavaksi</item>
+        <item quantity="other">%1$d kappaletta seuraavaksi</item>
+    </plurals>
+    <string name="queue_reorder_handle">Vedä muuttaaksesi järjestystä</string>
+    <string name="queue_empty_title">Jonossa ei ole muuta</string>
+    <string name="queue_empty_body">Nykyisen kappaleen jälkeiset kappaleet näkyvät tässä.</string>
+    <string name="album_art_description">Albumin kansi</string>
+    <string name="loading_library">Ladataan kirjastoa</string>
+
+    <string name="permission_title">Pääsy musiikkiisi</string>
+    <string name="permission_body">Harmona toistaa tälle laitteelle tallennettuja äänitiedostoja. Tietosi eivät poistu puhelimestasi.</string>
+    <string name="permission_denied">Musiikin käyttöoikeus on pois päältä. Ota se käyttöön nähdäksesi kappaleesi.</string>
+
+    <string name="empty_title">Ei vielä musiikkia</string>
+    <string name="empty_body">Kopioi äänitiedostoja tälle laitteelle ja päivitä sitten kirjasto.</string>
+
+    <string name="library_error_title">Kirjastoa ei voitu ladata</string>
+    <string name="library_error_body">Äänitiedostojesi lukemisessa tapahtui virhe.</string>
+</resources>

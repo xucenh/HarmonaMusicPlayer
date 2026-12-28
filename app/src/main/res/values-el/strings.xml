@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">%1$d τραγούδι σε αυτή τη συσκευή</item>
+        <item quantity="other">%1$d τραγούδια σε αυτή τη συσκευή</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d αγαπημένο τραγούδι</item>
+        <item quantity="other">%1$d αγαπημένα τραγούδια</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d άλμπουμ</item>
+        <item quantity="other">%1$d άλμπουμ</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d καλλιτέχνης</item>
+        <item quantity="other">%1$d καλλιτέχνες</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d είδος</item>
+        <item quantity="other">%1$d είδη</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d λίστα αναπαραγωγής</item>
+        <item quantity="other">%1$d λίστες αναπαραγωγής</item>
+    </plurals>
+    <string name="library_title">Βιβλιοθήκη</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d τραγούδι</item>
+        <item quantity="other">%1$d τραγούδια</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d άλμπουμ</item>
+        <item quantity="other">%1$d άλμπουμ</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Δεν υπάρχουν αγαπημένα ακόμη</string>
+    <string name="library_no_favorites_body">Πατήστε την καρδιά όσο παίζει ένα τραγούδι για να το αποθηκεύσετε εδώ.</string>
+    <string name="library_no_playlists_title">Δεν υπάρχουν λίστες αναπαραγωγής ακόμη</string>
+    <string name="library_no_playlists_body">Πατήστε Νέα για να δημιουργήσετε την πρώτη σας λίστα αναπαραγωγής.</string>
+    <string name="playlist_new">Νέα</string>
+    <string name="playlist_picker_title">Προσθήκη σε λίστες αναπαραγωγής</string>
+    <string name="playlist_picker_search_hint">Αναζήτηση λιστών αναπαραγωγής</string>
+    <string name="playlist_picker_no_matches_title">Δεν βρέθηκαν λίστες αναπαραγωγής</string>
+    <string name="playlist_picker_no_matches_body">Δοκιμάστε άλλον όρο αναζήτησης.</string>
+    <string name="playlist_create_title">Νέα λίστα αναπαραγωγής</string>
+    <string name="playlist_name_label">Όνομα λίστας αναπαραγωγής</string>
+    <string name="playlist_add_songs">Προσθήκη τραγουδιών</string>
+    <string name="playlist_empty_title">Δεν υπάρχουν τραγούδια ακόμη</string>
+    <string name="playlist_empty_body">Προσθέστε τραγούδια σε αυτή τη λίστα αναπαραγωγής.</string>
+    <string name="playlist_device_subtitle">%1$s · Στη συσκευή</string>
+    <string name="playlist_device_empty_body">Αυτή η λίστα αναπαραγωγής της συσκευής δεν έχει τραγούδια από τη βιβλιοθήκη σας.</string>
+    <string name="action_create">Δημιουργία</string>
+    <string name="action_cancel">Ακύρωση</string>
+    <string name="action_add">Προσθήκη</string>
+    <string name="action_add_count">Προσθήκη (%1$d)</string>
+    <string name="library_view_songs">Τραγούδια</string>
+    <string name="library_view_albums">Άλμπουμ</string>
+    <string name="library_view_artists">Καλλιτέχνες</string>
+    <string name="library_view_genre">Είδη</string>
+    <string name="library_view_playlists">Λίστες αναπαραγωγής</string>
+    <string name="library_view_favorite">Αγαπημένα</string>
+
+    <string name="search_hint">Αναζήτηση στη βιβλιοθήκη</string>
+    <string name="search_field_placeholder">Αναζήτηση τραγουδιών, άλμπουμ, καλλιτεχνών, λιστών αναπαραγωγής ή ειδών</string>
+    <string name="search_prompt_title">Αναζήτηση στη βιβλιοθήκη σας</string>
+    <string name="search_prompt_body">Βρείτε τραγούδια, άλμπουμ, καλλιτέχνες, λίστες αναπαραγωγής και είδη.</string>
+    <string name="search_empty_title">Δεν βρέθηκαν αποτελέσματα</string>
+    <string name="search_empty_body">Δοκιμάστε άλλον όρο αναζήτησης.</string>
+    <string name="search_view_all">Όλα</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d αποτέλεσμα</item>
+        <item quantity="other">%1$d αποτελέσματα</item>
+    </plurals>
+
+    <string name="shuffle_label">Τυχαία αναπαραγωγή</string>
+    <string name="sort_by_title">Τίτλος</string>
+    <string name="sort_by_artist">Καλλιτέχνης</string>
+    <string name="sort_by_album">Άλμπουμ</string>
+    <string name="sort_newly_added">Πρόσφατα προστιθέμενα</string>
+    <string name="sort_sheet_title">Ταξινόμηση κατά</string>
+    <string name="sort_ascending">Αύξουσα</string>
+    <string name="sort_descending">Φθίνουσα</string>
+
+    <string name="unknown_title">Άγνωστος τίτλος</string>
+    <string name="unknown_artist">Άγνωστος καλλιτέχνης</string>
+    <string name="unknown_album">Άγνωστο άλμπουμ</string>
+    <string name="unknown_genre">Άγνωστο είδος</string>
+    <string name="unknown_playlist">Άγνωστη λίστα αναπαραγωγής</string>
+    <string name="various_artists">Διάφοροι καλλιτέχνες</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Αναπαραγωγή</string>
+    <string name="action_pause">Παύση</string>
+    <string name="action_next">Επόμενο</string>
+    <string name="action_play_next">Αναπαραγωγή επόμενου</string>
+    <string name="action_previous">Προηγούμενο</string>
+    <string name="action_shuffle_on">Τυχαία αναπαραγωγή ενεργή</string>
+    <string name="action_shuffle_off">Τυχαία αναπαραγωγή ανενεργή</string>
+    <string name="action_repeat_off">Επανάληψη ανενεργή</string>
+    <string name="action_repeat_list">Επανάληψη λίστας</string>
+    <string name="action_repeat_track">Επανάληψη τραγουδιού</string>
+    <string name="action_like">Προσθήκη στα αγαπημένα</string>
+    <string name="action_unlike">Αφαίρεση από τα αγαπημένα</string>
+    <string name="action_share">Κοινοποίηση</string>
+    <string name="action_add_to_queue">Προσθήκη στην ουρά</string>
+    <string name="action_delete">Διαγραφή</string>
+    <string name="action_remove">Αφαίρεση</string>
+    <string name="action_remove_from_playlist">Αφαίρεση από τη λίστα αναπαραγωγής</string>
+    <string name="delete_song_title">Διαγραφή τραγουδιού;</string>
+    <string name="delete_song_message">Να διαγραφεί το «%1$s» του %2$s από αυτή τη συσκευή; Το αρχείο ήχου θα διαγραφεί οριστικά.</string>
+    <string name="delete_songs_title">Διαγραφή %1$d τραγουδιών;</string>
+    <string name="delete_songs_message">Να διαγραφούν τα %1$d επιλεγμένα τραγούδια από αυτή τη συσκευή; Τα αρχεία ήχου θα διαγραφούν οριστικά.</string>
+    <string name="delete_playlist_title">Διαγραφή λίστας αναπαραγωγής;</string>
+    <string name="delete_playlist_message">Να διαγραφεί η «%1$s» από την εφαρμογή; Τα τραγούδια δεν θα διαγραφούν.</string>
+    <string name="delete_playlists_title">Διαγραφή %1$d λιστών αναπαραγωγής;</string>
+    <string name="delete_playlists_message">Να διαγραφούν οι %1$d επιλεγμένες λίστες αναπαραγωγής από την εφαρμογή; Τα τραγούδια δεν θα διαγραφούν.</string>
+    <string name="action_playlist">Λίστα αναπαραγωγής</string>
+    <string name="action_song_options">Επιλογές τραγουδιού</string>
+    <string name="action_playlist_options">Επιλογές λίστας αναπαραγωγής</string>
+    <string name="action_selection_menu">Επιλογές επιλογής</string>
+    <string name="action_select_song">Επιλογή</string>
+    <string name="action_select_item">Επιλογή</string>
+    <string name="selection_select_all">Όλα</string>
+    <string name="selection_deselect_all">Αποεπιλογή όλων</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d τραγούδι επιλεγμένο</item>
+        <item quantity="other">%1$d τραγούδια επιλεγμένα</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d άλμπουμ επιλεγμένο</item>
+        <item quantity="other">%1$d άλμπουμ επιλεγμένα</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d καλλιτέχνης επιλεγμένος</item>
+        <item quantity="other">%1$d καλλιτέχνες επιλεγμένοι</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d είδος επιλεγμένο</item>
+        <item quantity="other">%1$d είδη επιλεγμένα</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d λίστα αναπαραγωγής επιλεγμένη</item>
+        <item quantity="other">%1$d λίστες αναπαραγωγής επιλεγμένες</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d στοιχείο επιλεγμένο</item>
+        <item quantity="other">%1$d στοιχεία επιλεγμένα</item>
+    </plurals>
+    <string name="action_collapse_player">Σύμπτυξη αναπαραγωγέα</string>
+    <string name="action_open_queue">Άνοιγμα ουράς</string>
+    <string name="action_close_queue">Κλείσιμο ουράς</string>
+    <string name="action_remove_from_queue">Αφαίρεση από την ουρά</string>
+    <string name="action_back">Πίσω</string>
+    <string name="action_clear_search">Καθαρισμός αναζήτησης</string>
+    <string name="action_refresh">Ανανέωση</string>
+    <string name="action_retry">Δοκιμάστε ξανά</string>
+    <string name="action_allow_access">Να επιτραπεί η πρόσβαση</string>
+    <string name="action_open_settings">Άνοιγμα ρυθμίσεων</string>
+
+    <string name="now_playing">Παίζει τώρα</string>
+    <string name="queue_title">Ουρά</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">%1$d τραγούδι παρακάτω</item>
+        <item quantity="other">%1$d τραγούδια παρακάτω</item>
+    </plurals>
+    <string name="queue_reorder_handle">Σύρετε για αλλαγή σειράς</string>
+    <string name="queue_empty_title">Τίποτα άλλο στην ουρά</string>
+    <string name="queue_empty_body">Τα τραγούδια μετά το τρέχον θα εμφανιστούν εδώ.</string>
+    <string name="album_art_description">Εξώφυλλο άλμπουμ</string>
+    <string name="loading_library">Φόρτωση βιβλιοθήκης</string>
+
+    <string name="permission_title">Πρόσβαση στη μουσική σας</string>
+    <string name="permission_body">Το Harmona αναπαράγει αρχεία ήχου που είναι αποθηκευμένα σε αυτή τη συσκευή. Καμία πληροφορία δεν φεύγει από το τηλέφωνό σας.</string>
+    <string name="permission_denied">Η πρόσβαση στη μουσική είναι απενεργοποιημένη. Ενεργοποιήστε την για να δείτε τα τραγούδια σας.</string>
+
+    <string name="empty_title">Δεν υπάρχει μουσική ακόμη</string>
+    <string name="empty_body">Αντιγράψτε αρχεία ήχου σε αυτή τη συσκευή και ανανεώστε τη βιβλιοθήκη.</string>
+
+    <string name="library_error_title">Δεν ήταν δυνατή η φόρτωση της βιβλιοθήκης</string>
+    <string name="library_error_body">Παρουσιάστηκε σφάλμα κατά την ανάγνωση των αρχείων ήχου σας.</string>
+</resources>

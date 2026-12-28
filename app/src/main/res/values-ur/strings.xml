@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">اس ڈیوائس پر %1$d گانا</item>
+        <item quantity="other">اس ڈیوائس پر %1$d گانے</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d پسندیدہ گانا</item>
+        <item quantity="other">%1$d پسندیدہ گانے</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d البم</item>
+        <item quantity="other">%1$d البم</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d فنکار</item>
+        <item quantity="other">%1$d فنکار</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d صنف</item>
+        <item quantity="other">%1$d صنفیں</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d پلے لسٹ</item>
+        <item quantity="other">%1$d پلے لسٹیں</item>
+    </plurals>
+    <string name="library_title">لائبریری</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d گانا</item>
+        <item quantity="other">%1$d گانے</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d البم</item>
+        <item quantity="other">%1$d البم</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">ابھی کوئی پسندیدہ نہیں</string>
+    <string name="library_no_favorites_body">گانا چلاتے وقت دل دبا کر اسے یہاں محفوظ کریں۔</string>
+    <string name="library_no_playlists_title">ابھی کوئی پلے لسٹ نہیں</string>
+    <string name="library_no_playlists_body">پہلی پلے لسٹ بنانے کے لیے ‘نیا’ دبائیں۔</string>
+    <string name="playlist_new">نیا</string>
+    <string name="playlist_picker_title">پلے لسٹ میں شامل کریں</string>
+    <string name="playlist_picker_search_hint">پلے لسٹیں تلاش کریں</string>
+    <string name="playlist_picker_no_matches_title">کوئی پلے لسٹ نہیں ملی</string>
+    <string name="playlist_picker_no_matches_body">کوئی دوسرا تلاش لفظ آزمائیں۔</string>
+    <string name="playlist_create_title">نئی پلے لسٹ</string>
+    <string name="playlist_name_label">پلے لسٹ کا نام</string>
+    <string name="playlist_add_songs">گانے شامل کریں</string>
+    <string name="playlist_empty_title">ابھی کوئی گانا نہیں</string>
+    <string name="playlist_empty_body">اس پلے لسٹ میں گانے شامل کریں۔</string>
+    <string name="playlist_device_subtitle">%1$s · ڈیوائس پر</string>
+    <string name="playlist_device_empty_body">اس ڈیوائس کی پلے لسٹ میں آپ کی لائبریری سے کوئی گانا نہیں ہے۔</string>
+    <string name="action_create">بنائیں</string>
+    <string name="action_cancel">منسوخ</string>
+    <string name="action_add">شامل کریں</string>
+    <string name="action_add_count">شامل کریں (%1$d)</string>
+    <string name="library_view_songs">گانے</string>
+    <string name="library_view_albums">البمز</string>
+    <string name="library_view_artists">فنکار</string>
+    <string name="library_view_genre">صنفیں</string>
+    <string name="library_view_playlists">پلے لسٹیں</string>
+    <string name="library_view_favorite">پسندیدہ</string>
+
+    <string name="search_hint">لائبریری میں تلاش کریں</string>
+    <string name="search_field_placeholder">گانا، البم، فنکار، پلے لسٹ یا صنف تلاش کریں</string>
+    <string name="search_prompt_title">اپنی لائبریری میں تلاش کریں</string>
+    <string name="search_prompt_body">گانے، البمز، فنکار، پلے لسٹیں اور صنفیں تلاش کریں۔</string>
+    <string name="search_empty_title">کوئی نتیجہ نہیں ملا</string>
+    <string name="search_empty_body">کوئی دوسرا تلاش لفظ آزمائیں۔</string>
+    <string name="search_view_all">سب</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d نتیجہ</item>
+        <item quantity="other">%1$d نتائج</item>
+    </plurals>
+
+    <string name="shuffle_label">شفل</string>
+    <string name="sort_by_title">عنوان</string>
+    <string name="sort_by_artist">فنکار</string>
+    <string name="sort_by_album">البم</string>
+    <string name="sort_newly_added">حال ہی میں شامل</string>
+    <string name="sort_sheet_title">اس کے مطابق ترتیب دیں</string>
+    <string name="sort_ascending">بڑھتی ترتیب</string>
+    <string name="sort_descending">گھٹتی ترتیب</string>
+
+    <string name="unknown_title">نامعلوم عنوان</string>
+    <string name="unknown_artist">نامعلوم فنکار</string>
+    <string name="unknown_album">نامعلوم البم</string>
+    <string name="unknown_genre">نامعلوم صنف</string>
+    <string name="unknown_playlist">نامعلوم پلے لسٹ</string>
+    <string name="various_artists">مختلف فنکار</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">چلائیں</string>
+    <string name="action_pause">وقفہ</string>
+    <string name="action_next">اگلا</string>
+    <string name="action_play_next">اگلا چلائیں</string>
+    <string name="action_previous">پچھلا</string>
+    <string name="action_shuffle_on">شفل آن</string>
+    <string name="action_shuffle_off">شفل آف</string>
+    <string name="action_repeat_off">دہرائی آف</string>
+    <string name="action_repeat_list">فہرست دہرائیں</string>
+    <string name="action_repeat_track">گانا دہرائیں</string>
+    <string name="action_like">پسندیدہ میں شامل کریں</string>
+    <string name="action_unlike">پسندیدہ سے ہٹائیں</string>
+    <string name="action_share">شیئر کریں</string>
+    <string name="action_add_to_queue">قطار میں شامل کریں</string>
+    <string name="action_delete">حذف کریں</string>
+    <string name="action_remove">ہٹائیں</string>
+    <string name="action_remove_from_playlist">پلے لسٹ سے ہٹائیں</string>
+    <string name="delete_song_title">گانا حذف کریں؟</string>
+    <string name="delete_song_message">‘%1$s’ (%2$s) کو اس ڈیوائس سے حذف کریں؟ آڈیو فائل مستقل طور پر حذف ہو جائے گی۔</string>
+    <string name="delete_songs_title">%1$d گانے حذف کریں؟</string>
+    <string name="delete_songs_message">منتخب %1$d گانے اس ڈیوائس سے حذف کریں؟ آڈیو فائلیں مستقل طور پر حذف ہو جائیں گی۔</string>
+    <string name="delete_playlist_title">پلے لسٹ حذف کریں؟</string>
+    <string name="delete_playlist_message">‘%1$s’ کو ایپ سے حذف کریں؟ گانے خود حذف نہیں ہوں گے۔</string>
+    <string name="delete_playlists_title">%1$d پلے لسٹیں حذف کریں؟</string>
+    <string name="delete_playlists_message">منتخب %1$d پلے لسٹیں ایپ سے حذف کریں؟ گانے خود حذف نہیں ہوں گے۔</string>
+    <string name="action_playlist">پلے لسٹ</string>
+    <string name="action_song_options">گانے کے اختیارات</string>
+    <string name="action_playlist_options">پلے لسٹ کے اختیارات</string>
+    <string name="action_selection_menu">انتخاب کے اختیارات</string>
+    <string name="action_select_song">منتخب کریں</string>
+    <string name="action_select_item">منتخب کریں</string>
+    <string name="selection_select_all">سب</string>
+    <string name="selection_deselect_all">انتخاب ہٹائیں</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d گانا منتخب</item>
+        <item quantity="other">%1$d گانے منتخب</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d البم منتخب</item>
+        <item quantity="other">%1$d البم منتخب</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d فنکار منتخب</item>
+        <item quantity="other">%1$d فنکار منتخب</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d صنف منتخب</item>
+        <item quantity="other">%1$d صنفیں منتخب</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d پلے لسٹ منتخب</item>
+        <item quantity="other">%1$d پلے لسٹیں منتخب</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d آئٹم منتخب</item>
+        <item quantity="other">%1$d آئٹمز منتخب</item>
+    </plurals>
+    <string name="action_collapse_player">پلیئر بند کریں</string>
+    <string name="action_open_queue">قطار کھولیں</string>
+    <string name="action_close_queue">قطار بند کریں</string>
+    <string name="action_remove_from_queue">قطار سے ہٹائیں</string>
+    <string name="action_back">واپس</string>
+    <string name="action_clear_search">تلاش صاف کریں</string>
+    <string name="action_refresh">تازہ کریں</string>
+    <string name="action_retry">دوبارہ کوشش کریں</string>
+    <string name="action_allow_access">رسائی دیں</string>
+    <string name="action_open_settings">ترتیبات کھولیں</string>
+
+    <string name="now_playing">ابھی چل رہا ہے</string>
+    <string name="queue_title">قطار</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">اگلا %1$d گانا</item>
+        <item quantity="other">اگلے %1$d گانے</item>
+    </plurals>
+    <string name="queue_reorder_handle">ترتیب بدلنے کے لیے کھینچیں</string>
+    <string name="queue_empty_title">قطار میں آگے کچھ نہیں</string>
+    <string name="queue_empty_body">موجودہ گانے کے بعد چلنے والے گانے یہاں دکھائی دیں گے۔</string>
+    <string name="album_art_description">البم کور</string>
+    <string name="loading_library">لائبریری لوڈ ہو رہی ہے</string>
+
+    <string name="permission_title">اپنے موسیقی تک رسائی</string>
+    <string name="permission_body">Harmona اس ڈیوائس پر محفوظ آڈیو فائلیں چلاتا ہے۔ آپ کا کوئی ڈیٹا فون سے باہر نہیں جاتا۔</string>
+    <string name="permission_denied">موسیقی تک رسائی بند ہے۔ اپنے گانے دیکھنے کے لیے اسے آن کریں۔</string>
+
+    <string name="empty_title">ابھی کوئی موسیقی نہیں</string>
+    <string name="empty_body">اس ڈیوائس پر آڈیو فائلیں کاپی کریں، پھر اپنی لائبریری تازہ کریں۔</string>
+
+    <string name="library_error_title">لائبریری لوڈ نہیں ہوئی</string>
+    <string name="library_error_body">آپ کی آڈیو فائلیں پڑھنے میں کوئی مسئلہ پیش آیا۔</string>
+</resources>

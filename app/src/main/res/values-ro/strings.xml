@@ -1,0 +1,197 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">%1$d melodie pe acest dispozitiv</item>
+        <item quantity="few">%1$d melodii pe acest dispozitiv</item>
+        <item quantity="other">%1$d de melodii pe acest dispozitiv</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d melodie preferată</item>
+        <item quantity="few">%1$d melodii preferate</item>
+        <item quantity="other">%1$d de melodii preferate</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="few">%1$d albume</item>
+        <item quantity="other">%1$d de albume</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d artist</item>
+        <item quantity="few">%1$d artiști</item>
+        <item quantity="other">%1$d de artiști</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d gen</item>
+        <item quantity="few">%1$d genuri</item>
+        <item quantity="other">%1$d de genuri</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="few">%1$d playlisturi</item>
+        <item quantity="other">%1$d de playlisturi</item>
+    </plurals>
+    <string name="library_title">Bibliotecă</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d melodie</item>
+        <item quantity="few">%1$d melodii</item>
+        <item quantity="other">%1$d de melodii</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="few">%1$d albume</item>
+        <item quantity="other">%1$d de albume</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Încă nu există preferate</string>
+    <string name="library_no_favorites_body">Atinge inima în timp ce redai o melodie pentru a o salva aici.</string>
+    <string name="library_no_playlists_title">Încă nu există playlisturi</string>
+    <string name="library_no_playlists_body">Atinge Nou pentru a crea primul tău playlist.</string>
+    <string name="playlist_new">Nou</string>
+    <string name="playlist_picker_title">Adaugă în playlisturi</string>
+    <string name="playlist_picker_search_hint">Caută playlisturi</string>
+    <string name="playlist_picker_no_matches_title">Nu au fost găsite playlisturi</string>
+    <string name="playlist_picker_no_matches_body">Încearcă alt termen de căutare.</string>
+    <string name="playlist_create_title">Playlist nou</string>
+    <string name="playlist_name_label">Nume playlist</string>
+    <string name="playlist_add_songs">Adaugă melodii</string>
+    <string name="playlist_empty_title">Încă nu există melodii</string>
+    <string name="playlist_empty_body">Adaugă melodii în acest playlist.</string>
+    <string name="playlist_device_subtitle">%1$s · Pe dispozitiv</string>
+    <string name="playlist_device_empty_body">Acest playlist de pe dispozitiv nu conține melodii din biblioteca ta.</string>
+    <string name="action_create">Creează</string>
+    <string name="action_cancel">Anulează</string>
+    <string name="action_add">Adaugă</string>
+    <string name="action_add_count">Adaugă (%1$d)</string>
+    <string name="library_view_songs">Melodii</string>
+    <string name="library_view_albums">Albume</string>
+    <string name="library_view_artists">Artiști</string>
+    <string name="library_view_genre">Genuri</string>
+    <string name="library_view_playlists">Playlisturi</string>
+    <string name="library_view_favorite">Preferate</string>
+
+    <string name="search_hint">Caută în bibliotecă</string>
+    <string name="search_field_placeholder">Caută melodii, albume, artiști, playlisturi sau genuri</string>
+    <string name="search_prompt_title">Caută în biblioteca ta</string>
+    <string name="search_prompt_body">Găsește melodii, albume, artiști, playlisturi și genuri.</string>
+    <string name="search_empty_title">Nu există rezultate</string>
+    <string name="search_empty_body">Încearcă alt termen de căutare.</string>
+    <string name="search_view_all">Toate</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d rezultat</item>
+        <item quantity="few">%1$d rezultate</item>
+        <item quantity="other">%1$d de rezultate</item>
+    </plurals>
+
+    <string name="shuffle_label">Aleatoriu</string>
+    <string name="sort_by_title">Titlu</string>
+    <string name="sort_by_artist">Artist</string>
+    <string name="sort_by_album">Album</string>
+    <string name="sort_newly_added">Adăugate recent</string>
+    <string name="sort_sheet_title">Sortează după</string>
+    <string name="sort_ascending">Crescător</string>
+    <string name="sort_descending">Descrescător</string>
+
+    <string name="unknown_title">Titlu necunoscut</string>
+    <string name="unknown_artist">Artist necunoscut</string>
+    <string name="unknown_album">Album necunoscut</string>
+    <string name="unknown_genre">Gen necunoscut</string>
+    <string name="unknown_playlist">Playlist necunoscut</string>
+    <string name="various_artists">Diverși artiști</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Redă</string>
+    <string name="action_pause">Pauză</string>
+    <string name="action_next">Următoarea</string>
+    <string name="action_play_next">Redă următoarea</string>
+    <string name="action_previous">Anterioara</string>
+    <string name="action_shuffle_on">Aleatoriu activat</string>
+    <string name="action_shuffle_off">Aleatoriu dezactivat</string>
+    <string name="action_repeat_off">Repetare dezactivată</string>
+    <string name="action_repeat_list">Repetă lista</string>
+    <string name="action_repeat_track">Repetă melodia</string>
+    <string name="action_like">Adaugă la preferate</string>
+    <string name="action_unlike">Elimină din preferate</string>
+    <string name="action_share">Partajează</string>
+    <string name="action_add_to_queue">Adaugă în coadă</string>
+    <string name="action_delete">Șterge</string>
+    <string name="action_remove">Elimină</string>
+    <string name="action_remove_from_playlist">Elimină din playlist</string>
+    <string name="delete_song_title">Ștergi melodia?</string>
+    <string name="delete_song_message">Ștergi „%1$s” de %2$s de pe acest dispozitiv? Fișierul audio va fi șters definitiv.</string>
+    <string name="delete_songs_title">Ștergi %1$d melodii?</string>
+    <string name="delete_songs_message">Ștergi cele %1$d melodii selectate de pe acest dispozitiv? Fișierele audio vor fi șterse definitiv.</string>
+    <string name="delete_playlist_title">Ștergi playlistul?</string>
+    <string name="delete_playlist_message">Ștergi „%1$s” din aplicație? Melodiile în sine nu vor fi șterse.</string>
+    <string name="delete_playlists_title">Ștergi %1$d playlisturi?</string>
+    <string name="delete_playlists_message">Ștergi cele %1$d playlisturi selectate din aplicație? Melodiile în sine nu vor fi șterse.</string>
+    <string name="action_playlist">Playlist</string>
+    <string name="action_song_options">Opțiuni melodie</string>
+    <string name="action_playlist_options">Opțiuni playlist</string>
+    <string name="action_selection_menu">Opțiuni selecție</string>
+    <string name="action_select_song">Selectează</string>
+    <string name="action_select_item">Selectează</string>
+    <string name="selection_select_all">Toate</string>
+    <string name="selection_deselect_all">Deselectează</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d melodie selectată</item>
+        <item quantity="few">%1$d melodii selectate</item>
+        <item quantity="other">%1$d de melodii selectate</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d album selectat</item>
+        <item quantity="few">%1$d albume selectate</item>
+        <item quantity="other">%1$d de albume selectate</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d artist selectat</item>
+        <item quantity="few">%1$d artiști selectați</item>
+        <item quantity="other">%1$d de artiști selectați</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d gen selectat</item>
+        <item quantity="few">%1$d genuri selectate</item>
+        <item quantity="other">%1$d de genuri selectate</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d playlist selectat</item>
+        <item quantity="few">%1$d playlisturi selectate</item>
+        <item quantity="other">%1$d de playlisturi selectate</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d element selectat</item>
+        <item quantity="few">%1$d elemente selectate</item>
+        <item quantity="other">%1$d de elemente selectate</item>
+    </plurals>
+    <string name="action_collapse_player">Restrânge playerul</string>
+    <string name="action_open_queue">Deschide coada</string>
+    <string name="action_close_queue">Închide coada</string>
+    <string name="action_remove_from_queue">Elimină din coadă</string>
+    <string name="action_back">Înapoi</string>
+    <string name="action_clear_search">Șterge căutarea</string>
+    <string name="action_refresh">Reîmprospătează</string>
+    <string name="action_retry">Încearcă din nou</string>
+    <string name="action_allow_access">Permite accesul</string>
+    <string name="action_open_settings">Deschide setările</string>
+
+    <string name="now_playing">Se redă acum</string>
+    <string name="queue_title">Coadă</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">%1$d melodie urmează</item>
+        <item quantity="few">%1$d melodii urmează</item>
+        <item quantity="other">%1$d de melodii urmează</item>
+    </plurals>
+    <string name="queue_reorder_handle">Trage pentru a reordona</string>
+    <string name="queue_empty_title">Nimic altceva în coadă</string>
+    <string name="queue_empty_body">Melodiile de după melodia curentă vor apărea aici.</string>
+    <string name="album_art_description">Copertă album</string>
+    <string name="loading_library">Se încarcă biblioteca</string>
+
+    <string name="permission_title">Acces la muzica ta</string>
+    <string name="permission_body">Harmona redă fișiere audio stocate pe acest dispozitiv. Nicio dată nu părăsește telefonul.</string>
+    <string name="permission_denied">Accesul la muzică este dezactivat. Activează-l pentru a-ți vedea melodiile.</string>
+
+    <string name="empty_title">Încă nu există muzică</string>
+    <string name="empty_body">Copiază fișiere audio pe acest dispozitiv, apoi reîmprospătează biblioteca.</string>
+
+    <string name="library_error_title">Biblioteca nu a putut fi încărcată</string>
+    <string name="library_error_body">A apărut o eroare la citirea fișierelor audio.</string>
+</resources>

@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">%1$d cançó en aquest dispositiu</item>
+        <item quantity="other">%1$d cançons en aquest dispositiu</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d cançó preferida</item>
+        <item quantity="other">%1$d cançons preferides</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d àlbum</item>
+        <item quantity="other">%1$d àlbums</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d artista</item>
+        <item quantity="other">%1$d artistes</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d gènere</item>
+        <item quantity="other">%1$d gèneres</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d llista de reproducció</item>
+        <item quantity="other">%1$d llistes de reproducció</item>
+    </plurals>
+    <string name="library_title">Biblioteca</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d cançó</item>
+        <item quantity="other">%1$d cançons</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d àlbum</item>
+        <item quantity="other">%1$d àlbums</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Encara no hi ha preferits</string>
+    <string name="library_no_favorites_body">Toca el cor mentre sona una cançó per desar-la aquí.</string>
+    <string name="library_no_playlists_title">Encara no hi ha llistes de reproducció</string>
+    <string name="library_no_playlists_body">Toca Nova per crear la teva primera llista de reproducció.</string>
+    <string name="playlist_new">Nova</string>
+    <string name="playlist_picker_title">Afegeix a llistes de reproducció</string>
+    <string name="playlist_picker_search_hint">Cerca llistes de reproducció</string>
+    <string name="playlist_picker_no_matches_title">No s’han trobat llistes de reproducció</string>
+    <string name="playlist_picker_no_matches_body">Prova un altre terme de cerca.</string>
+    <string name="playlist_create_title">Nova llista de reproducció</string>
+    <string name="playlist_name_label">Nom de la llista de reproducció</string>
+    <string name="playlist_add_songs">Afegeix cançons</string>
+    <string name="playlist_empty_title">Encara no hi ha cançons</string>
+    <string name="playlist_empty_body">Afegeix cançons a aquesta llista de reproducció.</string>
+    <string name="playlist_device_subtitle">%1$s · Al dispositiu</string>
+    <string name="playlist_device_empty_body">Aquesta llista de reproducció del dispositiu no té cançons de la teva biblioteca.</string>
+    <string name="action_create">Crea</string>
+    <string name="action_cancel">Cancel·la</string>
+    <string name="action_add">Afegeix</string>
+    <string name="action_add_count">Afegeix (%1$d)</string>
+    <string name="library_view_songs">Cançons</string>
+    <string name="library_view_albums">Àlbums</string>
+    <string name="library_view_artists">Artistes</string>
+    <string name="library_view_genre">Gèneres</string>
+    <string name="library_view_playlists">Llistes de reproducció</string>
+    <string name="library_view_favorite">Preferits</string>
+
+    <string name="search_hint">Cerca a la biblioteca</string>
+    <string name="search_field_placeholder">Cerca cançons, àlbums, artistes, llistes de reproducció o gèneres</string>
+    <string name="search_prompt_title">Cerca a la teva biblioteca</string>
+    <string name="search_prompt_body">Troba cançons, àlbums, artistes, llistes de reproducció i gèneres.</string>
+    <string name="search_empty_title">No hi ha resultats</string>
+    <string name="search_empty_body">Prova un altre terme de cerca.</string>
+    <string name="search_view_all">Tot</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d resultat</item>
+        <item quantity="other">%1$d resultats</item>
+    </plurals>
+
+    <string name="shuffle_label">Aleatori</string>
+    <string name="sort_by_title">Títol</string>
+    <string name="sort_by_artist">Artista</string>
+    <string name="sort_by_album">Àlbum</string>
+    <string name="sort_newly_added">Afegits recentment</string>
+    <string name="sort_sheet_title">Ordena per</string>
+    <string name="sort_ascending">Ascendent</string>
+    <string name="sort_descending">Descendent</string>
+
+    <string name="unknown_title">Títol desconegut</string>
+    <string name="unknown_artist">Artista desconegut</string>
+    <string name="unknown_album">Àlbum desconegut</string>
+    <string name="unknown_genre">Gènere desconegut</string>
+    <string name="unknown_playlist">Llista de reproducció desconeguda</string>
+    <string name="various_artists">Diversos artistes</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Reprodueix</string>
+    <string name="action_pause">Pausa</string>
+    <string name="action_next">Següent</string>
+    <string name="action_play_next">Reprodueix a continuació</string>
+    <string name="action_previous">Anterior</string>
+    <string name="action_shuffle_on">Aleatori activat</string>
+    <string name="action_shuffle_off">Aleatori desactivat</string>
+    <string name="action_repeat_off">Repetició desactivada</string>
+    <string name="action_repeat_list">Repeteix la llista</string>
+    <string name="action_repeat_track">Repeteix la cançó</string>
+    <string name="action_like">Afegeix als preferits</string>
+    <string name="action_unlike">Elimina dels preferits</string>
+    <string name="action_share">Comparteix</string>
+    <string name="action_add_to_queue">Afegeix a la cua</string>
+    <string name="action_delete">Elimina</string>
+    <string name="action_remove">Treu</string>
+    <string name="action_remove_from_playlist">Treu de la llista de reproducció</string>
+    <string name="delete_song_title">Vols eliminar la cançó?</string>
+    <string name="delete_song_message">Vols eliminar «%1$s» de %2$s d’aquest dispositiu? El fitxer d’àudio s’eliminarà permanentment.</string>
+    <string name="delete_songs_title">Vols eliminar %1$d cançons?</string>
+    <string name="delete_songs_message">Vols eliminar les %1$d cançons seleccionades d’aquest dispositiu? Els fitxers d’àudio s’eliminaran permanentment.</string>
+    <string name="delete_playlist_title">Vols eliminar la llista de reproducció?</string>
+    <string name="delete_playlist_message">Vols eliminar «%1$s» de l’aplicació? Les cançons no s’eliminaran.</string>
+    <string name="delete_playlists_title">Vols eliminar %1$d llistes de reproducció?</string>
+    <string name="delete_playlists_message">Vols eliminar les %1$d llistes de reproducció seleccionades de l’aplicació? Les cançons no s’eliminaran.</string>
+    <string name="action_playlist">Llista de reproducció</string>
+    <string name="action_song_options">Opcions de la cançó</string>
+    <string name="action_playlist_options">Opcions de la llista de reproducció</string>
+    <string name="action_selection_menu">Opcions de selecció</string>
+    <string name="action_select_song">Selecciona</string>
+    <string name="action_select_item">Selecciona</string>
+    <string name="selection_select_all">Tot</string>
+    <string name="selection_deselect_all">Desmarca-ho tot</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d cançó seleccionada</item>
+        <item quantity="other">%1$d cançons seleccionades</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d àlbum seleccionat</item>
+        <item quantity="other">%1$d àlbums seleccionats</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d artista seleccionat</item>
+        <item quantity="other">%1$d artistes seleccionats</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d gènere seleccionat</item>
+        <item quantity="other">%1$d gèneres seleccionats</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d llista de reproducció seleccionada</item>
+        <item quantity="other">%1$d llistes de reproducció seleccionades</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d element seleccionat</item>
+        <item quantity="other">%1$d elements seleccionats</item>
+    </plurals>
+    <string name="action_collapse_player">Redueix el reproductor</string>
+    <string name="action_open_queue">Obre la cua</string>
+    <string name="action_close_queue">Tanca la cua</string>
+    <string name="action_remove_from_queue">Treu de la cua</string>
+    <string name="action_back">Enrere</string>
+    <string name="action_clear_search">Esborra la cerca</string>
+    <string name="action_refresh">Actualitza</string>
+    <string name="action_retry">Torna-ho a provar</string>
+    <string name="action_allow_access">Permet l’accés</string>
+    <string name="action_open_settings">Obre la configuració</string>
+
+    <string name="now_playing">Sonant ara</string>
+    <string name="queue_title">Cua</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">%1$d cançó a continuació</item>
+        <item quantity="other">%1$d cançons a continuació</item>
+    </plurals>
+    <string name="queue_reorder_handle">Arrossega per reordenar</string>
+    <string name="queue_empty_title">No queda res més a la cua</string>
+    <string name="queue_empty_body">Les cançons després de l’actual apareixeran aquí.</string>
+    <string name="album_art_description">Portada de l’àlbum</string>
+    <string name="loading_library">Carregant la biblioteca</string>
+
+    <string name="permission_title">Accés a la teva música</string>
+    <string name="permission_body">Harmona reprodueix fitxers d’àudio emmagatzemats en aquest dispositiu. Cap dada surt del teu telèfon.</string>
+    <string name="permission_denied">L’accés a la música està desactivat. Activa’l per veure les teves cançons.</string>
+
+    <string name="empty_title">Encara no hi ha música</string>
+    <string name="empty_body">Copia fitxers d’àudio en aquest dispositiu i després actualitza la biblioteca.</string>
+
+    <string name="library_error_title">No s’ha pogut carregar la biblioteca</string>
+    <string name="library_error_body">S’ha produït un error en llegir els teus fitxers d’àudio.</string>
+</resources>

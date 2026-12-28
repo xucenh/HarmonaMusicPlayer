@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">%1$d sang på denne enheten</item>
+        <item quantity="other">%1$d sanger på denne enheten</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d favorittsang</item>
+        <item quantity="other">%1$d favorittsanger</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d artist</item>
+        <item quantity="other">%1$d artister</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d sjanger</item>
+        <item quantity="other">%1$d sjangere</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d spilleliste</item>
+        <item quantity="other">%1$d spillelister</item>
+    </plurals>
+    <string name="library_title">Bibliotek</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d sang</item>
+        <item quantity="other">%1$d sanger</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Ingen favoritter ennå</string>
+    <string name="library_no_favorites_body">Trykk på hjertet mens en sang spilles for å lagre den her.</string>
+    <string name="library_no_playlists_title">Ingen spillelister ennå</string>
+    <string name="library_no_playlists_body">Trykk på Ny for å lage din første spilleliste.</string>
+    <string name="playlist_new">Ny</string>
+    <string name="playlist_picker_title">Legg til i spillelister</string>
+    <string name="playlist_picker_search_hint">Søk i spillelister</string>
+    <string name="playlist_picker_no_matches_title">Fant ingen spillelister</string>
+    <string name="playlist_picker_no_matches_body">Prøv et annet søkeord.</string>
+    <string name="playlist_create_title">Ny spilleliste</string>
+    <string name="playlist_name_label">Navn på spilleliste</string>
+    <string name="playlist_add_songs">Legg til sanger</string>
+    <string name="playlist_empty_title">Ingen sanger ennå</string>
+    <string name="playlist_empty_body">Legg til sanger i denne spillelisten.</string>
+    <string name="playlist_device_subtitle">%1$s · På enheten</string>
+    <string name="playlist_device_empty_body">Denne spillelisten på enheten har ingen sanger fra biblioteket ditt.</string>
+    <string name="action_create">Opprett</string>
+    <string name="action_cancel">Avbryt</string>
+    <string name="action_add">Legg til</string>
+    <string name="action_add_count">Legg til (%1$d)</string>
+    <string name="library_view_songs">Sanger</string>
+    <string name="library_view_albums">Album</string>
+    <string name="library_view_artists">Artister</string>
+    <string name="library_view_genre">Sjangere</string>
+    <string name="library_view_playlists">Spillelister</string>
+    <string name="library_view_favorite">Favoritter</string>
+
+    <string name="search_hint">Søk i biblioteket</string>
+    <string name="search_field_placeholder">Søk etter sanger, album, artister, spillelister eller sjangere</string>
+    <string name="search_prompt_title">Søk i biblioteket ditt</string>
+    <string name="search_prompt_body">Finn sanger, album, artister, spillelister og sjangere.</string>
+    <string name="search_empty_title">Ingen resultater</string>
+    <string name="search_empty_body">Prøv et annet søkeord.</string>
+    <string name="search_view_all">Alle</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d resultat</item>
+        <item quantity="other">%1$d resultater</item>
+    </plurals>
+
+    <string name="shuffle_label">Tilfeldig</string>
+    <string name="sort_by_title">Tittel</string>
+    <string name="sort_by_artist">Artist</string>
+    <string name="sort_by_album">Album</string>
+    <string name="sort_newly_added">Nylig lagt til</string>
+    <string name="sort_sheet_title">Sorter etter</string>
+    <string name="sort_ascending">Stigende</string>
+    <string name="sort_descending">Synkende</string>
+
+    <string name="unknown_title">Ukjent tittel</string>
+    <string name="unknown_artist">Ukjent artist</string>
+    <string name="unknown_album">Ukjent album</string>
+    <string name="unknown_genre">Ukjent sjanger</string>
+    <string name="unknown_playlist">Ukjent spilleliste</string>
+    <string name="various_artists">Ulike artister</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Spill av</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_next">Neste</string>
+    <string name="action_play_next">Spill av neste</string>
+    <string name="action_previous">Forrige</string>
+    <string name="action_shuffle_on">Tilfeldig på</string>
+    <string name="action_shuffle_off">Tilfeldig av</string>
+    <string name="action_repeat_off">Gjenta av</string>
+    <string name="action_repeat_list">Gjenta liste</string>
+    <string name="action_repeat_track">Gjenta sang</string>
+    <string name="action_like">Legg til i favoritter</string>
+    <string name="action_unlike">Fjern fra favoritter</string>
+    <string name="action_share">Del</string>
+    <string name="action_add_to_queue">Legg til i kø</string>
+    <string name="action_delete">Slett</string>
+    <string name="action_remove">Fjern</string>
+    <string name="action_remove_from_playlist">Fjern fra spilleliste</string>
+    <string name="delete_song_title">Slette sangen?</string>
+    <string name="delete_song_message">Vil du slette «%1$s» av %2$s fra denne enheten? Lydfilen slettes permanent.</string>
+    <string name="delete_songs_title">Slette %1$d sanger?</string>
+    <string name="delete_songs_message">Vil du slette de %1$d valgte sangene fra denne enheten? Lydfilene slettes permanent.</string>
+    <string name="delete_playlist_title">Slette spillelisten?</string>
+    <string name="delete_playlist_message">Vil du slette «%1$s» fra appen? Sangene blir ikke slettet.</string>
+    <string name="delete_playlists_title">Slette %1$d spillelister?</string>
+    <string name="delete_playlists_message">Vil du slette de %1$d valgte spillelistene fra appen? Sangene blir ikke slettet.</string>
+    <string name="action_playlist">Spilleliste</string>
+    <string name="action_song_options">Sangvalg</string>
+    <string name="action_playlist_options">Spillelistevalg</string>
+    <string name="action_selection_menu">Valgalternativer</string>
+    <string name="action_select_song">Velg</string>
+    <string name="action_select_item">Velg</string>
+    <string name="selection_select_all">Alle</string>
+    <string name="selection_deselect_all">Fjern valg</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d sang valgt</item>
+        <item quantity="other">%1$d sanger valgt</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d album valgt</item>
+        <item quantity="other">%1$d album valgt</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d artist valgt</item>
+        <item quantity="other">%1$d artister valgt</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d sjanger valgt</item>
+        <item quantity="other">%1$d sjangere valgt</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d spilleliste valgt</item>
+        <item quantity="other">%1$d spillelister valgt</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d element valgt</item>
+        <item quantity="other">%1$d elementer valgt</item>
+    </plurals>
+    <string name="action_collapse_player">Skjul spilleren</string>
+    <string name="action_open_queue">Åpne kø</string>
+    <string name="action_close_queue">Lukk kø</string>
+    <string name="action_remove_from_queue">Fjern fra kø</string>
+    <string name="action_back">Tilbake</string>
+    <string name="action_clear_search">Tøm søk</string>
+    <string name="action_refresh">Oppdater</string>
+    <string name="action_retry">Prøv igjen</string>
+    <string name="action_allow_access">Tillat tilgang</string>
+    <string name="action_open_settings">Åpne innstillinger</string>
+
+    <string name="now_playing">Spiller nå</string>
+    <string name="queue_title">Kø</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">%1$d sang neste</item>
+        <item quantity="other">%1$d sanger neste</item>
+    </plurals>
+    <string name="queue_reorder_handle">Dra for å endre rekkefølge</string>
+    <string name="queue_empty_title">Ikke mer i køen</string>
+    <string name="queue_empty_body">Sanger etter den gjeldende vises her.</string>
+    <string name="album_art_description">Albumcover</string>
+    <string name="loading_library">Laster inn biblioteket</string>
+
+    <string name="permission_title">Tilgang til musikken din</string>
+    <string name="permission_body">Harmona spiller av lydfiler som er lagret på denne enheten. Ingen data forlater telefonen din.</string>
+    <string name="permission_denied">Tilgang til musikk er slått av. Slå den på for å se sangene dine.</string>
+
+    <string name="empty_title">Ingen musikk ennå</string>
+    <string name="empty_body">Kopier lydfiler til denne enheten, og oppdater deretter biblioteket.</string>
+
+    <string name="library_error_title">Kunne ikke laste inn biblioteket</string>
+    <string name="library_error_body">Det oppsto en feil ved lesing av lydfilene dine.</string>
+</resources>

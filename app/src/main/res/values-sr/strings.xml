@@ -1,0 +1,197 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">%1$d песма на овом уређају</item>
+        <item quantity="few">%1$d песме на овом уређају</item>
+        <item quantity="other">%1$d песама на овом уређају</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d омиљена песма</item>
+        <item quantity="few">%1$d омиљене песме</item>
+        <item quantity="other">%1$d омиљених песама</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d албум</item>
+        <item quantity="few">%1$d албума</item>
+        <item quantity="other">%1$d албума</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d извођач</item>
+        <item quantity="few">%1$d извођача</item>
+        <item quantity="other">%1$d извођача</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d жанр</item>
+        <item quantity="few">%1$d жанра</item>
+        <item quantity="other">%1$d жанрова</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d плејлиста</item>
+        <item quantity="few">%1$d плејлисте</item>
+        <item quantity="other">%1$d плејлиста</item>
+    </plurals>
+    <string name="library_title">Библиотека</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d песма</item>
+        <item quantity="few">%1$d песме</item>
+        <item quantity="other">%1$d песама</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d албум</item>
+        <item quantity="few">%1$d албума</item>
+        <item quantity="other">%1$d албума</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Још нема омиљених</string>
+    <string name="library_no_favorites_body">Додирните срце док се песма пушта да бисте је сачували овде.</string>
+    <string name="library_no_playlists_title">Још нема плејлиста</string>
+    <string name="library_no_playlists_body">Додирните Нова да бисте направили прву плејлисту.</string>
+    <string name="playlist_new">Нова</string>
+    <string name="playlist_picker_title">Додај на плејлисте</string>
+    <string name="playlist_picker_search_hint">Претражи плејлисте</string>
+    <string name="playlist_picker_no_matches_title">Нису пронађене плејлисте</string>
+    <string name="playlist_picker_no_matches_body">Покушајте други појам претраге.</string>
+    <string name="playlist_create_title">Нова плејлиста</string>
+    <string name="playlist_name_label">Назив плејлисте</string>
+    <string name="playlist_add_songs">Додај песме</string>
+    <string name="playlist_empty_title">Још нема песама</string>
+    <string name="playlist_empty_body">Додајте песме на ову плејлисту.</string>
+    <string name="playlist_device_subtitle">%1$s · На уређају</string>
+    <string name="playlist_device_empty_body">Ова плејлиста на уређају нема песме из ваше библиотеке.</string>
+    <string name="action_create">Направи</string>
+    <string name="action_cancel">Откажи</string>
+    <string name="action_add">Додај</string>
+    <string name="action_add_count">Додај (%1$d)</string>
+    <string name="library_view_songs">Песме</string>
+    <string name="library_view_albums">Албуми</string>
+    <string name="library_view_artists">Извођачи</string>
+    <string name="library_view_genre">Жанрови</string>
+    <string name="library_view_playlists">Плејлисте</string>
+    <string name="library_view_favorite">Омиљено</string>
+
+    <string name="search_hint">Претражи библиотеку</string>
+    <string name="search_field_placeholder">Претражите песме, албуме, извођаче, плејлисте или жанрове</string>
+    <string name="search_prompt_title">Претражите своју библиотеку</string>
+    <string name="search_prompt_body">Пронађите песме, албуме, извођаче, плејлисте и жанрове.</string>
+    <string name="search_empty_title">Нема резултата</string>
+    <string name="search_empty_body">Покушајте други појам претраге.</string>
+    <string name="search_view_all">Све</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d резултат</item>
+        <item quantity="few">%1$d резултата</item>
+        <item quantity="other">%1$d резултата</item>
+    </plurals>
+
+    <string name="shuffle_label">Мешај</string>
+    <string name="sort_by_title">Наслов</string>
+    <string name="sort_by_artist">Извођач</string>
+    <string name="sort_by_album">Албум</string>
+    <string name="sort_newly_added">Недавно додато</string>
+    <string name="sort_sheet_title">Сортирај по</string>
+    <string name="sort_ascending">Растуће</string>
+    <string name="sort_descending">Опадајуће</string>
+
+    <string name="unknown_title">Непознат наслов</string>
+    <string name="unknown_artist">Непознат извођач</string>
+    <string name="unknown_album">Непознат албум</string>
+    <string name="unknown_genre">Непознат жанр</string>
+    <string name="unknown_playlist">Непозната плејлиста</string>
+    <string name="various_artists">Различити извођачи</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Пусти</string>
+    <string name="action_pause">Паузирај</string>
+    <string name="action_next">Следећа</string>
+    <string name="action_play_next">Пусти следећу</string>
+    <string name="action_previous">Претходна</string>
+    <string name="action_shuffle_on">Мешање укључено</string>
+    <string name="action_shuffle_off">Мешање искључено</string>
+    <string name="action_repeat_off">Понављање искључено</string>
+    <string name="action_repeat_list">Понављај листу</string>
+    <string name="action_repeat_track">Понављај песму</string>
+    <string name="action_like">Додај у омиљене</string>
+    <string name="action_unlike">Уклони из омиљених</string>
+    <string name="action_share">Подели</string>
+    <string name="action_add_to_queue">Додај у ред</string>
+    <string name="action_delete">Избриши</string>
+    <string name="action_remove">Уклони</string>
+    <string name="action_remove_from_playlist">Уклони са плејлисте</string>
+    <string name="delete_song_title">Избрисати песму?</string>
+    <string name="delete_song_message">Избрисати „%1$s” (%2$s) са овог уређаја? Аудио датотека ће бити трајно избрисана.</string>
+    <string name="delete_songs_title">Избрисати песме (%1$d)?</string>
+    <string name="delete_songs_message">Избрисати изабране песме (%1$d) са овог уређаја? Аудио датотеке ће бити трајно избрисане.</string>
+    <string name="delete_playlist_title">Избрисати плејлисту?</string>
+    <string name="delete_playlist_message">Избрисати „%1$s” из апликације? Песме неће бити избрисане.</string>
+    <string name="delete_playlists_title">Избрисати плејлисте (%1$d)?</string>
+    <string name="delete_playlists_message">Избрисати изабране плејлисте (%1$d) из апликације? Песме неће бити избрисане.</string>
+    <string name="action_playlist">Плејлиста</string>
+    <string name="action_song_options">Опције песме</string>
+    <string name="action_playlist_options">Опције плејлисте</string>
+    <string name="action_selection_menu">Опције избора</string>
+    <string name="action_select_song">Изабери</string>
+    <string name="action_select_item">Изабери</string>
+    <string name="selection_select_all">Све</string>
+    <string name="selection_deselect_all">Поништи избор</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d песма изабрана</item>
+        <item quantity="few">%1$d песме изабране</item>
+        <item quantity="other">%1$d песама изабрано</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d албум изабран</item>
+        <item quantity="few">%1$d албума изабрана</item>
+        <item quantity="other">%1$d албума изабрано</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d извођач изабран</item>
+        <item quantity="few">%1$d извођача изабрана</item>
+        <item quantity="other">%1$d извођача изабрано</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d жанр изабран</item>
+        <item quantity="few">%1$d жанра изабрана</item>
+        <item quantity="other">%1$d жанрова изабрано</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d плејлиста изабрана</item>
+        <item quantity="few">%1$d плејлисте изабране</item>
+        <item quantity="other">%1$d плејлиста изабрано</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d ставка изабрана</item>
+        <item quantity="few">%1$d ставке изабране</item>
+        <item quantity="other">%1$d ставки изабрано</item>
+    </plurals>
+    <string name="action_collapse_player">Сажми плејер</string>
+    <string name="action_open_queue">Отвори ред</string>
+    <string name="action_close_queue">Затвори ред</string>
+    <string name="action_remove_from_queue">Уклони из реда</string>
+    <string name="action_back">Назад</string>
+    <string name="action_clear_search">Обриши претрагу</string>
+    <string name="action_refresh">Освежи</string>
+    <string name="action_retry">Покушај поново</string>
+    <string name="action_allow_access">Дозволи приступ</string>
+    <string name="action_open_settings">Отвори подешавања</string>
+
+    <string name="now_playing">Сада се пушта</string>
+    <string name="queue_title">Ред</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">Следећа %1$d песма</item>
+        <item quantity="few">Следеће %1$d песме</item>
+        <item quantity="other">Следећих %1$d песама</item>
+    </plurals>
+    <string name="queue_reorder_handle">Превуците да промените редослед</string>
+    <string name="queue_empty_title">Нема више у реду</string>
+    <string name="queue_empty_body">Песме након тренутне ће се појавити овде.</string>
+    <string name="album_art_description">Насловница албума</string>
+    <string name="loading_library">Учитавање библиотеке</string>
+
+    <string name="permission_title">Приступ вашој музици</string>
+    <string name="permission_body">Harmona репродукује аудио датотеке сачуване на овом уређају. Ваши подаци не напуштају телефон.</string>
+    <string name="permission_denied">Приступ музици је искључен. Укључите га да бисте видели своје песме.</string>
+
+    <string name="empty_title">Још нема музике</string>
+    <string name="empty_body">Копирајте аудио датотеке на овај уређај, а затим освежите библиотеку.</string>
+
+    <string name="library_error_title">Библиотека није учитана</string>
+    <string name="library_error_body">Дошло је до грешке при читању ваших аудио датотека.</string>
+</resources>

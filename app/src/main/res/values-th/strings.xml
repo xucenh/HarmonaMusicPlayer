@@ -1,0 +1,165 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="other">มี %1$d เพลงในอุปกรณ์นี้</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="other">%1$d เพลงโปรด</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="other">%1$d อัลบั้ม</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="other">%1$d ศิลปิน</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="other">%1$d แนวเพลง</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="other">%1$d เพลย์ลิสต์</item>
+    </plurals>
+    <string name="library_title">คลังเพลง</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="other">%1$d เพลง</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="other">%1$d อัลบั้ม</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">ยังไม่มีเพลงโปรด</string>
+    <string name="library_no_favorites_body">แตะรูปหัวใจขณะเล่นเพลงเพื่อบันทึกไว้ที่นี่</string>
+    <string name="library_no_playlists_title">ยังไม่มีเพลย์ลิสต์</string>
+    <string name="library_no_playlists_body">แตะสร้างใหม่เพื่อสร้างเพลย์ลิสต์แรกของคุณ</string>
+    <string name="playlist_new">สร้างใหม่</string>
+    <string name="playlist_picker_title">เพิ่มในเพลย์ลิสต์</string>
+    <string name="playlist_picker_search_hint">ค้นหาเพลย์ลิสต์</string>
+    <string name="playlist_picker_no_matches_title">ไม่พบเพลย์ลิสต์</string>
+    <string name="playlist_picker_no_matches_body">ลองใช้คำค้นหาอื่น</string>
+    <string name="playlist_create_title">เพลย์ลิสต์ใหม่</string>
+    <string name="playlist_name_label">ชื่อเพลย์ลิสต์</string>
+    <string name="playlist_add_songs">เพิ่มเพลง</string>
+    <string name="playlist_empty_title">ยังไม่มีเพลง</string>
+    <string name="playlist_empty_body">เพิ่มเพลงในเพลย์ลิสต์นี้</string>
+    <string name="playlist_device_subtitle">%1$s · ในอุปกรณ์</string>
+    <string name="playlist_device_empty_body">เพลย์ลิสต์ในอุปกรณ์นี้ไม่มีเพลงจากคลังเพลงของคุณ</string>
+    <string name="action_create">สร้าง</string>
+    <string name="action_cancel">ยกเลิก</string>
+    <string name="action_add">เพิ่ม</string>
+    <string name="action_add_count">เพิ่ม (%1$d)</string>
+    <string name="library_view_songs">เพลง</string>
+    <string name="library_view_albums">อัลบั้ม</string>
+    <string name="library_view_artists">ศิลปิน</string>
+    <string name="library_view_genre">แนวเพลง</string>
+    <string name="library_view_playlists">เพลย์ลิสต์</string>
+    <string name="library_view_favorite">เพลงโปรด</string>
+
+    <string name="search_hint">ค้นหาในคลังเพลง</string>
+    <string name="search_field_placeholder">ค้นหาเพลง อัลบั้ม ศิลปิน เพลย์ลิสต์ หรือแนวเพลง</string>
+    <string name="search_prompt_title">ค้นหาในคลังเพลงของคุณ</string>
+    <string name="search_prompt_body">ค้นหาเพลง อัลบั้ม ศิลปิน เพลย์ลิสต์ และแนวเพลง</string>
+    <string name="search_empty_title">ไม่พบผลลัพธ์</string>
+    <string name="search_empty_body">ลองใช้คำค้นหาอื่น</string>
+    <string name="search_view_all">ทั้งหมด</string>
+    <plurals name="search_result_count">
+        <item quantity="other">%1$d ผลลัพธ์</item>
+    </plurals>
+
+    <string name="shuffle_label">สุ่มเล่น</string>
+    <string name="sort_by_title">ชื่อเพลง</string>
+    <string name="sort_by_artist">ศิลปิน</string>
+    <string name="sort_by_album">อัลบั้ม</string>
+    <string name="sort_newly_added">เพิ่มล่าสุด</string>
+    <string name="sort_sheet_title">เรียงตาม</string>
+    <string name="sort_ascending">จากน้อยไปมาก</string>
+    <string name="sort_descending">จากมากไปน้อย</string>
+
+    <string name="unknown_title">ชื่อเพลงไม่ทราบ</string>
+    <string name="unknown_artist">ศิลปินไม่ทราบ</string>
+    <string name="unknown_album">อัลบั้มไม่ทราบ</string>
+    <string name="unknown_genre">แนวเพลงไม่ทราบ</string>
+    <string name="unknown_playlist">เพลย์ลิสต์ไม่ทราบ</string>
+    <string name="various_artists">ศิลปินหลายคน</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">เล่น</string>
+    <string name="action_pause">หยุดชั่วคราว</string>
+    <string name="action_next">ถัดไป</string>
+    <string name="action_play_next">เล่นถัดไป</string>
+    <string name="action_previous">ก่อนหน้า</string>
+    <string name="action_shuffle_on">สุ่มเล่นเปิดอยู่</string>
+    <string name="action_shuffle_off">สุ่มเล่นปิดอยู่</string>
+    <string name="action_repeat_off">เล่นซ้ำปิดอยู่</string>
+    <string name="action_repeat_list">เล่นซ้ำรายการ</string>
+    <string name="action_repeat_track">เล่นซ้ำเพลง</string>
+    <string name="action_like">เพิ่มในรายการโปรด</string>
+    <string name="action_unlike">นำออกจากรายการโปรด</string>
+    <string name="action_share">แชร์</string>
+    <string name="action_add_to_queue">เพิ่มในคิว</string>
+    <string name="action_delete">ลบ</string>
+    <string name="action_remove">นำออก</string>
+    <string name="action_remove_from_playlist">นำออกจากเพลย์ลิสต์</string>
+    <string name="delete_song_title">ลบเพลงหรือไม่</string>
+    <string name="delete_song_message">ลบ “%1$s” ของ %2$s ออกจากอุปกรณ์นี้หรือไม่ ไฟล์เสียงจะถูกลบอย่างถาวร</string>
+    <string name="delete_songs_title">ลบ %1$d เพลงหรือไม่</string>
+    <string name="delete_songs_message">ลบ %1$d เพลงที่เลือกออกจากอุปกรณ์นี้หรือไม่ ไฟล์เสียงจะถูกลบอย่างถาวร</string>
+    <string name="delete_playlist_title">ลบเพลย์ลิสต์หรือไม่</string>
+    <string name="delete_playlist_message">ลบ “%1$s” ออกจากแอปหรือไม่ เพลงจะไม่ถูกลบ</string>
+    <string name="delete_playlists_title">ลบ %1$d เพลย์ลิสต์หรือไม่</string>
+    <string name="delete_playlists_message">ลบ %1$d เพลย์ลิสต์ที่เลือกออกจากแอปหรือไม่ เพลงจะไม่ถูกลบ</string>
+    <string name="action_playlist">เพลย์ลิสต์</string>
+    <string name="action_song_options">ตัวเลือกเพลง</string>
+    <string name="action_playlist_options">ตัวเลือกเพลย์ลิสต์</string>
+    <string name="action_selection_menu">ตัวเลือกการเลือก</string>
+    <string name="action_select_song">เลือก</string>
+    <string name="action_select_item">เลือก</string>
+    <string name="selection_select_all">ทั้งหมด</string>
+    <string name="selection_deselect_all">ยกเลิกการเลือก</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="other">%1$d เพลงที่เลือก</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="other">%1$d อัลบั้มที่เลือก</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="other">%1$d ศิลปินที่เลือก</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="other">%1$d แนวเพลงที่เลือก</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="other">%1$d เพลย์ลิสต์ที่เลือก</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="other">%1$d รายการที่เลือก</item>
+    </plurals>
+    <string name="action_collapse_player">ย่อตัวเล่นเพลง</string>
+    <string name="action_open_queue">เปิดคิว</string>
+    <string name="action_close_queue">ปิดคิว</string>
+    <string name="action_remove_from_queue">นำออกจากคิว</string>
+    <string name="action_back">ย้อนกลับ</string>
+    <string name="action_clear_search">ล้างการค้นหา</string>
+    <string name="action_refresh">รีเฟรช</string>
+    <string name="action_retry">ลองอีกครั้ง</string>
+    <string name="action_allow_access">อนุญาตการเข้าถึง</string>
+    <string name="action_open_settings">เปิดการตั้งค่า</string>
+
+    <string name="now_playing">กำลังเล่น</string>
+    <string name="queue_title">คิว</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="other">%1$d เพลงถัดไป</item>
+    </plurals>
+    <string name="queue_reorder_handle">ลากเพื่อจัดลำดับใหม่</string>
+    <string name="queue_empty_title">ไม่มีเพลงถัดไป</string>
+    <string name="queue_empty_body">เพลงหลังเพลงปัจจุบันจะแสดงที่นี่</string>
+    <string name="album_art_description">ปกอัลบั้ม</string>
+    <string name="loading_library">กำลังโหลดคลังเพลง</string>
+
+    <string name="permission_title">เข้าถึงเพลงของคุณ</string>
+    <string name="permission_body">Harmona เล่นไฟล์เสียงที่จัดเก็บไว้ในอุปกรณ์นี้ ข้อมูลของคุณจะไม่ถูกส่งออกจากโทรศัพท์</string>
+    <string name="permission_denied">การเข้าถึงเพลงปิดอยู่ เปิดใช้งานเพื่อดูเพลงของคุณ</string>
+
+    <string name="empty_title">ยังไม่มีเพลง</string>
+    <string name="empty_body">คัดลอกไฟล์เสียงไปยังอุปกรณ์นี้ แล้วรีเฟรชคลังเพลง</string>
+
+    <string name="library_error_title">โหลดคลังเพลงไม่สำเร็จ</string>
+    <string name="library_error_body">เกิดข้อผิดพลาดขณะอ่านไฟล์เสียงของคุณ</string>
+</resources>

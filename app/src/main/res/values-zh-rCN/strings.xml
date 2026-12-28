@@ -1,0 +1,165 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="other">此设备上有 %1$d 首歌曲</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="other">%1$d 首收藏歌曲</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="other">%1$d 张专辑</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="other">%1$d 位艺人</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="other">%1$d 种流派</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="other">%1$d 个播放列表</item>
+    </plurals>
+    <string name="library_title">音乐库</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="other">%1$d 首歌曲</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="other">%1$d 张专辑</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">暂无收藏</string>
+    <string name="library_no_favorites_body">播放歌曲时点按心形即可保存到这里。</string>
+    <string name="library_no_playlists_title">暂无播放列表</string>
+    <string name="library_no_playlists_body">点按“新建”创建第一个播放列表。</string>
+    <string name="playlist_new">新建</string>
+    <string name="playlist_picker_title">添加到播放列表</string>
+    <string name="playlist_picker_search_hint">搜索播放列表</string>
+    <string name="playlist_picker_no_matches_title">未找到播放列表</string>
+    <string name="playlist_picker_no_matches_body">请尝试其他搜索词。</string>
+    <string name="playlist_create_title">新建播放列表</string>
+    <string name="playlist_name_label">播放列表名称</string>
+    <string name="playlist_add_songs">添加歌曲</string>
+    <string name="playlist_empty_title">暂无歌曲</string>
+    <string name="playlist_empty_body">向此播放列表添加歌曲。</string>
+    <string name="playlist_device_subtitle">%1$s · 设备上</string>
+    <string name="playlist_device_empty_body">此设备播放列表中没有音乐库中的歌曲。</string>
+    <string name="action_create">创建</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_add">添加</string>
+    <string name="action_add_count">添加 (%1$d)</string>
+    <string name="library_view_songs">歌曲</string>
+    <string name="library_view_albums">专辑</string>
+    <string name="library_view_artists">艺人</string>
+    <string name="library_view_genre">流派</string>
+    <string name="library_view_playlists">播放列表</string>
+    <string name="library_view_favorite">收藏</string>
+
+    <string name="search_hint">搜索音乐库</string>
+    <string name="search_field_placeholder">搜索歌曲、专辑、艺人、播放列表或流派</string>
+    <string name="search_prompt_title">搜索您的音乐库</string>
+    <string name="search_prompt_body">查找歌曲、专辑、艺人、播放列表和流派。</string>
+    <string name="search_empty_title">未找到结果</string>
+    <string name="search_empty_body">请尝试其他搜索词。</string>
+    <string name="search_view_all">全部</string>
+    <plurals name="search_result_count">
+        <item quantity="other">%1$d 个结果</item>
+    </plurals>
+
+    <string name="shuffle_label">随机播放</string>
+    <string name="sort_by_title">标题</string>
+    <string name="sort_by_artist">艺人</string>
+    <string name="sort_by_album">专辑</string>
+    <string name="sort_newly_added">最近添加</string>
+    <string name="sort_sheet_title">排序方式</string>
+    <string name="sort_ascending">升序</string>
+    <string name="sort_descending">降序</string>
+
+    <string name="unknown_title">未知标题</string>
+    <string name="unknown_artist">未知艺人</string>
+    <string name="unknown_album">未知专辑</string>
+    <string name="unknown_genre">未知流派</string>
+    <string name="unknown_playlist">未知播放列表</string>
+    <string name="various_artists">多位艺人</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">播放</string>
+    <string name="action_pause">暂停</string>
+    <string name="action_next">下一首</string>
+    <string name="action_play_next">下一首播放</string>
+    <string name="action_previous">上一首</string>
+    <string name="action_shuffle_on">随机播放已开启</string>
+    <string name="action_shuffle_off">随机播放已关闭</string>
+    <string name="action_repeat_off">循环播放已关闭</string>
+    <string name="action_repeat_list">列表循环</string>
+    <string name="action_repeat_track">单曲循环</string>
+    <string name="action_like">添加到收藏</string>
+    <string name="action_unlike">从收藏中移除</string>
+    <string name="action_share">分享</string>
+    <string name="action_add_to_queue">添加到队列</string>
+    <string name="action_delete">删除</string>
+    <string name="action_remove">移除</string>
+    <string name="action_remove_from_playlist">从播放列表中移除</string>
+    <string name="delete_song_title">删除歌曲？</string>
+    <string name="delete_song_message">从此设备删除“%1$s”（%2$s）？音频文件将被永久删除。</string>
+    <string name="delete_songs_title">删除 %1$d 首歌曲？</string>
+    <string name="delete_songs_message">从此设备删除所选的 %1$d 首歌曲？音频文件将被永久删除。</string>
+    <string name="delete_playlist_title">删除播放列表？</string>
+    <string name="delete_playlist_message">从应用中删除“%1$s”？歌曲本身不会被删除。</string>
+    <string name="delete_playlists_title">删除 %1$d 个播放列表？</string>
+    <string name="delete_playlists_message">从应用中删除所选的 %1$d 个播放列表？歌曲本身不会被删除。</string>
+    <string name="action_playlist">播放列表</string>
+    <string name="action_song_options">歌曲选项</string>
+    <string name="action_playlist_options">播放列表选项</string>
+    <string name="action_selection_menu">选择选项</string>
+    <string name="action_select_song">选择</string>
+    <string name="action_select_item">选择</string>
+    <string name="selection_select_all">全部</string>
+    <string name="selection_deselect_all">取消选择</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="other">已选择 %1$d 首歌曲</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="other">已选择 %1$d 张专辑</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="other">已选择 %1$d 位艺人</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="other">已选择 %1$d 种流派</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="other">已选择 %1$d 个播放列表</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="other">已选择 %1$d 项</item>
+    </plurals>
+    <string name="action_collapse_player">收起播放器</string>
+    <string name="action_open_queue">打开队列</string>
+    <string name="action_close_queue">关闭队列</string>
+    <string name="action_remove_from_queue">从队列中移除</string>
+    <string name="action_back">返回</string>
+    <string name="action_clear_search">清除搜索</string>
+    <string name="action_refresh">刷新</string>
+    <string name="action_retry">重试</string>
+    <string name="action_allow_access">允许访问</string>
+    <string name="action_open_settings">打开设置</string>
+
+    <string name="now_playing">正在播放</string>
+    <string name="queue_title">队列</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="other">接下来 %1$d 首歌曲</item>
+    </plurals>
+    <string name="queue_reorder_handle">拖动以重新排序</string>
+    <string name="queue_empty_title">后面没有歌曲</string>
+    <string name="queue_empty_body">当前歌曲之后的歌曲将显示在这里。</string>
+    <string name="album_art_description">专辑封面</string>
+    <string name="loading_library">正在加载音乐库</string>
+
+    <string name="permission_title">访问您的音乐</string>
+    <string name="permission_body">Harmona 会播放此设备上存储的音频文件。任何数据都不会离开您的手机。</string>
+    <string name="permission_denied">音乐访问权限已关闭。开启后即可查看您的歌曲。</string>
+
+    <string name="empty_title">暂无音乐</string>
+    <string name="empty_body">将音频文件复制到此设备，然后刷新音乐库。</string>
+
+    <string name="library_error_title">无法加载音乐库</string>
+    <string name="library_error_body">读取您的音频文件时出错。</string>
+</resources>

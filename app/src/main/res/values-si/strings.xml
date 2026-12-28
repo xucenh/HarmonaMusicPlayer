@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">මෙම උපාංගයේ %1$d ගීතයක්</item>
+        <item quantity="other">මෙම උපාංගයේ ගීත %1$dක්</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d ප්‍රියතම ගීතයක්</item>
+        <item quantity="other">ප්‍රියතම ගීත %1$dක්</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">ඇල්බම %1$dක්</item>
+        <item quantity="other">ඇල්බම %1$dක්</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">කලාකරුවෙක් %1$d</item>
+        <item quantity="other">කලාකරුවන් %1$dක්</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d ප්‍රභේදයක්</item>
+        <item quantity="other">ප්‍රභේද %1$dක්</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">ධාවන ලැයිස්තුවක් %1$d</item>
+        <item quantity="other">ධාවන ලැයිස්තු %1$dක්</item>
+    </plurals>
+    <string name="library_title">පුස්තකාලය</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d ගීතයක්</item>
+        <item quantity="other">ගීත %1$dක්</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">ඇල්බම %1$dක්</item>
+        <item quantity="other">ඇල්බම %1$dක්</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">තවම ප්‍රියතම කිසිවක් නැත</string>
+    <string name="library_no_favorites_body">ගීතයක් වාදනය වන විට හදවත ස්පර්ශ කර එය මෙතැන සුරකින්න.</string>
+    <string name="library_no_playlists_title">තවම ධාවන ලැයිස්තු නැත</string>
+    <string name="library_no_playlists_body">පළමු ධාවන ලැයිස්තුව සෑදීමට ‘නව’ ස්පර්ශ කරන්න.</string>
+    <string name="playlist_new">නව</string>
+    <string name="playlist_picker_title">ධාවන ලැයිස්තුවලට එක් කරන්න</string>
+    <string name="playlist_picker_search_hint">ධාවන ලැයිස්තු සොයන්න</string>
+    <string name="playlist_picker_no_matches_title">ධාවන ලැයිස්තු හමු නොවීය</string>
+    <string name="playlist_picker_no_matches_body">වෙනත් සෙවුම් පදයක් උත්සාහ කරන්න.</string>
+    <string name="playlist_create_title">නව ධාවන ලැයිස්තුව</string>
+    <string name="playlist_name_label">ධාවන ලැයිස්තුවේ නම</string>
+    <string name="playlist_add_songs">ගීත එක් කරන්න</string>
+    <string name="playlist_empty_title">තවම ගීත නැත</string>
+    <string name="playlist_empty_body">මෙම ධාවන ලැයිස්තුවට ගීත එක් කරන්න.</string>
+    <string name="playlist_device_subtitle">%1$s · උපාංගයේ</string>
+    <string name="playlist_device_empty_body">මෙම උපාංග ධාවන ලැයිස්තුවේ ඔබේ පුස්තකාලයෙන් ගීත නැත.</string>
+    <string name="action_create">සාදන්න</string>
+    <string name="action_cancel">අවලංගු කරන්න</string>
+    <string name="action_add">එක් කරන්න</string>
+    <string name="action_add_count">එක් කරන්න (%1$d)</string>
+    <string name="library_view_songs">ගීත</string>
+    <string name="library_view_albums">ඇල්බම</string>
+    <string name="library_view_artists">කලාකරුවන්</string>
+    <string name="library_view_genre">ප්‍රභේද</string>
+    <string name="library_view_playlists">ධාවන ලැයිස්තු</string>
+    <string name="library_view_favorite">ප්‍රියතම</string>
+
+    <string name="search_hint">පුස්තකාලයේ සොයන්න</string>
+    <string name="search_field_placeholder">ගීත, ඇල්බම, කලාකරුවන්, ධාවන ලැයිස්තු හෝ ප්‍රභේද සොයන්න</string>
+    <string name="search_prompt_title">ඔබේ පුස්තකාලයේ සොයන්න</string>
+    <string name="search_prompt_body">ගීත, ඇල්බම, කලාකරුවන්, ධාවන ලැයිස්තු සහ ප්‍රභේද සොයාගන්න.</string>
+    <string name="search_empty_title">ප්‍රතිඵල හමු නොවීය</string>
+    <string name="search_empty_body">වෙනත් සෙවුම් පදයක් උත්සාහ කරන්න.</string>
+    <string name="search_view_all">සියල්ල</string>
+    <plurals name="search_result_count">
+        <item quantity="one">ප්‍රතිඵල %1$dක්</item>
+        <item quantity="other">ප්‍රතිඵල %1$dක්</item>
+    </plurals>
+
+    <string name="shuffle_label">අහඹු ලෙස</string>
+    <string name="sort_by_title">මාතෘකාව</string>
+    <string name="sort_by_artist">කලාකරු</string>
+    <string name="sort_by_album">ඇල්බමය</string>
+    <string name="sort_newly_added">මෑතකදී එක් කළ</string>
+    <string name="sort_sheet_title">මෙයින් වර්ග කරන්න</string>
+    <string name="sort_ascending">ආරෝහණ</string>
+    <string name="sort_descending">අවරෝහණ</string>
+
+    <string name="unknown_title">නොදන්නා මාතෘකාව</string>
+    <string name="unknown_artist">නොදන්නා කලාකරු</string>
+    <string name="unknown_album">නොදන්නා ඇල්බමය</string>
+    <string name="unknown_genre">නොදන්නා ප්‍රභේදය</string>
+    <string name="unknown_playlist">නොදන්නා ධාවන ලැයිස්තුව</string>
+    <string name="various_artists">විවිධ කලාකරුවන්</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">වාදනය කරන්න</string>
+    <string name="action_pause">විරාමය</string>
+    <string name="action_next">ඊළඟ</string>
+    <string name="action_play_next">ඊළඟට වාදනය කරන්න</string>
+    <string name="action_previous">පෙර</string>
+    <string name="action_shuffle_on">අහඹු ලෙස සක්‍රියයි</string>
+    <string name="action_shuffle_off">අහඹු ලෙස අක්‍රියයි</string>
+    <string name="action_repeat_off">පුනරාවර්තනය අක්‍රියයි</string>
+    <string name="action_repeat_list">ලැයිස්තුව පුනරාවර්තනය</string>
+    <string name="action_repeat_track">ගීතය පුනරාවර්තනය</string>
+    <string name="action_like">ප්‍රියතමවලට එක් කරන්න</string>
+    <string name="action_unlike">ප්‍රියතමවලින් ඉවත් කරන්න</string>
+    <string name="action_share">බෙදාගන්න</string>
+    <string name="action_add_to_queue">පෝලිමට එක් කරන්න</string>
+    <string name="action_delete">මකන්න</string>
+    <string name="action_remove">ඉවත් කරන්න</string>
+    <string name="action_remove_from_playlist">ධාවන ලැයිස්තුවෙන් ඉවත් කරන්න</string>
+    <string name="delete_song_title">ගීතය මකන්නද?</string>
+    <string name="delete_song_message">“%1$s” (%2$s) මෙම උපාංගයෙන් මකන්නද? ශ්‍රව්‍ය ගොනුව ස්ථිරවම මකනු ලැබේ.</string>
+    <string name="delete_songs_title">ගීත %1$dක් මකන්නද?</string>
+    <string name="delete_songs_message">තෝරාගත් ගීත %1$dක් මෙම උපාංගයෙන් මකන්නද? ශ්‍රව්‍ය ගොනු ස්ථිරවම මකනු ලැබේ.</string>
+    <string name="delete_playlist_title">ධාවන ලැයිස්තුව මකන්නද?</string>
+    <string name="delete_playlist_message">“%1$s” යෙදුමෙන් මකන්නද? ගීත වෙනම මකනු නොලැබේ.</string>
+    <string name="delete_playlists_title">ධාවන ලැයිස්තු %1$dක් මකන්නද?</string>
+    <string name="delete_playlists_message">තෝරාගත් ධාවන ලැයිස්තු %1$dක් යෙදුමෙන් මකන්නද? ගීත වෙනම මකනු නොලැබේ.</string>
+    <string name="action_playlist">ධාවන ලැයිස්තුව</string>
+    <string name="action_song_options">ගීත විකල්ප</string>
+    <string name="action_playlist_options">ධාවන ලැයිස්තු විකල්ප</string>
+    <string name="action_selection_menu">තේරීම් විකල්ප</string>
+    <string name="action_select_song">තෝරන්න</string>
+    <string name="action_select_item">තෝරන්න</string>
+    <string name="selection_select_all">සියල්ල</string>
+    <string name="selection_deselect_all">තේරීම ඉවත් කරන්න</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">ගීත %1$dක් තෝරා ඇත</item>
+        <item quantity="other">ගීත %1$dක් තෝරා ඇත</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">ඇල්බම %1$dක් තෝරා ඇත</item>
+        <item quantity="other">ඇල්බම %1$dක් තෝරා ඇත</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">කලාකරුවෙක් %1$d තෝරා ඇත</item>
+        <item quantity="other">කලාකරුවන් %1$dක් තෝරා ඇත</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">ප්‍රභේදයක් %1$d තෝරා ඇත</item>
+        <item quantity="other">ප්‍රභේද %1$dක් තෝරා ඇත</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">ධාවන ලැයිස්තුවක් %1$d තෝරා ඇත</item>
+        <item quantity="other">ධාවන ලැයිස්තු %1$dක් තෝරා ඇත</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">අයිතමයක් %1$d තෝරා ඇත</item>
+        <item quantity="other">අයිතම %1$dක් තෝරා ඇත</item>
+    </plurals>
+    <string name="action_collapse_player">වාදකය හකුළන්න</string>
+    <string name="action_open_queue">පෝලිම විවෘත කරන්න</string>
+    <string name="action_close_queue">පෝලිම වසන්න</string>
+    <string name="action_remove_from_queue">පෝලිමෙන් ඉවත් කරන්න</string>
+    <string name="action_back">ආපසු</string>
+    <string name="action_clear_search">සෙවුම හිස් කරන්න</string>
+    <string name="action_refresh">නැවුම් කරන්න</string>
+    <string name="action_retry">නැවත උත්සාහ කරන්න</string>
+    <string name="action_allow_access">ප්‍රවේශයට ඉඩ දෙන්න</string>
+    <string name="action_open_settings">සැකසුම් විවෘත කරන්න</string>
+
+    <string name="now_playing">දැන් වාදනය වෙමින්</string>
+    <string name="queue_title">පෝලිම</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">ඊළඟ ගීත %1$dක්</item>
+        <item quantity="other">ඊළඟ ගීත %1$dක්</item>
+    </plurals>
+    <string name="queue_reorder_handle">පිළිවෙල වෙනස් කිරීමට අදින්න</string>
+    <string name="queue_empty_title">පෝලිමේ තව දෑ නැත</string>
+    <string name="queue_empty_body">වර්තමාන ගීතයෙන් පසු ගීත මෙතැන දිස්වේ.</string>
+    <string name="album_art_description">ඇල්බම ආවරණය</string>
+    <string name="loading_library">පුස්තකාලය පූරණය වෙමින්</string>
+
+    <string name="permission_title">ඔබේ සංගීතයට ප්‍රවේශය</string>
+    <string name="permission_body">Harmona මෙම උපාංගයේ ගබඩා කළ ශ්‍රව්‍ය ගොනු වාදනය කරයි. ඔබේ දත්ත කිසිවක් දුරකථනයෙන් පිටතට නොයයි.</string>
+    <string name="permission_denied">සංගීත ප්‍රවේශය අක්‍රියයි. ඔබේ ගීත බැලීමට එය සක්‍රිය කරන්න.</string>
+
+    <string name="empty_title">තවම සංගීතයක් නැත</string>
+    <string name="empty_body">මෙම උපාංගයට ශ්‍රව්‍ය ගොනු පිටපත් කර, පසුව පුස්තකාලය නැවුම් කරන්න.</string>
+
+    <string name="library_error_title">පුස්තකාලය පූරණය කළ නොහැකි විය</string>
+    <string name="library_error_body">ඔබේ ශ්‍රව්‍ය ගොනු කියවීමේදී දෝෂයක් ඇති විය.</string>
+</resources>

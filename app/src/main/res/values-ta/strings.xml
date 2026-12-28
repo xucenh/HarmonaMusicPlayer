@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">இந்தச் சாதனத்தில் %1$d பாடல்</item>
+        <item quantity="other">இந்தச் சாதனத்தில் %1$d பாடல்கள்</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d பிடித்த பாடல்</item>
+        <item quantity="other">%1$d பிடித்த பாடல்கள்</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d ஆல்பம்</item>
+        <item quantity="other">%1$d ஆல்பங்கள்</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d கலைஞர்</item>
+        <item quantity="other">%1$d கலைஞர்கள்</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d வகை</item>
+        <item quantity="other">%1$d வகைகள்</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d பிளேலிஸ்ட்</item>
+        <item quantity="other">%1$d பிளேலிஸ்ட்கள்</item>
+    </plurals>
+    <string name="library_title">நூலகம்</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d பாடல்</item>
+        <item quantity="other">%1$d பாடல்கள்</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d ஆல்பம்</item>
+        <item quantity="other">%1$d ஆல்பங்கள்</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">இன்னும் பிடித்தவை இல்லை</string>
+    <string name="library_no_favorites_body">பாடலை இயக்கும்போது இதயத்தைத் தட்டி இங்கே சேமிக்கவும்.</string>
+    <string name="library_no_playlists_title">இன்னும் பிளேலிஸ்ட்கள் இல்லை</string>
+    <string name="library_no_playlists_body">முதல் பிளேலிஸ்ட்டை உருவாக்க ‘புதியது’வைத் தட்டவும்.</string>
+    <string name="playlist_new">புதியது</string>
+    <string name="playlist_picker_title">பிளேலிஸ்ட்களில் சேர்</string>
+    <string name="playlist_picker_search_hint">பிளேலிஸ்ட்களைத் தேடு</string>
+    <string name="playlist_picker_no_matches_title">பிளேலிஸ்ட் எதுவும் கிடைக்கவில்லை</string>
+    <string name="playlist_picker_no_matches_body">வேறு தேடல் சொல்லை முயற்சிக்கவும்.</string>
+    <string name="playlist_create_title">புதிய பிளேலிஸ்ட்</string>
+    <string name="playlist_name_label">பிளேலிஸ்ட் பெயர்</string>
+    <string name="playlist_add_songs">பாடல்களைச் சேர்</string>
+    <string name="playlist_empty_title">இன்னும் பாடல்கள் இல்லை</string>
+    <string name="playlist_empty_body">இந்தப் பிளேலிஸ்ட்டில் பாடல்களைச் சேர்க்கவும்.</string>
+    <string name="playlist_device_subtitle">%1$s · சாதனத்தில்</string>
+    <string name="playlist_device_empty_body">இந்தச் சாதனப் பிளேலிஸ்ட்டில் உங்கள் நூலகத்திலிருந்து பாடல்கள் இல்லை.</string>
+    <string name="action_create">உருவாக்கு</string>
+    <string name="action_cancel">ரத்து செய்</string>
+    <string name="action_add">சேர்</string>
+    <string name="action_add_count">சேர் (%1$d)</string>
+    <string name="library_view_songs">பாடல்கள்</string>
+    <string name="library_view_albums">ஆல்பங்கள்</string>
+    <string name="library_view_artists">கலைஞர்கள்</string>
+    <string name="library_view_genre">வகைகள்</string>
+    <string name="library_view_playlists">பிளேலிஸ்ட்கள்</string>
+    <string name="library_view_favorite">பிடித்தவை</string>
+
+    <string name="search_hint">நூலகத்தில் தேடு</string>
+    <string name="search_field_placeholder">பாடல், ஆல்பம், கலைஞர், பிளேலிஸ்ட் அல்லது வகையைத் தேடு</string>
+    <string name="search_prompt_title">உங்கள் நூலகத்தில் தேடு</string>
+    <string name="search_prompt_body">பாடல்கள், ஆல்பங்கள், கலைஞர்கள், பிளேலிஸ்ட்கள் மற்றும் வகைகளைக் கண்டறியவும்.</string>
+    <string name="search_empty_title">முடிவுகள் இல்லை</string>
+    <string name="search_empty_body">வேறு தேடல் சொல்லை முயற்சிக்கவும்.</string>
+    <string name="search_view_all">அனைத்தும்</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d முடிவு</item>
+        <item quantity="other">%1$d முடிவுகள்</item>
+    </plurals>
+
+    <string name="shuffle_label">கலக்கு</string>
+    <string name="sort_by_title">தலைப்பு</string>
+    <string name="sort_by_artist">கலைஞர்</string>
+    <string name="sort_by_album">ஆல்பம்</string>
+    <string name="sort_newly_added">சமீபத்தில் சேர்த்தவை</string>
+    <string name="sort_sheet_title">இதன் அடிப்படையில் வரிசைப்படுத்து</string>
+    <string name="sort_ascending">ஏறுவரிசை</string>
+    <string name="sort_descending">இறங்குவரிசை</string>
+
+    <string name="unknown_title">அறியாத தலைப்பு</string>
+    <string name="unknown_artist">அறியாத கலைஞர்</string>
+    <string name="unknown_album">அறியாத ஆல்பம்</string>
+    <string name="unknown_genre">அறியாத வகை</string>
+    <string name="unknown_playlist">அறியாத பிளேலிஸ்ட்</string>
+    <string name="various_artists">பல்வேறு கலைஞர்கள்</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">இயக்கு</string>
+    <string name="action_pause">இடைநிறுத்து</string>
+    <string name="action_next">அடுத்து</string>
+    <string name="action_play_next">அடுத்ததை இயக்கு</string>
+    <string name="action_previous">முந்தையது</string>
+    <string name="action_shuffle_on">கலக்கு இயக்கத்தில்</string>
+    <string name="action_shuffle_off">கலக்கு நிறுத்தத்தில்</string>
+    <string name="action_repeat_off">மீண்டும் இயக்கு நிறுத்தத்தில்</string>
+    <string name="action_repeat_list">பட்டியலை மீண்டும் இயக்கு</string>
+    <string name="action_repeat_track">பாடலை மீண்டும் இயக்கு</string>
+    <string name="action_like">பிடித்தவையில் சேர்</string>
+    <string name="action_unlike">பிடித்தவையிலிருந்து நீக்கு</string>
+    <string name="action_share">பகிர்</string>
+    <string name="action_add_to_queue">வரிசையில் சேர்</string>
+    <string name="action_delete">நீக்கு</string>
+    <string name="action_remove">அகற்று</string>
+    <string name="action_remove_from_playlist">பிளேலிஸ்ட்டிலிருந்து அகற்று</string>
+    <string name="delete_song_title">பாடலை நீக்கவா?</string>
+    <string name="delete_song_message">‘%1$s’ (%2$s) பாடலை இந்தச் சாதனத்திலிருந்து நீக்கவா? ஆடியோ கோப்பு நிரந்தரமாக நீக்கப்படும்.</string>
+    <string name="delete_songs_title">%1$d பாடல்களை நீக்கவா?</string>
+    <string name="delete_songs_message">தேர்ந்த %1$d பாடல்களை இந்தச் சாதனத்திலிருந்து நீக்கவா? ஆடியோ கோப்புகள் நிரந்தரமாக நீக்கப்படும்.</string>
+    <string name="delete_playlist_title">பிளேலிஸ்ட்டை நீக்கவா?</string>
+    <string name="delete_playlist_message">‘%1$s’ பிளேலிஸ்ட்டை பயன்பாட்டிலிருந்து நீக்கவா? பாடல்கள் தாமாக நீக்கப்படாது.</string>
+    <string name="delete_playlists_title">%1$d பிளேலிஸ்ட்களை நீக்கவா?</string>
+    <string name="delete_playlists_message">தேர்ந்த %1$d பிளேலிஸ்ட்களை பயன்பாட்டிலிருந்து நீக்கவா? பாடல்கள் தாமாக நீக்கப்படாது.</string>
+    <string name="action_playlist">பிளேலிஸ்ட்</string>
+    <string name="action_song_options">பாடல் விருப்பங்கள்</string>
+    <string name="action_playlist_options">பிளேலிஸ்ட் விருப்பங்கள்</string>
+    <string name="action_selection_menu">தேர்வு விருப்பங்கள்</string>
+    <string name="action_select_song">தேர்ந்தெடு</string>
+    <string name="action_select_item">தேர்ந்தெடு</string>
+    <string name="selection_select_all">அனைத்தும்</string>
+    <string name="selection_deselect_all">தேர்வை நீக்கு</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d பாடல் தேர்ந்தெடுக்கப்பட்டது</item>
+        <item quantity="other">%1$d பாடல்கள் தேர்ந்தெடுக்கப்பட்டன</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d ஆல்பம் தேர்ந்தெடுக்கப்பட்டது</item>
+        <item quantity="other">%1$d ஆல்பங்கள் தேர்ந்தெடுக்கப்பட்டன</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d கலைஞர் தேர்ந்தெடுக்கப்பட்டார்</item>
+        <item quantity="other">%1$d கலைஞர்கள் தேர்ந்தெடுக்கப்பட்டனர்</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d வகை தேர்ந்தெடுக்கப்பட்டது</item>
+        <item quantity="other">%1$d வகைகள் தேர்ந்தெடுக்கப்பட்டன</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d பிளேலிஸ்ட் தேர்ந்தெடுக்கப்பட்டது</item>
+        <item quantity="other">%1$d பிளேலிஸ்ட்கள் தேர்ந்தெடுக்கப்பட்டன</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d உருப்படி தேர்ந்தெடுக்கப்பட்டது</item>
+        <item quantity="other">%1$d உருப்படிகள் தேர்ந்தெடுக்கப்பட்டன</item>
+    </plurals>
+    <string name="action_collapse_player">இயக்கியைச் சுருக்கு</string>
+    <string name="action_open_queue">வரிசையைத் திற</string>
+    <string name="action_close_queue">வரிசையை மூடு</string>
+    <string name="action_remove_from_queue">வரிசையிலிருந்து அகற்று</string>
+    <string name="action_back">பின்செல்</string>
+    <string name="action_clear_search">தேடலை அழி</string>
+    <string name="action_refresh">புதுப்பி</string>
+    <string name="action_retry">மீண்டும் முயற்சி</string>
+    <string name="action_allow_access">அணுகலை அனுமதி</string>
+    <string name="action_open_settings">அமைப்புகளைத் திற</string>
+
+    <string name="now_playing">இப்போது இயங்குகிறது</string>
+    <string name="queue_title">வரிசை</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">அடுத்த %1$d பாடல்</item>
+        <item quantity="other">அடுத்த %1$d பாடல்கள்</item>
+    </plurals>
+    <string name="queue_reorder_handle">வரிசையை மாற்ற இழுக்கவும்</string>
+    <string name="queue_empty_title">வரிசையில் மேலும் எதுவும் இல்லை</string>
+    <string name="queue_empty_body">தற்போதைய பாடலுக்குப் பிறகு இயங்கும் பாடல்கள் இங்கே தோன்றும்.</string>
+    <string name="album_art_description">ஆல்பம் அட்டை</string>
+    <string name="loading_library">நூலகம் ஏற்றப்படுகிறது</string>
+
+    <string name="permission_title">உங்கள் இசைக்கான அணுகல்</string>
+    <string name="permission_body">Harmona இந்தச் சாதனத்தில் சேமிக்கப்பட்ட ஆடியோ கோப்புகளை இயக்குகிறது. உங்கள் தரவு எதுவும் தொலைபேசியை விட்டு வெளியேறாது.</string>
+    <string name="permission_denied">இசை அணுகல் அணைக்கப்பட்டுள்ளது. உங்கள் பாடல்களைப் பார்க்க அதை இயக்கவும்.</string>
+
+    <string name="empty_title">இன்னும் இசை இல்லை</string>
+    <string name="empty_body">இந்தச் சாதனத்தில் ஆடியோ கோப்புகளை நகலெடுத்து, பிறகு நூலகத்தைப் புதுப்பிக்கவும்.</string>
+
+    <string name="library_error_title">நூலகத்தை ஏற்ற முடியவில்லை</string>
+    <string name="library_error_body">உங்கள் ஆடியோ கோப்புகளைப் படிக்கும்போது சிக்கல் ஏற்பட்டது.</string>
+</resources>

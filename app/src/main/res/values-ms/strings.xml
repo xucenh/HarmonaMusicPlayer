@@ -1,0 +1,165 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="other">%1$d lagu pada peranti ini</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="other">%1$d lagu kegemaran</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="other">%1$d artis</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="other">%1$d genre</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="other">%1$d senarai main</item>
+    </plurals>
+    <string name="library_title">Pustaka</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="other">%1$d lagu</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Belum ada kegemaran</string>
+    <string name="library_no_favorites_body">Ketik hati semasa lagu dimainkan untuk menyimpannya di sini.</string>
+    <string name="library_no_playlists_title">Belum ada senarai main</string>
+    <string name="library_no_playlists_body">Ketik Baru untuk mencipta senarai main pertama anda.</string>
+    <string name="playlist_new">Baru</string>
+    <string name="playlist_picker_title">Tambah ke senarai main</string>
+    <string name="playlist_picker_search_hint">Cari senarai main</string>
+    <string name="playlist_picker_no_matches_title">Tiada senarai main ditemui</string>
+    <string name="playlist_picker_no_matches_body">Cuba istilah carian lain.</string>
+    <string name="playlist_create_title">Senarai main baharu</string>
+    <string name="playlist_name_label">Nama senarai main</string>
+    <string name="playlist_add_songs">Tambah lagu</string>
+    <string name="playlist_empty_title">Belum ada lagu</string>
+    <string name="playlist_empty_body">Tambah lagu ke senarai main ini.</string>
+    <string name="playlist_device_subtitle">%1$s · Pada peranti</string>
+    <string name="playlist_device_empty_body">Senarai main peranti ini tiada lagu daripada pustaka anda.</string>
+    <string name="action_create">Cipta</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_add">Tambah</string>
+    <string name="action_add_count">Tambah (%1$d)</string>
+    <string name="library_view_songs">Lagu</string>
+    <string name="library_view_albums">Album</string>
+    <string name="library_view_artists">Artis</string>
+    <string name="library_view_genre">Genre</string>
+    <string name="library_view_playlists">Senarai Main</string>
+    <string name="library_view_favorite">Kegemaran</string>
+
+    <string name="search_hint">Cari dalam pustaka</string>
+    <string name="search_field_placeholder">Cari lagu, album, artis, senarai main atau genre</string>
+    <string name="search_prompt_title">Cari dalam pustaka anda</string>
+    <string name="search_prompt_body">Temui lagu, album, artis, senarai main dan genre.</string>
+    <string name="search_empty_title">Tiada hasil</string>
+    <string name="search_empty_body">Cuba istilah carian lain.</string>
+    <string name="search_view_all">Semua</string>
+    <plurals name="search_result_count">
+        <item quantity="other">%1$d hasil</item>
+    </plurals>
+
+    <string name="shuffle_label">Shuffle</string>
+    <string name="sort_by_title">Tajuk</string>
+    <string name="sort_by_artist">Artis</string>
+    <string name="sort_by_album">Album</string>
+    <string name="sort_newly_added">Baru ditambah</string>
+    <string name="sort_sheet_title">Susun mengikut</string>
+    <string name="sort_ascending">Menaik</string>
+    <string name="sort_descending">Menurun</string>
+
+    <string name="unknown_title">Tajuk tidak diketahui</string>
+    <string name="unknown_artist">Artis tidak diketahui</string>
+    <string name="unknown_album">Album tidak diketahui</string>
+    <string name="unknown_genre">Genre tidak diketahui</string>
+    <string name="unknown_playlist">Senarai main tidak diketahui</string>
+    <string name="various_artists">Pelbagai artis</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Main</string>
+    <string name="action_pause">Jeda</string>
+    <string name="action_next">Seterusnya</string>
+    <string name="action_play_next">Main seterusnya</string>
+    <string name="action_previous">Sebelumnya</string>
+    <string name="action_shuffle_on">Shuffle hidup</string>
+    <string name="action_shuffle_off">Shuffle mati</string>
+    <string name="action_repeat_off">Ulang mati</string>
+    <string name="action_repeat_list">Ulang senarai</string>
+    <string name="action_repeat_track">Ulang lagu</string>
+    <string name="action_like">Tambah ke kegemaran</string>
+    <string name="action_unlike">Buang dari kegemaran</string>
+    <string name="action_share">Kongsi</string>
+    <string name="action_add_to_queue">Tambah ke baris gilir</string>
+    <string name="action_delete">Padam</string>
+    <string name="action_remove">Buang</string>
+    <string name="action_remove_from_playlist">Buang dari senarai main</string>
+    <string name="delete_song_title">Padam lagu?</string>
+    <string name="delete_song_message">Padam “%1$s” oleh %2$s daripada peranti ini? Fail audio akan dipadam secara kekal.</string>
+    <string name="delete_songs_title">Padam %1$d lagu?</string>
+    <string name="delete_songs_message">Padam %1$d lagu yang dipilih daripada peranti ini? Fail audio akan dipadam secara kekal.</string>
+    <string name="delete_playlist_title">Padam senarai main?</string>
+    <string name="delete_playlist_message">Padam “%1$s” daripada aplikasi? Lagu itu sendiri tidak akan dipadam.</string>
+    <string name="delete_playlists_title">Padam %1$d senarai main?</string>
+    <string name="delete_playlists_message">Padam %1$d senarai main yang dipilih daripada aplikasi? Lagu itu sendiri tidak akan dipadam.</string>
+    <string name="action_playlist">Senarai main</string>
+    <string name="action_song_options">Pilihan lagu</string>
+    <string name="action_playlist_options">Pilihan senarai main</string>
+    <string name="action_selection_menu">Pilihan pilihan</string>
+    <string name="action_select_song">Pilih</string>
+    <string name="action_select_item">Pilih</string>
+    <string name="selection_select_all">Semua</string>
+    <string name="selection_deselect_all">Nyahpilih</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="other">%1$d lagu dipilih</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="other">%1$d album dipilih</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="other">%1$d artis dipilih</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="other">%1$d genre dipilih</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="other">%1$d senarai main dipilih</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="other">%1$d item dipilih</item>
+    </plurals>
+    <string name="action_collapse_player">Tutup pemain</string>
+    <string name="action_open_queue">Buka baris gilir</string>
+    <string name="action_close_queue">Tutup baris gilir</string>
+    <string name="action_remove_from_queue">Buang dari baris gilir</string>
+    <string name="action_back">Kembali</string>
+    <string name="action_clear_search">Kosongkan carian</string>
+    <string name="action_refresh">Muat semula</string>
+    <string name="action_retry">Cuba lagi</string>
+    <string name="action_allow_access">Benarkan akses</string>
+    <string name="action_open_settings">Buka tetapan</string>
+
+    <string name="now_playing">Sedang dimainkan</string>
+    <string name="queue_title">Baris gilir</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="other">%1$d lagu seterusnya</item>
+    </plurals>
+    <string name="queue_reorder_handle">Seret untuk menyusun semula</string>
+    <string name="queue_empty_title">Tiada apa-apa lagi</string>
+    <string name="queue_empty_body">Lagu selepas lagu semasa akan dipaparkan di sini.</string>
+    <string name="album_art_description">Muka depan album</string>
+    <string name="loading_library">Memuatkan pustaka</string>
+
+    <string name="permission_title">Akses kepada muzik anda</string>
+    <string name="permission_body">Harmona memainkan fail audio yang disimpan pada peranti ini. Tiada data anda meninggalkan telefon.</string>
+    <string name="permission_denied">Akses muzik dimatikan. Hidupkannya untuk melihat lagu anda.</string>
+
+    <string name="empty_title">Belum ada muzik</string>
+    <string name="empty_body">Salin fail audio ke peranti ini, kemudian muat semula pustaka anda.</string>
+
+    <string name="library_error_title">Tidak dapat memuatkan pustaka</string>
+    <string name="library_error_body">Ralat berlaku semasa membaca fail audio anda.</string>
+</resources>

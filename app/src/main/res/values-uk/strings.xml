@@ -1,0 +1,213 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">На цьому пристрої %1$d пісня</item>
+        <item quantity="few">На цьому пристрої %1$d пісні</item>
+        <item quantity="many">На цьому пристрої %1$d пісень</item>
+        <item quantity="other">На цьому пристрої %1$d пісні</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d улюблена пісня</item>
+        <item quantity="few">%1$d улюблені пісні</item>
+        <item quantity="many">%1$d улюблених пісень</item>
+        <item quantity="other">%1$d улюблених пісень</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d альбом</item>
+        <item quantity="few">%1$d альбоми</item>
+        <item quantity="many">%1$d альбомів</item>
+        <item quantity="other">%1$d альбому</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d виконавець</item>
+        <item quantity="few">%1$d виконавці</item>
+        <item quantity="many">%1$d виконавців</item>
+        <item quantity="other">%1$d виконавця</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d жанр</item>
+        <item quantity="few">%1$d жанри</item>
+        <item quantity="many">%1$d жанрів</item>
+        <item quantity="other">%1$d жанру</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d плейлист</item>
+        <item quantity="few">%1$d плейлисти</item>
+        <item quantity="many">%1$d плейлистів</item>
+        <item quantity="other">%1$d плейлиста</item>
+    </plurals>
+    <string name="library_title">Бібліотека</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d пісня</item>
+        <item quantity="few">%1$d пісні</item>
+        <item quantity="many">%1$d пісень</item>
+        <item quantity="other">%1$d пісні</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d альбом</item>
+        <item quantity="few">%1$d альбоми</item>
+        <item quantity="many">%1$d альбомів</item>
+        <item quantity="other">%1$d альбому</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Ще немає улюблених</string>
+    <string name="library_no_favorites_body">Натисніть на серце під час відтворення пісні, щоб зберегти її тут.</string>
+    <string name="library_no_playlists_title">Ще немає плейлистів</string>
+    <string name="library_no_playlists_body">Натисніть «Новий», щоб створити перший плейлист.</string>
+    <string name="playlist_new">Новий</string>
+    <string name="playlist_picker_title">Додати до плейлистів</string>
+    <string name="playlist_picker_search_hint">Пошук плейлистів</string>
+    <string name="playlist_picker_no_matches_title">Плейлистів не знайдено</string>
+    <string name="playlist_picker_no_matches_body">Спробуйте інший пошуковий запит.</string>
+    <string name="playlist_create_title">Новий плейлист</string>
+    <string name="playlist_name_label">Назва плейлиста</string>
+    <string name="playlist_add_songs">Додати пісні</string>
+    <string name="playlist_empty_title">Ще немає пісень</string>
+    <string name="playlist_empty_body">Додайте пісні до цього плейлиста.</string>
+    <string name="playlist_device_subtitle">%1$s · На пристрої</string>
+    <string name="playlist_device_empty_body">У цьому плейлисті пристрою немає пісень із вашої бібліотеки.</string>
+    <string name="action_create">Створити</string>
+    <string name="action_cancel">Скасувати</string>
+    <string name="action_add">Додати</string>
+    <string name="action_add_count">Додати (%1$d)</string>
+    <string name="library_view_songs">Пісні</string>
+    <string name="library_view_albums">Альбоми</string>
+    <string name="library_view_artists">Виконавці</string>
+    <string name="library_view_genre">Жанри</string>
+    <string name="library_view_playlists">Плейлисти</string>
+    <string name="library_view_favorite">Улюблені</string>
+
+    <string name="search_hint">Пошук у бібліотеці</string>
+    <string name="search_field_placeholder">Пошук пісень, альбомів, виконавців, плейлистів або жанрів</string>
+    <string name="search_prompt_title">Пошук у вашій бібліотеці</string>
+    <string name="search_prompt_body">Знайдіть пісні, альбоми, виконавців, плейлисти й жанри.</string>
+    <string name="search_empty_title">Нічого не знайдено</string>
+    <string name="search_empty_body">Спробуйте інший пошуковий запит.</string>
+    <string name="search_view_all">Усі</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d результат</item>
+        <item quantity="few">%1$d результати</item>
+        <item quantity="many">%1$d результатів</item>
+        <item quantity="other">%1$d результату</item>
+    </plurals>
+
+    <string name="shuffle_label">Перемішати</string>
+    <string name="sort_by_title">Назва</string>
+    <string name="sort_by_artist">Виконавець</string>
+    <string name="sort_by_album">Альбом</string>
+    <string name="sort_newly_added">Нещодавно додані</string>
+    <string name="sort_sheet_title">Сортувати за</string>
+    <string name="sort_ascending">За зростанням</string>
+    <string name="sort_descending">За спаданням</string>
+
+    <string name="unknown_title">Невідома назва</string>
+    <string name="unknown_artist">Невідомий виконавець</string>
+    <string name="unknown_album">Невідомий альбом</string>
+    <string name="unknown_genre">Невідомий жанр</string>
+    <string name="unknown_playlist">Невідомий плейлист</string>
+    <string name="various_artists">Різні виконавці</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Відтворити</string>
+    <string name="action_pause">Пауза</string>
+    <string name="action_next">Далі</string>
+    <string name="action_play_next">Відтворити наступною</string>
+    <string name="action_previous">Попередня</string>
+    <string name="action_shuffle_on">Перемішування увімкнено</string>
+    <string name="action_shuffle_off">Перемішування вимкнено</string>
+    <string name="action_repeat_off">Повтор вимкнено</string>
+    <string name="action_repeat_list">Повтор списку</string>
+    <string name="action_repeat_track">Повтор пісні</string>
+    <string name="action_like">Додати до улюблених</string>
+    <string name="action_unlike">Вилучити з улюблених</string>
+    <string name="action_share">Поділитися</string>
+    <string name="action_add_to_queue">Додати до черги</string>
+    <string name="action_delete">Видалити</string>
+    <string name="action_remove">Вилучити</string>
+    <string name="action_remove_from_playlist">Вилучити з плейлиста</string>
+    <string name="delete_song_title">Видалити пісню?</string>
+    <string name="delete_song_message">Видалити «%1$s» (%2$s) з цього пристрою? Аудіофайл буде видалено назавжди.</string>
+    <string name="delete_songs_title">Видалити пісні (%1$d)?</string>
+    <string name="delete_songs_message">Видалити вибрані пісні (%1$d) з цього пристрою? Аудіофайли буде видалено назавжди.</string>
+    <string name="delete_playlist_title">Видалити плейлист?</string>
+    <string name="delete_playlist_message">Видалити «%1$s» з застосунку? Самі пісні не буде видалено.</string>
+    <string name="delete_playlists_title">Видалити плейлисти (%1$d)?</string>
+    <string name="delete_playlists_message">Видалити вибрані плейлисти (%1$d) із застосунку? Самі пісні не буде видалено.</string>
+    <string name="action_playlist">Плейлист</string>
+    <string name="action_song_options">Параметри пісні</string>
+    <string name="action_playlist_options">Параметри плейлиста</string>
+    <string name="action_selection_menu">Параметри вибору</string>
+    <string name="action_select_song">Вибрати</string>
+    <string name="action_select_item">Вибрати</string>
+    <string name="selection_select_all">Усі</string>
+    <string name="selection_deselect_all">Скасувати вибір</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d пісню вибрано</item>
+        <item quantity="few">%1$d пісні вибрано</item>
+        <item quantity="many">%1$d пісень вибрано</item>
+        <item quantity="other">%1$d пісні вибрано</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d альбом вибрано</item>
+        <item quantity="few">%1$d альбоми вибрано</item>
+        <item quantity="many">%1$d альбомів вибрано</item>
+        <item quantity="other">%1$d альбому вибрано</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d виконавця вибрано</item>
+        <item quantity="few">%1$d виконавців вибрано</item>
+        <item quantity="many">%1$d виконавців вибрано</item>
+        <item quantity="other">%1$d виконавців вибрано</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d жанр вибрано</item>
+        <item quantity="few">%1$d жанри вибрано</item>
+        <item quantity="many">%1$d жанрів вибрано</item>
+        <item quantity="other">%1$d жанру вибрано</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d плейлист вибрано</item>
+        <item quantity="few">%1$d плейлисти вибрано</item>
+        <item quantity="many">%1$d плейлистів вибрано</item>
+        <item quantity="other">%1$d плейлиста вибрано</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d елемент вибрано</item>
+        <item quantity="few">%1$d елементи вибрано</item>
+        <item quantity="many">%1$d елементів вибрано</item>
+        <item quantity="other">%1$d елемента вибрано</item>
+    </plurals>
+    <string name="action_collapse_player">Згорнути програвач</string>
+    <string name="action_open_queue">Відкрити чергу</string>
+    <string name="action_close_queue">Закрити чергу</string>
+    <string name="action_remove_from_queue">Вилучити з черги</string>
+    <string name="action_back">Назад</string>
+    <string name="action_clear_search">Очистити пошук</string>
+    <string name="action_refresh">Оновити</string>
+    <string name="action_retry">Повторити</string>
+    <string name="action_allow_access">Дозволити доступ</string>
+    <string name="action_open_settings">Відкрити налаштування</string>
+
+    <string name="now_playing">Зараз відтворюється</string>
+    <string name="queue_title">Черга</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">Наступна %1$d пісня</item>
+        <item quantity="few">Наступні %1$d пісні</item>
+        <item quantity="many">Наступні %1$d пісень</item>
+        <item quantity="other">Наступні %1$d пісні</item>
+    </plurals>
+    <string name="queue_reorder_handle">Перетягніть, щоб змінити порядок</string>
+    <string name="queue_empty_title">Далі нічого немає</string>
+    <string name="queue_empty_body">Пісні після поточної з’являться тут.</string>
+    <string name="album_art_description">Обкладинка альбому</string>
+    <string name="loading_library">Завантаження бібліотеки</string>
+
+    <string name="permission_title">Доступ до вашої музики</string>
+    <string name="permission_body">Harmona відтворює аудіофайли, збережені на цьому пристрої. Ваші дані не покидають телефон.</string>
+    <string name="permission_denied">Доступ до музики вимкнено. Увімкніть його, щоб побачити свої пісні.</string>
+
+    <string name="empty_title">Музики ще немає</string>
+    <string name="empty_body">Скопіюйте аудіофайли на цей пристрій, потім оновіть бібліотеку.</string>
+
+    <string name="library_error_title">Не вдалося завантажити бібліотеку</string>
+    <string name="library_error_body">Під час читання ваших аудіофайлів сталася помилка.</string>
+</resources>

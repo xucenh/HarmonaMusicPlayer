@@ -1,0 +1,165 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="other">ဤစက်ပစ္စည်းတွင် သီချင်း %1$d ပုဒ်</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="other">နှစ်သက်ရာ သီချင်း %1$d ပုဒ်</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="other">အယ်လ်ဘမ် %1$d ခု</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="other">အနုပညာရှင် %1$d ဦး</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="other">ဂီတအမျိုးအစား %1$d မျိုး</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="other">သီချင်းစာရင်း %1$d ခု</item>
+    </plurals>
+    <string name="library_title">စာကြည့်တိုက်</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="other">သီချင်း %1$d ပုဒ်</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="other">အယ်လ်ဘမ် %1$d ခု</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">နှစ်သက်ရာ မရှိသေးပါ</string>
+    <string name="library_no_favorites_body">သီချင်းဖွင့်နေစဉ် နှလုံးကို နှိပ်ပြီး ဤနေရာတွင် သိမ်းဆည်းပါ။</string>
+    <string name="library_no_playlists_title">သီချင်းစာရင်း မရှိသေးပါ</string>
+    <string name="library_no_playlists_body">ပထမဆုံး သီချင်းစာရင်း ဖန်တီးရန် ‘အသစ်’ ကို နှိပ်ပါ။</string>
+    <string name="playlist_new">အသစ်</string>
+    <string name="playlist_picker_title">သီချင်းစာရင်းများသို့ ထည့်ရန်</string>
+    <string name="playlist_picker_search_hint">သီချင်းစာရင်း ရှာရန်</string>
+    <string name="playlist_picker_no_matches_title">သီချင်းစာရင်း မတွေ့ပါ</string>
+    <string name="playlist_picker_no_matches_body">အခြား ရှာဖွေရေးစကားလုံး စမ်းကြည့်ပါ။</string>
+    <string name="playlist_create_title">သီချင်းစာရင်းအသစ်</string>
+    <string name="playlist_name_label">သီချင်းစာရင်း အမည်</string>
+    <string name="playlist_add_songs">သီချင်းများ ထည့်ရန်</string>
+    <string name="playlist_empty_title">သီချင်း မရှိသေးပါ</string>
+    <string name="playlist_empty_body">ဤသီချင်းစာရင်းထဲသို့ သီချင်းများ ထည့်ပါ။</string>
+    <string name="playlist_device_subtitle">%1$s · စက်ပစ္စည်းပေါ်တွင်</string>
+    <string name="playlist_device_empty_body">ဤစက်ပစ္စည်း သီချင်းစာရင်းတွင် သင့်စာကြည့်တိုက်မှ သီချင်းများ မရှိပါ။</string>
+    <string name="action_create">ဖန်တီးရန်</string>
+    <string name="action_cancel">ပယ်ဖျက်ရန်</string>
+    <string name="action_add">ထည့်ရန်</string>
+    <string name="action_add_count">ထည့်ရန် (%1$d)</string>
+    <string name="library_view_songs">သီချင်းများ</string>
+    <string name="library_view_albums">အယ်လ်ဘမ်များ</string>
+    <string name="library_view_artists">အနုပညာရှင်များ</string>
+    <string name="library_view_genre">ဂီတအမျိုးအစားများ</string>
+    <string name="library_view_playlists">သီချင်းစာရင်းများ</string>
+    <string name="library_view_favorite">နှစ်သက်ရာ</string>
+
+    <string name="search_hint">စာကြည့်တိုက်တွင် ရှာရန်</string>
+    <string name="search_field_placeholder">သီချင်း၊ အယ်လ်ဘမ်၊ အနုပညာရှင်၊ သီချင်းစာရင်း သို့မဟုတ် ဂီတအမျိုးအစား ရှာရန်</string>
+    <string name="search_prompt_title">သင့်စာကြည့်တိုက်တွင် ရှာပါ</string>
+    <string name="search_prompt_body">သီချင်း၊ အယ်လ်ဘမ်၊ အနုပညာရှင်၊ သီချင်းစာရင်းနှင့် ဂီတအမျိုးအစားများကို ရှာပါ။</string>
+    <string name="search_empty_title">ရလဒ် မတွေ့ပါ</string>
+    <string name="search_empty_body">အခြား ရှာဖွေရေးစကားလုံး စမ်းကြည့်ပါ။</string>
+    <string name="search_view_all">အားလုံး</string>
+    <plurals name="search_result_count">
+        <item quantity="other">ရလဒ် %1$d ခု</item>
+    </plurals>
+
+    <string name="shuffle_label">ရောမွှေရန်</string>
+    <string name="sort_by_title">ခေါင်းစဉ်</string>
+    <string name="sort_by_artist">အနုပညာရှင်</string>
+    <string name="sort_by_album">အယ်လ်ဘမ်</string>
+    <string name="sort_newly_added">မကြာသေးမီက ထည့်ထားသည်</string>
+    <string name="sort_sheet_title">စီစဉ်ရန်</string>
+    <string name="sort_ascending">ငယ်မှကြီးသို့</string>
+    <string name="sort_descending">ကြီးမှငယ်သို့</string>
+
+    <string name="unknown_title">မသိသော ခေါင်းစဉ်</string>
+    <string name="unknown_artist">မသိသော အနုပညာရှင်</string>
+    <string name="unknown_album">မသိသော အယ်လ်ဘမ်</string>
+    <string name="unknown_genre">မသိသော ဂီတအမျိုးအစား</string>
+    <string name="unknown_playlist">မသိသော သီချင်းစာရင်း</string>
+    <string name="various_artists">အနုပညာရှင်အမျိုးမျိုး</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">ဖွင့်ရန်</string>
+    <string name="action_pause">ခေတ္တရပ်ရန်</string>
+    <string name="action_next">နောက်တစ်ပုဒ်</string>
+    <string name="action_play_next">နောက်တစ်ပုဒ် ဖွင့်ရန်</string>
+    <string name="action_previous">ယခင်တစ်ပုဒ်</string>
+    <string name="action_shuffle_on">ရောမွှေမှု ဖွင့်ထားသည်</string>
+    <string name="action_shuffle_off">ရောမွှေမှု ပိတ်ထားသည်</string>
+    <string name="action_repeat_off">ထပ်ကျော့မှု ပိတ်ထားသည်</string>
+    <string name="action_repeat_list">စာရင်းကို ထပ်ကျော့ရန်</string>
+    <string name="action_repeat_track">သီချင်းကို ထပ်ကျော့ရန်</string>
+    <string name="action_like">နှစ်သက်ရာသို့ ထည့်ရန်</string>
+    <string name="action_unlike">နှစ်သက်ရာမှ ဖယ်ရန်</string>
+    <string name="action_share">မျှဝေရန်</string>
+    <string name="action_add_to_queue">တန်းစီဇယားသို့ ထည့်ရန်</string>
+    <string name="action_delete">ဖျက်ရန်</string>
+    <string name="action_remove">ဖယ်ရှားရန်</string>
+    <string name="action_remove_from_playlist">သီချင်းစာရင်းမှ ဖယ်ရှားရန်</string>
+    <string name="delete_song_title">သီချင်း ဖျက်မည်လား?</string>
+    <string name="delete_song_message">“%1$s” (%2$s) ကို ဤစက်ပစ္စည်းမှ ဖျက်မည်လား? အသံဖိုင်ကို အပြီးအပိုင် ဖျက်ပစ်မည်။</string>
+    <string name="delete_songs_title">သီချင်း %1$d ပုဒ် ဖျက်မည်လား?</string>
+    <string name="delete_songs_message">ရွေးထားသော သီချင်း %1$d ပုဒ်ကို ဤစက်ပစ္စည်းမှ ဖျက်မည်လား? အသံဖိုင်များကို အပြီးအပိုင် ဖျက်ပစ်မည်။</string>
+    <string name="delete_playlist_title">သီချင်းစာရင်း ဖျက်မည်လား?</string>
+    <string name="delete_playlist_message">“%1$s” ကို အက်ပ်မှ ဖျက်မည်လား? သီချင်းများကို ဖျက်မည်မဟုတ်ပါ။</string>
+    <string name="delete_playlists_title">သီချင်းစာရင်း %1$d ခု ဖျက်မည်လား?</string>
+    <string name="delete_playlists_message">ရွေးထားသော သီချင်းစာရင်း %1$d ခုကို အက်ပ်မှ ဖျက်မည်လား? သီချင်းများကို ဖျက်မည်မဟုတ်ပါ။</string>
+    <string name="action_playlist">သီချင်းစာရင်း</string>
+    <string name="action_song_options">သီချင်း ရွေးချယ်စရာများ</string>
+    <string name="action_playlist_options">သီချင်းစာရင်း ရွေးချယ်စရာများ</string>
+    <string name="action_selection_menu">ရွေးချယ်စရာများ</string>
+    <string name="action_select_song">ရွေးရန်</string>
+    <string name="action_select_item">ရွေးရန်</string>
+    <string name="selection_select_all">အားလုံး</string>
+    <string name="selection_deselect_all">ရွေးချယ်မှု ပယ်ရန်</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="other">သီချင်း %1$d ပုဒ် ရွေးထားသည်</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="other">အယ်လ်ဘမ် %1$d ခု ရွေးထားသည်</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="other">အနုပညာရှင် %1$d ဦး ရွေးထားသည်</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="other">ဂီတအမျိုးအစား %1$d မျိုး ရွေးထားသည်</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="other">သီချင်းစာရင်း %1$d ခု ရွေးထားသည်</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="other">အရာ %1$d ခု ရွေးထားသည်</item>
+    </plurals>
+    <string name="action_collapse_player">ဖွင့်စက်ကို ခေါက်သိမ်းရန်</string>
+    <string name="action_open_queue">တန်းစီဇယား ဖွင့်ရန်</string>
+    <string name="action_close_queue">တန်းစီဇယား ပိတ်ရန်</string>
+    <string name="action_remove_from_queue">တန်းစီဇယားမှ ဖယ်ရှားရန်</string>
+    <string name="action_back">နောက်သို့</string>
+    <string name="action_clear_search">ရှာဖွေမှု ရှင်းရန်</string>
+    <string name="action_refresh">ပြန်လည်ဆန်းသစ်ရန်</string>
+    <string name="action_retry">ထပ်မံကြိုးစားရန်</string>
+    <string name="action_allow_access">အသုံးပြုခွင့် ပြုရန်</string>
+    <string name="action_open_settings">ဆက်တင်များ ဖွင့်ရန်</string>
+
+    <string name="now_playing">ယခု ဖွင့်နေသည်</string>
+    <string name="queue_title">တန်းစီဇယား</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="other">နောက်ထပ် သီချင်း %1$d ပုဒ်</item>
+    </plurals>
+    <string name="queue_reorder_handle">အစဉ်ပြောင်းရန် ဆွဲပါ</string>
+    <string name="queue_empty_title">တန်းစီဇယားတွင် နောက်ထပ် မရှိပါ</string>
+    <string name="queue_empty_body">လက်ရှိသီချင်းနောက် သီချင်းများကို ဤနေရာတွင် ပြမည်။</string>
+    <string name="album_art_description">အယ်လ်ဘမ် မျက်နှာဖုံး</string>
+    <string name="loading_library">စာကြည့်တိုက် ဖွင့်နေသည်</string>
+
+    <string name="permission_title">သင့်ဂီတသို့ အသုံးပြုခွင့်</string>
+    <string name="permission_body">Harmona သည် ဤစက်ပစ္စည်းတွင် သိမ်းထားသော အသံဖိုင်များကို ဖွင့်သည်။ သင့်ဒေတာ မည်သည့်အရာမျှ ဖုန်းမှ ထွက်မသွားပါ။</string>
+    <string name="permission_denied">ဂီတသို့ အသုံးပြုခွင့် ပိတ်ထားသည်။ သင့်သီချင်းများ ကြည့်ရန် ဖွင့်ပါ။</string>
+
+    <string name="empty_title">ဂီတ မရှိသေးပါ</string>
+    <string name="empty_body">ဤစက်ပစ္စည်းသို့ အသံဖိုင်များ ကူးထည့်ပြီး စာကြည့်တိုက်ကို ပြန်လည်ဆန်းသစ်ပါ။</string>
+
+    <string name="library_error_title">စာကြည့်တိုက်ကို ဖွင့်၍ မရပါ</string>
+    <string name="library_error_body">သင့်အသံဖိုင်များကို ဖတ်ရှုစဉ် အမှားတစ်ခု ဖြစ်ပွားခဲ့သည်။</string>
+</resources>

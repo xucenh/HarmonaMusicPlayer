@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">%1$d kanta sa device na ito</item>
+        <item quantity="other">%1$d kanta sa device na ito</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d paboritong kanta</item>
+        <item quantity="other">%1$d paboritong kanta</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d artist</item>
+        <item quantity="other">%1$d artist</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d genre</item>
+        <item quantity="other">%1$d genre</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlist</item>
+    </plurals>
+    <string name="library_title">Library</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d kanta</item>
+        <item quantity="other">%1$d kanta</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Wala pang paborito</string>
+    <string name="library_no_favorites_body">I-tap ang puso habang tumutugtog ang kanta para i-save ito dito.</string>
+    <string name="library_no_playlists_title">Wala pang playlist</string>
+    <string name="library_no_playlists_body">I-tap ang Bago para gumawa ng unang playlist mo.</string>
+    <string name="playlist_new">Bago</string>
+    <string name="playlist_picker_title">Magdagdag sa mga playlist</string>
+    <string name="playlist_picker_search_hint">Maghanap ng playlist</string>
+    <string name="playlist_picker_no_matches_title">Walang nahanap na playlist</string>
+    <string name="playlist_picker_no_matches_body">Subukan ang ibang search term.</string>
+    <string name="playlist_create_title">Bagong playlist</string>
+    <string name="playlist_name_label">Pangalan ng playlist</string>
+    <string name="playlist_add_songs">Magdagdag ng kanta</string>
+    <string name="playlist_empty_title">Wala pang kanta</string>
+    <string name="playlist_empty_body">Magdagdag ng kanta sa playlist na ito.</string>
+    <string name="playlist_device_subtitle">%1$s · Sa device</string>
+    <string name="playlist_device_empty_body">Walang kanta mula sa library mo ang playlist na ito sa device.</string>
+    <string name="action_create">Gumawa</string>
+    <string name="action_cancel">Kanselahin</string>
+    <string name="action_add">Idagdag</string>
+    <string name="action_add_count">Idagdag (%1$d)</string>
+    <string name="library_view_songs">Mga Kanta</string>
+    <string name="library_view_albums">Mga Album</string>
+    <string name="library_view_artists">Mga Artist</string>
+    <string name="library_view_genre">Mga Genre</string>
+    <string name="library_view_playlists">Mga Playlist</string>
+    <string name="library_view_favorite">Mga Paborito</string>
+
+    <string name="search_hint">Maghanap sa library</string>
+    <string name="search_field_placeholder">Maghanap ng kanta, album, artist, playlist, o genre</string>
+    <string name="search_prompt_title">Maghanap sa library mo</string>
+    <string name="search_prompt_body">Hanapin ang mga kanta, album, artist, playlist, at genre.</string>
+    <string name="search_empty_title">Walang resulta</string>
+    <string name="search_empty_body">Subukan ang ibang search term.</string>
+    <string name="search_view_all">Lahat</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d resulta</item>
+        <item quantity="other">%1$d resulta</item>
+    </plurals>
+
+    <string name="shuffle_label">Shuffle</string>
+    <string name="sort_by_title">Pamagat</string>
+    <string name="sort_by_artist">Artist</string>
+    <string name="sort_by_album">Album</string>
+    <string name="sort_newly_added">Kamakailang idinagdag</string>
+    <string name="sort_sheet_title">Pagbukud-bukurin ayon sa</string>
+    <string name="sort_ascending">Pataas</string>
+    <string name="sort_descending">Pababa</string>
+
+    <string name="unknown_title">Hindi kilalang pamagat</string>
+    <string name="unknown_artist">Hindi kilalang artist</string>
+    <string name="unknown_album">Hindi kilalang album</string>
+    <string name="unknown_genre">Hindi kilalang genre</string>
+    <string name="unknown_playlist">Hindi kilalang playlist</string>
+    <string name="various_artists">Iba’t ibang artist</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">I-play</string>
+    <string name="action_pause">I-pause</string>
+    <string name="action_next">Susunod</string>
+    <string name="action_play_next">I-play ang susunod</string>
+    <string name="action_previous">Nakaraan</string>
+    <string name="action_shuffle_on">Naka-on ang shuffle</string>
+    <string name="action_shuffle_off">Naka-off ang shuffle</string>
+    <string name="action_repeat_off">Naka-off ang pag-uulit</string>
+    <string name="action_repeat_list">Ulitin ang listahan</string>
+    <string name="action_repeat_track">Ulitin ang kanta</string>
+    <string name="action_like">Idagdag sa paborito</string>
+    <string name="action_unlike">Alisin sa paborito</string>
+    <string name="action_share">I-share</string>
+    <string name="action_add_to_queue">Idagdag sa queue</string>
+    <string name="action_delete">Tanggalin</string>
+    <string name="action_remove">Alisin</string>
+    <string name="action_remove_from_playlist">Alisin sa playlist</string>
+    <string name="delete_song_title">Tanggalin ang kanta?</string>
+    <string name="delete_song_message">Tanggalin ang “%1$s” ni %2$s sa device na ito? Permanente nang matatanggal ang audio file.</string>
+    <string name="delete_songs_title">Tanggalin ang %1$d kanta?</string>
+    <string name="delete_songs_message">Tanggalin ang %1$d napiling kanta sa device na ito? Permanente nang matatanggal ang mga audio file.</string>
+    <string name="delete_playlist_title">Tanggalin ang playlist?</string>
+    <string name="delete_playlist_message">Tanggalin ang “%1$s” sa app? Hindi matatanggal ang mga kanta mismo.</string>
+    <string name="delete_playlists_title">Tanggalin ang %1$d playlist?</string>
+    <string name="delete_playlists_message">Tanggalin ang %1$d napiling playlist sa app? Hindi matatanggal ang mga kanta mismo.</string>
+    <string name="action_playlist">Playlist</string>
+    <string name="action_song_options">Mga opsyon sa kanta</string>
+    <string name="action_playlist_options">Mga opsyon sa playlist</string>
+    <string name="action_selection_menu">Mga opsyon sa pagpili</string>
+    <string name="action_select_song">Piliin</string>
+    <string name="action_select_item">Piliin</string>
+    <string name="selection_select_all">Lahat</string>
+    <string name="selection_deselect_all">Alisin ang pagpili</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d kanta ang napili</item>
+        <item quantity="other">%1$d kanta ang napili</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d album ang napili</item>
+        <item quantity="other">%1$d album ang napili</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d artist ang napili</item>
+        <item quantity="other">%1$d artist ang napili</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d genre ang napili</item>
+        <item quantity="other">%1$d genre ang napili</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d playlist ang napili</item>
+        <item quantity="other">%1$d playlist ang napili</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d item ang napili</item>
+        <item quantity="other">%1$d item ang napili</item>
+    </plurals>
+    <string name="action_collapse_player">I-collapse ang player</string>
+    <string name="action_open_queue">Buksan ang queue</string>
+    <string name="action_close_queue">Isara ang queue</string>
+    <string name="action_remove_from_queue">Alisin sa queue</string>
+    <string name="action_back">Bumalik</string>
+    <string name="action_clear_search">Burahin ang search</string>
+    <string name="action_refresh">I-refresh</string>
+    <string name="action_retry">Subukan ulit</string>
+    <string name="action_allow_access">Payagan ang access</string>
+    <string name="action_open_settings">Buksan ang settings</string>
+
+    <string name="now_playing">Tumutugtog ngayon</string>
+    <string name="queue_title">Queue</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">%1$d kanta ang susunod</item>
+        <item quantity="other">%1$d kanta ang susunod</item>
+    </plurals>
+    <string name="queue_reorder_handle">I-drag para muling ayusin</string>
+    <string name="queue_empty_title">Wala nang susunod</string>
+    <string name="queue_empty_body">Lalabas dito ang mga kanta pagkatapos ng kasalukuyang kanta.</string>
+    <string name="album_art_description">Cover ng album</string>
+    <string name="loading_library">Nilo-load ang library</string>
+
+    <string name="permission_title">Access sa musika mo</string>
+    <string name="permission_body">Nagpapatugtog ang Harmona ng mga audio file na nakaimbak sa device na ito. Wala kang data na lumalabas sa phone mo.</string>
+    <string name="permission_denied">Naka-off ang access sa musika. I-on ito para makita ang mga kanta mo.</string>
+
+    <string name="empty_title">Wala pang musika</string>
+    <string name="empty_body">Kopyahin ang mga audio file sa device na ito, pagkatapos i-refresh ang library mo.</string>
+
+    <string name="library_error_title">Hindi ma-load ang library</string>
+    <string name="library_error_body">Nagkaroon ng error habang binabasa ang mga audio file mo.</string>
+</resources>

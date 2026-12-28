@@ -1,0 +1,165 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="other">Có %1$d bài hát trên thiết bị này</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="other">%1$d bài hát yêu thích</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="other">%1$d nghệ sĩ</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="other">%1$d thể loại</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="other">%1$d danh sách phát</item>
+    </plurals>
+    <string name="library_title">Thư viện</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="other">%1$d bài hát</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Chưa có bài hát yêu thích</string>
+    <string name="library_no_favorites_body">Nhấn vào trái tim khi phát bài hát để lưu vào đây.</string>
+    <string name="library_no_playlists_title">Chưa có danh sách phát</string>
+    <string name="library_no_playlists_body">Nhấn Mới để tạo danh sách phát đầu tiên.</string>
+    <string name="playlist_new">Mới</string>
+    <string name="playlist_picker_title">Thêm vào danh sách phát</string>
+    <string name="playlist_picker_search_hint">Tìm danh sách phát</string>
+    <string name="playlist_picker_no_matches_title">Không tìm thấy danh sách phát</string>
+    <string name="playlist_picker_no_matches_body">Hãy thử từ khóa tìm kiếm khác.</string>
+    <string name="playlist_create_title">Danh sách phát mới</string>
+    <string name="playlist_name_label">Tên danh sách phát</string>
+    <string name="playlist_add_songs">Thêm bài hát</string>
+    <string name="playlist_empty_title">Chưa có bài hát</string>
+    <string name="playlist_empty_body">Thêm bài hát vào danh sách phát này.</string>
+    <string name="playlist_device_subtitle">%1$s · Trên thiết bị</string>
+    <string name="playlist_device_empty_body">Danh sách phát trên thiết bị này không có bài hát nào trong thư viện của bạn.</string>
+    <string name="action_create">Tạo</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_add">Thêm</string>
+    <string name="action_add_count">Thêm (%1$d)</string>
+    <string name="library_view_songs">Bài hát</string>
+    <string name="library_view_albums">Album</string>
+    <string name="library_view_artists">Nghệ sĩ</string>
+    <string name="library_view_genre">Thể loại</string>
+    <string name="library_view_playlists">Danh sách phát</string>
+    <string name="library_view_favorite">Yêu thích</string>
+
+    <string name="search_hint">Tìm trong thư viện</string>
+    <string name="search_field_placeholder">Tìm bài hát, album, nghệ sĩ, danh sách phát hoặc thể loại</string>
+    <string name="search_prompt_title">Tìm trong thư viện của bạn</string>
+    <string name="search_prompt_body">Tìm bài hát, album, nghệ sĩ, danh sách phát và thể loại.</string>
+    <string name="search_empty_title">Không có kết quả</string>
+    <string name="search_empty_body">Hãy thử từ khóa tìm kiếm khác.</string>
+    <string name="search_view_all">Tất cả</string>
+    <plurals name="search_result_count">
+        <item quantity="other">%1$d kết quả</item>
+    </plurals>
+
+    <string name="shuffle_label">Phát ngẫu nhiên</string>
+    <string name="sort_by_title">Tiêu đề</string>
+    <string name="sort_by_artist">Nghệ sĩ</string>
+    <string name="sort_by_album">Album</string>
+    <string name="sort_newly_added">Mới thêm gần đây</string>
+    <string name="sort_sheet_title">Sắp xếp theo</string>
+    <string name="sort_ascending">Tăng dần</string>
+    <string name="sort_descending">Giảm dần</string>
+
+    <string name="unknown_title">Tiêu đề không xác định</string>
+    <string name="unknown_artist">Nghệ sĩ không xác định</string>
+    <string name="unknown_album">Album không xác định</string>
+    <string name="unknown_genre">Thể loại không xác định</string>
+    <string name="unknown_playlist">Danh sách phát không xác định</string>
+    <string name="various_artists">Nhiều nghệ sĩ</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Phát</string>
+    <string name="action_pause">Tạm dừng</string>
+    <string name="action_next">Tiếp theo</string>
+    <string name="action_play_next">Phát tiếp theo</string>
+    <string name="action_previous">Trước đó</string>
+    <string name="action_shuffle_on">Phát ngẫu nhiên bật</string>
+    <string name="action_shuffle_off">Phát ngẫu nhiên tắt</string>
+    <string name="action_repeat_off">Lặp lại tắt</string>
+    <string name="action_repeat_list">Lặp lại danh sách</string>
+    <string name="action_repeat_track">Lặp lại bài hát</string>
+    <string name="action_like">Thêm vào yêu thích</string>
+    <string name="action_unlike">Xóa khỏi yêu thích</string>
+    <string name="action_share">Chia sẻ</string>
+    <string name="action_add_to_queue">Thêm vào hàng đợi</string>
+    <string name="action_delete">Xóa</string>
+    <string name="action_remove">Gỡ</string>
+    <string name="action_remove_from_playlist">Gỡ khỏi danh sách phát</string>
+    <string name="delete_song_title">Xóa bài hát?</string>
+    <string name="delete_song_message">Xóa “%1$s” của %2$s khỏi thiết bị này? Tệp âm thanh sẽ bị xóa vĩnh viễn.</string>
+    <string name="delete_songs_title">Xóa %1$d bài hát?</string>
+    <string name="delete_songs_message">Xóa %1$d bài hát đã chọn khỏi thiết bị này? Các tệp âm thanh sẽ bị xóa vĩnh viễn.</string>
+    <string name="delete_playlist_title">Xóa danh sách phát?</string>
+    <string name="delete_playlist_message">Xóa “%1$s” khỏi ứng dụng? Các bài hát sẽ không bị xóa.</string>
+    <string name="delete_playlists_title">Xóa %1$d danh sách phát?</string>
+    <string name="delete_playlists_message">Xóa %1$d danh sách phát đã chọn khỏi ứng dụng? Các bài hát sẽ không bị xóa.</string>
+    <string name="action_playlist">Danh sách phát</string>
+    <string name="action_song_options">Tùy chọn bài hát</string>
+    <string name="action_playlist_options">Tùy chọn danh sách phát</string>
+    <string name="action_selection_menu">Tùy chọn lựa chọn</string>
+    <string name="action_select_song">Chọn</string>
+    <string name="action_select_item">Chọn</string>
+    <string name="selection_select_all">Tất cả</string>
+    <string name="selection_deselect_all">Bỏ chọn</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="other">%1$d bài hát đã chọn</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="other">%1$d album đã chọn</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="other">%1$d nghệ sĩ đã chọn</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="other">%1$d thể loại đã chọn</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="other">%1$d danh sách phát đã chọn</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="other">%1$d mục đã chọn</item>
+    </plurals>
+    <string name="action_collapse_player">Thu gọn trình phát</string>
+    <string name="action_open_queue">Mở hàng đợi</string>
+    <string name="action_close_queue">Đóng hàng đợi</string>
+    <string name="action_remove_from_queue">Gỡ khỏi hàng đợi</string>
+    <string name="action_back">Quay lại</string>
+    <string name="action_clear_search">Xóa tìm kiếm</string>
+    <string name="action_refresh">Làm mới</string>
+    <string name="action_retry">Thử lại</string>
+    <string name="action_allow_access">Cho phép truy cập</string>
+    <string name="action_open_settings">Mở cài đặt</string>
+
+    <string name="now_playing">Đang phát</string>
+    <string name="queue_title">Hàng đợi</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="other">%1$d bài hát tiếp theo</item>
+    </plurals>
+    <string name="queue_reorder_handle">Kéo để sắp xếp lại</string>
+    <string name="queue_empty_title">Không còn bài hát tiếp theo</string>
+    <string name="queue_empty_body">Các bài hát sau bài hiện tại sẽ xuất hiện ở đây.</string>
+    <string name="album_art_description">Ảnh bìa album</string>
+    <string name="loading_library">Đang tải thư viện</string>
+
+    <string name="permission_title">Truy cập nhạc của bạn</string>
+    <string name="permission_body">Harmona phát các tệp âm thanh được lưu trên thiết bị này. Không có dữ liệu nào rời khỏi điện thoại của bạn.</string>
+    <string name="permission_denied">Quyền truy cập nhạc đang tắt. Hãy bật để xem bài hát của bạn.</string>
+
+    <string name="empty_title">Chưa có nhạc</string>
+    <string name="empty_body">Sao chép tệp âm thanh vào thiết bị này, rồi làm mới thư viện.</string>
+
+    <string name="library_error_title">Không thể tải thư viện</string>
+    <string name="library_error_body">Đã xảy ra lỗi khi đọc tệp âm thanh của bạn.</string>
+</resources>

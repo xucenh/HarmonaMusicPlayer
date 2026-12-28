@@ -1,0 +1,213 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">%1$d שיר במכשיר הזה</item>
+        <item quantity="two">%1$d שירים במכשיר הזה</item>
+        <item quantity="many">%1$d שירים במכשיר הזה</item>
+        <item quantity="other">%1$d שירים במכשיר הזה</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d שיר מועדף</item>
+        <item quantity="two">%1$d שירים מועדפים</item>
+        <item quantity="many">%1$d שירים מועדפים</item>
+        <item quantity="other">%1$d שירים מועדפים</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d אלבום</item>
+        <item quantity="two">%1$d אלבומים</item>
+        <item quantity="many">%1$d אלבומים</item>
+        <item quantity="other">%1$d אלבומים</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d אמן</item>
+        <item quantity="two">%1$d אמנים</item>
+        <item quantity="many">%1$d אמנים</item>
+        <item quantity="other">%1$d אמנים</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d ז'אנר</item>
+        <item quantity="two">%1$d ז'אנרים</item>
+        <item quantity="many">%1$d ז'אנרים</item>
+        <item quantity="other">%1$d ז'אנרים</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d רשימת השמעה</item>
+        <item quantity="two">%1$d רשימות השמעה</item>
+        <item quantity="many">%1$d רשימות השמעה</item>
+        <item quantity="other">%1$d רשימות השמעה</item>
+    </plurals>
+    <string name="library_title">ספרייה</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d שיר</item>
+        <item quantity="two">%1$d שירים</item>
+        <item quantity="many">%1$d שירים</item>
+        <item quantity="other">%1$d שירים</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d אלבום</item>
+        <item quantity="two">%1$d אלבומים</item>
+        <item quantity="many">%1$d אלבומים</item>
+        <item quantity="other">%1$d אלבומים</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">אין עדיין מועדפים</string>
+    <string name="library_no_favorites_body">הקישו על הלב בזמן השמעת שיר כדי לשמור אותו כאן.</string>
+    <string name="library_no_playlists_title">אין עדיין רשימות השמעה</string>
+    <string name="library_no_playlists_body">הקישו על חדש כדי ליצור את רשימת ההשמעה הראשונה שלכם.</string>
+    <string name="playlist_new">חדש</string>
+    <string name="playlist_picker_title">הוספה לרשימות השמעה</string>
+    <string name="playlist_picker_search_hint">חיפוש רשימות השמעה</string>
+    <string name="playlist_picker_no_matches_title">לא נמצאו רשימות השמעה</string>
+    <string name="playlist_picker_no_matches_body">נסו מונח חיפוש אחר.</string>
+    <string name="playlist_create_title">רשימת השמעה חדשה</string>
+    <string name="playlist_name_label">שם רשימת ההשמעה</string>
+    <string name="playlist_add_songs">הוספת שירים</string>
+    <string name="playlist_empty_title">אין עדיין שירים</string>
+    <string name="playlist_empty_body">הוסיפו שירים לרשימת ההשמעה הזו.</string>
+    <string name="playlist_device_subtitle">%1$s · במכשיר</string>
+    <string name="playlist_device_empty_body">רשימת ההשמעה במכשיר זה אינה מכילה שירים מהספרייה שלכם.</string>
+    <string name="action_create">יצירה</string>
+    <string name="action_cancel">ביטול</string>
+    <string name="action_add">הוספה</string>
+    <string name="action_add_count">הוספה (%1$d)</string>
+    <string name="library_view_songs">שירים</string>
+    <string name="library_view_albums">אלבומים</string>
+    <string name="library_view_artists">אמנים</string>
+    <string name="library_view_genre">ז'אנרים</string>
+    <string name="library_view_playlists">רשימות השמעה</string>
+    <string name="library_view_favorite">מועדפים</string>
+
+    <string name="search_hint">חיפוש בספרייה</string>
+    <string name="search_field_placeholder">חיפוש שירים, אלבומים, אמנים, רשימות השמעה או ז'אנרים</string>
+    <string name="search_prompt_title">חיפוש בספרייה שלכם</string>
+    <string name="search_prompt_body">מצאו שירים, אלבומים, אמנים, רשימות השמעה וז'אנרים.</string>
+    <string name="search_empty_title">לא נמצאו תוצאות</string>
+    <string name="search_empty_body">נסו מונח חיפוש אחר.</string>
+    <string name="search_view_all">הכל</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d תוצאה</item>
+        <item quantity="two">%1$d תוצאות</item>
+        <item quantity="many">%1$d תוצאות</item>
+        <item quantity="other">%1$d תוצאות</item>
+    </plurals>
+
+    <string name="shuffle_label">ערבוב</string>
+    <string name="sort_by_title">כותרת</string>
+    <string name="sort_by_artist">אמן</string>
+    <string name="sort_by_album">אלבום</string>
+    <string name="sort_newly_added">נוספו לאחרונה</string>
+    <string name="sort_sheet_title">מיון לפי</string>
+    <string name="sort_ascending">סדר עולה</string>
+    <string name="sort_descending">סדר יורד</string>
+
+    <string name="unknown_title">כותרת לא ידועה</string>
+    <string name="unknown_artist">אמן לא ידוע</string>
+    <string name="unknown_album">אלבום לא ידוע</string>
+    <string name="unknown_genre">ז'אנר לא ידוע</string>
+    <string name="unknown_playlist">רשימת השמעה לא ידועה</string>
+    <string name="various_artists">אמנים שונים</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">השמעה</string>
+    <string name="action_pause">השהיה</string>
+    <string name="action_next">הבא</string>
+    <string name="action_play_next">השמעת הבא</string>
+    <string name="action_previous">הקודם</string>
+    <string name="action_shuffle_on">ערבוב פועל</string>
+    <string name="action_shuffle_off">ערבוב כבוי</string>
+    <string name="action_repeat_off">חזרה כבויה</string>
+    <string name="action_repeat_list">חזרה על רשימה</string>
+    <string name="action_repeat_track">חזרה על שיר</string>
+    <string name="action_like">הוספה למועדפים</string>
+    <string name="action_unlike">הסרה מהמועדפים</string>
+    <string name="action_share">שיתוף</string>
+    <string name="action_add_to_queue">הוספה לתור</string>
+    <string name="action_delete">מחיקה</string>
+    <string name="action_remove">הסרה</string>
+    <string name="action_remove_from_playlist">הסרה מרשימת ההשמעה</string>
+    <string name="delete_song_title">למחוק את השיר?</string>
+    <string name="delete_song_message">למחוק את “%1$s” של %2$s מהמכשיר הזה? קובץ האודיו יימחק לצמיתות.</string>
+    <string name="delete_songs_title">למחוק שירים (%1$d)?</string>
+    <string name="delete_songs_message">למחוק %1$d שירים נבחרים מהמכשיר הזה? קובצי האודיו יימחקו לצמיתות.</string>
+    <string name="delete_playlist_title">למחוק את רשימת ההשמעה?</string>
+    <string name="delete_playlist_message">למחוק את “%1$s” מהאפליקציה? השירים עצמם לא יימחקו.</string>
+    <string name="delete_playlists_title">למחוק רשימות השמעה (%1$d)?</string>
+    <string name="delete_playlists_message">למחוק %1$d רשימות השמעה נבחרות מהאפליקציה? השירים עצמם לא יימחקו.</string>
+    <string name="action_playlist">רשימת השמעה</string>
+    <string name="action_song_options">אפשרויות שיר</string>
+    <string name="action_playlist_options">אפשרויות רשימת השמעה</string>
+    <string name="action_selection_menu">אפשרויות בחירה</string>
+    <string name="action_select_song">בחירה</string>
+    <string name="action_select_item">בחירה</string>
+    <string name="selection_select_all">הכל</string>
+    <string name="selection_deselect_all">ביטול בחירה</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d שיר נבחר</item>
+        <item quantity="two">%1$d שירים נבחרו</item>
+        <item quantity="many">%1$d שירים נבחרו</item>
+        <item quantity="other">%1$d שירים נבחרו</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d אלבום נבחר</item>
+        <item quantity="two">%1$d אלבומים נבחרו</item>
+        <item quantity="many">%1$d אלבומים נבחרו</item>
+        <item quantity="other">%1$d אלבומים נבחרו</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d אמן נבחר</item>
+        <item quantity="two">%1$d אמנים נבחרו</item>
+        <item quantity="many">%1$d אמנים נבחרו</item>
+        <item quantity="other">%1$d אמנים נבחרו</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d ז'אנר נבחר</item>
+        <item quantity="two">%1$d ז'אנרים נבחרו</item>
+        <item quantity="many">%1$d ז'אנרים נבחרו</item>
+        <item quantity="other">%1$d ז'אנרים נבחרו</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d רשימת השמעה נבחרה</item>
+        <item quantity="two">%1$d רשימות השמעה נבחרו</item>
+        <item quantity="many">%1$d רשימות השמעה נבחרו</item>
+        <item quantity="other">%1$d רשימות השמעה נבחרו</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d פריט נבחר</item>
+        <item quantity="two">%1$d פריטים נבחרו</item>
+        <item quantity="many">%1$d פריטים נבחרו</item>
+        <item quantity="other">%1$d פריטים נבחרו</item>
+    </plurals>
+    <string name="action_collapse_player">כיווץ הנגן</string>
+    <string name="action_open_queue">פתיחת התור</string>
+    <string name="action_close_queue">סגירת התור</string>
+    <string name="action_remove_from_queue">הסרה מהתור</string>
+    <string name="action_back">חזרה</string>
+    <string name="action_clear_search">ניקוי החיפוש</string>
+    <string name="action_refresh">רענון</string>
+    <string name="action_retry">נסו שוב</string>
+    <string name="action_allow_access">אפשר גישה</string>
+    <string name="action_open_settings">פתיחת ההגדרות</string>
+
+    <string name="now_playing">מתנגן כעת</string>
+    <string name="queue_title">תור</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">בהמשך %1$d שיר</item>
+        <item quantity="two">בהמשך %1$d שירים</item>
+        <item quantity="many">בהמשך %1$d שירים</item>
+        <item quantity="other">בהמשך %1$d שירים</item>
+    </plurals>
+    <string name="queue_reorder_handle">גררו כדי לשנות סדר</string>
+    <string name="queue_empty_title">אין עוד שירים בתור</string>
+    <string name="queue_empty_body">שירים שאחרי השיר הנוכחי יופיעו כאן.</string>
+    <string name="album_art_description">עטיפת אלבום</string>
+    <string name="loading_library">טוען את הספרייה</string>
+
+    <string name="permission_title">גישה למוזיקה שלכם</string>
+    <string name="permission_body">Harmona משמיעה קובצי אודיו השמורים במכשיר הזה. הנתונים שלכם לא יוצאים מהטלפון.</string>
+    <string name="permission_denied">הגישה למוזיקה כבויה. הפעילו אותה כדי לראות את השירים שלכם.</string>
+
+    <string name="empty_title">אין עדיין מוזיקה</string>
+    <string name="empty_body">העתיקו קובצי אודיו למכשיר הזה, ואז רעננו את הספרייה.</string>
+
+    <string name="library_error_title">לא ניתן לטעון את הספרייה</string>
+    <string name="library_error_body">אירעה שגיאה בקריאת קובצי האודיו שלכם.</string>
+</resources>

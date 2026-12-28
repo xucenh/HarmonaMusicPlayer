@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">%1$d nummer op dit apparaat</item>
+        <item quantity="other">%1$d nummers op dit apparaat</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d favoriet nummer</item>
+        <item quantity="other">%1$d favoriete nummers</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d artiest</item>
+        <item quantity="other">%1$d artiesten</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d genre</item>
+        <item quantity="other">%1$d genres</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d afspeellijst</item>
+        <item quantity="other">%1$d afspeellijsten</item>
+    </plurals>
+    <string name="library_title">Bibliotheek</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d nummer</item>
+        <item quantity="other">%1$d nummers</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Nog geen favorieten</string>
+    <string name="library_no_favorites_body">Tik tijdens het afspelen op het hart om een nummer hier op te slaan.</string>
+    <string name="library_no_playlists_title">Nog geen afspeellijsten</string>
+    <string name="library_no_playlists_body">Tik op Nieuw om je eerste afspeellijst te maken.</string>
+    <string name="playlist_new">Nieuw</string>
+    <string name="playlist_picker_title">Toevoegen aan afspeellijsten</string>
+    <string name="playlist_picker_search_hint">Afspeellijsten zoeken</string>
+    <string name="playlist_picker_no_matches_title">Geen afspeellijsten gevonden</string>
+    <string name="playlist_picker_no_matches_body">Probeer een andere zoekterm.</string>
+    <string name="playlist_create_title">Nieuwe afspeellijst</string>
+    <string name="playlist_name_label">Naam afspeellijst</string>
+    <string name="playlist_add_songs">Nummers toevoegen</string>
+    <string name="playlist_empty_title">Nog geen nummers</string>
+    <string name="playlist_empty_body">Voeg nummers toe aan deze afspeellijst.</string>
+    <string name="playlist_device_subtitle">%1$s · Op apparaat</string>
+    <string name="playlist_device_empty_body">Deze afspeellijst op het apparaat bevat geen nummers uit je bibliotheek.</string>
+    <string name="action_create">Maken</string>
+    <string name="action_cancel">Annuleren</string>
+    <string name="action_add">Toevoegen</string>
+    <string name="action_add_count">Toevoegen (%1$d)</string>
+    <string name="library_view_songs">Nummers</string>
+    <string name="library_view_albums">Albums</string>
+    <string name="library_view_artists">Artiesten</string>
+    <string name="library_view_genre">Genres</string>
+    <string name="library_view_playlists">Afspeellijsten</string>
+    <string name="library_view_favorite">Favorieten</string>
+
+    <string name="search_hint">Zoeken in bibliotheek</string>
+    <string name="search_field_placeholder">Nummers, albums, artiesten, afspeellijsten of genres zoeken</string>
+    <string name="search_prompt_title">Zoeken in je bibliotheek</string>
+    <string name="search_prompt_body">Vind nummers, albums, artiesten, afspeellijsten en genres.</string>
+    <string name="search_empty_title">Geen resultaten</string>
+    <string name="search_empty_body">Probeer een andere zoekterm.</string>
+    <string name="search_view_all">Alles</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d resultaat</item>
+        <item quantity="other">%1$d resultaten</item>
+    </plurals>
+
+    <string name="shuffle_label">Shuffle</string>
+    <string name="sort_by_title">Titel</string>
+    <string name="sort_by_artist">Artiest</string>
+    <string name="sort_by_album">Album</string>
+    <string name="sort_newly_added">Onlangs toegevoegd</string>
+    <string name="sort_sheet_title">Sorteren op</string>
+    <string name="sort_ascending">Oplopend</string>
+    <string name="sort_descending">Aflopend</string>
+
+    <string name="unknown_title">Onbekende titel</string>
+    <string name="unknown_artist">Onbekende artiest</string>
+    <string name="unknown_album">Onbekend album</string>
+    <string name="unknown_genre">Onbekend genre</string>
+    <string name="unknown_playlist">Onbekende afspeellijst</string>
+    <string name="various_artists">Diverse artiesten</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Afspelen</string>
+    <string name="action_pause">Pauzeren</string>
+    <string name="action_next">Volgende</string>
+    <string name="action_play_next">Hierna afspelen</string>
+    <string name="action_previous">Vorige</string>
+    <string name="action_shuffle_on">Shuffle aan</string>
+    <string name="action_shuffle_off">Shuffle uit</string>
+    <string name="action_repeat_off">Herhalen uit</string>
+    <string name="action_repeat_list">Lijst herhalen</string>
+    <string name="action_repeat_track">Nummer herhalen</string>
+    <string name="action_like">Aan favorieten toevoegen</string>
+    <string name="action_unlike">Uit favorieten verwijderen</string>
+    <string name="action_share">Delen</string>
+    <string name="action_add_to_queue">Aan wachtrij toevoegen</string>
+    <string name="action_delete">Verwijderen</string>
+    <string name="action_remove">Verwijderen</string>
+    <string name="action_remove_from_playlist">Uit afspeellijst verwijderen</string>
+    <string name="delete_song_title">Nummer verwijderen?</string>
+    <string name="delete_song_message">“%1$s” van %2$s van dit apparaat verwijderen? Het audiobestand wordt permanent verwijderd.</string>
+    <string name="delete_songs_title">%1$d nummers verwijderen?</string>
+    <string name="delete_songs_message">De %1$d geselecteerde nummers van dit apparaat verwijderen? De audiobestanden worden permanent verwijderd.</string>
+    <string name="delete_playlist_title">Afspeellijst verwijderen?</string>
+    <string name="delete_playlist_message">“%1$s” uit de app verwijderen? De nummers zelf worden niet verwijderd.</string>
+    <string name="delete_playlists_title">%1$d afspeellijsten verwijderen?</string>
+    <string name="delete_playlists_message">De %1$d geselecteerde afspeellijsten uit de app verwijderen? De nummers zelf worden niet verwijderd.</string>
+    <string name="action_playlist">Afspeellijst</string>
+    <string name="action_song_options">Nummeropties</string>
+    <string name="action_playlist_options">Afspeellijstopties</string>
+    <string name="action_selection_menu">Selectieopties</string>
+    <string name="action_select_song">Selecteren</string>
+    <string name="action_select_item">Selecteren</string>
+    <string name="selection_select_all">Alles</string>
+    <string name="selection_deselect_all">Deselecteren</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d nummer geselecteerd</item>
+        <item quantity="other">%1$d nummers geselecteerd</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d album geselecteerd</item>
+        <item quantity="other">%1$d albums geselecteerd</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d artiest geselecteerd</item>
+        <item quantity="other">%1$d artiesten geselecteerd</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d genre geselecteerd</item>
+        <item quantity="other">%1$d genres geselecteerd</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d afspeellijst geselecteerd</item>
+        <item quantity="other">%1$d afspeellijsten geselecteerd</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d item geselecteerd</item>
+        <item quantity="other">%1$d items geselecteerd</item>
+    </plurals>
+    <string name="action_collapse_player">Speler sluiten</string>
+    <string name="action_open_queue">Wachtrij openen</string>
+    <string name="action_close_queue">Wachtrij sluiten</string>
+    <string name="action_remove_from_queue">Uit wachtrij verwijderen</string>
+    <string name="action_back">Terug</string>
+    <string name="action_clear_search">Zoekopdracht wissen</string>
+    <string name="action_refresh">Vernieuwen</string>
+    <string name="action_retry">Opnieuw proberen</string>
+    <string name="action_allow_access">Toegang toestaan</string>
+    <string name="action_open_settings">Instellingen openen</string>
+
+    <string name="now_playing">Nu aan het afspelen</string>
+    <string name="queue_title">Wachtrij</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">%1$d nummer hierna</item>
+        <item quantity="other">%1$d nummers hierna</item>
+    </plurals>
+    <string name="queue_reorder_handle">Sleep om opnieuw te ordenen</string>
+    <string name="queue_empty_title">Niets meer in de wachtrij</string>
+    <string name="queue_empty_body">Nummers na het huidige nummer verschijnen hier.</string>
+    <string name="album_art_description">Albumhoes</string>
+    <string name="loading_library">Bibliotheek laden</string>
+
+    <string name="permission_title">Toegang tot je muziek</string>
+    <string name="permission_body">Harmona speelt audiobestanden af die op dit apparaat zijn opgeslagen. Er gaat geen data je telefoon af.</string>
+    <string name="permission_denied">Toegang tot muziek is uitgeschakeld. Schakel het in om je nummers te zien.</string>
+
+    <string name="empty_title">Nog geen muziek</string>
+    <string name="empty_body">Kopieer audiobestanden naar dit apparaat en vernieuw daarna je bibliotheek.</string>
+
+    <string name="library_error_title">Kan bibliotheek niet laden</string>
+    <string name="library_error_body">Er is een fout opgetreden bij het lezen van je audiobestanden.</string>
+</resources>

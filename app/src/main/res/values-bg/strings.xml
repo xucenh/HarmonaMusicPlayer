@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">%1$d песен на това устройство</item>
+        <item quantity="other">%1$d песни на това устройство</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d любима песен</item>
+        <item quantity="other">%1$d любими песни</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d албум</item>
+        <item quantity="other">%1$d албума</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d изпълнител</item>
+        <item quantity="other">%1$d изпълнители</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d жанр</item>
+        <item quantity="other">%1$d жанра</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d плейлист</item>
+        <item quantity="other">%1$d плейлиста</item>
+    </plurals>
+    <string name="library_title">Библиотека</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d песен</item>
+        <item quantity="other">%1$d песни</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d албум</item>
+        <item quantity="other">%1$d албума</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Все още няма любими</string>
+    <string name="library_no_favorites_body">Докоснете сърцето, докато песен се възпроизвежда, за да я запазите тук.</string>
+    <string name="library_no_playlists_title">Все още няма плейлисти</string>
+    <string name="library_no_playlists_body">Докоснете Нов, за да създадете първия си плейлист.</string>
+    <string name="playlist_new">Нов</string>
+    <string name="playlist_picker_title">Добавяне към плейлисти</string>
+    <string name="playlist_picker_search_hint">Търсене на плейлисти</string>
+    <string name="playlist_picker_no_matches_title">Не са намерени плейлисти</string>
+    <string name="playlist_picker_no_matches_body">Опитайте друг термин за търсене.</string>
+    <string name="playlist_create_title">Нов плейлист</string>
+    <string name="playlist_name_label">Име на плейлиста</string>
+    <string name="playlist_add_songs">Добавяне на песни</string>
+    <string name="playlist_empty_title">Все още няма песни</string>
+    <string name="playlist_empty_body">Добавете песни към този плейлист.</string>
+    <string name="playlist_device_subtitle">%1$s · На устройството</string>
+    <string name="playlist_device_empty_body">Този плейлист на устройството не съдържа песни от вашата библиотека.</string>
+    <string name="action_create">Създай</string>
+    <string name="action_cancel">Отказ</string>
+    <string name="action_add">Добави</string>
+    <string name="action_add_count">Добави (%1$d)</string>
+    <string name="library_view_songs">Песни</string>
+    <string name="library_view_albums">Албуми</string>
+    <string name="library_view_artists">Изпълнители</string>
+    <string name="library_view_genre">Жанрове</string>
+    <string name="library_view_playlists">Плейлисти</string>
+    <string name="library_view_favorite">Любими</string>
+
+    <string name="search_hint">Търсене в библиотеката</string>
+    <string name="search_field_placeholder">Търсене на песни, албуми, изпълнители, плейлисти или жанрове</string>
+    <string name="search_prompt_title">Търсене в библиотеката ви</string>
+    <string name="search_prompt_body">Намерете песни, албуми, изпълнители, плейлисти и жанрове.</string>
+    <string name="search_empty_title">Няма резултати</string>
+    <string name="search_empty_body">Опитайте друг термин за търсене.</string>
+    <string name="search_view_all">Всички</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d резултат</item>
+        <item quantity="other">%1$d резултата</item>
+    </plurals>
+
+    <string name="shuffle_label">Разбъркване</string>
+    <string name="sort_by_title">Заглавие</string>
+    <string name="sort_by_artist">Изпълнител</string>
+    <string name="sort_by_album">Албум</string>
+    <string name="sort_newly_added">Наскоро добавени</string>
+    <string name="sort_sheet_title">Сортиране по</string>
+    <string name="sort_ascending">Възходящо</string>
+    <string name="sort_descending">Низходящо</string>
+
+    <string name="unknown_title">Неизвестно заглавие</string>
+    <string name="unknown_artist">Неизвестен изпълнител</string>
+    <string name="unknown_album">Неизвестен албум</string>
+    <string name="unknown_genre">Неизвестен жанр</string>
+    <string name="unknown_playlist">Неизвестен плейлист</string>
+    <string name="various_artists">Различни изпълнители</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Пусни</string>
+    <string name="action_pause">Пауза</string>
+    <string name="action_next">Следваща</string>
+    <string name="action_play_next">Пусни следващата</string>
+    <string name="action_previous">Предишна</string>
+    <string name="action_shuffle_on">Разбъркването е включено</string>
+    <string name="action_shuffle_off">Разбъркването е изключено</string>
+    <string name="action_repeat_off">Повтарянето е изключено</string>
+    <string name="action_repeat_list">Повтаряй списъка</string>
+    <string name="action_repeat_track">Повтаряй песента</string>
+    <string name="action_like">Добави в любими</string>
+    <string name="action_unlike">Премахни от любими</string>
+    <string name="action_share">Сподели</string>
+    <string name="action_add_to_queue">Добави в опашката</string>
+    <string name="action_delete">Изтрий</string>
+    <string name="action_remove">Премахни</string>
+    <string name="action_remove_from_playlist">Премахни от плейлиста</string>
+    <string name="delete_song_title">Изтриване на песен?</string>
+    <string name="delete_song_message">Да се изтрие ли „%1$s“ (%2$s) от това устройство? Аудио файлът ще бъде изтрит завинаги.</string>
+    <string name="delete_songs_title">Изтриване на песни (%1$d)?</string>
+    <string name="delete_songs_message">Да се изтрият ли избраните песни (%1$d) от това устройство? Аудио файловете ще бъдат изтрити завинаги.</string>
+    <string name="delete_playlist_title">Изтриване на плейлист?</string>
+    <string name="delete_playlist_message">Да се изтрие ли „%1$s“ от приложението? Песните няма да бъдат изтрити.</string>
+    <string name="delete_playlists_title">Изтриване на плейлисти (%1$d)?</string>
+    <string name="delete_playlists_message">Да се изтрият ли избраните плейлисти (%1$d) от приложението? Песните няма да бъдат изтрити.</string>
+    <string name="action_playlist">Плейлист</string>
+    <string name="action_song_options">Опции за песен</string>
+    <string name="action_playlist_options">Опции за плейлист</string>
+    <string name="action_selection_menu">Опции за избор</string>
+    <string name="action_select_song">Избери</string>
+    <string name="action_select_item">Избери</string>
+    <string name="selection_select_all">Всички</string>
+    <string name="selection_deselect_all">Премахни избора</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d песен избрана</item>
+        <item quantity="other">%1$d песни избрани</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d албум избран</item>
+        <item quantity="other">%1$d албума избрани</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d изпълнител избран</item>
+        <item quantity="other">%1$d изпълнители избрани</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d жанр избран</item>
+        <item quantity="other">%1$d жанра избрани</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d плейлист избран</item>
+        <item quantity="other">%1$d плейлиста избрани</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d елемент избран</item>
+        <item quantity="other">%1$d елемента избрани</item>
+    </plurals>
+    <string name="action_collapse_player">Свий плейъра</string>
+    <string name="action_open_queue">Отвори опашката</string>
+    <string name="action_close_queue">Затвори опашката</string>
+    <string name="action_remove_from_queue">Премахни от опашката</string>
+    <string name="action_back">Назад</string>
+    <string name="action_clear_search">Изчисти търсенето</string>
+    <string name="action_refresh">Обнови</string>
+    <string name="action_retry">Опитай отново</string>
+    <string name="action_allow_access">Разреши достъп</string>
+    <string name="action_open_settings">Отвори настройките</string>
+
+    <string name="now_playing">Възпроизвежда се</string>
+    <string name="queue_title">Опашка</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">%1$d песен следваща</item>
+        <item quantity="other">%1$d песни следващи</item>
+    </plurals>
+    <string name="queue_reorder_handle">Плъзнете, за да пренаредите</string>
+    <string name="queue_empty_title">Няма нищо друго в опашката</string>
+    <string name="queue_empty_body">Песните след текущата ще се покажат тук.</string>
+    <string name="album_art_description">Корица на албум</string>
+    <string name="loading_library">Зареждане на библиотеката</string>
+
+    <string name="permission_title">Достъп до вашата музика</string>
+    <string name="permission_body">Harmona възпроизвежда аудио файлове, съхранени на това устройство. Никакви данни не напускат телефона ви.</string>
+    <string name="permission_denied">Достъпът до музика е изключен. Включете го, за да видите песните си.</string>
+
+    <string name="empty_title">Все още няма музика</string>
+    <string name="empty_body">Копирайте аудио файлове на това устройство и след това обновете библиотеката.</string>
+
+    <string name="library_error_title">Библиотеката не можа да се зареди</string>
+    <string name="library_error_body">Възникна грешка при четенето на вашите аудио файлове.</string>
+</resources>

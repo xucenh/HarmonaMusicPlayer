@@ -1,0 +1,165 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="other">មានចម្រៀង %1$d នៅលើឧបករណ៍នេះ</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="other">ចម្រៀងសំណព្វ %1$d</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="other">អាល់ប៊ុម %1$d</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="other">សិល្បករ %1$d</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="other">ប្រភេទ %1$d</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="other">បញ្ជីចាក់ %1$d</item>
+    </plurals>
+    <string name="library_title">បណ្ណាល័យ</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="other">ចម្រៀង %1$d</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="other">អាល់ប៊ុម %1$d</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">មិនទាន់មានចម្រៀងសំណព្វនៅឡើយទេ</string>
+    <string name="library_no_favorites_body">ចុចបេះដូងពេលកំពុងលេងចម្រៀង ដើម្បីរក្សាទុកនៅទីនេះ។</string>
+    <string name="library_no_playlists_title">មិនទាន់មានបញ្ជីចាក់នៅឡើយទេ</string>
+    <string name="library_no_playlists_body">ចុច ថ្មី ដើម្បីបង្កើតបញ្ជីចាក់ដំបូងរបស់អ្នក។</string>
+    <string name="playlist_new">ថ្មី</string>
+    <string name="playlist_picker_title">បន្ថែមទៅបញ្ជីចាក់</string>
+    <string name="playlist_picker_search_hint">ស្វែងរកបញ្ជីចាក់</string>
+    <string name="playlist_picker_no_matches_title">រកមិនឃើញបញ្ជីចាក់</string>
+    <string name="playlist_picker_no_matches_body">សូមសាកល្បងពាក្យស្វែងរកផ្សេង។</string>
+    <string name="playlist_create_title">បញ្ជីចាក់ថ្មី</string>
+    <string name="playlist_name_label">ឈ្មោះបញ្ជីចាក់</string>
+    <string name="playlist_add_songs">បន្ថែមចម្រៀង</string>
+    <string name="playlist_empty_title">មិនទាន់មានចម្រៀងនៅឡើយទេ</string>
+    <string name="playlist_empty_body">បន្ថែមចម្រៀងទៅបញ្ជីចាក់នេះ។</string>
+    <string name="playlist_device_subtitle">%1$s · នៅលើឧបករណ៍</string>
+    <string name="playlist_device_empty_body">បញ្ជីចាក់នៅលើឧបករណ៍នេះមិនមានចម្រៀងពីបណ្ណាល័យរបស់អ្នកទេ។</string>
+    <string name="action_create">បង្កើត</string>
+    <string name="action_cancel">បោះបង់</string>
+    <string name="action_add">បន្ថែម</string>
+    <string name="action_add_count">បន្ថែម (%1$d)</string>
+    <string name="library_view_songs">ចម្រៀង</string>
+    <string name="library_view_albums">អាល់ប៊ុម</string>
+    <string name="library_view_artists">សិល្បករ</string>
+    <string name="library_view_genre">ប្រភេទ</string>
+    <string name="library_view_playlists">បញ្ជីចាក់</string>
+    <string name="library_view_favorite">សំណព្វ</string>
+
+    <string name="search_hint">ស្វែងរកក្នុងបណ្ណាល័យ</string>
+    <string name="search_field_placeholder">ស្វែងរកចម្រៀង អាល់ប៊ុម សិល្បករ បញ្ជីចាក់ ឬប្រភេទ</string>
+    <string name="search_prompt_title">ស្វែងរកក្នុងបណ្ណាល័យរបស់អ្នក</string>
+    <string name="search_prompt_body">ស្វែងរកចម្រៀង អាល់ប៊ុម សិល្បករ បញ្ជីចាក់ និងប្រភេទ។</string>
+    <string name="search_empty_title">រកមិនឃើញលទ្ធផល</string>
+    <string name="search_empty_body">សូមសាកល្បងពាក្យស្វែងរកផ្សេង។</string>
+    <string name="search_view_all">ទាំងអស់</string>
+    <plurals name="search_result_count">
+        <item quantity="other">លទ្ធផល %1$d</item>
+    </plurals>
+
+    <string name="shuffle_label">ចៃដន្យ</string>
+    <string name="sort_by_title">ចំណងជើង</string>
+    <string name="sort_by_artist">សិល្បករ</string>
+    <string name="sort_by_album">អាល់ប៊ុម</string>
+    <string name="sort_newly_added">បន្ថែមថ្មីៗ</string>
+    <string name="sort_sheet_title">តម្រៀបតាម</string>
+    <string name="sort_ascending">ឡើងរាល់</string>
+    <string name="sort_descending">ចុះរាល់</string>
+
+    <string name="unknown_title">ចំណងជើងមិនស្គាល់</string>
+    <string name="unknown_artist">សិល្បករមិនស្គាល់</string>
+    <string name="unknown_album">អាល់ប៊ុមមិនស្គាល់</string>
+    <string name="unknown_genre">ប្រភេទមិនស្គាល់</string>
+    <string name="unknown_playlist">បញ្ជីចាក់មិនស្គាល់</string>
+    <string name="various_artists">សិល្បករផ្សេងៗ</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">លេង</string>
+    <string name="action_pause">ផ្អាក</string>
+    <string name="action_next">បន្ទាប់</string>
+    <string name="action_play_next">លេងបន្ទាប់</string>
+    <string name="action_previous">មុន</string>
+    <string name="action_shuffle_on">ចៃដន្យបើក</string>
+    <string name="action_shuffle_off">ចៃដន្យបិទ</string>
+    <string name="action_repeat_off">ធ្វើម្តងទៀតបិទ</string>
+    <string name="action_repeat_list">ធ្វើម្តងទៀតបញ្ជី</string>
+    <string name="action_repeat_track">ធ្វើម្តងទៀតចម្រៀង</string>
+    <string name="action_like">បន្ថែមទៅសំណព្វ</string>
+    <string name="action_unlike">ដកចេញពីសំណព្វ</string>
+    <string name="action_share">ចែករំលែក</string>
+    <string name="action_add_to_queue">បន្ថែមទៅជួរ</string>
+    <string name="action_delete">លុប</string>
+    <string name="action_remove">ដកចេញ</string>
+    <string name="action_remove_from_playlist">ដកចេញពីបញ្ជីចាក់</string>
+    <string name="delete_song_title">លុបចម្រៀង?</string>
+    <string name="delete_song_message">លុប “%1$s” របស់ %2$s ចេញពីឧបករណ៍នេះ? ឯកសារសំឡេងនឹងត្រូវបានលុបជាអចិន្ត្រៃយ៍។</string>
+    <string name="delete_songs_title">លុបចម្រៀង %1$d?</string>
+    <string name="delete_songs_message">លុបចម្រៀងដែលបានជ្រើសរើស %1$d ចេញពីឧបករណ៍នេះ? ឯកសារសំឡេងនឹងត្រូវបានលុបជាអចិន្ត្រៃយ៍។</string>
+    <string name="delete_playlist_title">លុបបញ្ជីចាក់?</string>
+    <string name="delete_playlist_message">លុប “%1$s” ចេញពីកម្មវិធី? ចម្រៀងនឹងមិនត្រូវបានលុបទេ។</string>
+    <string name="delete_playlists_title">លុបបញ្ជីចាក់ %1$d?</string>
+    <string name="delete_playlists_message">លុបបញ្ជីចាក់ដែលបានជ្រើសរើស %1$d ចេញពីកម្មវិធី? ចម្រៀងនឹងមិនត្រូវបានលុបទេ។</string>
+    <string name="action_playlist">បញ្ជីចាក់</string>
+    <string name="action_song_options">ជម្រើសចម្រៀង</string>
+    <string name="action_playlist_options">ជម្រើសបញ្ជីចាក់</string>
+    <string name="action_selection_menu">ជម្រើសការជ្រើសរើស</string>
+    <string name="action_select_song">ជ្រើសរើស</string>
+    <string name="action_select_item">ជ្រើសរើស</string>
+    <string name="selection_select_all">ទាំងអស់</string>
+    <string name="selection_deselect_all">បោះបង់ការជ្រើសរើស</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="other">បានជ្រើសរើសចម្រៀង %1$d</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="other">បានជ្រើសរើសអាល់ប៊ុម %1$d</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="other">បានជ្រើសរើសសិល្បករ %1$d</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="other">បានជ្រើសរើសប្រភេទ %1$d</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="other">បានជ្រើសរើសបញ្ជីចាក់ %1$d</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="other">បានជ្រើសរើសធាតុ %1$d</item>
+    </plurals>
+    <string name="action_collapse_player">បង្រួមកម្មវិធីលេង</string>
+    <string name="action_open_queue">បើកជួរ</string>
+    <string name="action_close_queue">បិទជួរ</string>
+    <string name="action_remove_from_queue">ដកចេញពីជួរ</string>
+    <string name="action_back">ត្រឡប់ក្រោយ</string>
+    <string name="action_clear_search">សម្អាតការស្វែងរក</string>
+    <string name="action_refresh">ធ្វើឱ្យស្រស់</string>
+    <string name="action_retry">ព្យាយាមម្តងទៀត</string>
+    <string name="action_allow_access">អនុញ្ញាតការចូលប្រើ</string>
+    <string name="action_open_settings">បើកការកំណត់</string>
+
+    <string name="now_playing">កំពុងលេង</string>
+    <string name="queue_title">ជួរ</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="other">ចម្រៀងបន្ទាប់ %1$d</item>
+    </plurals>
+    <string name="queue_reorder_handle">អូសដើម្បីតម្រៀបឡើងវិញ</string>
+    <string name="queue_empty_title">គ្មានអ្វីបន្ថែមក្នុងជួរទេ</string>
+    <string name="queue_empty_body">ចម្រៀងបន្ទាប់ពីចម្រៀងបច្ចុប្បន្ននឹងបង្ហាញនៅទីនេះ។</string>
+    <string name="album_art_description">គម្របអាល់ប៊ុម</string>
+    <string name="loading_library">កំពុងផ្ទុកបណ្ណាល័យ</string>
+
+    <string name="permission_title">ការចូលប្រើតន្ត្រីរបស់អ្នក</string>
+    <string name="permission_body">Harmona លេងឯកសារសំឡេងដែលរក្សាទុកនៅលើឧបករណ៍នេះ។ ទិន្នន័យរបស់អ្នកមិនចាកចេញពីទូរស័ព្ទទេ។</string>
+    <string name="permission_denied">ការចូលប្រើតន្ត្រីត្រូវបានបិទ។ បើកវាដើម្បីមើលចម្រៀងរបស់អ្នក។</string>
+
+    <string name="empty_title">មិនទាន់មានតន្ត្រីនៅឡើយទេ</string>
+    <string name="empty_body">ចម្លងឯកសារសំឡេងទៅឧបករណ៍នេះ បន្ទាប់មកធ្វើឱ្យបណ្ណាល័យស្រស់។</string>
+
+    <string name="library_error_title">មិនអាចផ្ទុកបណ្ណាល័យបានទេ</string>
+    <string name="library_error_body">មានបញ្ហាកើតឡើងពេលអានឯកសារសំឡេងរបស់អ្នក។</string>
+</resources>

@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">या डिव्हाइसवर %1$d गाणे</item>
+        <item quantity="other">या डिव्हाइसवर %1$d गाणी</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d आवडते गाणे</item>
+        <item quantity="other">%1$d आवडती गाणी</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d अल्बम</item>
+        <item quantity="other">%1$d अल्बम</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d कलाकार</item>
+        <item quantity="other">%1$d कलाकार</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d शैली</item>
+        <item quantity="other">%1$d शैली</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d प्लेलिस्ट</item>
+        <item quantity="other">%1$d प्लेलिस्ट</item>
+    </plurals>
+    <string name="library_title">लायब्ररी</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d गाणे</item>
+        <item quantity="other">%1$d गाणी</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d अल्बम</item>
+        <item quantity="other">%1$d अल्बम</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">अजून आवडती गाणी नाहीत</string>
+    <string name="library_no_favorites_body">गाणे चालू असताना हृदयावर टॅप करून ते येथे सेव्ह करा.</string>
+    <string name="library_no_playlists_title">अजून प्लेलिस्ट नाहीत</string>
+    <string name="library_no_playlists_body">पहिली प्लेलिस्ट तयार करण्यासाठी ‘नवीन’ टॅप करा.</string>
+    <string name="playlist_new">नवीन</string>
+    <string name="playlist_picker_title">प्लेलिस्टमध्ये जोडा</string>
+    <string name="playlist_picker_search_hint">प्लेलिस्ट शोधा</string>
+    <string name="playlist_picker_no_matches_title">प्लेलिस्ट सापडली नाही</string>
+    <string name="playlist_picker_no_matches_body">दुसरा शोध शब्द वापरून पहा.</string>
+    <string name="playlist_create_title">नवीन प्लेलिस्ट</string>
+    <string name="playlist_name_label">प्लेलिस्टचे नाव</string>
+    <string name="playlist_add_songs">गाणी जोडा</string>
+    <string name="playlist_empty_title">अजून गाणी नाहीत</string>
+    <string name="playlist_empty_body">या प्लेलिस्टमध्ये गाणी जोडा.</string>
+    <string name="playlist_device_subtitle">%1$s · डिव्हाइसवर</string>
+    <string name="playlist_device_empty_body">या डिव्हाइस प्लेलिस्टमध्ये तुमच्या लायब्ररीतील गाणी नाहीत.</string>
+    <string name="action_create">तयार करा</string>
+    <string name="action_cancel">रद्द करा</string>
+    <string name="action_add">जोडा</string>
+    <string name="action_add_count">जोडा (%1$d)</string>
+    <string name="library_view_songs">गाणी</string>
+    <string name="library_view_albums">अल्बम</string>
+    <string name="library_view_artists">कलाकार</string>
+    <string name="library_view_genre">शैली</string>
+    <string name="library_view_playlists">प्लेलिस्ट</string>
+    <string name="library_view_favorite">आवडती</string>
+
+    <string name="search_hint">लायब्ररीमध्ये शोधा</string>
+    <string name="search_field_placeholder">गाणे, अल्बम, कलाकार, प्लेलिस्ट किंवा शैली शोधा</string>
+    <string name="search_prompt_title">तुमच्या लायब्ररीमध्ये शोधा</string>
+    <string name="search_prompt_body">गाणी, अल्बम, कलाकार, प्लेलिस्ट आणि शैली शोधा.</string>
+    <string name="search_empty_title">निकाल सापडले नाहीत</string>
+    <string name="search_empty_body">दुसरा शोध शब्द वापरून पहा.</string>
+    <string name="search_view_all">सर्व</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d निकाल</item>
+        <item quantity="other">%1$d निकाल</item>
+    </plurals>
+
+    <string name="shuffle_label">शफल</string>
+    <string name="sort_by_title">शीर्षक</string>
+    <string name="sort_by_artist">कलाकार</string>
+    <string name="sort_by_album">अल्बम</string>
+    <string name="sort_newly_added">नुकतीच जोडलेली</string>
+    <string name="sort_sheet_title">यानुसार क्रमवारी लावा</string>
+    <string name="sort_ascending">चढत्या क्रमाने</string>
+    <string name="sort_descending">उतरत्या क्रमाने</string>
+
+    <string name="unknown_title">अज्ञात शीर्षक</string>
+    <string name="unknown_artist">अज्ञात कलाकार</string>
+    <string name="unknown_album">अज्ञात अल्बम</string>
+    <string name="unknown_genre">अज्ञात शैली</string>
+    <string name="unknown_playlist">अज्ञात प्लेलिस्ट</string>
+    <string name="various_artists">विविध कलाकार</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">चालवा</string>
+    <string name="action_pause">थांबवा</string>
+    <string name="action_next">पुढील</string>
+    <string name="action_play_next">पुढे चालवा</string>
+    <string name="action_previous">मागील</string>
+    <string name="action_shuffle_on">शफल चालू</string>
+    <string name="action_shuffle_off">शफल बंद</string>
+    <string name="action_repeat_off">पुनरावृत्ती बंद</string>
+    <string name="action_repeat_list">सूची पुन्हा चालवा</string>
+    <string name="action_repeat_track">गाणे पुन्हा चालवा</string>
+    <string name="action_like">आवडत्यांमध्ये जोडा</string>
+    <string name="action_unlike">आवडत्यांमधून काढा</string>
+    <string name="action_share">शेअर करा</string>
+    <string name="action_add_to_queue">रांगेत जोडा</string>
+    <string name="action_delete">हटवा</string>
+    <string name="action_remove">काढा</string>
+    <string name="action_remove_from_playlist">प्लेलिस्टमधून काढा</string>
+    <string name="delete_song_title">गाणे हटवायचे?</string>
+    <string name="delete_song_message">‘%1$s’ (%2$s) हे या डिव्हाइसवरून हटवायचे? ऑडिओ फाइल कायमची हटवली जाईल.</string>
+    <string name="delete_songs_title">%1$d गाणी हटवायची?</string>
+    <string name="delete_songs_message">निवडलेली %1$d गाणी या डिव्हाइसवरून हटवायची? ऑडिओ फाइल्स कायमच्या हटवल्या जातील.</string>
+    <string name="delete_playlist_title">प्लेलिस्ट हटवायची?</string>
+    <string name="delete_playlist_message">‘%1$s’ अॅपमधून हटवायची? गाणी स्वतः हटवली जाणार नाहीत.</string>
+    <string name="delete_playlists_title">%1$d प्लेलिस्ट हटवायच्या?</string>
+    <string name="delete_playlists_message">निवडलेल्या %1$d प्लेलिस्ट अॅपमधून हटवायच्या? गाणी स्वतः हटवली जाणार नाहीत.</string>
+    <string name="action_playlist">प्लेलिस्ट</string>
+    <string name="action_song_options">गाण्याचे पर्याय</string>
+    <string name="action_playlist_options">प्लेलिस्टचे पर्याय</string>
+    <string name="action_selection_menu">निवड पर्याय</string>
+    <string name="action_select_song">निवडा</string>
+    <string name="action_select_item">निवडा</string>
+    <string name="selection_select_all">सर्व</string>
+    <string name="selection_deselect_all">निवड रद्द करा</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d गाणे निवडले</item>
+        <item quantity="other">%1$d गाणी निवडली</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d अल्बम निवडला</item>
+        <item quantity="other">%1$d अल्बम निवडले</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d कलाकार निवडला</item>
+        <item quantity="other">%1$d कलाकार निवडले</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d शैली निवडली</item>
+        <item quantity="other">%1$d शैली निवडल्या</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d प्लेलिस्ट निवडली</item>
+        <item quantity="other">%1$d प्लेलिस्ट निवडल्या</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d आयटम निवडला</item>
+        <item quantity="other">%1$d आयटम निवडले</item>
+    </plurals>
+    <string name="action_collapse_player">प्लेअर आकुंचन करा</string>
+    <string name="action_open_queue">रांग उघडा</string>
+    <string name="action_close_queue">रांग बंद करा</string>
+    <string name="action_remove_from_queue">रांगेतून काढा</string>
+    <string name="action_back">मागे</string>
+    <string name="action_clear_search">शोध साफ करा</string>
+    <string name="action_refresh">रिफ्रेश करा</string>
+    <string name="action_retry">पुन्हा प्रयत्न करा</string>
+    <string name="action_allow_access">प्रवेश द्या</string>
+    <string name="action_open_settings">सेटिंग्ज उघडा</string>
+
+    <string name="now_playing">आता वाजत आहे</string>
+    <string name="queue_title">रांग</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">पुढील %1$d गाणे</item>
+        <item quantity="other">पुढील %1$d गाणी</item>
+    </plurals>
+    <string name="queue_reorder_handle">क्रम बदलण्यासाठी ओढा</string>
+    <string name="queue_empty_title">रांगेत पुढे काही नाही</string>
+    <string name="queue_empty_body">सध्याच्या गाण्यानंतरची गाणी येथे दिसतील.</string>
+    <string name="album_art_description">अल्बम कव्हर</string>
+    <string name="loading_library">लायब्ररी लोड होत आहे</string>
+
+    <string name="permission_title">तुमच्या संगीतापर्यंत प्रवेश</string>
+    <string name="permission_body">Harmona या डिव्हाइसवर साठवलेल्या ऑडिओ फाइल चालवते. तुमचा कोणताही डेटा फोनमधून बाहेर जात नाही.</string>
+    <string name="permission_denied">संगीतापर्यंत प्रवेश बंद आहे. तुमची गाणी पाहण्यासाठी तो चालू करा.</string>
+
+    <string name="empty_title">अजून संगीत नाही</string>
+    <string name="empty_body">या डिव्हाइसवर ऑडिओ फाइल कॉपी करा, नंतर लायब्ररी रिफ्रेश करा.</string>
+
+    <string name="library_error_title">लायब्ररी लोड झाली नाही</string>
+    <string name="library_error_body">तुमच्या ऑडिओ फाइल्स वाचताना अडचण आली.</string>
+</resources>

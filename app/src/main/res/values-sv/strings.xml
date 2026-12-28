@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">%1$d låt på den här enheten</item>
+        <item quantity="other">%1$d låtar på den här enheten</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d favoritlåt</item>
+        <item quantity="other">%1$d favoritlåtar</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d artist</item>
+        <item quantity="other">%1$d artister</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d genre</item>
+        <item quantity="other">%1$d genrer</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d spellista</item>
+        <item quantity="other">%1$d spellistor</item>
+    </plurals>
+    <string name="library_title">Bibliotek</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d låt</item>
+        <item quantity="other">%1$d låtar</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Inga favoriter än</string>
+    <string name="library_no_favorites_body">Tryck på hjärtat när en låt spelas för att spara den här.</string>
+    <string name="library_no_playlists_title">Inga spellistor än</string>
+    <string name="library_no_playlists_body">Tryck på Ny för att skapa din första spellista.</string>
+    <string name="playlist_new">Ny</string>
+    <string name="playlist_picker_title">Lägg till i spellistor</string>
+    <string name="playlist_picker_search_hint">Sök spellistor</string>
+    <string name="playlist_picker_no_matches_title">Inga spellistor hittades</string>
+    <string name="playlist_picker_no_matches_body">Prova ett annat sökord.</string>
+    <string name="playlist_create_title">Ny spellista</string>
+    <string name="playlist_name_label">Namn på spellista</string>
+    <string name="playlist_add_songs">Lägg till låtar</string>
+    <string name="playlist_empty_title">Inga låtar än</string>
+    <string name="playlist_empty_body">Lägg till låtar i den här spellistan.</string>
+    <string name="playlist_device_subtitle">%1$s · På enheten</string>
+    <string name="playlist_device_empty_body">Den här spellistan på enheten innehåller inga låtar från ditt bibliotek.</string>
+    <string name="action_create">Skapa</string>
+    <string name="action_cancel">Avbryt</string>
+    <string name="action_add">Lägg till</string>
+    <string name="action_add_count">Lägg till (%1$d)</string>
+    <string name="library_view_songs">Låtar</string>
+    <string name="library_view_albums">Album</string>
+    <string name="library_view_artists">Artister</string>
+    <string name="library_view_genre">Genrer</string>
+    <string name="library_view_playlists">Spellistor</string>
+    <string name="library_view_favorite">Favoriter</string>
+
+    <string name="search_hint">Sök i biblioteket</string>
+    <string name="search_field_placeholder">Sök låtar, album, artister, spellistor eller genrer</string>
+    <string name="search_prompt_title">Sök i ditt bibliotek</string>
+    <string name="search_prompt_body">Hitta låtar, album, artister, spellistor och genrer.</string>
+    <string name="search_empty_title">Inga resultat</string>
+    <string name="search_empty_body">Prova ett annat sökord.</string>
+    <string name="search_view_all">Alla</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d resultat</item>
+        <item quantity="other">%1$d resultat</item>
+    </plurals>
+
+    <string name="shuffle_label">Blanda</string>
+    <string name="sort_by_title">Titel</string>
+    <string name="sort_by_artist">Artist</string>
+    <string name="sort_by_album">Album</string>
+    <string name="sort_newly_added">Nyligen tillagda</string>
+    <string name="sort_sheet_title">Sortera efter</string>
+    <string name="sort_ascending">Stigande</string>
+    <string name="sort_descending">Fallande</string>
+
+    <string name="unknown_title">Okänd titel</string>
+    <string name="unknown_artist">Okänd artist</string>
+    <string name="unknown_album">Okänt album</string>
+    <string name="unknown_genre">Okänd genre</string>
+    <string name="unknown_playlist">Okänd spellista</string>
+    <string name="various_artists">Olika artister</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Spela</string>
+    <string name="action_pause">Pausa</string>
+    <string name="action_next">Nästa</string>
+    <string name="action_play_next">Spela härnäst</string>
+    <string name="action_previous">Föregående</string>
+    <string name="action_shuffle_on">Blanda på</string>
+    <string name="action_shuffle_off">Blanda av</string>
+    <string name="action_repeat_off">Upprepa av</string>
+    <string name="action_repeat_list">Upprepa lista</string>
+    <string name="action_repeat_track">Upprepa låt</string>
+    <string name="action_like">Lägg till i favoriter</string>
+    <string name="action_unlike">Ta bort från favoriter</string>
+    <string name="action_share">Dela</string>
+    <string name="action_add_to_queue">Lägg till i kön</string>
+    <string name="action_delete">Radera</string>
+    <string name="action_remove">Ta bort</string>
+    <string name="action_remove_from_playlist">Ta bort från spellista</string>
+    <string name="delete_song_title">Radera låt?</string>
+    <string name="delete_song_message">Radera ”%1$s” av %2$s från den här enheten? Ljudfilen raderas permanent.</string>
+    <string name="delete_songs_title">Radera %1$d låtar?</string>
+    <string name="delete_songs_message">Radera de %1$d valda låtarna från den här enheten? Ljudfilerna raderas permanent.</string>
+    <string name="delete_playlist_title">Radera spellista?</string>
+    <string name="delete_playlist_message">Radera ”%1$s” från appen? Låtarna raderas inte.</string>
+    <string name="delete_playlists_title">Radera %1$d spellistor?</string>
+    <string name="delete_playlists_message">Radera de %1$d valda spellistorna från appen? Låtarna raderas inte.</string>
+    <string name="action_playlist">Spellista</string>
+    <string name="action_song_options">Låtalternativ</string>
+    <string name="action_playlist_options">Spellistealternativ</string>
+    <string name="action_selection_menu">Markeringsalternativ</string>
+    <string name="action_select_song">Välj</string>
+    <string name="action_select_item">Välj</string>
+    <string name="selection_select_all">Alla</string>
+    <string name="selection_deselect_all">Avmarkera allt</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d låt markerad</item>
+        <item quantity="other">%1$d låtar markerade</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d album markerat</item>
+        <item quantity="other">%1$d album markerade</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d artist markerad</item>
+        <item quantity="other">%1$d artister markerade</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d genre markerad</item>
+        <item quantity="other">%1$d genrer markerade</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d spellista markerad</item>
+        <item quantity="other">%1$d spellistor markerade</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d objekt markerat</item>
+        <item quantity="other">%1$d objekt markerade</item>
+    </plurals>
+    <string name="action_collapse_player">Fäll ihop spelaren</string>
+    <string name="action_open_queue">Öppna kön</string>
+    <string name="action_close_queue">Stäng kön</string>
+    <string name="action_remove_from_queue">Ta bort från kön</string>
+    <string name="action_back">Tillbaka</string>
+    <string name="action_clear_search">Rensa sökning</string>
+    <string name="action_refresh">Uppdatera</string>
+    <string name="action_retry">Försök igen</string>
+    <string name="action_allow_access">Tillåt åtkomst</string>
+    <string name="action_open_settings">Öppna inställningar</string>
+
+    <string name="now_playing">Spelas nu</string>
+    <string name="queue_title">Kö</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">%1$d låt härnäst</item>
+        <item quantity="other">%1$d låtar härnäst</item>
+    </plurals>
+    <string name="queue_reorder_handle">Dra för att ändra ordning</string>
+    <string name="queue_empty_title">Inget mer i kön</string>
+    <string name="queue_empty_body">Låtar efter den nuvarande visas här.</string>
+    <string name="album_art_description">Albumomslag</string>
+    <string name="loading_library">Läser in biblioteket</string>
+
+    <string name="permission_title">Åtkomst till din musik</string>
+    <string name="permission_body">Harmona spelar upp ljudfiler som är lagrade på den här enheten. Ingen data lämnar din telefon.</string>
+    <string name="permission_denied">Åtkomst till musik är avstängd. Slå på den för att se dina låtar.</string>
+
+    <string name="empty_title">Ingen musik än</string>
+    <string name="empty_body">Kopiera ljudfiler till den här enheten och uppdatera sedan biblioteket.</string>
+
+    <string name="library_error_title">Kunde inte läsa in biblioteket</string>
+    <string name="library_error_body">Ett fel uppstod när dina ljudfiler skulle läsas.</string>
+</resources>

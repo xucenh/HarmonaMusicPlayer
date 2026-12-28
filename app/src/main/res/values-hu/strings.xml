@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">%1$d dal ezen az eszközön</item>
+        <item quantity="other">%1$d dal ezen az eszközön</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d kedvenc dal</item>
+        <item quantity="other">%1$d kedvenc dal</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d előadó</item>
+        <item quantity="other">%1$d előadó</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d műfaj</item>
+        <item quantity="other">%1$d műfaj</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d lejátszási lista</item>
+        <item quantity="other">%1$d lejátszási lista</item>
+    </plurals>
+    <string name="library_title">Könyvtár</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d dal</item>
+        <item quantity="other">%1$d dal</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Még nincsenek kedvencek</string>
+    <string name="library_no_favorites_body">Koppints a szívre, miközben egy dal szól, hogy ide mentsd.</string>
+    <string name="library_no_playlists_title">Még nincsenek lejátszási listák</string>
+    <string name="library_no_playlists_body">Koppints az Új lehetőségre az első lejátszási lista létrehozásához.</string>
+    <string name="playlist_new">Új</string>
+    <string name="playlist_picker_title">Hozzáadás lejátszási listákhoz</string>
+    <string name="playlist_picker_search_hint">Lejátszási listák keresése</string>
+    <string name="playlist_picker_no_matches_title">Nem található lejátszási lista</string>
+    <string name="playlist_picker_no_matches_body">Próbálj meg másik keresőkifejezést.</string>
+    <string name="playlist_create_title">Új lejátszási lista</string>
+    <string name="playlist_name_label">Lejátszási lista neve</string>
+    <string name="playlist_add_songs">Dalok hozzáadása</string>
+    <string name="playlist_empty_title">Még nincsenek dalok</string>
+    <string name="playlist_empty_body">Adj dalokat ehhez a lejátszási listához.</string>
+    <string name="playlist_device_subtitle">%1$s · Az eszközön</string>
+    <string name="playlist_device_empty_body">Az eszköz ezen lejátszási listájában nincsenek dalok a könyvtáradból.</string>
+    <string name="action_create">Létrehozás</string>
+    <string name="action_cancel">Mégse</string>
+    <string name="action_add">Hozzáadás</string>
+    <string name="action_add_count">Hozzáadás (%1$d)</string>
+    <string name="library_view_songs">Dalok</string>
+    <string name="library_view_albums">Albumok</string>
+    <string name="library_view_artists">Előadók</string>
+    <string name="library_view_genre">Műfajok</string>
+    <string name="library_view_playlists">Lejátszási listák</string>
+    <string name="library_view_favorite">Kedvencek</string>
+
+    <string name="search_hint">Keresés a könyvtárban</string>
+    <string name="search_field_placeholder">Dalok, albumok, előadók, lejátszási listák vagy műfajok keresése</string>
+    <string name="search_prompt_title">Keresés a könyvtáradban</string>
+    <string name="search_prompt_body">Találj dalokat, albumokat, előadókat, lejátszási listákat és műfajokat.</string>
+    <string name="search_empty_title">Nincs találat</string>
+    <string name="search_empty_body">Próbálj meg másik keresőkifejezést.</string>
+    <string name="search_view_all">Mind</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d találat</item>
+        <item quantity="other">%1$d találat</item>
+    </plurals>
+
+    <string name="shuffle_label">Keverés</string>
+    <string name="sort_by_title">Cím</string>
+    <string name="sort_by_artist">Előadó</string>
+    <string name="sort_by_album">Album</string>
+    <string name="sort_newly_added">Nemrég hozzáadva</string>
+    <string name="sort_sheet_title">Rendezés</string>
+    <string name="sort_ascending">Növekvő</string>
+    <string name="sort_descending">Csökkenő</string>
+
+    <string name="unknown_title">Ismeretlen cím</string>
+    <string name="unknown_artist">Ismeretlen előadó</string>
+    <string name="unknown_album">Ismeretlen album</string>
+    <string name="unknown_genre">Ismeretlen műfaj</string>
+    <string name="unknown_playlist">Ismeretlen lejátszási lista</string>
+    <string name="various_artists">Különböző előadók</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Lejátszás</string>
+    <string name="action_pause">Szünet</string>
+    <string name="action_next">Következő</string>
+    <string name="action_play_next">Lejátszás következőként</string>
+    <string name="action_previous">Előző</string>
+    <string name="action_shuffle_on">Keverés be</string>
+    <string name="action_shuffle_off">Keverés ki</string>
+    <string name="action_repeat_off">Ismétlés ki</string>
+    <string name="action_repeat_list">Lista ismétlése</string>
+    <string name="action_repeat_track">Dal ismétlése</string>
+    <string name="action_like">Hozzáadás a kedvencekhez</string>
+    <string name="action_unlike">Eltávolítás a kedvencekből</string>
+    <string name="action_share">Megosztás</string>
+    <string name="action_add_to_queue">Hozzáadás a várólistához</string>
+    <string name="action_delete">Törlés</string>
+    <string name="action_remove">Eltávolítás</string>
+    <string name="action_remove_from_playlist">Eltávolítás a lejátszási listáról</string>
+    <string name="delete_song_title">Törlöd a dalt?</string>
+    <string name="delete_song_message">Törlöd a(z) „%1$s” dalt (%2$s) erről az eszközről? A hangfájl véglegesen törlődik.</string>
+    <string name="delete_songs_title">Törlöd a(z) %1$d dalt?</string>
+    <string name="delete_songs_message">Törlöd a kijelölt %1$d dalt erről az eszközről? A hangfájlok véglegesen törlődnek.</string>
+    <string name="delete_playlist_title">Törli a lejátszási listát?</string>
+    <string name="delete_playlist_message">Törli a(z) „%1$s” listát az alkalmazásból? Maguk a dalok nem törlődnek.</string>
+    <string name="delete_playlists_title">%1$d lejátszási lista törlése?</string>
+    <string name="delete_playlists_message">Törli a kijelölt %1$d lejátszási listát az alkalmazásból? Maguk a dalok nem törlődnek.</string>
+    <string name="action_playlist">Lejátszási lista</string>
+    <string name="action_song_options">Dal beállításai</string>
+    <string name="action_playlist_options">Lejátszási lista beállításai</string>
+    <string name="action_selection_menu">Kijelölési beállítások</string>
+    <string name="action_select_song">Kijelölés</string>
+    <string name="action_select_item">Kijelölés</string>
+    <string name="selection_select_all">Mind</string>
+    <string name="selection_deselect_all">Kijelölés megszüntetése</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d dal kijelölve</item>
+        <item quantity="other">%1$d dal kijelölve</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d album kijelölve</item>
+        <item quantity="other">%1$d album kijelölve</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d előadó kijelölve</item>
+        <item quantity="other">%1$d előadó kijelölve</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d műfaj kijelölve</item>
+        <item quantity="other">%1$d műfaj kijelölve</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d lejátszási lista kijelölve</item>
+        <item quantity="other">%1$d lejátszási lista kijelölve</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d elem kijelölve</item>
+        <item quantity="other">%1$d elem kijelölve</item>
+    </plurals>
+    <string name="action_collapse_player">Lejátszó összecsukása</string>
+    <string name="action_open_queue">Várólista megnyitása</string>
+    <string name="action_close_queue">Várólista bezárása</string>
+    <string name="action_remove_from_queue">Eltávolítás a várólistáról</string>
+    <string name="action_back">Vissza</string>
+    <string name="action_clear_search">Keresés törlése</string>
+    <string name="action_refresh">Frissítés</string>
+    <string name="action_retry">Újrapróbálás</string>
+    <string name="action_allow_access">Hozzáférés engedélyezése</string>
+    <string name="action_open_settings">Beállítások megnyitása</string>
+
+    <string name="now_playing">Most szól</string>
+    <string name="queue_title">Várólista</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">%1$d dal következik</item>
+        <item quantity="other">%1$d dal következik</item>
+    </plurals>
+    <string name="queue_reorder_handle">Húzd át az átrendezéshez</string>
+    <string name="queue_empty_title">Nincs több a várólistán</string>
+    <string name="queue_empty_body">Az aktuális dal utáni dalok itt jelennek meg.</string>
+    <string name="album_art_description">Album borítója</string>
+    <string name="loading_library">Könyvtár betöltése</string>
+
+    <string name="permission_title">Hozzáférés a zenédhez</string>
+    <string name="permission_body">A Harmona az ezen az eszközön tárolt hangfájlokat játssza le. Semmilyen adat nem hagyja el a telefonodat.</string>
+    <string name="permission_denied">A zenei hozzáférés ki van kapcsolva. Kapcsold be a dalok megtekintéséhez.</string>
+
+    <string name="empty_title">Még nincs zene</string>
+    <string name="empty_body">Másolj hangfájlokat erre az eszközre, majd frissítsd a könyvtárat.</string>
+
+    <string name="library_error_title">Nem sikerült betölteni a könyvtárat</string>
+    <string name="library_error_body">Hiba történt a hangfájlok olvasása közben.</string>
+</resources>
