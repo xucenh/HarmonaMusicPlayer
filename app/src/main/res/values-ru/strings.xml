@@ -1,0 +1,213 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">На этом устройстве %1$d песня</item>
+        <item quantity="few">На этом устройстве %1$d песни</item>
+        <item quantity="many">На этом устройстве %1$d песен</item>
+        <item quantity="other">На этом устройстве %1$d песни</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d песня в избранном</item>
+        <item quantity="few">%1$d песни в избранном</item>
+        <item quantity="many">%1$d песен в избранном</item>
+        <item quantity="other">%1$d песни в избранном</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d альбом</item>
+        <item quantity="few">%1$d альбома</item>
+        <item quantity="many">%1$d альбомов</item>
+        <item quantity="other">%1$d альбома</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d исполнитель</item>
+        <item quantity="few">%1$d исполнителя</item>
+        <item quantity="many">%1$d исполнителей</item>
+        <item quantity="other">%1$d исполнителя</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d жанр</item>
+        <item quantity="few">%1$d жанра</item>
+        <item quantity="many">%1$d жанров</item>
+        <item quantity="other">%1$d жанра</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d плейлист</item>
+        <item quantity="few">%1$d плейлиста</item>
+        <item quantity="many">%1$d плейлистов</item>
+        <item quantity="other">%1$d плейлиста</item>
+    </plurals>
+    <string name="library_title">Библиотека</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d песня</item>
+        <item quantity="few">%1$d песни</item>
+        <item quantity="many">%1$d песен</item>
+        <item quantity="other">%1$d песни</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d альбом</item>
+        <item quantity="few">%1$d альбома</item>
+        <item quantity="many">%1$d альбомов</item>
+        <item quantity="other">%1$d альбома</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">В избранном пока пусто</string>
+    <string name="library_no_favorites_body">Нажмите на сердечко во время воспроизведения песни, чтобы сохранить её здесь.</string>
+    <string name="library_no_playlists_title">Плейлистов пока нет</string>
+    <string name="library_no_playlists_body">Нажмите «Новый», чтобы создать первый плейлист.</string>
+    <string name="playlist_new">Новый</string>
+    <string name="playlist_picker_title">Добавить в плейлисты</string>
+    <string name="playlist_picker_search_hint">Поиск плейлистов</string>
+    <string name="playlist_picker_no_matches_title">Плейлисты не найдены</string>
+    <string name="playlist_picker_no_matches_body">Попробуйте другой запрос.</string>
+    <string name="playlist_create_title">Новый плейлист</string>
+    <string name="playlist_name_label">Название плейлиста</string>
+    <string name="playlist_add_songs">Добавить песни</string>
+    <string name="playlist_empty_title">Пока нет песен</string>
+    <string name="playlist_empty_body">Добавьте песни в этот плейлист.</string>
+    <string name="playlist_device_subtitle">%1$s · На устройстве</string>
+    <string name="playlist_device_empty_body">В этом плейлисте устройства нет песен из вашей библиотеки.</string>
+    <string name="action_create">Создать</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_add">Добавить</string>
+    <string name="action_add_count">Добавить (%1$d)</string>
+    <string name="library_view_songs">Песни</string>
+    <string name="library_view_albums">Альбомы</string>
+    <string name="library_view_artists">Исполнители</string>
+    <string name="library_view_genre">Жанры</string>
+    <string name="library_view_playlists">Плейлисты</string>
+    <string name="library_view_favorite">Избранное</string>
+
+    <string name="search_hint">Поиск в библиотеке</string>
+    <string name="search_field_placeholder">Поиск песен, альбомов, исполнителей, плейлистов или жанров</string>
+    <string name="search_prompt_title">Поиск по библиотеке</string>
+    <string name="search_prompt_body">Находите песни, альбомы, исполнителей, плейлисты и жанры.</string>
+    <string name="search_empty_title">Ничего не найдено</string>
+    <string name="search_empty_body">Попробуйте другой запрос.</string>
+    <string name="search_view_all">Все</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d результат</item>
+        <item quantity="few">%1$d результата</item>
+        <item quantity="many">%1$d результатов</item>
+        <item quantity="other">%1$d результата</item>
+    </plurals>
+
+    <string name="shuffle_label">Перемешать</string>
+    <string name="sort_by_title">Название</string>
+    <string name="sort_by_artist">Исполнитель</string>
+    <string name="sort_by_album">Альбом</string>
+    <string name="sort_newly_added">Дата добавления</string>
+    <string name="sort_sheet_title">Сортировать по</string>
+    <string name="sort_ascending">По возрастанию</string>
+    <string name="sort_descending">По убыванию</string>
+
+    <string name="unknown_title">Неизвестное название</string>
+    <string name="unknown_artist">Неизвестный исполнитель</string>
+    <string name="unknown_album">Неизвестный альбом</string>
+    <string name="unknown_genre">Неизвестный жанр</string>
+    <string name="unknown_playlist">Неизвестный плейлист</string>
+    <string name="various_artists">Разные исполнители</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Воспроизвести</string>
+    <string name="action_pause">Пауза</string>
+    <string name="action_next">Следующий</string>
+    <string name="action_play_next">Воспроизвести следующим</string>
+    <string name="action_previous">Предыдущий</string>
+    <string name="action_shuffle_on">Перемешивание включено</string>
+    <string name="action_shuffle_off">Перемешивание выключено</string>
+    <string name="action_repeat_off">Повтор выключен</string>
+    <string name="action_repeat_list">Повторять список</string>
+    <string name="action_repeat_track">Повторять песню</string>
+    <string name="action_like">Добавить в избранное</string>
+    <string name="action_unlike">Убрать из избранного</string>
+    <string name="action_share">Поделиться</string>
+    <string name="action_add_to_queue">Добавить в очередь</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_remove">Убрать</string>
+    <string name="action_remove_from_playlist">Убрать из плейлиста</string>
+    <string name="delete_song_title">Удалить песню?</string>
+    <string name="delete_song_message">Удалить песню «%1$s» (%2$s) с этого устройства? Аудиофайл будет удалён безвозвратно.</string>
+    <string name="delete_songs_title">Удалить выбранные песни (%1$d)?</string>
+    <string name="delete_songs_message">Удалить выбранные песни (%1$d) с этого устройства? Аудиофайлы будут удалены безвозвратно.</string>
+    <string name="delete_playlist_title">Удалить плейлист?</string>
+    <string name="delete_playlist_message">Удалить плейлист «%1$s» из приложения? Сами песни удалены не будут.</string>
+    <string name="delete_playlists_title">Удалить выбранные плейлисты (%1$d)?</string>
+    <string name="delete_playlists_message">Удалить выбранные плейлисты (%1$d) из приложения? Сами песни удалены не будут.</string>
+    <string name="action_playlist">Плейлист</string>
+    <string name="action_song_options">Действия с песней</string>
+    <string name="action_playlist_options">Действия с плейлистом</string>
+    <string name="action_selection_menu">Действия с выбранным</string>
+    <string name="action_select_song">Выбрать</string>
+    <string name="action_select_item">Выбрать</string>
+    <string name="selection_select_all">Все</string>
+    <string name="selection_deselect_all">Снять</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">Выбрано: %1$d песня</item>
+        <item quantity="few">Выбрано: %1$d песни</item>
+        <item quantity="many">Выбрано: %1$d песен</item>
+        <item quantity="other">Выбрано: %1$d песни</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">Выбрано: %1$d альбом</item>
+        <item quantity="few">Выбрано: %1$d альбома</item>
+        <item quantity="many">Выбрано: %1$d альбомов</item>
+        <item quantity="other">Выбрано: %1$d альбома</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">Выбрано: %1$d исполнитель</item>
+        <item quantity="few">Выбрано: %1$d исполнителя</item>
+        <item quantity="many">Выбрано: %1$d исполнителей</item>
+        <item quantity="other">Выбрано: %1$d исполнителя</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">Выбрано: %1$d жанр</item>
+        <item quantity="few">Выбрано: %1$d жанра</item>
+        <item quantity="many">Выбрано: %1$d жанров</item>
+        <item quantity="other">Выбрано: %1$d жанра</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">Выбрано: %1$d плейлист</item>
+        <item quantity="few">Выбрано: %1$d плейлиста</item>
+        <item quantity="many">Выбрано: %1$d плейлистов</item>
+        <item quantity="other">Выбрано: %1$d плейлиста</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">Выбрано: %1$d элемент</item>
+        <item quantity="few">Выбрано: %1$d элемента</item>
+        <item quantity="many">Выбрано: %1$d элементов</item>
+        <item quantity="other">Выбрано: %1$d элемента</item>
+    </plurals>
+    <string name="action_collapse_player">Закрыть плеер</string>
+    <string name="action_open_queue">Открыть очередь</string>
+    <string name="action_close_queue">Закрыть очередь</string>
+    <string name="action_remove_from_queue">Убрать из очереди</string>
+    <string name="action_back">Назад</string>
+    <string name="action_clear_search">Очистить поиск</string>
+    <string name="action_refresh">Обновить</string>
+    <string name="action_retry">Повторить</string>
+    <string name="action_allow_access">Разрешить доступ</string>
+    <string name="action_open_settings">Открыть настройки</string>
+
+    <string name="now_playing">Сейчас играет</string>
+    <string name="queue_title">Очередь</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">Далее: %1$d песня</item>
+        <item quantity="few">Далее: %1$d песни</item>
+        <item quantity="many">Далее: %1$d песен</item>
+        <item quantity="other">Далее: %1$d песни</item>
+    </plurals>
+    <string name="queue_reorder_handle">Перетащите, чтобы изменить порядок</string>
+    <string name="queue_empty_title">Далее ничего нет</string>
+    <string name="queue_empty_body">Песни после текущей появятся здесь.</string>
+    <string name="album_art_description">Обложка альбома</string>
+    <string name="loading_library">Загрузка библиотеки</string>
+
+    <string name="permission_title">Откройте доступ к музыке</string>
+    <string name="permission_body">Harmona воспроизводит аудиофайлы, хранящиеся на этом устройстве. Данные не покидают ваш телефон.</string>
+    <string name="permission_denied">Доступ к музыке отключён. Включите его, чтобы увидеть свои песни.</string>
+
+    <string name="empty_title">Музыки пока нет</string>
+    <string name="empty_body">Скопируйте аудиофайлы на это устройство и обновите библиотеку.</string>
+
+    <string name="library_error_title">Не удалось загрузить библиотеку</string>
+    <string name="library_error_body">При чтении аудиофайлов произошла ошибка.</string>
+</resources>
