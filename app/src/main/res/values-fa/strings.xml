@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">%1$d آهنگ در این دستگاه</item>
+        <item quantity="other">%1$d آهنگ در این دستگاه</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d آهنگ مورد علاقه</item>
+        <item quantity="other">%1$d آهنگ مورد علاقه</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d آلبوم</item>
+        <item quantity="other">%1$d آلبوم</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d هنرمند</item>
+        <item quantity="other">%1$d هنرمند</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d ژانر</item>
+        <item quantity="other">%1$d ژانر</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d پلی‌لیست</item>
+        <item quantity="other">%1$d پلی‌لیست</item>
+    </plurals>
+    <string name="library_title">کتابخانه</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d آهنگ</item>
+        <item quantity="other">%1$d آهنگ</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d آلبوم</item>
+        <item quantity="other">%1$d آلبوم</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">هنوز علاقه‌مندی وجود ندارد</string>
+    <string name="library_no_favorites_body">هنگام پخش آهنگ روی قلب بزنید تا آن را اینجا ذخیره کنید.</string>
+    <string name="library_no_playlists_title">هنوز پلی‌لیستی وجود ندارد</string>
+    <string name="library_no_playlists_body">برای ساختن اولین پلی‌لیست روی «جدید» بزنید.</string>
+    <string name="playlist_new">جدید</string>
+    <string name="playlist_picker_title">افزودن به پلی‌لیست‌ها</string>
+    <string name="playlist_picker_search_hint">جستجوی پلی‌لیست‌ها</string>
+    <string name="playlist_picker_no_matches_title">پلی‌لیستی پیدا نشد</string>
+    <string name="playlist_picker_no_matches_body">عبارت جستجوی دیگری را امتحان کنید.</string>
+    <string name="playlist_create_title">پلی‌لیست جدید</string>
+    <string name="playlist_name_label">نام پلی‌لیست</string>
+    <string name="playlist_add_songs">افزودن آهنگ</string>
+    <string name="playlist_empty_title">هنوز آهنگی وجود ندارد</string>
+    <string name="playlist_empty_body">آهنگ‌هایی به این پلی‌لیست اضافه کنید.</string>
+    <string name="playlist_device_subtitle">%1$s · روی دستگاه</string>
+    <string name="playlist_device_empty_body">این پلی‌لیست دستگاه هیچ آهنگی از کتابخانه شما ندارد.</string>
+    <string name="action_create">ایجاد</string>
+    <string name="action_cancel">لغو</string>
+    <string name="action_add">افزودن</string>
+    <string name="action_add_count">افزودن (%1$d)</string>
+    <string name="library_view_songs">آهنگ‌ها</string>
+    <string name="library_view_albums">آلبوم‌ها</string>
+    <string name="library_view_artists">هنرمندان</string>
+    <string name="library_view_genre">ژانرها</string>
+    <string name="library_view_playlists">پلی‌لیست‌ها</string>
+    <string name="library_view_favorite">علاقه‌مندی‌ها</string>
+
+    <string name="search_hint">جستجو در کتابخانه</string>
+    <string name="search_field_placeholder">جستجوی آهنگ، آلبوم، هنرمند، پلی‌لیست یا ژانر</string>
+    <string name="search_prompt_title">در کتابخانه خود جستجو کنید</string>
+    <string name="search_prompt_body">آهنگ‌ها، آلبوم‌ها، هنرمندان، پلی‌لیست‌ها و ژانرها را پیدا کنید.</string>
+    <string name="search_empty_title">نتیجه‌ای پیدا نشد</string>
+    <string name="search_empty_body">عبارت جستجوی دیگری را امتحان کنید.</string>
+    <string name="search_view_all">همه</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d نتیجه</item>
+        <item quantity="other">%1$d نتیجه</item>
+    </plurals>
+
+    <string name="shuffle_label">تصادفی</string>
+    <string name="sort_by_title">عنوان</string>
+    <string name="sort_by_artist">هنرمند</string>
+    <string name="sort_by_album">آلبوم</string>
+    <string name="sort_newly_added">اخیراً اضافه‌شده</string>
+    <string name="sort_sheet_title">مرتب‌سازی بر اساس</string>
+    <string name="sort_ascending">صعودی</string>
+    <string name="sort_descending">نزولی</string>
+
+    <string name="unknown_title">عنوان ناشناخته</string>
+    <string name="unknown_artist">هنرمند ناشناخته</string>
+    <string name="unknown_album">آلبوم ناشناخته</string>
+    <string name="unknown_genre">ژانر ناشناخته</string>
+    <string name="unknown_playlist">پلی‌لیست ناشناخته</string>
+    <string name="various_artists">هنرمندان مختلف</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">پخش</string>
+    <string name="action_pause">مکث</string>
+    <string name="action_next">بعدی</string>
+    <string name="action_play_next">پخش بعدی</string>
+    <string name="action_previous">قبلی</string>
+    <string name="action_shuffle_on">تصادفی روشن</string>
+    <string name="action_shuffle_off">تصادفی خاموش</string>
+    <string name="action_repeat_off">تکرار خاموش</string>
+    <string name="action_repeat_list">تکرار فهرست</string>
+    <string name="action_repeat_track">تکرار آهنگ</string>
+    <string name="action_like">افزودن به علاقه‌مندی‌ها</string>
+    <string name="action_unlike">حذف از علاقه‌مندی‌ها</string>
+    <string name="action_share">اشتراک‌گذاری</string>
+    <string name="action_add_to_queue">افزودن به صف</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_remove">حذف</string>
+    <string name="action_remove_from_playlist">حذف از پلی‌لیست</string>
+    <string name="delete_song_title">حذف آهنگ؟</string>
+    <string name="delete_song_message">آهنگ «%1$s» از %2$s از این دستگاه حذف شود؟ فایل صوتی به‌طور دائمی حذف خواهد شد.</string>
+    <string name="delete_songs_title">حذف %1$d آهنگ؟</string>
+    <string name="delete_songs_message">%1$d آهنگ انتخاب‌شده از این دستگاه حذف شود؟ فایل‌های صوتی به‌طور دائمی حذف خواهند شد.</string>
+    <string name="delete_playlist_title">حذف پلی‌لیست؟</string>
+    <string name="delete_playlist_message">پلی‌لیست «%1$s» از برنامه حذف شود؟ خود آهنگ‌ها حذف نمی‌شوند.</string>
+    <string name="delete_playlists_title">حذف %1$d پلی‌لیست؟</string>
+    <string name="delete_playlists_message">%1$d پلی‌لیست انتخاب‌شده از برنامه حذف شود؟ خود آهنگ‌ها حذف نمی‌شوند.</string>
+    <string name="action_playlist">پلی‌لیست</string>
+    <string name="action_song_options">گزینه‌های آهنگ</string>
+    <string name="action_playlist_options">گزینه‌های پلی‌لیست</string>
+    <string name="action_selection_menu">گزینه‌های انتخاب</string>
+    <string name="action_select_song">انتخاب</string>
+    <string name="action_select_item">انتخاب</string>
+    <string name="selection_select_all">همه</string>
+    <string name="selection_deselect_all">لغو انتخاب</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d آهنگ انتخاب شده</item>
+        <item quantity="other">%1$d آهنگ انتخاب شده</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d آلبوم انتخاب شده</item>
+        <item quantity="other">%1$d آلبوم انتخاب شده</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d هنرمند انتخاب شده</item>
+        <item quantity="other">%1$d هنرمند انتخاب شده</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d ژانر انتخاب شده</item>
+        <item quantity="other">%1$d ژانر انتخاب شده</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d پلی‌لیست انتخاب شده</item>
+        <item quantity="other">%1$d پلی‌لیست انتخاب شده</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d مورد انتخاب شده</item>
+        <item quantity="other">%1$d مورد انتخاب شده</item>
+    </plurals>
+    <string name="action_collapse_player">بستن پخش‌کننده</string>
+    <string name="action_open_queue">باز کردن صف</string>
+    <string name="action_close_queue">بستن صف</string>
+    <string name="action_remove_from_queue">حذف از صف</string>
+    <string name="action_back">بازگشت</string>
+    <string name="action_clear_search">پاک کردن جستجو</string>
+    <string name="action_refresh">به‌روزرسانی</string>
+    <string name="action_retry">تلاش دوباره</string>
+    <string name="action_allow_access">اجازه دادن به دسترسی</string>
+    <string name="action_open_settings">باز کردن تنظیمات</string>
+
+    <string name="now_playing">در حال پخش</string>
+    <string name="queue_title">صف پخش</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">%1$d قطعه بعدی</item>
+        <item quantity="other">%1$d قطعه بعدی</item>
+    </plurals>
+    <string name="queue_reorder_handle">برای تغییر ترتیب بکشید</string>
+    <string name="queue_empty_title">موردی در ادامه نیست</string>
+    <string name="queue_empty_body">قطعه‌های بعد از آهنگ فعلی اینجا نمایش داده می‌شوند.</string>
+    <string name="album_art_description">تصویر آلبوم</string>
+    <string name="loading_library">در حال بارگذاری کتابخانه</string>
+
+    <string name="permission_title">دسترسی به موسیقی شما</string>
+    <string name="permission_body">هارمونا فایل‌های صوتی ذخیره‌شده در این دستگاه را پخش می‌کند. هیچ داده‌ای از تلفن شما خارج نمی‌شود.</string>
+    <string name="permission_denied">دسترسی به موسیقی غیرفعال است. برای دیدن آهنگ‌های خود آن را روشن کنید.</string>
+
+    <string name="empty_title">هنوز موسیقی وجود ندارد</string>
+    <string name="empty_body">فایل‌های صوتی را روی این دستگاه کپی کنید، سپس کتابخانه خود را به‌روزرسانی کنید.</string>
+
+    <string name="library_error_title">کتابخانه بارگذاری نشد</string>
+    <string name="library_error_body">هنگام خواندن فایل‌های صوتی مشکلی پیش آمد.</string>
+</resources>
