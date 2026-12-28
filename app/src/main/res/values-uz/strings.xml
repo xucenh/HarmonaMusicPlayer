@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">Ushbu qurilmada %1$d ta qoʻshiq</item>
+        <item quantity="other">Ushbu qurilmada %1$d ta qoʻshiq</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d ta sevimli qoʻshiq</item>
+        <item quantity="other">%1$d ta sevimli qoʻshiq</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d ta albom</item>
+        <item quantity="other">%1$d ta albom</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d ta ijrochi</item>
+        <item quantity="other">%1$d ta ijrochi</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d ta janr</item>
+        <item quantity="other">%1$d ta janr</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d ta pleylist</item>
+        <item quantity="other">%1$d ta pleylist</item>
+    </plurals>
+    <string name="library_title">Kutubxona</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d ta qoʻshiq</item>
+        <item quantity="other">%1$d ta qoʻshiq</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d ta albom</item>
+        <item quantity="other">%1$d ta albom</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Hozircha sevimlilar yoʻq</string>
+    <string name="library_no_favorites_body">Qoʻshiq ijro etilayotganda yurak belgisini bosib, uni shu yerda saqlang.</string>
+    <string name="library_no_playlists_title">Hozircha pleylistlar yoʻq</string>
+    <string name="library_no_playlists_body">Birinchi pleylistingizni yaratish uchun “Yangi” tugmasini bosing.</string>
+    <string name="playlist_new">Yangi</string>
+    <string name="playlist_picker_title">Pleylistlarga qoʻshish</string>
+    <string name="playlist_picker_search_hint">Pleylistlarni qidirish</string>
+    <string name="playlist_picker_no_matches_title">Pleylistlar topilmadi</string>
+    <string name="playlist_picker_no_matches_body">Boshqa qidiruv soʻzini sinab koʻring.</string>
+    <string name="playlist_create_title">Yangi pleylist</string>
+    <string name="playlist_name_label">Pleylist nomi</string>
+    <string name="playlist_add_songs">Qoʻshiq qoʻshish</string>
+    <string name="playlist_empty_title">Hozircha qoʻshiqlar yoʻq</string>
+    <string name="playlist_empty_body">Ushbu pleylistga qoʻshiqlar qoʻshing.</string>
+    <string name="playlist_device_subtitle">%1$s · Qurilmada</string>
+    <string name="playlist_device_empty_body">Ushbu qurilma pleylistida kutubxonangizdan qoʻshiqlar yoʻq.</string>
+    <string name="action_create">Yaratish</string>
+    <string name="action_cancel">Bekor qilish</string>
+    <string name="action_add">Qoʻshish</string>
+    <string name="action_add_count">Qoʻshish (%1$d)</string>
+    <string name="library_view_songs">Qoʻshiqlar</string>
+    <string name="library_view_albums">Albomlar</string>
+    <string name="library_view_artists">Ijrochilar</string>
+    <string name="library_view_genre">Janrlar</string>
+    <string name="library_view_playlists">Pleylistlar</string>
+    <string name="library_view_favorite">Sevimlilar</string>
+
+    <string name="search_hint">Kutubxonadan qidirish</string>
+    <string name="search_field_placeholder">Qoʻshiq, albom, ijrochi, pleylist yoki janrni qidirish</string>
+    <string name="search_prompt_title">Kutubxonangizdan qidiring</string>
+    <string name="search_prompt_body">Qoʻshiqlar, albomlar, ijrochilar, pleylistlar va janrlarni toping.</string>
+    <string name="search_empty_title">Natijalar topilmadi</string>
+    <string name="search_empty_body">Boshqa qidiruv soʻzini sinab koʻring.</string>
+    <string name="search_view_all">Hammasi</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d ta natija</item>
+        <item quantity="other">%1$d ta natija</item>
+    </plurals>
+
+    <string name="shuffle_label">Tasodifiy</string>
+    <string name="sort_by_title">Nomi</string>
+    <string name="sort_by_artist">Ijrochi</string>
+    <string name="sort_by_album">Albom</string>
+    <string name="sort_newly_added">Yaqinda qoʻshilganlar</string>
+    <string name="sort_sheet_title">Saralash</string>
+    <string name="sort_ascending">Oʻsish tartibida</string>
+    <string name="sort_descending">Kamayish tartibida</string>
+
+    <string name="unknown_title">Nomaʼlum nom</string>
+    <string name="unknown_artist">Nomaʼlum ijrochi</string>
+    <string name="unknown_album">Nomaʼlum albom</string>
+    <string name="unknown_genre">Nomaʼlum janr</string>
+    <string name="unknown_playlist">Nomaʼlum pleylist</string>
+    <string name="various_artists">Turli ijrochilar</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Ijro etish</string>
+    <string name="action_pause">Pauza</string>
+    <string name="action_next">Keyingi</string>
+    <string name="action_play_next">Keyingi qilib ijro etish</string>
+    <string name="action_previous">Oldingi</string>
+    <string name="action_shuffle_on">Tasodifiy ijro yoqilgan</string>
+    <string name="action_shuffle_off">Tasodifiy ijro oʻchirilgan</string>
+    <string name="action_repeat_off">Takrorlash oʻchirilgan</string>
+    <string name="action_repeat_list">Roʻyxatni takrorlash</string>
+    <string name="action_repeat_track">Qoʻshiqni takrorlash</string>
+    <string name="action_like">Sevimlilarga qoʻshish</string>
+    <string name="action_unlike">Sevimlilardan olib tashlash</string>
+    <string name="action_share">Ulashish</string>
+    <string name="action_add_to_queue">Navbatga qoʻshish</string>
+    <string name="action_delete">Oʻchirish</string>
+    <string name="action_remove">Olib tashlash</string>
+    <string name="action_remove_from_playlist">Pleylistdan olib tashlash</string>
+    <string name="delete_song_title">Qoʻshiq oʻchirilsinmi?</string>
+    <string name="delete_song_message">“%1$s” qoʻshigʻi (%2$s) ushbu qurilmadan oʻchirilsinmi? Audio fayl butunlay oʻchiriladi.</string>
+    <string name="delete_songs_title">%1$d ta qoʻshiq oʻchirilsinmi?</string>
+    <string name="delete_songs_message">Tanlangan %1$d ta qoʻshiq ushbu qurilmadan oʻchirilsinmi? Audio fayllar butunlay oʻchiriladi.</string>
+    <string name="delete_playlist_title">Pleylist oʻchirilsinmi?</string>
+    <string name="delete_playlist_message">“%1$s” ilovadan oʻchirilsinmi? Qoʻshiqlarning oʻzi oʻchirilmaydi.</string>
+    <string name="delete_playlists_title">%1$d ta pleylist oʻchirilsinmi?</string>
+    <string name="delete_playlists_message">Tanlangan %1$d ta pleylist ilovadan oʻchirilsinmi? Qoʻshiqlarning oʻzi oʻchirilmaydi.</string>
+    <string name="action_playlist">Pleylist</string>
+    <string name="action_song_options">Qoʻshiq amallari</string>
+    <string name="action_playlist_options">Pleylist amallari</string>
+    <string name="action_selection_menu">Tanlov amallari</string>
+    <string name="action_select_song">Tanlash</string>
+    <string name="action_select_item">Tanlash</string>
+    <string name="selection_select_all">Hammasi</string>
+    <string name="selection_deselect_all">Tanlovni bekor qilish</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d ta qoʻshiq tanlandi</item>
+        <item quantity="other">%1$d ta qoʻshiq tanlandi</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d ta albom tanlandi</item>
+        <item quantity="other">%1$d ta albom tanlandi</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d ta ijrochi tanlandi</item>
+        <item quantity="other">%1$d ta ijrochi tanlandi</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d ta janr tanlandi</item>
+        <item quantity="other">%1$d ta janr tanlandi</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d ta pleylist tanlandi</item>
+        <item quantity="other">%1$d ta pleylist tanlandi</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d ta element tanlandi</item>
+        <item quantity="other">%1$d ta element tanlandi</item>
+    </plurals>
+    <string name="action_collapse_player">Pleyerni yopish</string>
+    <string name="action_open_queue">Navbatni ochish</string>
+    <string name="action_close_queue">Navbatni yopish</string>
+    <string name="action_remove_from_queue">Navbatdan olib tashlash</string>
+    <string name="action_back">Orqaga</string>
+    <string name="action_clear_search">Qidiruvni tozalash</string>
+    <string name="action_refresh">Yangilash</string>
+    <string name="action_retry">Qayta urinish</string>
+    <string name="action_allow_access">Ruxsat berish</string>
+    <string name="action_open_settings">Sozlamalarni ochish</string>
+
+    <string name="now_playing">Hozir ijro etilmoqda</string>
+    <string name="queue_title">Navbat</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">Navbatda %1$d ta qoʻshiq</item>
+        <item quantity="other">Navbatda %1$d ta qoʻshiq</item>
+    </plurals>
+    <string name="queue_reorder_handle">Tartibni oʻzgartirish uchun torting</string>
+    <string name="queue_empty_title">Navbatda boshqa narsa yoʻq</string>
+    <string name="queue_empty_body">Joriy qoʻshiqdan keyingi qoʻshiqlar shu yerda koʻrinadi.</string>
+    <string name="album_art_description">Albom muqovasi</string>
+    <string name="loading_library">Kutubxona yuklanmoqda</string>
+
+    <string name="permission_title">Musiqangizga ruxsat</string>
+    <string name="permission_body">Harmona ushbu qurilmada saqlangan audio fayllarni ijro etadi. Hech narsa telefoningizdan chiqmaydi.</string>
+    <string name="permission_denied">Musiqaga kirish oʻchirilgan. Qoʻshiqlaringizni koʻrish uchun uni yoqing.</string>
+
+    <string name="empty_title">Hozircha musiqa yoʻq</string>
+    <string name="empty_body">Ushbu qurilmaga audio fayllarni koʻchiring, soʻng kutubxonani yangilang.</string>
+
+    <string name="library_error_title">Kutubxona yuklanmadi</string>
+    <string name="library_error_body">Audio fayllaringizni oʻqishda xatolik yuz berdi.</string>
+</resources>
