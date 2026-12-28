@@ -569,6 +569,7 @@ private fun SongMenuContentPreview() {
                         dateAddedSeconds = 0L,
                         contentUri = Uri.EMPTY,
                         artworkUri = null,
+                        folderPath = null,
                     ),
                     liked = true,
                     onPlay = {},

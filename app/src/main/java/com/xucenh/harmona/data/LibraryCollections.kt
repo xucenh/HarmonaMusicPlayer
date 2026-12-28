@@ -29,6 +29,17 @@ data class GenreCollection(
     val newestAddedSeconds: Long get() = songs.maxOfOrNull { it.dateAddedSeconds } ?: 0L
 }
 
+data class FolderCollection(
+    val path: String?,
+    val songs: List<Song>,
+) {
+    val songCount: Int get() = songs.size
+    val newestAddedSeconds: Long get() = songs.maxOfOrNull { it.dateAddedSeconds } ?: 0L
+    val sortKey: String get() = path ?: UnknownFolderSortKey
+}
+
+private const val UnknownFolderSortKey = "\uFFFF"
+
 data class Playlist(
     val id: Long,
     val name: String,
@@ -71,6 +82,40 @@ fun List<Song>.toGenres(): List<GenreCollection> =
             songs = songs,
         )
     }
+
+fun List<Song>.toFolders(): List<FolderCollection> =
+    groupBy(Song::folderPath).map { (path, songs) ->
+        FolderCollection(path = path, songs = songs)
+    }
+
+internal fun normalizeFolderPath(relativePath: String?): String? {
+    if (relativePath == null) return null
+    return relativePath
+        .replace('\\', '/')
+        .split('/')
+        .filter { it.isNotEmpty() }
+        .joinToString("/")
+}
+
+internal fun folderPathFromLegacyData(data: String?, storageRoot: String?): String? {
+    val normalizedData = data
+        ?.replace('\\', '/')
+        ?.takeIf { it.isNotBlank() }
+        ?: return null
+    val lastSlash = normalizedData.lastIndexOf('/')
+    if (lastSlash < 0) return null
+    val parent = normalizedData.substring(0, lastSlash).trimEnd('/')
+    if (parent.isEmpty()) return ""
+    val normalizedRoot = storageRoot?.replace('\\', '/')?.trimEnd('/')
+    val relative = if (!normalizedRoot.isNullOrEmpty() &&
+        (parent == normalizedRoot || parent.startsWith("$normalizedRoot/"))
+    ) {
+        parent.removePrefix(normalizedRoot).trimStart('/')
+    } else {
+        parent
+    }
+    return normalizeFolderPath(relative)
+}
 
 private fun albumKey(song: Song): String =
     if (song.albumId > 0L) "id:${song.albumId}" else "name:${song.album.lowercase(Locale.ROOT)}"

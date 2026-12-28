@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.IntentSender
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.provider.MediaStore
 import androidx.annotation.RequiresApi
 import androidx.core.net.toUri
@@ -72,6 +73,7 @@ object MusicLibrary {
         return loadSongs(context, includeGenreColumn = false, genreBySongId = genreBySongId)
     }
 
+    @Suppress("DEPRECATION")
     private fun loadSongs(
         context: Context,
         includeGenreColumn: Boolean,
@@ -79,6 +81,12 @@ object MusicLibrary {
     ): List<Song> {
         val resolver = context.contentResolver
         val unknownGenre = context.getString(R.string.unknown_genre)
+        val useRelativePath = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+        val legacyRoot = if (useRelativePath) {
+            null
+        } else {
+            Environment.getExternalStorageDirectory().absolutePath
+        }
         val projection = buildList {
             add(MediaStore.Audio.Media._ID)
             add(MediaStore.Audio.Media.TITLE)
@@ -88,6 +96,11 @@ object MusicLibrary {
             add(MediaStore.Audio.Media.ALBUM_ID)
             add(MediaStore.Audio.Media.DURATION)
             add(MediaStore.Audio.Media.DATE_ADDED)
+            if (useRelativePath) {
+                add(MediaStore.Audio.Media.RELATIVE_PATH)
+            } else {
+                add(MediaStore.Audio.Media.DATA)
+            }
         }.toTypedArray()
         val songs = mutableListOf<Song>()
         resolver.query(
@@ -109,6 +122,13 @@ object MusicLibrary {
             val albumIdColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
             val durationColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             val dateAddedColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
+            val folderPathColumn = cursor.getColumnIndex(
+                if (useRelativePath) {
+                    MediaStore.Audio.Media.RELATIVE_PATH
+                } else {
+                    MediaStore.Audio.Media.DATA
+                },
+            )
 
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idColumn)
@@ -130,6 +150,16 @@ object MusicLibrary {
                     contentUri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id),
                     artworkUri = albumId.takeIf { it > 0 }?.let {
                         ContentUris.withAppendedId(albumArtBaseUri, it)
+                    },
+                    folderPath = if (folderPathColumn >= 0) {
+                        val rawPath = cursor.getString(folderPathColumn)
+                        if (useRelativePath) {
+                            normalizeFolderPath(rawPath)
+                        } else {
+                            folderPathFromLegacyData(rawPath, legacyRoot)
+                        }
+                    } else {
+                        null
                     },
                 )
             }

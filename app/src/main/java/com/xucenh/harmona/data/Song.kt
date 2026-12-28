@@ -13,4 +13,5 @@ data class Song(
     val dateAddedSeconds: Long,
     val contentUri: Uri,
     val artworkUri: Uri?,
+    val folderPath: String?,
 )
