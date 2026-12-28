@@ -5,6 +5,7 @@ import android.app.Application
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Bundle
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
@@ -14,6 +15,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
+import androidx.media3.session.SessionResult
 import androidx.media3.session.SessionToken
 import com.xucenh.harmona.data.LibraryPreferencesRepository
 import com.xucenh.harmona.data.LibrarySort
@@ -29,7 +31,15 @@ import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.SortField
 import com.xucenh.harmona.playback.PlaybackService
 import com.xucenh.harmona.playback.RepeatMode
+import com.xucenh.harmona.playback.SHUFFLE_FINGERPRINT_KEY
+import com.xucenh.harmona.playback.SHUFFLE_ORDER_KEY
 import com.xucenh.harmona.playback.collectAdjacentWindowItems
+import com.xucenh.harmona.playback.isValidShuffleOrder
+import com.xucenh.harmona.playback.queueFingerprint
+import com.xucenh.harmona.playback.remapShuffleOrder
+import com.xucenh.harmona.playback.remappedCurrentIndex
+import com.xucenh.harmona.playback.setShuffleOrderCommand
+import com.xucenh.harmona.playback.shuffledWindowOrder
 import java.util.Locale
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
@@ -95,6 +105,12 @@ data class QueueUiState(
     val currentMediaIndex: Int = -1,
 )
 
+private data class RestoredQueue(
+    val songs: List<Song>,
+    val currentIndex: Int,
+    val shuffleOrder: List<Int>?,
+)
+
 data class HarmonaUiState(
     val library: LibraryUiState = LibraryUiState.Loading,
     val sorts: Map<LibraryTab, LibrarySort> = emptyMap(),
@@ -148,7 +164,9 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private var savedQueueIds: List<Long> = emptyList()
     private var loadedPlaybackSnapshot: PlaybackSnapshot? = null
     private var playbackSnapshotLoaded = false
-    private var playbackRestoreHandled = false
+    private var restoreJob: Job? = null
+    private var pendingShuffleOrder: Pair<List<Long>, List<Int>>? = null
+    private var cachedShuffleOrder: List<Int> = emptyList()
     private var lastPersistedPlayback: PlaybackSnapshot? = null
     private var lastPlaybackPersistAtMs = 0L
     private var cachedAdjacentSongId: Long? = null
@@ -307,6 +325,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun playNow(player: Player, songs: List<Song>, index: Int) {
+        cancelPendingRestore()
         _currentSongId.value = songs[index].id
         val queueIds = songs.map { it.id }
         if (savedQueueIds == queueIds && player.mediaItemCount == songs.size) {
@@ -333,6 +352,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun startShufflePlay(player: Player, songs: List<Song>) {
+        cancelPendingRestore()
         val currentId = player.currentMediaItem?.mediaId?.toLongOrNull()
         val candidates = if (songs.size > 1 && currentId != null) {
             songs.filter { it.id != currentId }
@@ -455,6 +475,9 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         pendingAddedSongs.removeAll { it.id in deletedIds }
         pendingPlayNextSongs.removeAll { it.id in deletedIds }
         savedQueueIds = savedQueueIds.filterNot { it in deletedIds }
+        if (savedQueueIds.isEmpty()) {
+            clearSavedPlaybackSnapshot()
+        }
         viewModelScope.launch {
             deletedIds.forEach { songId ->
                 likedSongsRepository.remove(songId)
@@ -593,6 +616,9 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             if (_queue.value != nextQueue) _queue.value = nextQueue
         }
         player.removeMediaItem(mediaIndex)
+        if (itemCount <= 1) {
+            clearSavedPlaybackSnapshot()
+        }
         if (removingCurrent && itemCount > 1) {
             // Removing the current item moves the player onto the following item; make sure
             // that item starts playing even if the removed track was paused.
@@ -604,6 +630,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         val player = activeController() ?: return
         val itemCount = player.mediaItemCount
         if (mediaIndex !in 0 until itemCount) return
+        cancelPendingRestore()
         val queue = _queue.value
         if (queue.currentMediaIndex != mediaIndex) {
             _queue.value = queue.copy(currentMediaIndex = mediaIndex)
@@ -707,47 +734,110 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun maybeRestorePlayback() {
-        if (playbackRestoreHandled) return
         val player = controller?.takeIf { it.isConnected } ?: return
-        if (player.mediaItemCount > 0 || player.playbackState != Player.STATE_IDLE) {
-            playbackRestoreHandled = true
-            return
-        }
+        if (restoreJob?.isActive == true) return
+        if (player.mediaItemCount > 0 || player.playbackState != Player.STATE_IDLE) return
         if (!playbackSnapshotLoaded) return
-        val snapshot = loadedPlaybackSnapshot
-        if (snapshot == null) {
-            playbackRestoreHandled = true
-            return
-        }
+        val snapshot = lastPersistedPlayback ?: loadedPlaybackSnapshot ?: return
         if (_uiState.value.library !is LibraryUiState.Ready) return
-        val queueSongs = ArrayList<Song>(snapshot.queueIds.size)
-        var currentIndex = -1
-        snapshot.queueIds.forEachIndexed { index, id ->
-            val song = songsById[id] ?: return@forEachIndexed
-            if (id == snapshot.currentSongId && currentIndex == -1) {
-                currentIndex = queueSongs.size
-            }
-            queueSongs += song
-        }
-        if (queueSongs.isEmpty() || currentIndex == -1) {
-            playbackRestoreHandled = true
+        val restored = resolveRestoredQueue(snapshot)
+        if (restored == null) {
+            clearSavedPlaybackSnapshot()
             return
         }
-        if (queueSongs.size == snapshot.queueIds.size) {
-            currentIndex = snapshot.currentIndex.coerceIn(0, queueSongs.lastIndex)
+        restoreJob = viewModelScope.launch {
+            if (!player.isConnected || controller !== player) return@launch
+            if (player.mediaItemCount > 0 || player.playbackState != Player.STATE_IDLE) return@launch
+            val queueIds = restored.songs.map { it.id }
+            savedQueueIds = queueIds
+            cachedShuffleOrder = restored.shuffleOrder.orEmpty()
+            pendingShuffleOrder = restored.shuffleOrder?.let { queueIds to it }
+            player.repeatMode = snapshot.repeatMode
+            player.shuffleModeEnabled = snapshot.shuffleEnabled
+            player.setMediaItems(
+                restored.songs.map { it.toMediaItem() },
+                restored.currentIndex,
+                snapshot.positionMs.coerceAtLeast(0L),
+            )
+            val shuffleOrder = restored.shuffleOrder
+            if (shuffleOrder != null) {
+                val applied = applyShuffleOrder(player, queueIds, shuffleOrder)
+                if (!applied && pendingShuffleOrder?.second == shuffleOrder) {
+                    pendingShuffleOrder = null
+                    cachedShuffleOrder = emptyList()
+                }
+            }
+            if (!player.isConnected || controller !== player) return@launch
+            player.prepare()
+            updatePlaybackState(player, refreshQueue = true, forcePersist = true)
         }
-        playbackRestoreHandled = true
-        loadedPlaybackSnapshot = null
-        savedQueueIds = queueSongs.map { it.id }
-        player.shuffleModeEnabled = snapshot.shuffleEnabled
-        player.repeatMode = snapshot.repeatMode
-        player.setMediaItems(
-            queueSongs.map { it.toMediaItem() },
-            currentIndex,
-            snapshot.positionMs.coerceAtLeast(0L),
+    }
+
+    private fun resolveRestoredQueue(snapshot: PlaybackSnapshot): RestoredQueue? {
+        val queueIds = snapshot.queueIds
+        val oldToNew = IntArray(queueIds.size) { -1 }
+        val songs = ArrayList<Song>(queueIds.size)
+        queueIds.forEachIndexed { oldIndex, id ->
+            val song = songsById[id] ?: return@forEachIndexed
+            oldToNew[oldIndex] = songs.size
+            songs += song
+        }
+        if (songs.isEmpty()) return null
+        val currentIndex = remappedCurrentIndex(
+            savedIndex = snapshot.currentIndex,
+            currentSongId = snapshot.currentSongId,
+            queueIds = queueIds,
+            oldToNew = oldToNew,
+        ) ?: return null
+        return RestoredQueue(
+            songs = songs,
+            currentIndex = currentIndex,
+            shuffleOrder = remapShuffleOrder(snapshot.shuffleOrder, oldToNew, songs.size),
         )
-        player.prepare()
-        updatePlaybackState(player, refreshQueue = true, forcePersist = true)
+    }
+
+    private suspend fun applyShuffleOrder(
+        player: MediaController,
+        queueIds: List<Long>,
+        order: List<Int>,
+    ): Boolean {
+        val command = setShuffleOrderCommand()
+        if (!player.isSessionCommandAvailable(command)) return false
+        val args = Bundle().apply {
+            putIntArray(SHUFFLE_ORDER_KEY, order.toIntArray())
+            putLong(SHUFFLE_FINGERPRINT_KEY, queueFingerprint(queueIds))
+        }
+        val future = player.sendCustomCommand(command, args)
+        return suspendCancellableCoroutine { continuation ->
+            future.addListener(
+                {
+                    val result = runCatching { future.get() }.getOrNull()
+                    if (continuation.isActive) {
+                        continuation.resume(
+                            result?.resultCode == SessionResult.RESULT_SUCCESS,
+                        )
+                    }
+                },
+                ContextCompat.getMainExecutor(getApplication()),
+            )
+        }
+    }
+
+    private fun cancelPendingRestore() {
+        restoreJob?.cancel()
+        restoreJob = null
+        pendingShuffleOrder = null
+    }
+
+    private fun clearSavedPlaybackSnapshot() {
+        restoreJob?.cancel()
+        restoreJob = null
+        pendingShuffleOrder = null
+        loadedPlaybackSnapshot = null
+        lastPersistedPlayback = null
+        viewModelScope.launch {
+            libraryPreferencesRepository.clearPlaybackSnapshot()
+        }
     }
 
     private fun persistPlaybackSnapshot(player: Player, force: Boolean) {
@@ -755,6 +845,9 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         val queueIds = savedQueueIds
         val currentIndex = player.currentMediaItemIndex
         if (queueIds.isEmpty() || currentIndex !in queueIds.indices) return
+        val shuffleOrder = cachedShuffleOrder.takeIf {
+            isValidShuffleOrder(it, queueIds.size)
+        }.orEmpty()
         val candidate = PlaybackSnapshot(
             queueIds = queueIds,
             currentSongId = currentMediaId,
@@ -762,6 +855,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             positionMs = player.currentPosition.coerceAtLeast(0L),
             shuffleEnabled = player.shuffleModeEnabled,
             repeatMode = player.repeatMode,
+            shuffleOrder = shuffleOrder,
         )
         val previous = lastPersistedPlayback
         if (previous == candidate) return
@@ -770,7 +864,8 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             previous.currentSongId != candidate.currentSongId ||
             previous.currentIndex != candidate.currentIndex ||
             previous.shuffleEnabled != candidate.shuffleEnabled ||
-            previous.repeatMode != candidate.repeatMode
+            previous.repeatMode != candidate.repeatMode ||
+            previous.shuffleOrder != candidate.shuffleOrder
         val isPlaying = player.playWhenReady &&
             player.playbackState != Player.STATE_ENDED &&
             player.playbackState != Player.STATE_IDLE
@@ -861,7 +956,25 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             val song = id?.let(songsById::get)
             if (song != null) tracks += QueueTrack(index, song)
         }
+        val pendingOrder = pendingShuffleOrder
+        if (pendingOrder != null && pendingOrder.first != queueIds) {
+            // Ignore a stale timeline from before the restored queue reached the controller.
+            cachedShuffleOrder = pendingOrder.second
+            return
+        }
         savedQueueIds = queueIds
+        val timelineOrder = player.currentTimeline.shuffledWindowOrder()
+        val shuffleOrder = if (pendingOrder != null) {
+            if (timelineOrder == pendingOrder.second) {
+                pendingShuffleOrder = null
+                timelineOrder
+            } else {
+                pendingOrder.second
+            }
+        } else {
+            timelineOrder
+        }
+        cachedShuffleOrder = shuffleOrder
         val queue = QueueUiState(tracks = tracks, currentMediaIndex = currentIndex)
         if (_queue.value != queue) _queue.value = queue
     }

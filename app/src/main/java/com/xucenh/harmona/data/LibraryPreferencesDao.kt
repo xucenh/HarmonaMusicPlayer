@@ -36,6 +36,8 @@ data class PlaybackSnapshotEntity(
     val shuffleEnabled: Boolean,
     @ColumnInfo(name = "repeat_mode")
     val repeatMode: Int,
+    @ColumnInfo(name = "shuffle_order", defaultValue = "''")
+    val shuffleOrder: String = "",
 ) {
     companion object {
         const val SINGLETON_ID = 1

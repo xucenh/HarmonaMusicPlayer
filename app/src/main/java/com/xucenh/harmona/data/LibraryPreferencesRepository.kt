@@ -10,6 +10,7 @@ data class PlaybackSnapshot(
     val positionMs: Long,
     val shuffleEnabled: Boolean,
     val repeatMode: Int,
+    val shuffleOrder: List<Int> = emptyList(),
 )
 
 class LibraryPreferencesRepository(private val dao: LibraryPreferencesDao) {
@@ -38,6 +39,9 @@ class LibraryPreferencesRepository(private val dao: LibraryPreferencesDao) {
             .split(',')
             .mapNotNull { it.trim().toLongOrNull() }
         if (queueIds.isEmpty()) return null
+        val shuffleOrder = entity.shuffleOrder
+            .split(',')
+            .mapNotNull { it.trim().toIntOrNull() }
         return PlaybackSnapshot(
             queueIds = queueIds,
             currentSongId = entity.currentSongId,
@@ -45,6 +49,7 @@ class LibraryPreferencesRepository(private val dao: LibraryPreferencesDao) {
             positionMs = entity.positionMs,
             shuffleEnabled = entity.shuffleEnabled,
             repeatMode = entity.repeatMode,
+            shuffleOrder = shuffleOrder,
         )
     }
 
@@ -57,7 +62,12 @@ class LibraryPreferencesRepository(private val dao: LibraryPreferencesDao) {
                 positionMs = snapshot.positionMs,
                 shuffleEnabled = snapshot.shuffleEnabled,
                 repeatMode = snapshot.repeatMode,
+                shuffleOrder = snapshot.shuffleOrder.joinToString(","),
             ),
         )
+    }
+
+    suspend fun clearPlaybackSnapshot() = snapshotSaveMutex.withLock {
+        dao.clearPlaybackSnapshot()
     }
 }

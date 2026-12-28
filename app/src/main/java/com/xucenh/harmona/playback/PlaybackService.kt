@@ -23,20 +23,24 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.common.util.BitmapLoader
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.ShuffleOrder
 import androidx.media3.session.MediaController
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.PlaybackPendingIntentBuilder
+import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionError
+import androidx.media3.session.SessionResult
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
 import com.xucenh.harmona.MainActivity
 import com.xucenh.harmona.R
-import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -58,6 +62,7 @@ class PlaybackService : MediaSessionService() {
     private var notificationFuture: ScheduledFuture<*>? = null
     private val notificationGeneration = AtomicLong()
     private var notificationArtworkCache: LruCache<Uri, Bitmap>? = null
+    private var pendingShuffleOrder: PendingShuffleOrder? = null
     @Volatile
     private var foregroundStarted = false
 
@@ -75,7 +80,6 @@ class PlaybackService : MediaSessionService() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         startSelfIntent = Intent(this, PlaybackService::class.java)
-            .putExtra("androidx.media3.session.intent.uid", UUID.randomUUID().toString())
 
         val player = ExoPlayer.Builder(this)
             .setAudioAttributes(
@@ -87,6 +91,13 @@ class PlaybackService : MediaSessionService() {
             )
             .setHandleAudioBecomingNoisy(true)
             .build()
+        player.addListener(
+            object : Player.Listener {
+                override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+                    applyPendingShuffleOrder(player)
+                }
+            },
+        )
         val sessionActivity = PendingIntent.getActivity(
             this,
             0,
@@ -120,7 +131,68 @@ class PlaybackService : MediaSessionService() {
                                     .build(),
                             )
                         }
-                        return MediaSession.ConnectionResult.accept(sessionCommands, playerCommands)
+                        return MediaSession.ConnectionResult.accept(
+                            sessionCommands.buildUpon()
+                                .add(setShuffleOrderCommand())
+                                .build(),
+                            playerCommands,
+                        )
+                    }
+
+                    override fun onCustomCommand(
+                        session: MediaSession,
+                        controller: MediaSession.ControllerInfo,
+                        customCommand: SessionCommand,
+                        args: Bundle,
+                    ): ListenableFuture<SessionResult> {
+                        if (customCommand.customAction != SET_SHUFFLE_ORDER_ACTION) {
+                            return Futures.immediateFuture(
+                                SessionResult(SessionError.ERROR_NOT_SUPPORTED),
+                            )
+                        }
+                        val player = session.player as? ExoPlayer
+                            ?: return Futures.immediateFuture(
+                                SessionResult(SessionError.ERROR_INVALID_STATE),
+                            )
+                        val order = args.getIntArray(SHUFFLE_ORDER_KEY)?.toList()
+                            ?: return Futures.immediateFuture(
+                                SessionResult(SessionError.ERROR_BAD_VALUE),
+                            )
+                        val fingerprint = args.getLong(
+                            SHUFFLE_FINGERPRINT_KEY,
+                            Long.MIN_VALUE,
+                        )
+                        if (
+                            order.isEmpty() ||
+                            !isValidShuffleOrder(order, order.size) ||
+                            fingerprint == Long.MIN_VALUE
+                        ) {
+                            return Futures.immediateFuture(
+                                SessionResult(SessionError.ERROR_BAD_VALUE),
+                            )
+                        }
+                        when {
+                            player.mediaItemCount == order.size -> {
+                                if (playerQueueFingerprint(player) != fingerprint) {
+                                    return Futures.immediateFuture(
+                                        SessionResult(SessionError.ERROR_BAD_VALUE),
+                                    )
+                                }
+                                if (!applyShuffleOrder(player, order)) {
+                                    return Futures.immediateFuture(
+                                        SessionResult(SessionError.ERROR_INVALID_STATE),
+                                    )
+                                }
+                            }
+                            player.mediaItemCount == 0 &&
+                                player.playbackState == Player.STATE_IDLE -> {
+                                pendingShuffleOrder = PendingShuffleOrder(order, fingerprint)
+                            }
+                            else -> return Futures.immediateFuture(
+                                SessionResult(SessionError.ERROR_BAD_VALUE),
+                            )
+                        }
+                        return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
                     }
                 },
             )
@@ -137,6 +209,32 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
+
+    private fun applyPendingShuffleOrder(player: Player) {
+        val pending = pendingShuffleOrder ?: return
+        if (player.mediaItemCount == 0) return
+        pendingShuffleOrder = null
+        if (player.mediaItemCount != pending.order.size) return
+        if (playerQueueFingerprint(player) != pending.fingerprint) return
+        applyShuffleOrder(player, pending.order)
+    }
+
+    private fun applyShuffleOrder(player: Player, order: List<Int>): Boolean {
+        val exoPlayer = player as? ExoPlayer ?: return false
+        return try {
+            exoPlayer.setShuffleOrder(
+                ShuffleOrder.DefaultShuffleOrder(order.toIntArray(), System.nanoTime()),
+            )
+            true
+        } catch (_: IllegalArgumentException) {
+            false
+        }
+    }
+
+    private fun playerQueueFingerprint(player: Player): Long =
+        queueFingerprint(player.mediaItemCount) { index ->
+            player.getMediaItemAt(index).mediaId.toLongOrNull()
+        }
 
     @Deprecated("Deprecated in Media3; handled by our background notification updater.")
     override fun onUpdateNotification(session: MediaSession) {
@@ -320,8 +418,11 @@ class PlaybackService : MediaSessionService() {
         val player = mediaSession?.player
         if (player == null || !player.playWhenReady || player.mediaItemCount == 0) {
             stopSelf()
+            super.onTaskRemoved(rootIntent)
         }
-        super.onTaskRemoved(rootIntent)
+        // While playback is active, do not delegate to MediaSessionService.onTaskRemoved: it
+        // stops and pauses the player unless Media3's own notification manager owns the
+        // foreground notification, which this service bypasses for its custom notification.
     }
 
     override fun onDestroy() {
@@ -355,6 +456,11 @@ class PlaybackService : MediaSessionService() {
         val artist: String,
         val artworkUri: Uri?,
         val playing: Boolean,
+    )
+
+    private data class PendingShuffleOrder(
+        val order: List<Int>,
+        val fingerprint: Long,
     )
 
     private companion object {

@@ -103,7 +103,7 @@ interface PlaylistDao {
         LibrarySortEntity::class,
         PlaybackSnapshotEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 abstract class LikedSongsDatabase : RoomDatabase() {
@@ -156,6 +156,15 @@ abstract class LikedSongsDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE `playback_snapshot` " +
+                        "ADD COLUMN `shuffle_order` TEXT NOT NULL DEFAULT ''",
+                )
+            }
+        }
+
         @Volatile
         private var instance: LikedSongsDatabase? = null
 
@@ -165,7 +174,7 @@ abstract class LikedSongsDatabase : RoomDatabase() {
                     context.applicationContext,
                     LikedSongsDatabase::class.java,
                     DATABASE_NAME,
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build()
                     .also { instance = it }
             }
