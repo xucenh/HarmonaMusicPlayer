@@ -97,7 +97,7 @@ Android music player built with Jetpack Compose in the newest Google Material De
 adb wait-for-device
 until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
 JOBS=$(( $(nproc) / 2 )); [ "$JOBS" -lt 1 ] && JOBS=1; [ "$JOBS" -gt 4 ] && JOBS=4
-nice -n 10 ./gradlew --max-workers="$JOBS" :app:assembleDebug
+./gradlew --max-workers="$JOBS" :app:assembleDebug
 adb -s emulator-5554 install -r app/build/outputs/apk/debug/app-debug.apk
 adb -s emulator-5554 shell am start -n com.xucenh.harmona/.MainActivity
 adb -s emulator-5554 logcat -d | grep -E 'com.xucenh.harmona|AndroidRuntime'
@@ -109,24 +109,24 @@ adb -s emulator-5554 emu kill                 # always stop the emulator when do
 
 ## Build CPU limit
 
-- **Never let a build pin the laptop.** Cap every Gradle build at half of available CPU cores and never more than 4 workers, and run it at low scheduling priority. Never run Gradle with unrestricted workers, including debug, test, lint, release, and emulator builds. Compute the worker cap once (12 cores → 4 workers) and pass it explicitly:
+- **Never let a build pin the laptop.** Cap every Gradle build at half of available CPU cores and never more than 4 workers. Never run Gradle with unrestricted workers, including debug, test, lint, release, and emulator builds. Compute the worker cap once (12 cores → 4 workers) and pass it explicitly:
 
 ```sh
 JOBS=$(( $(nproc) / 2 )); [ "$JOBS" -lt 1 ] && JOBS=1; [ "$JOBS" -gt 4 ] && JOBS=4
-nice -n 10 ./gradlew --max-workers="$JOBS" :app:assembleDebug
+./gradlew --max-workers="$JOBS" :app:assembleDebug
 ```
 
-- Apply `--max-workers="$JOBS"` and `nice -n 10` to every `./gradlew` invocation.
+- Apply `--max-workers="$JOBS"` to every `./gradlew` invocation.
 - Run only one Gradle invocation at a time; never leave builds running in parallel.
-- `nice` only affects processes it starts, including the Gradle and Kotlin daemons they spawn, so run `./gradlew --stop` once if existing daemons were started without it.
+- Do not use `nice` for Gradle or other build commands.
 - If the laptop still feels taxed, lower `JOBS` to 2 or stop the daemons (`./gradlew --stop`). Do not raise the cap, use `--parallel`, or add higher concurrency/heap settings to `gradle.properties`.
 
 ## Checks
 
 ```sh
 JOBS=$(( $(nproc) / 2 )); [ "$JOBS" -lt 1 ] && JOBS=1; [ "$JOBS" -gt 4 ] && JOBS=4
-nice -n 10 ./gradlew --max-workers="$JOBS" :app:assembleDebug
-nice -n 10 ./gradlew --max-workers="$JOBS" :app:testDebugUnitTest
-nice -n 10 ./gradlew --max-workers="$JOBS" :app:lintDebug
-nice -n 10 ./gradlew --max-workers="$JOBS" :app:assembleRelease   # for performance checks
+./gradlew --max-workers="$JOBS" :app:assembleDebug
+./gradlew --max-workers="$JOBS" :app:testDebugUnitTest
+./gradlew --max-workers="$JOBS" :app:lintDebug
+./gradlew --max-workers="$JOBS" :app:assembleRelease   # for performance checks
 ```
