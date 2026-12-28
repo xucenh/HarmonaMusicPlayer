@@ -107,26 +107,41 @@ adb -s emulator-5554 emu kill                 # always stop the emulator when do
 - Flags: `--headless` (no window, for scripted checks), `--recreate` (rebuild AVD config + wipe data), `--gpu host` (hardware GPU fallback; higher host RSS here), `--avd NAME` (launch another AVD with the same low-memory flags), `--no-limit` (disable the systemd memory cap), `--wipe-data` (reset guest data). `--help` lists all options.
 - Cold boot takes ~20–35 s (`-no-snapshot`). Close the window, press Ctrl+C, or `adb emu kill` to stop; never leave an emulator running between tasks.
 
-## Build CPU limit
+## Build limits
 
-- **Never let a build pin the laptop.** Cap every Gradle build at half of available CPU cores and never more than 4 workers. Never run Gradle with unrestricted workers, including debug, test, lint, release, and emulator builds. Compute the worker cap once (12 cores → 4 workers) and pass it explicitly:
+- **Never let a build pin the laptop.** Wrap every Gradle invocation in a transient user systemd scope with CPU, memory, and I/O limits, and run Gradle without a persistent daemon. This applies to every build, test, lint, release, and emulator build:
 
 ```sh
 JOBS=$(( $(nproc) / 2 )); [ "$JOBS" -lt 1 ] && JOBS=1; [ "$JOBS" -gt 4 ] && JOBS=4
-./gradlew --max-workers="$JOBS" :app:assembleDebug
+systemd-run --user --scope \
+    -p CPUQuota=300% \
+    -p CPUWeight=20 \
+    -p IOWeight=20 \
+    -p MemoryHigh=3500M \
+    -p MemoryMax=4G \
+    -- nice -n 15 ./gradlew --no-daemon --max-workers="$JOBS" :app:assembleDebug
 ```
 
-- Apply `--max-workers="$JOBS"` to every `./gradlew` invocation.
+- Include the `CPUQuota=300%`, `CPUWeight=20`, `IOWeight=20`, `MemoryHigh=3500M`, and `MemoryMax=4G` properties; do not run Gradle directly outside the limited scope.
+- Keep `--no-daemon` so the build processes exit with the scope, and apply `--max-workers="$JOBS"` to every `./gradlew` invocation.
 - Run only one Gradle invocation at a time; never leave builds running in parallel.
-- Do not use `nice` for Gradle or other build commands.
-- If the laptop still feels taxed, lower `JOBS` to 2 or stop the daemons (`./gradlew --stop`). Do not raise the cap, use `--parallel`, or add higher concurrency/heap settings to `gradle.properties`.
+- If the laptop still feels taxed, lower `JOBS` to 2 or stop any daemons (`./gradlew --stop`). Do not raise the limits, use `--parallel`, or add higher concurrency/heap settings to `gradle.properties`.
 
 ## Checks
 
 ```sh
 JOBS=$(( $(nproc) / 2 )); [ "$JOBS" -lt 1 ] && JOBS=1; [ "$JOBS" -gt 4 ] && JOBS=4
-./gradlew --max-workers="$JOBS" :app:assembleDebug
-./gradlew --max-workers="$JOBS" :app:testDebugUnitTest
-./gradlew --max-workers="$JOBS" :app:lintDebug
-./gradlew --max-workers="$JOBS" :app:assembleRelease   # for performance checks
+run_gradle() {
+    systemd-run --user --scope \
+        -p CPUQuota=300% \
+        -p CPUWeight=20 \
+        -p IOWeight=20 \
+        -p MemoryHigh=3500M \
+        -p MemoryMax=4G \
+        -- nice -n 15 ./gradlew --no-daemon --max-workers="$JOBS" "$@"
+}
+run_gradle :app:assembleDebug
+run_gradle :app:testDebugUnitTest
+run_gradle :app:lintDebug
+run_gradle :app:assembleRelease   # for performance checks
 ```
