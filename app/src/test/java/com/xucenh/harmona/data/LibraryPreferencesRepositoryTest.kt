@@ -61,6 +61,13 @@ class LibraryPreferencesRepositoryTest {
 
         assertNull(repository.loadPlaybackSnapshot())
     }
+
+    @Test
+    fun sortPrefs_roundTripFoldersTab() = runBlocking {
+        val sort = LibrarySort(SortField.NewlyAdded, ascending = false)
+        repository.saveSort(LibraryTab.Folders, sort)
+        assertEquals(mapOf(LibraryTab.Folders to sort), repository.loadSorts())
+    }
 }
 
 private class FakeLibraryPreferencesDao : LibraryPreferencesDao {

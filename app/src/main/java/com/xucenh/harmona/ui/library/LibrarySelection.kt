@@ -3,6 +3,7 @@ package com.xucenh.harmona.ui.library
 import androidx.compose.runtime.mutableStateListOf
 import com.xucenh.harmona.data.AlbumCollection
 import com.xucenh.harmona.data.ArtistCollection
+import com.xucenh.harmona.data.FolderCollection
 import com.xucenh.harmona.data.GenreCollection
 import com.xucenh.harmona.data.Playlist
 import com.xucenh.harmona.data.Song
@@ -55,6 +56,7 @@ internal enum class SelectionKind {
     Artists,
     Genres,
     Playlists,
+    Folders,
     Mixed,
 }
 
@@ -79,6 +81,7 @@ internal fun selectionDeleteAvailability(
     }
 
     SelectionKind.Genres,
+    SelectionKind.Folders,
     SelectionKind.Mixed,
     -> SelectionDeleteAvailability.Hidden
 
@@ -97,6 +100,7 @@ internal fun searchAllSelectionDeleteAvailability(
     kinds.all { it == SelectionKind.Songs } -> SelectionDeleteAvailability.Enabled
     kinds.size == 1 -> when (kinds.single()) {
         SelectionKind.Genres,
+        SelectionKind.Folders,
         SelectionKind.Mixed,
         -> SelectionDeleteAvailability.Hidden
 
@@ -129,6 +133,14 @@ internal fun albumSelectionKey(album: AlbumCollection): String = "album:${album.
 internal fun artistSelectionKey(artist: ArtistCollection): String = "artist:${artist.detailKey()}"
 
 internal fun genreSelectionKey(genre: GenreCollection): String = "genre:${genre.detailKey()}"
+
+internal fun FolderCollection.detailKey(): String = when (path) {
+    null -> "unknown"
+    "" -> "root"
+    else -> "path:$path"
+}
+
+internal fun folderSelectionKey(folder: FolderCollection): String = "folder:${folder.detailKey()}"
 
 internal fun playlistSelectionKey(playlist: Playlist): String = "playlist:${playlist.key}"
 

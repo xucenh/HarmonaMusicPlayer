@@ -5,6 +5,7 @@ import androidx.compose.ui.res.pluralStringResource
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.AlbumCollection
 import com.xucenh.harmona.data.ArtistCollection
+import com.xucenh.harmona.data.FolderCollection
 import com.xucenh.harmona.data.GenreCollection
 import com.xucenh.harmona.data.LibrarySearchResults
 import com.xucenh.harmona.data.Playlist
@@ -89,6 +90,17 @@ internal fun buildGenreSelectionMenuData(genres: List<GenreCollection>): Selecti
     return SelectionMenuData(
         kind = SelectionKind.Genres,
         itemCount = genres.size,
+        songs = resolvedSongs,
+        delete = null,
+        deleteEnabled = false,
+    )
+}
+
+internal fun buildFolderSelectionMenuData(folders: List<FolderCollection>): SelectionMenuData {
+    val resolvedSongs = folders.flatMap { it.songs }.distinctByKey { it.id }
+    return SelectionMenuData(
+        kind = SelectionKind.Folders,
+        itemCount = folders.size,
         songs = resolvedSongs,
         delete = null,
         deleteEnabled = false,
@@ -290,6 +302,7 @@ internal fun selectionMenuTitle(kind: SelectionKind, count: Int): String = when 
     SelectionKind.Albums -> pluralStringResource(R.plurals.selection_albums_selected, count, count)
     SelectionKind.Artists -> pluralStringResource(R.plurals.selection_artists_selected, count, count)
     SelectionKind.Genres -> pluralStringResource(R.plurals.selection_genres_selected, count, count)
+    SelectionKind.Folders -> pluralStringResource(R.plurals.selection_folders_selected, count, count)
     SelectionKind.Playlists -> pluralStringResource(R.plurals.selection_playlists_selected, count, count)
     SelectionKind.Mixed -> pluralStringResource(R.plurals.selection_items_selected, count, count)
 }

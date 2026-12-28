@@ -140,6 +140,10 @@
         <item quantity="one">%1$d genre selected</item>
         <item quantity="other">%1$d genres selected</item>
     </plurals>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d folder selected</item>
+        <item quantity="other">%1$d folders selected</item>
+    </plurals>
     <plurals name="selection_playlists_selected">
         <item quantity="one">%1$d playlist selected</item>
         <item quantity="other">%1$d playlists selected</item>

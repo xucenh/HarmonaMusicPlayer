@@ -2,6 +2,7 @@ package com.xucenh.harmona.ui.library
 
 import com.xucenh.harmona.data.AlbumCollection
 import com.xucenh.harmona.data.ArtistCollection
+import com.xucenh.harmona.data.FolderCollection
 import com.xucenh.harmona.data.GenreCollection
 import com.xucenh.harmona.data.LibrarySearchResults
 import com.xucenh.harmona.data.Playlist
@@ -315,5 +316,43 @@ class LibrarySelectionTest {
             (twoLocalsInPlaylists.delete as SelectionDelete.Playlists).playlists,
         )
         assertTrue(twoLocalsInPlaylists.deleteEnabled)
+    }
+
+    @Test
+    fun folderKeysSeparateUnknownRootAndPathPrefixes() {
+        assertEquals("folder:unknown", folderSelectionKey(FolderCollection(null, emptyList())))
+        assertEquals("folder:root", folderSelectionKey(FolderCollection("", emptyList())))
+        assertEquals(
+            "folder:path:Music/Rock",
+            folderSelectionKey(FolderCollection("Music/Rock", emptyList())),
+        )
+        assertNotEquals(
+            folderSelectionKey(FolderCollection("", emptyList())),
+            folderSelectionKey(FolderCollection("root", emptyList())),
+        )
+    }
+
+    @Test
+    fun folderSelectionMenuResolvesFoldersWithoutDelete() {
+        val data = buildFolderSelectionMenuData(listOf(FolderCollection("Music", emptyList())))
+        assertEquals(SelectionKind.Folders, data.kind)
+        assertEquals(1, data.itemCount)
+        assertNull(data.delete)
+        assertFalse(data.deleteEnabled)
+        assertEquals(
+            SelectionDeleteAvailability.Hidden,
+            selectionDeleteAvailability(
+                SelectionKind.Folders,
+                itemCount = 1,
+                editablePlaylistCount = 0,
+            ),
+        )
+        assertEquals(
+            SelectionDeleteAvailability.Hidden,
+            searchAllSelectionDeleteAvailability(
+                listOf(SelectionKind.Folders),
+                singlePlaylistEditable = false,
+            ),
+        )
     }
 }

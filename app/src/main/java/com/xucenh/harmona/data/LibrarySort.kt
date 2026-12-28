@@ -1,6 +1,6 @@
 package com.xucenh.harmona.data
 
-enum class LibraryTab { Favorite, Tracks, Albums, Artists, Genre, Playlists }
+enum class LibraryTab { Favorite, Tracks, Albums, Artists, Genre, Playlists, Folders }
 
 enum class SortField { Title, Artist, Album, NewlyAdded }
 
