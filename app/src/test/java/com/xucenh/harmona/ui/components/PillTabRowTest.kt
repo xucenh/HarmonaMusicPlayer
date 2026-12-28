@@ -50,6 +50,57 @@ class PillTabRowTest {
     }
 
     @Test
+    fun rtlStartScrollKeepsTheRightmostTabVisible() {
+        assertEquals(
+            0,
+            pillTabScrollTarget(
+                tabLeft = 700f,
+                tabRight = 800f,
+                viewportSize = 600,
+                scrollValue = 0,
+                maxScroll = 400,
+                centerActiveTab = false,
+                contentWidth = 1000f,
+                isRtl = true,
+            ),
+        )
+    }
+
+    @Test
+    fun rtlCentersTabUsingMirroredCoordinates() {
+        assertEquals(
+            250,
+            pillTabScrollTarget(
+                tabLeft = 400f,
+                tabRight = 500f,
+                viewportSize = 600,
+                scrollValue = 0,
+                maxScroll = 400,
+                centerActiveTab = true,
+                contentWidth = 1000f,
+                isRtl = true,
+            ),
+        )
+    }
+
+    @Test
+    fun rtlScrollsToLaterTabOnTheLeft() {
+        assertEquals(
+            400,
+            pillTabScrollTarget(
+                tabLeft = 100f,
+                tabRight = 200f,
+                viewportSize = 600,
+                scrollValue = 0,
+                maxScroll = 400,
+                centerActiveTab = false,
+                contentWidth = 1000f,
+                isRtl = true,
+            ),
+        )
+    }
+
+    @Test
     fun defaultMode_scrollsOnlyWhenTabIsOutsideViewport() {
         assertEquals(
             0,

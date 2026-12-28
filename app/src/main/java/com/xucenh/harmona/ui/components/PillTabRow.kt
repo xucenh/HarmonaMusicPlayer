@@ -49,6 +49,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import kotlin.math.floor
@@ -75,19 +77,24 @@ internal fun pillTabScrollTarget(
     scrollValue: Int,
     maxScroll: Int,
     centerActiveTab: Boolean,
+    contentWidth: Float = 0f,
+    isRtl: Boolean = false,
 ): Int {
     if (tabRight <= tabLeft || viewportSize <= 0) return scrollValue
+    if (isRtl && contentWidth <= 0f) return scrollValue
+    val effectiveLeft = if (isRtl) contentWidth - tabRight else tabLeft
+    val effectiveRight = if (isRtl) contentWidth - tabLeft else tabRight
     val safeMaxScroll = maxScroll.coerceAtLeast(0)
     if (!centerActiveTab) {
         val visibleStart = scrollValue
         val visibleEnd = visibleStart + viewportSize
-        return if (tabLeft < visibleStart || tabRight > visibleEnd) {
-            tabLeft.toInt().coerceIn(0, safeMaxScroll)
+        return if (effectiveLeft < visibleStart || effectiveRight > visibleEnd) {
+            effectiveLeft.toInt().coerceIn(0, safeMaxScroll)
         } else {
             scrollValue
         }
     }
-    val centered = ((tabLeft + tabRight) / 2f - viewportSize / 2f).roundToInt()
+    val centered = ((effectiveLeft + effectiveRight) / 2f - viewportSize / 2f).roundToInt()
     return centered.coerceIn(0, safeMaxScroll)
 }
 
@@ -124,6 +131,7 @@ fun PillTabRow(
     }
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
+    val layoutDirection = LocalLayoutDirection.current
     val tabRects = remember(tabs.size) {
         mutableStateListOf<Rect>().apply {
             repeat(tabs.size) { add(Rect.Zero) }
@@ -173,6 +181,8 @@ fun PillTabRow(
             scrollValue = scrollState.value,
             maxScroll = scrollState.maxValue,
             centerActiveTab = centerActiveTab,
+            contentWidth = (scrollState.maxValue + viewport).toFloat(),
+            isRtl = layoutDirection == LayoutDirection.Rtl,
         )
         if (target != scrollState.value) {
             scrollState.animateScrollTo(
@@ -182,7 +192,7 @@ fun PillTabRow(
         }
     }
 
-    LaunchedEffect(pillTarget, tabRects.toList(), centerActiveTab) {
+    LaunchedEffect(pillTarget, tabRects.toList(), centerActiveTab, layoutDirection) {
         if (tapTarget == null) scrollToTab(pillTarget)
     }
 
