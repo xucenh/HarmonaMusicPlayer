@@ -162,4 +162,15 @@
 
     <string name="library_error_title">စာကြည့်တိုက်ကို ဖွင့်၍ မရပါ</string>
     <string name="library_error_body">သင့်အသံဖိုင်များကို ဖတ်ရှုစဉ် အမှားတစ်ခု ဖြစ်ပွားခဲ့သည်။</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="other">ဖိုင်တွဲ %1$d ခု</item>
+    </plurals>
+    <string name="library_view_folders">ဖိုင်တွဲများ</string>
+    <string name="folder_internal_storage">စက်တွင်းသိုလှောင်မှု</string>
+    <string name="folder_unknown_name">မသိသော ဖိုင်တွဲ</string>
+    <string name="folder_unknown_path">မသိသော လမ်းကြောင်း</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="other">ဖိုင်တွဲ %1$d ခု ရွေးထားသည်</item>
+    </plurals>
 </resources>

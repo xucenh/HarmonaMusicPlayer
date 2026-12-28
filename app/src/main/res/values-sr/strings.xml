@@ -194,4 +194,19 @@
 
     <string name="library_error_title">Библиотека није учитана</string>
     <string name="library_error_body">Дошло је до грешке при читању ваших аудио датотека.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d фасцикла</item>
+        <item quantity="few">%1$d фасцикле</item>
+        <item quantity="other">%1$d фасцикла</item>
+    </plurals>
+    <string name="library_view_folders">Фасцикле</string>
+    <string name="folder_internal_storage">Унутрашња меморија</string>
+    <string name="folder_unknown_name">Непозната фасцикла</string>
+    <string name="folder_unknown_path">Непозната путања</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d фасцикла изабрана</item>
+        <item quantity="few">%1$d фасцикле изабране</item>
+        <item quantity="other">%1$d фасцикла изабрано</item>
+    </plurals>
 </resources>

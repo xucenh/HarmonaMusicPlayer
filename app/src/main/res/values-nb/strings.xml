@@ -178,4 +178,17 @@
 
     <string name="library_error_title">Kunne ikke laste inn biblioteket</string>
     <string name="library_error_body">Det oppsto en feil ved lesing av lydfilene dine.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d mappe</item>
+        <item quantity="other">%1$d mapper</item>
+    </plurals>
+    <string name="library_view_folders">Mapper</string>
+    <string name="folder_internal_storage">Intern lagring</string>
+    <string name="folder_unknown_name">Ukjent mappe</string>
+    <string name="folder_unknown_path">Ukjent bane</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d mappe valgt</item>
+        <item quantity="other">%1$d mapper valgt</item>
+    </plurals>
 </resources>

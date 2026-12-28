@@ -178,4 +178,17 @@
 
     <string name="library_error_title">लायब्ररी लोड झाली नाही</string>
     <string name="library_error_body">तुमच्या ऑडिओ फाइल्स वाचताना अडचण आली.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d फोल्डर</item>
+        <item quantity="other">%1$d फोल्डर</item>
+    </plurals>
+    <string name="library_view_folders">फोल्डर</string>
+    <string name="folder_internal_storage">अंतर्गत स्टोरेज</string>
+    <string name="folder_unknown_name">अज्ञात फोल्डर</string>
+    <string name="folder_unknown_path">अज्ञात पथ</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d फोल्डर निवडला</item>
+        <item quantity="other">%1$d फोल्डर निवडले</item>
+    </plurals>
 </resources>

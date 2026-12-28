@@ -162,4 +162,15 @@
 
     <string name="library_error_title">โหลดคลังเพลงไม่สำเร็จ</string>
     <string name="library_error_body">เกิดข้อผิดพลาดขณะอ่านไฟล์เสียงของคุณ</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="other">%1$d โฟลเดอร์</item>
+    </plurals>
+    <string name="library_view_folders">โฟลเดอร์</string>
+    <string name="folder_internal_storage">พื้นที่จัดเก็บภายใน</string>
+    <string name="folder_unknown_name">โฟลเดอร์ที่ไม่รู้จัก</string>
+    <string name="folder_unknown_path">พาธที่ไม่รู้จัก</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="other">%1$d โฟลเดอร์ที่เลือก</item>
+    </plurals>
 </resources>

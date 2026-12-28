@@ -162,4 +162,15 @@
 
     <string name="library_error_title">Tidak dapat memuatkan pustaka</string>
     <string name="library_error_body">Ralat berlaku semasa membaca fail audio anda.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="other">%1$d folder</item>
+    </plurals>
+    <string name="library_view_folders">Folder</string>
+    <string name="folder_internal_storage">Storan dalaman</string>
+    <string name="folder_unknown_name">Folder tidak diketahui</string>
+    <string name="folder_unknown_path">Laluan tidak diketahui</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="other">%1$d folder dipilih</item>
+    </plurals>
 </resources>

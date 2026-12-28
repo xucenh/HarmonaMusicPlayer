@@ -210,4 +210,21 @@
 
     <string name="library_error_title">Knihovnu se nepodařilo načíst</string>
     <string name="library_error_body">Při čtení vašich zvukových souborů došlo k chybě.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d složka</item>
+        <item quantity="few">%1$d složky</item>
+        <item quantity="many">%1$d složek</item>
+        <item quantity="other">%1$d složky</item>
+    </plurals>
+    <string name="library_view_folders">Složky</string>
+    <string name="folder_internal_storage">Interní úložiště</string>
+    <string name="folder_unknown_name">Neznámá složka</string>
+    <string name="folder_unknown_path">Neznámá cesta</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d složka vybrána</item>
+        <item quantity="few">%1$d složky vybrány</item>
+        <item quantity="many">%1$d složek vybráno</item>
+        <item quantity="other">%1$d složek vybráno</item>
+    </plurals>
 </resources>

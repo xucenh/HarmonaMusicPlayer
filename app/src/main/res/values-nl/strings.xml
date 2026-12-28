@@ -178,4 +178,17 @@
 
     <string name="library_error_title">Kan bibliotheek niet laden</string>
     <string name="library_error_body">Er is een fout opgetreden bij het lezen van je audiobestanden.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d map</item>
+        <item quantity="other">%1$d mappen</item>
+    </plurals>
+    <string name="library_view_folders">Mappen</string>
+    <string name="folder_internal_storage">Interne opslag</string>
+    <string name="folder_unknown_name">Onbekende map</string>
+    <string name="folder_unknown_path">Onbekend pad</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d map geselecteerd</item>
+        <item quantity="other">%1$d mappen geselecteerd</item>
+    </plurals>
 </resources>

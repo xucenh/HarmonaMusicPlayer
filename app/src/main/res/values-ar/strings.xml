@@ -242,4 +242,25 @@
 
     <string name="library_error_title">تعذّر تحميل مكتبتك</string>
     <string name="library_error_body">حدث خطأ أثناء قراءة ملفاتك الصوتية.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="zero">%1$d مجلد</item>
+        <item quantity="one">%1$d مجلد</item>
+        <item quantity="two">%1$d مجلدان</item>
+        <item quantity="few">%1$d مجلدات</item>
+        <item quantity="many">%1$d مجلدًا</item>
+        <item quantity="other">%1$d مجلد</item>
+    </plurals>
+    <string name="library_view_folders">المجلدات</string>
+    <string name="folder_internal_storage">التخزين الداخلي</string>
+    <string name="folder_unknown_name">مجلد غير معروف</string>
+    <string name="folder_unknown_path">مسار غير معروف</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="zero">%1$d مجلد محدد</item>
+        <item quantity="one">%1$d مجلد محدد</item>
+        <item quantity="two">%1$d مجلدان محددان</item>
+        <item quantity="few">%1$d مجلدات محددة</item>
+        <item quantity="many">%1$d مجلدًا محددًا</item>
+        <item quantity="other">%1$d مجلد محدد</item>
+    </plurals>
 </resources>

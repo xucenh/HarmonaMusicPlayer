@@ -178,4 +178,17 @@
 
     <string name="library_error_title">Kitaphanaňyz ýüklenmedi</string>
     <string name="library_error_body">Ses faýllaryňyzy okanyňyzda ýalňyşlyk boldy.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d papka</item>
+        <item quantity="other">%1$d papka</item>
+    </plurals>
+    <string name="library_view_folders">Papkalar</string>
+    <string name="folder_internal_storage">Içki saklaýyş</string>
+    <string name="folder_unknown_name">Nämälim papka</string>
+    <string name="folder_unknown_path">Nämälim ýol</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d papka saýlandy</item>
+        <item quantity="other">%1$d papka saýlandy</item>
+    </plurals>
 </resources>

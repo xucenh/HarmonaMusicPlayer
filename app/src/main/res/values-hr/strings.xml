@@ -194,4 +194,19 @@
 
     <string name="library_error_title">Biblioteku nije moguće učitati</string>
     <string name="library_error_body">Došlo je do pogreške pri čitanju vaših audio datoteka.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d mapa</item>
+        <item quantity="few">%1$d mape</item>
+        <item quantity="other">%1$d mapa</item>
+    </plurals>
+    <string name="library_view_folders">Mape</string>
+    <string name="folder_internal_storage">Interna pohrana</string>
+    <string name="folder_unknown_name">Nepoznata mapa</string>
+    <string name="folder_unknown_path">Nepoznat put</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d mapa odabrana</item>
+        <item quantity="few">%1$d mape odabrane</item>
+        <item quantity="other">%1$d mapa odabrano</item>
+    </plurals>
 </resources>

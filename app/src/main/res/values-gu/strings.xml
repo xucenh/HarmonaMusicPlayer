@@ -178,4 +178,17 @@
 
     <string name="library_error_title">લાઇબ્રેરી લોડ થઈ નથી</string>
     <string name="library_error_body">તમારી ઑડિયો ફાઇલો વાંચતી વખતે સમસ્યા આવી.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d ફોલ્ડર</item>
+        <item quantity="other">%1$d ફોલ્ડર</item>
+    </plurals>
+    <string name="library_view_folders">ફોલ્ડર્સ</string>
+    <string name="folder_internal_storage">આંતરિક સ્ટોરેજ</string>
+    <string name="folder_unknown_name">અજ્ઞાત ફોલ્ડર</string>
+    <string name="folder_unknown_path">અજ્ઞાત પાથ</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d ફોલ્ડર પસંદ કર્યું</item>
+        <item quantity="other">%1$d ફોલ્ડર પસંદ કર્યાં</item>
+    </plurals>
 </resources>

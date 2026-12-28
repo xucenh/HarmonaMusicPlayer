@@ -178,4 +178,17 @@
 
     <string name="library_error_title">لائبریری لوڈ نہیں ہوئی</string>
     <string name="library_error_body">آپ کی آڈیو فائلیں پڑھنے میں کوئی مسئلہ پیش آیا۔</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d فولڈر</item>
+        <item quantity="other">%1$d فولڈرز</item>
+    </plurals>
+    <string name="library_view_folders">فولڈرز</string>
+    <string name="folder_internal_storage">اندرونی اسٹوریج</string>
+    <string name="folder_unknown_name">نامعلوم فولڈر</string>
+    <string name="folder_unknown_path">نامعلوم راستہ</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d فولڈر منتخب</item>
+        <item quantity="other">%1$d فولڈرز منتخب</item>
+    </plurals>
 </resources>

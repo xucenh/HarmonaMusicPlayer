@@ -178,4 +178,17 @@
 
     <string name="library_error_title">Δεν ήταν δυνατή η φόρτωση της βιβλιοθήκης</string>
     <string name="library_error_body">Παρουσιάστηκε σφάλμα κατά την ανάγνωση των αρχείων ήχου σας.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d φάκελος</item>
+        <item quantity="other">%1$d φάκελοι</item>
+    </plurals>
+    <string name="library_view_folders">Φάκελοι</string>
+    <string name="folder_internal_storage">Εσωτερικός χώρος αποθήκευσης</string>
+    <string name="folder_unknown_name">Άγνωστος φάκελος</string>
+    <string name="folder_unknown_path">Άγνωστη διαδρομή</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d φάκελος επιλεγμένος</item>
+        <item quantity="other">%1$d φάκελοι επιλεγμένοι</item>
+    </plurals>
 </resources>

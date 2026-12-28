@@ -162,4 +162,15 @@
 
     <string name="library_error_title">Không thể tải thư viện</string>
     <string name="library_error_body">Đã xảy ra lỗi khi đọc tệp âm thanh của bạn.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="other">%1$d thư mục</item>
+    </plurals>
+    <string name="library_view_folders">Thư mục</string>
+    <string name="folder_internal_storage">Bộ nhớ trong</string>
+    <string name="folder_unknown_name">Thư mục không xác định</string>
+    <string name="folder_unknown_path">Đường dẫn không xác định</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="other">%1$d thư mục đã chọn</item>
+    </plurals>
 </resources>

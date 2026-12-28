@@ -178,4 +178,17 @@
 
     <string name="library_error_title">Bibliothek konnte nicht geladen werden</string>
     <string name="library_error_body">Beim Lesen deiner Audiodateien ist ein Fehler aufgetreten.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d Ordner</item>
+        <item quantity="other">%1$d Ordner</item>
+    </plurals>
+    <string name="library_view_folders">Ordner</string>
+    <string name="folder_internal_storage">Interner Speicher</string>
+    <string name="folder_unknown_name">Unbekannter Ordner</string>
+    <string name="folder_unknown_path">Unbekannter Pfad</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d Ordner ausgewählt</item>
+        <item quantity="other">%1$d Ordner ausgewählt</item>
+    </plurals>
 </resources>

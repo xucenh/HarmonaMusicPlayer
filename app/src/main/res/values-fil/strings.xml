@@ -178,4 +178,17 @@
 
     <string name="library_error_title">Hindi ma-load ang library</string>
     <string name="library_error_body">Nagkaroon ng error habang binabasa ang mga audio file mo.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folder</item>
+    </plurals>
+    <string name="library_view_folders">Mga Folder</string>
+    <string name="folder_internal_storage">Panloob na imbakan</string>
+    <string name="folder_unknown_name">Hindi kilalang folder</string>
+    <string name="folder_unknown_path">Hindi kilalang path</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d folder ang napili</item>
+        <item quantity="other">%1$d folder ang napili</item>
+    </plurals>
 </resources>

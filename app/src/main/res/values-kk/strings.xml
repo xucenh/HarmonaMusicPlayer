@@ -178,4 +178,17 @@
 
     <string name="library_error_title">Кітапханаңыз жүктелмеді</string>
     <string name="library_error_body">Аудио файлдарыңызды оқу кезінде қате орын алды.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d қалта</item>
+        <item quantity="other">%1$d қалта</item>
+    </plurals>
+    <string name="library_view_folders">Қалталар</string>
+    <string name="folder_internal_storage">Ішкі сақтау орны</string>
+    <string name="folder_unknown_name">Белгісіз қалта</string>
+    <string name="folder_unknown_path">Белгісіз жол</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d қалта таңдалды</item>
+        <item quantity="other">%1$d қалта таңдалды</item>
+    </plurals>
 </resources>

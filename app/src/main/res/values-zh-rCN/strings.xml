@@ -162,4 +162,15 @@
 
     <string name="library_error_title">无法加载音乐库</string>
     <string name="library_error_body">读取您的音频文件时出错。</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="other">%1$d 个文件夹</item>
+    </plurals>
+    <string name="library_view_folders">文件夹</string>
+    <string name="folder_internal_storage">内部存储</string>
+    <string name="folder_unknown_name">未知文件夹</string>
+    <string name="folder_unknown_path">未知路径</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="other">已选择 %1$d 个文件夹</item>
+    </plurals>
 </resources>

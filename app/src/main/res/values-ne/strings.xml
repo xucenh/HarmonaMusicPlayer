@@ -178,4 +178,17 @@
 
     <string name="library_error_title">पुस्तकालय लोड भएन</string>
     <string name="library_error_body">तपाईंका अडियो फाइलहरू पढ्दा समस्या आयो।</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d फोल्डर</item>
+        <item quantity="other">%1$d फोल्डरहरू</item>
+    </plurals>
+    <string name="library_view_folders">फोल्डरहरू</string>
+    <string name="folder_internal_storage">आन्तरिक भण्डारण</string>
+    <string name="folder_unknown_name">अज्ञात फोल्डर</string>
+    <string name="folder_unknown_path">अज्ञात पथ</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d फोल्डर चयन गरिएको</item>
+        <item quantity="other">%1$d फोल्डरहरू चयन गरिएका</item>
+    </plurals>
 </resources>

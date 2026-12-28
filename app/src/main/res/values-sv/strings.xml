@@ -178,4 +178,17 @@
 
     <string name="library_error_title">Kunde inte läsa in biblioteket</string>
     <string name="library_error_body">Ett fel uppstod när dina ljudfiler skulle läsas.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d mapp</item>
+        <item quantity="other">%1$d mappar</item>
+    </plurals>
+    <string name="library_view_folders">Mappar</string>
+    <string name="folder_internal_storage">Internt lagringsutrymme</string>
+    <string name="folder_unknown_name">Okänd mapp</string>
+    <string name="folder_unknown_path">Okänd sökväg</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d mapp markerad</item>
+        <item quantity="other">%1$d mappar markerade</item>
+    </plurals>
 </resources>

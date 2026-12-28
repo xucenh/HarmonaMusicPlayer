@@ -210,4 +210,21 @@
 
     <string name="library_error_title">Nie udało się załadować biblioteki</string>
     <string name="library_error_body">Wystąpił błąd podczas odczytywania Twoich plików audio.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="few">%1$d foldery</item>
+        <item quantity="many">%1$d folderów</item>
+        <item quantity="other">%1$d foldery</item>
+    </plurals>
+    <string name="library_view_folders">Foldery</string>
+    <string name="folder_internal_storage">Pamięć wewnętrzna</string>
+    <string name="folder_unknown_name">Nieznany folder</string>
+    <string name="folder_unknown_path">Nieznana ścieżka</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d folder wybrany</item>
+        <item quantity="few">%1$d foldery wybrane</item>
+        <item quantity="many">%1$d folderów wybranych</item>
+        <item quantity="other">%1$d foldery wybrane</item>
+    </plurals>
 </resources>

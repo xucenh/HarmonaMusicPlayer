@@ -162,4 +162,15 @@
 
     <string name="library_error_title">라이브러리를 불러오지 못했습니다</string>
     <string name="library_error_body">오디오 파일을 읽는 중 문제가 발생했습니다.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="other">폴더 %1$d개</item>
+    </plurals>
+    <string name="library_view_folders">폴더</string>
+    <string name="folder_internal_storage">내부 저장소</string>
+    <string name="folder_unknown_name">알 수 없는 폴더</string>
+    <string name="folder_unknown_path">알 수 없는 경로</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="other">폴더 %1$d개 선택됨</item>
+    </plurals>
 </resources>

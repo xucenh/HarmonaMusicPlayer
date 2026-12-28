@@ -178,4 +178,17 @@
 
     <string name="library_error_title">Impossibile caricare la libreria</string>
     <string name="library_error_body">Si è verificato un errore durante la lettura dei file audio.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d cartella</item>
+        <item quantity="other">%1$d cartelle</item>
+    </plurals>
+    <string name="library_view_folders">Cartelle</string>
+    <string name="folder_internal_storage">Archiviazione interna</string>
+    <string name="folder_unknown_name">Cartella sconosciuta</string>
+    <string name="folder_unknown_path">Percorso sconosciuto</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d cartella selezionata</item>
+        <item quantity="other">%1$d cartelle selezionate</item>
+    </plurals>
 </resources>

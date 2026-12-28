@@ -178,4 +178,17 @@
 
     <string name="library_error_title">লাইব্রেরি লোড হয়নি</string>
     <string name="library_error_body">আপনার অডিও ফাইল পড়তে সমস্যা হয়েছে।</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$dটি ফোল্ডার</item>
+        <item quantity="other">%1$dটি ফোল্ডার</item>
+    </plurals>
+    <string name="library_view_folders">ফোল্ডার</string>
+    <string name="folder_internal_storage">অভ্যন্তরীণ স্টোরেজ</string>
+    <string name="folder_unknown_name">অজানা ফোল্ডার</string>
+    <string name="folder_unknown_path">অজানা পথ</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$dটি ফোল্ডার নির্বাচিত</item>
+        <item quantity="other">%1$dটি ফোল্ডার নির্বাচিত</item>
+    </plurals>
 </resources>

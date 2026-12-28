@@ -178,4 +178,17 @@
 
     <string name="library_error_title">Kutubxona yuklanmadi</string>
     <string name="library_error_body">Audio fayllaringizni oʻqishda xatolik yuz berdi.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d ta papka</item>
+        <item quantity="other">%1$d ta papka</item>
+    </plurals>
+    <string name="library_view_folders">Papkalar</string>
+    <string name="folder_internal_storage">Ichki xotira</string>
+    <string name="folder_unknown_name">Nomaʼlum papka</string>
+    <string name="folder_unknown_path">Nomaʼlum yoʻl</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d ta papka tanlandi</item>
+        <item quantity="other">%1$d ta papka tanlandi</item>
+    </plurals>
 </resources>

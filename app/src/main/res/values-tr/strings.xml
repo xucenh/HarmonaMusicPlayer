@@ -178,4 +178,17 @@
 
     <string name="library_error_title">Kitaplığınız yüklenemedi</string>
     <string name="library_error_body">Ses dosyalarınız okunurken bir sorun oluştu.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d klasör</item>
+        <item quantity="other">%1$d klasör</item>
+    </plurals>
+    <string name="library_view_folders">Klasörler</string>
+    <string name="folder_internal_storage">Dahili depolama</string>
+    <string name="folder_unknown_name">Bilinmeyen klasör</string>
+    <string name="folder_unknown_path">Bilinmeyen yol</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d klasör seçildi</item>
+        <item quantity="other">%1$d klasör seçildi</item>
+    </plurals>
 </resources>

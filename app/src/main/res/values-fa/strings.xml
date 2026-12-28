@@ -178,4 +178,17 @@
 
     <string name="library_error_title">کتابخانه بارگذاری نشد</string>
     <string name="library_error_body">هنگام خواندن فایل‌های صوتی مشکلی پیش آمد.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d پوشه</item>
+        <item quantity="other">%1$d پوشه</item>
+    </plurals>
+    <string name="library_view_folders">پوشه‌ها</string>
+    <string name="folder_internal_storage">حافظه داخلی</string>
+    <string name="folder_unknown_name">پوشه ناشناخته</string>
+    <string name="folder_unknown_path">مسیر ناشناخته</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d پوشه انتخاب شده</item>
+        <item quantity="other">%1$d پوشه انتخاب شده</item>
+    </plurals>
 </resources>

@@ -178,4 +178,17 @@
 
     <string name="library_error_title">Não foi possível carregar a biblioteca</string>
     <string name="library_error_body">Ocorreu um erro ao ler seus arquivos de áudio.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d pasta</item>
+        <item quantity="other">%1$d pastas</item>
+    </plurals>
+    <string name="library_view_folders">Pastas</string>
+    <string name="folder_internal_storage">Armazenamento interno</string>
+    <string name="folder_unknown_name">Pasta desconhecida</string>
+    <string name="folder_unknown_path">Caminho desconhecido</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d pasta selecionada</item>
+        <item quantity="other">%1$d pastas selecionadas</item>
+    </plurals>
 </resources>

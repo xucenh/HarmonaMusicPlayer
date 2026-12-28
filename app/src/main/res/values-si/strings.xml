@@ -178,4 +178,17 @@
 
     <string name="library_error_title">පුස්තකාලය පූරණය කළ නොහැකි විය</string>
     <string name="library_error_body">ඔබේ ශ්‍රව්‍ය ගොනු කියවීමේදී දෝෂයක් ඇති විය.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">ෆෝල්ඩරයක් %1$d</item>
+        <item quantity="other">ෆෝල්ඩර %1$dක්</item>
+    </plurals>
+    <string name="library_view_folders">ෆෝල්ඩර</string>
+    <string name="folder_internal_storage">අභ්‍යන්තර ගබඩාව</string>
+    <string name="folder_unknown_name">නොදන්නා ෆෝල්ඩරය</string>
+    <string name="folder_unknown_path">නොදන්නා මාර්ගය</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">ෆෝල්ඩරයක් %1$d තෝරා ඇත</item>
+        <item quantity="other">ෆෝල්ඩර %1$dක් තෝරා ඇත</item>
+    </plurals>
 </resources>

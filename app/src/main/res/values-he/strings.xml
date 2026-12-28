@@ -210,4 +210,21 @@
 
     <string name="library_error_title">לא ניתן לטעון את הספרייה</string>
     <string name="library_error_body">אירעה שגיאה בקריאת קובצי האודיו שלכם.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d תיקייה</item>
+        <item quantity="two">%1$d תיקיות</item>
+        <item quantity="many">%1$d תיקיות</item>
+        <item quantity="other">%1$d תיקיות</item>
+    </plurals>
+    <string name="library_view_folders">תיקיות</string>
+    <string name="folder_internal_storage">אחסון פנימי</string>
+    <string name="folder_unknown_name">תיקייה לא ידועה</string>
+    <string name="folder_unknown_path">נתיב לא ידוע</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d תיקייה נבחרה</item>
+        <item quantity="two">%1$d תיקיות נבחרו</item>
+        <item quantity="many">%1$d תיקיות נבחרו</item>
+        <item quantity="other">%1$d תיקיות נבחרו</item>
+    </plurals>
 </resources>

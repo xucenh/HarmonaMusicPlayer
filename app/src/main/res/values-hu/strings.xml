@@ -178,4 +178,17 @@
 
     <string name="library_error_title">Nem sikerült betölteni a könyvtárat</string>
     <string name="library_error_body">Hiba történt a hangfájlok olvasása közben.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d mappa</item>
+        <item quantity="other">%1$d mappa</item>
+    </plurals>
+    <string name="library_view_folders">Mappák</string>
+    <string name="folder_internal_storage">Belső tárhely</string>
+    <string name="folder_unknown_name">Ismeretlen mappa</string>
+    <string name="folder_unknown_path">Ismeretlen útvonal</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d mappa kijelölve</item>
+        <item quantity="other">%1$d mappa kijelölve</item>
+    </plurals>
 </resources>

@@ -178,4 +178,17 @@
 
     <string name="library_error_title">Библиотеката не можа да се зареди</string>
     <string name="library_error_body">Възникна грешка при четенето на вашите аудио файлове.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d папка</item>
+        <item quantity="other">%1$d папки</item>
+    </plurals>
+    <string name="library_view_folders">Папки</string>
+    <string name="folder_internal_storage">Вътрешно хранилище</string>
+    <string name="folder_unknown_name">Неизвестна папка</string>
+    <string name="folder_unknown_path">Неизвестен път</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d папка избрана</item>
+        <item quantity="other">%1$d папки избрани</item>
+    </plurals>
 </resources>

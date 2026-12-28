@@ -178,4 +178,17 @@
 
     <string name="library_error_title">Kitabxananız yüklənmədi</string>
     <string name="library_error_body">Audio fayllarınız oxunarkən xəta baş verdi.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d qovluq</item>
+        <item quantity="other">%1$d qovluq</item>
+    </plurals>
+    <string name="library_view_folders">Qovluqlar</string>
+    <string name="folder_internal_storage">Daxili yaddaş</string>
+    <string name="folder_unknown_name">Naməlum qovluq</string>
+    <string name="folder_unknown_path">Naməlum yol</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d qovluq seçildi</item>
+        <item quantity="other">%1$d qovluq seçildi</item>
+    </plurals>
 </resources>

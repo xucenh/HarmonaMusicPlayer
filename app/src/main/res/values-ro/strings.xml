@@ -194,4 +194,19 @@
 
     <string name="library_error_title">Biblioteca nu a putut fi încărcată</string>
     <string name="library_error_body">A apărut o eroare la citirea fișierelor audio.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="few">%1$d foldere</item>
+        <item quantity="other">%1$d de foldere</item>
+    </plurals>
+    <string name="library_view_folders">Foldere</string>
+    <string name="folder_internal_storage">Stocare internă</string>
+    <string name="folder_unknown_name">Folder necunoscut</string>
+    <string name="folder_unknown_path">Cale necunoscută</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d folder selectat</item>
+        <item quantity="few">%1$d foldere selectate</item>
+        <item quantity="other">%1$d de foldere selectate</item>
+    </plurals>
 </resources>

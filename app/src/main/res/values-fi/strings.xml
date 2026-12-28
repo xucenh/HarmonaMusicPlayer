@@ -178,4 +178,17 @@
 
     <string name="library_error_title">Kirjastoa ei voitu ladata</string>
     <string name="library_error_body">Äänitiedostojesi lukemisessa tapahtui virhe.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d kansio</item>
+        <item quantity="other">%1$d kansiota</item>
+    </plurals>
+    <string name="library_view_folders">Kansiot</string>
+    <string name="folder_internal_storage">Sisäinen tallennustila</string>
+    <string name="folder_unknown_name">Tuntematon kansio</string>
+    <string name="folder_unknown_path">Tuntematon polku</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d kansio valittu</item>
+        <item quantity="other">%1$d kansiota valittu</item>
+    </plurals>
 </resources>

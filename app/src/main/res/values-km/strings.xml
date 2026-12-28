@@ -162,4 +162,15 @@
 
     <string name="library_error_title">មិនអាចផ្ទុកបណ្ណាល័យបានទេ</string>
     <string name="library_error_body">មានបញ្ហាកើតឡើងពេលអានឯកសារសំឡេងរបស់អ្នក។</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="other">ថត %1$d</item>
+    </plurals>
+    <string name="library_view_folders">ថត</string>
+    <string name="folder_internal_storage">កន្លែងផ្ទុកខាងក្នុង</string>
+    <string name="folder_unknown_name">ថតមិនស្គាល់</string>
+    <string name="folder_unknown_path">ផ្លូវមិនស្គាល់</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="other">បានជ្រើសរើសថត %1$d</item>
+    </plurals>
 </resources>

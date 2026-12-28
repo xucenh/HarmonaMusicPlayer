@@ -178,4 +178,17 @@
 
     <string name="library_error_title">లైబ్రరీ లోడ్ కాలేదు</string>
     <string name="library_error_body">మీ ఆడియో ఫైల్‌లను చదవడంలో సమస్య వచ్చింది.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d ఫోల్డర్</item>
+        <item quantity="other">%1$d ఫోల్డర్‌లు</item>
+    </plurals>
+    <string name="library_view_folders">ఫోల్డర్‌లు</string>
+    <string name="folder_internal_storage">అంతర్గత నిల్వ</string>
+    <string name="folder_unknown_name">తెలియని ఫోల్డర్</string>
+    <string name="folder_unknown_path">తెలియని మార్గం</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d ఫోల్డర్ ఎంచుకోబడింది</item>
+        <item quantity="other">%1$d ఫోల్డర్‌లు ఎంచుకోబడ్డాయి</item>
+    </plurals>
 </resources>

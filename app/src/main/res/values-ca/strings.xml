@@ -178,4 +178,17 @@
 
     <string name="library_error_title">No s’ha pogut carregar la biblioteca</string>
     <string name="library_error_body">S’ha produït un error en llegir els teus fitxers d’àudio.</string>
+
+    <plurals name="library_folder_count">
+        <item quantity="one">%1$d carpeta</item>
+        <item quantity="other">%1$d carpetes</item>
+    </plurals>
+    <string name="library_view_folders">Carpetes</string>
+    <string name="folder_internal_storage">Emmagatzematge intern</string>
+    <string name="folder_unknown_name">Carpeta desconeguda</string>
+    <string name="folder_unknown_path">Ruta desconeguda</string>
+    <plurals name="selection_folders_selected">
+        <item quantity="one">%1$d carpeta seleccionada</item>
+        <item quantity="other">%1$d carpetes seleccionades</item>
+    </plurals>
 </resources>
