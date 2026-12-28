@@ -120,6 +120,8 @@
     <string name="action_like">Dodaj do ulubionych</string>
     <string name="action_unlike">Usuń z ulubionych</string>
     <string name="action_share">Udostępnij</string>
+    <string name="action_share_logs">Udostępnij logi</string>
+    <string name="log_share_prompt">Coś poszło nie tak. Udostępnić dziennik aplikacji, aby pomóc nam to naprawić?</string>
     <string name="action_add_to_queue">Dodaj do kolejki</string>
     <string name="action_delete">Usuń</string>
     <string name="action_remove">Usuń</string>

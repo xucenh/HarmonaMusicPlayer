@@ -102,6 +102,8 @@
     <string name="action_like">Adicionar aos favoritos</string>
     <string name="action_unlike">Remover dos favoritos</string>
     <string name="action_share">Partilhar</string>
+    <string name="action_share_logs">Partilhar registos</string>
+    <string name="log_share_prompt">Algo correu mal. Quer partilhar o registo da aplicação para nos ajudar a corrigir?</string>
     <string name="action_add_to_queue">Adicionar à fila</string>
     <string name="action_delete">Eliminar</string>
     <string name="action_remove">Remover</string>

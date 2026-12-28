@@ -102,6 +102,8 @@
     <string name="action_like">Favorilere ekle</string>
     <string name="action_unlike">Favorilerden kaldır</string>
     <string name="action_share">Paylaş</string>
+    <string name="action_share_logs">Günlükleri paylaş</string>
+    <string name="log_share_prompt">Bir sorun oluştu. Düzeltmemize yardımcı olmak için uygulama günlüğünü paylaşır mısın?</string>
     <string name="action_add_to_queue">Çalma sırasına ekle</string>
     <string name="action_delete">Sil</string>
     <string name="action_remove">Kaldır</string>

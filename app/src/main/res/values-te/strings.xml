@@ -102,6 +102,8 @@
     <string name="action_like">ఇష్టమైనవికి జోడించండి</string>
     <string name="action_unlike">ఇష్టమైనవి నుండి తీసివేయండి</string>
     <string name="action_share">షేర్ చేయండి</string>
+    <string name="action_share_logs">లాగ్‌లను షేర్ చేయండి</string>
+    <string name="log_share_prompt">ఏదో తప్పు జరిగింది. దాన్ని సరిచేయడంలో మాకు సహాయపడేందుకు యాప్ లాగ్‌ను షేర్ చేస్తారా?</string>
     <string name="action_add_to_queue">క్యూకు జోడించండి</string>
     <string name="action_delete">తొలగించండి</string>
     <string name="action_remove">తీసివేయండి</string>

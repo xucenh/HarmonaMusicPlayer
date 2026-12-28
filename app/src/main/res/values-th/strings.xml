@@ -93,6 +93,8 @@
     <string name="action_like">เพิ่มในรายการโปรด</string>
     <string name="action_unlike">นำออกจากรายการโปรด</string>
     <string name="action_share">แชร์</string>
+    <string name="action_share_logs">แชร์บันทึก</string>
+    <string name="log_share_prompt">เกิดข้อผิดพลาดขึ้น แชร์บันทึกของแอปเพื่อช่วยเราแก้ไขไหม</string>
     <string name="action_add_to_queue">เพิ่มในคิว</string>
     <string name="action_delete">ลบ</string>
     <string name="action_remove">นำออก</string>

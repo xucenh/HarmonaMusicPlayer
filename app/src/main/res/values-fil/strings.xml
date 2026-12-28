@@ -102,6 +102,8 @@
     <string name="action_like">Idagdag sa paborito</string>
     <string name="action_unlike">Alisin sa paborito</string>
     <string name="action_share">I-share</string>
+    <string name="action_share_logs">I-share ang mga log</string>
+    <string name="log_share_prompt">May nangyaring mali. Gusto mo bang ibahagi ang log ng app para matulungan kaming ayusin ito?</string>
     <string name="action_add_to_queue">Idagdag sa queue</string>
     <string name="action_delete">Tanggalin</string>
     <string name="action_remove">Alisin</string>

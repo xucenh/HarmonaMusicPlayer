@@ -93,6 +93,8 @@
     <string name="action_like">Tambahkan ke favorit</string>
     <string name="action_unlike">Hapus dari favorit</string>
     <string name="action_share">Bagikan</string>
+    <string name="action_share_logs">Bagikan log</string>
+    <string name="log_share_prompt">Terjadi kesalahan. Bagikan log aplikasi untuk membantu kami memperbaikinya?</string>
     <string name="action_add_to_queue">Tambahkan ke antrean</string>
     <string name="action_delete">Hapus</string>
     <string name="action_remove">Hapus</string>

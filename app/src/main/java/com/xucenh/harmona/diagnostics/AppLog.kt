@@ -9,6 +9,9 @@ import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Persistent, crash-safe error log for Harmona.
@@ -23,9 +26,13 @@ object AppLog {
     private const val LOG_DIR_NAME = "logs"
     private const val LOG_FILE_NAME = "harmona.log"
     private const val BACKUP_FILE_NAME = "$LOG_FILE_NAME.old"
+    private const val PENDING_SHARE_FILE_NAME = "pending_share"
+    private const val SHARED_LOG_DIR_NAME = "shared_logs"
     private const val MAX_LOG_BYTES = 512L * 1024L
 
     private val lock = Any()
+    private val _pendingShare = MutableStateFlow(false)
+    val pendingShare: StateFlow<Boolean> = _pendingShare.asStateFlow()
     @Volatile
     private var appContext: Context? = null
     @Volatile
@@ -39,7 +46,9 @@ object AppLog {
             if (initialized) return
             val app = context.applicationContext
             appContext = app
-            logDirectory = resolveLogDirectory(app)
+            logDirectory = resolveLogDirectory(app).also { dir ->
+                _pendingShare.value = File(dir, PENDING_SHARE_FILE_NAME).isFile
+            }
             initialized = true
         }
     }
@@ -67,22 +76,48 @@ object AppLog {
         write(Log.INFO, category, message, null)
     }
 
-    fun read(context: Context): String {
+    fun read(context: Context): String = synchronized(lock) {
+        readLocked(context.applicationContext)
+    }
+
+    fun prepareForSharing(context: Context): File? {
+        val app = context.applicationContext
+        synchronized(lock) {
+            return try {
+                val content = readLocked(app)
+                val dir = File(app.cacheDir, SHARED_LOG_DIR_NAME)
+                if (!dir.exists() && !dir.mkdirs()) {
+                    Log.e(LOGCAT_TAG, "Failed to create shared log directory")
+                    return null
+                }
+                val file = File(dir, LOG_FILE_NAME)
+                val temp = File(dir, "$LOG_FILE_NAME.tmp")
+                FileOutputStream(temp, false).use { it.write(content.toByteArray(Charsets.UTF_8)) }
+                if (file.exists() && !file.delete()) {
+                    temp.delete()
+                    Log.e(LOGCAT_TAG, "Failed to replace shared log snapshot")
+                    return null
+                }
+                if (!temp.renameTo(file)) {
+                    temp.delete()
+                    FileOutputStream(file, false).use { it.write(content.toByteArray(Charsets.UTF_8)) }
+                }
+                file
+            } catch (e: Throwable) {
+                Log.e(LOGCAT_TAG, "Failed to prepare log for sharing", e)
+                null
+            }
+        }
+    }
+
+    fun clearPendingShare(context: Context) {
         synchronized(lock) {
             val dir = logDirectory ?: resolveLogDirectory(context.applicationContext).also {
                 logDirectory = it
             }
-            return try {
-                buildString {
-                    val backup = File(dir, BACKUP_FILE_NAME)
-                    if (backup.isFile) append(backup.readText(Charsets.UTF_8))
-                    val current = File(dir, LOG_FILE_NAME)
-                    if (current.isFile) append(current.readText(Charsets.UTF_8))
-                }
-            } catch (e: Throwable) {
-                Log.e(LOGCAT_TAG, "Failed to read logs", e)
-                ""
-            }
+            runCatching { File(dir, PENDING_SHARE_FILE_NAME).delete() }
+                .onFailure { Log.e(LOGCAT_TAG, "Failed to clear pending log share marker", it) }
+            _pendingShare.value = false
         }
     }
 
@@ -94,7 +129,24 @@ object AppLog {
             runCatching {
                 File(dir, LOG_FILE_NAME).delete()
                 File(dir, BACKUP_FILE_NAME).delete()
+                File(dir, PENDING_SHARE_FILE_NAME).delete()
             }.onFailure { Log.e(LOGCAT_TAG, "Failed to clear logs", it) }
+            _pendingShare.value = false
+        }
+    }
+
+    private fun readLocked(app: Context): String {
+        val dir = logDirectory ?: resolveLogDirectory(app).also { logDirectory = it }
+        return try {
+            buildString {
+                val backup = File(dir, BACKUP_FILE_NAME)
+                if (backup.isFile) append(backup.readText(Charsets.UTF_8))
+                val current = File(dir, LOG_FILE_NAME)
+                if (current.isFile) append(current.readText(Charsets.UTF_8))
+            }
+        } catch (e: Throwable) {
+            Log.e(LOGCAT_TAG, "Failed to read logs", e)
+            ""
         }
     }
 
@@ -110,6 +162,20 @@ object AppLog {
             // Logcat is best-effort.
         }
         append(entry)
+        if (priority >= Log.ERROR) markPendingShare()
+    }
+
+    private fun markPendingShare() {
+        synchronized(lock) {
+            val dir = logDirectory ?: return
+            try {
+                if (!dir.exists() && !dir.mkdirs()) return
+                File(dir, PENDING_SHARE_FILE_NAME).writeText("error", Charsets.UTF_8)
+                _pendingShare.value = true
+            } catch (e: Throwable) {
+                Log.e(LOGCAT_TAG, "Failed to mark pending log share", e)
+            }
+        }
     }
 
     private fun append(entry: String) {

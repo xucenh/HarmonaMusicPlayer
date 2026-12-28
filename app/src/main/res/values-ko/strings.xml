@@ -93,6 +93,8 @@
     <string name="action_like">즐겨찾기에 추가</string>
     <string name="action_unlike">즐겨찾기에서 제거</string>
     <string name="action_share">공유</string>
+    <string name="action_share_logs">로그 공유</string>
+    <string name="log_share_prompt">문제가 발생했습니다. 수정을 돕기 위해 앱 로그를 공유하시겠습니까?</string>
     <string name="action_add_to_queue">대기열에 추가</string>
     <string name="action_delete">삭제</string>
     <string name="action_remove">제거</string>

@@ -102,6 +102,8 @@
     <string name="action_like">મનપસંદમાં ઉમેરો</string>
     <string name="action_unlike">મનપસંદમાંથી કાઢો</string>
     <string name="action_share">શેર કરો</string>
+    <string name="action_share_logs">લોગ શેર કરો</string>
+    <string name="log_share_prompt">કંઈક ખોટું થયું. તેને ઠીક કરવામાં અમને મદદ કરવા એપ લોગ શેર કરશો?</string>
     <string name="action_add_to_queue">કતારમાં ઉમેરો</string>
     <string name="action_delete">કાઢી નાખો</string>
     <string name="action_remove">દૂર કરો</string>

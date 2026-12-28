@@ -102,6 +102,8 @@
     <string name="action_like">आवडत्यांमध्ये जोडा</string>
     <string name="action_unlike">आवडत्यांमधून काढा</string>
     <string name="action_share">शेअर करा</string>
+    <string name="action_share_logs">लॉग शेअर करा</string>
+    <string name="log_share_prompt">काहीतरी चूक झालं. ते दुरुस्त करण्यात मदत करण्यासाठी ॲप लॉग शेअर कराल का?</string>
     <string name="action_add_to_queue">रांगेत जोडा</string>
     <string name="action_delete">हटवा</string>
     <string name="action_remove">काढा</string>

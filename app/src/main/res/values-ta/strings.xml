@@ -102,6 +102,8 @@
     <string name="action_like">பிடித்தவையில் சேர்</string>
     <string name="action_unlike">பிடித்தவையிலிருந்து நீக்கு</string>
     <string name="action_share">பகிர்</string>
+    <string name="action_share_logs">பதிவுகளைப் பகிர்</string>
+    <string name="log_share_prompt">ஏதோ தவறாகிவிட்டது. அதைச் சரிசெய்ய எங்களுக்கு உதவ ஆப்ஸ் பதிவைப் பகிரவா?</string>
     <string name="action_add_to_queue">வரிசையில் சேர்</string>
     <string name="action_delete">நீக்கு</string>
     <string name="action_remove">அகற்று</string>

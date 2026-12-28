@@ -102,6 +102,8 @@
     <string name="action_like">প্রিয়তে যোগ করুন</string>
     <string name="action_unlike">প্রিয় থেকে সরান</string>
     <string name="action_share">শেয়ার করুন</string>
+    <string name="action_share_logs">লগ শেয়ার করুন</string>
+    <string name="log_share_prompt">কিছু ভুল হয়েছে। এটি ঠিক করতে আমাদের সাহায্য করতে অ্যাপ লগ শেয়ার করবেন?</string>
     <string name="action_add_to_queue">সারিতে যোগ করুন</string>
     <string name="action_delete">মুছুন</string>
     <string name="action_remove">সরান</string>

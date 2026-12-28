@@ -120,6 +120,8 @@
     <string name="action_like">הוספה למועדפים</string>
     <string name="action_unlike">הסרה מהמועדפים</string>
     <string name="action_share">שיתוף</string>
+    <string name="action_share_logs">שיתוף יומנים</string>
+    <string name="log_share_prompt">משהו השתבש. לשתף את יומן האפליקציה כדי לעזור לנו לתקן את זה?</string>
     <string name="action_add_to_queue">הוספה לתור</string>
     <string name="action_delete">מחיקה</string>
     <string name="action_remove">הסרה</string>

@@ -102,6 +102,8 @@
     <string name="action_like">Ajouter aux favoris</string>
     <string name="action_unlike">Retirer des favoris</string>
     <string name="action_share">Partager</string>
+    <string name="action_share_logs">Partager les journaux</string>
+    <string name="log_share_prompt">Un problème est survenu. Voulez-vous partager le journal de l’application pour nous aider à le corriger ?</string>
     <string name="action_add_to_queue">Ajouter à la file d’attente</string>
     <string name="action_delete">Supprimer</string>
     <string name="action_remove">Retirer</string>

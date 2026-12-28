@@ -93,6 +93,8 @@
     <string name="action_like">Thêm vào yêu thích</string>
     <string name="action_unlike">Xóa khỏi yêu thích</string>
     <string name="action_share">Chia sẻ</string>
+    <string name="action_share_logs">Chia sẻ nhật ký</string>
+    <string name="log_share_prompt">Đã xảy ra lỗi. Chia sẻ nhật ký ứng dụng để giúp chúng tôi khắc phục?</string>
     <string name="action_add_to_queue">Thêm vào hàng đợi</string>
     <string name="action_delete">Xóa</string>
     <string name="action_remove">Gỡ</string>

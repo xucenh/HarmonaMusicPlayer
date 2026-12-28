@@ -102,6 +102,8 @@
     <string name="action_like">Halaýanlara goşmak</string>
     <string name="action_unlike">Halaýanlardan aýyrmak</string>
     <string name="action_share">Paýlaşmak</string>
+    <string name="action_share_logs">Žurnallary paýlaşmak</string>
+    <string name="log_share_prompt">Ýalňyşlyk boldy. Düzetmegimize kömek etmek üçin programma žurnalyny paýlaşarsyňyzmy?</string>
     <string name="action_add_to_queue">Nobata goşmak</string>
     <string name="action_delete">Pozmak</string>
     <string name="action_remove">Aýyrmak</string>

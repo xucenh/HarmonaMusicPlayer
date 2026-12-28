@@ -102,6 +102,8 @@
     <string name="action_like">پسندیدہ میں شامل کریں</string>
     <string name="action_unlike">پسندیدہ سے ہٹائیں</string>
     <string name="action_share">شیئر کریں</string>
+    <string name="action_share_logs">لاگز شیئر کریں</string>
+    <string name="log_share_prompt">کچھ غلط ہو گیا۔ اسے درست کرنے میں ہماری مدد کے لیے ایپ لاگ شیئر کریں گے؟</string>
     <string name="action_add_to_queue">قطار میں شامل کریں</string>
     <string name="action_delete">حذف کریں</string>
     <string name="action_remove">ہٹائیں</string>

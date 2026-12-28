@@ -93,6 +93,8 @@
     <string name="action_like">Tambah ke kegemaran</string>
     <string name="action_unlike">Buang dari kegemaran</string>
     <string name="action_share">Kongsi</string>
+    <string name="action_share_logs">Kongsi log</string>
+    <string name="log_share_prompt">Terjadi ralat. Kongsi log aplikasi untuk membantu kami membetulkannya?</string>
     <string name="action_add_to_queue">Tambah ke baris gilir</string>
     <string name="action_delete">Padam</string>
     <string name="action_remove">Buang</string>

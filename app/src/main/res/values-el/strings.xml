@@ -102,6 +102,8 @@
     <string name="action_like">Προσθήκη στα αγαπημένα</string>
     <string name="action_unlike">Αφαίρεση από τα αγαπημένα</string>
     <string name="action_share">Κοινοποίηση</string>
+    <string name="action_share_logs">Κοινοποίηση αρχείων καταγραφής</string>
+    <string name="log_share_prompt">Κάτι πήγε στραβά. Θέλετε να κοινοποιήσετε το αρχείο καταγραφής της εφαρμογής για να μας βοηθήσετε να το διορθώσουμε;</string>
     <string name="action_add_to_queue">Προσθήκη στην ουρά</string>
     <string name="action_delete">Διαγραφή</string>
     <string name="action_remove">Αφαίρεση</string>

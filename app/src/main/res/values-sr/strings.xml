@@ -111,6 +111,8 @@
     <string name="action_like">Додај у омиљене</string>
     <string name="action_unlike">Уклони из омиљених</string>
     <string name="action_share">Подели</string>
+    <string name="action_share_logs">Подели дневнике</string>
+    <string name="log_share_prompt">Нешто је пошло наопако. Желите ли да поделите дневник апликације да нам помогнете да то поправимо?</string>
     <string name="action_add_to_queue">Додај у ред</string>
     <string name="action_delete">Избриши</string>
     <string name="action_remove">Уклони</string>

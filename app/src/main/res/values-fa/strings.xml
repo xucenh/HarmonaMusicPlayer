@@ -102,6 +102,8 @@
     <string name="action_like">افزودن به علاقه‌مندی‌ها</string>
     <string name="action_unlike">حذف از علاقه‌مندی‌ها</string>
     <string name="action_share">اشتراک‌گذاری</string>
+    <string name="action_share_logs">اشتراک‌گذاری گزارش‌ها</string>
+    <string name="log_share_prompt">مشکلی پیش آمد. آیا می‌خواهید گزارش برنامه را برای کمک به رفع آن به اشتراک بگذارید؟</string>
     <string name="action_add_to_queue">افزودن به صف</string>
     <string name="action_delete">حذف</string>
     <string name="action_remove">حذف</string>

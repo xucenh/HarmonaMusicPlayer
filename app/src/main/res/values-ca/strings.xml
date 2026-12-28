@@ -102,6 +102,8 @@
     <string name="action_like">Afegeix als preferits</string>
     <string name="action_unlike">Elimina dels preferits</string>
     <string name="action_share">Comparteix</string>
+    <string name="action_share_logs">Comparteix els registres</string>
+    <string name="log_share_prompt">Alguna cosa ha fallat. Vols compartir el registre de l’aplicació per ajudar-nos a solucionar-ho?</string>
     <string name="action_add_to_queue">Afegeix a la cua</string>
     <string name="action_delete">Elimina</string>
     <string name="action_remove">Treu</string>

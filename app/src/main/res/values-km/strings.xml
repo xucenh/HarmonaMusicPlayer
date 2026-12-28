@@ -93,6 +93,8 @@
     <string name="action_like">បន្ថែមទៅសំណព្វ</string>
     <string name="action_unlike">ដកចេញពីសំណព្វ</string>
     <string name="action_share">ចែករំលែក</string>
+    <string name="action_share_logs">ចែករំលែកកំណត់ហេតុ</string>
+    <string name="log_share_prompt">មានបញ្ហាកើតឡើង។ ចែករំលែកកំណត់ហេតុកម្មវិធីដើម្បីជួយយើងជួសជុលវាបានទេ?</string>
     <string name="action_add_to_queue">បន្ថែមទៅជួរ</string>
     <string name="action_delete">លុប</string>
     <string name="action_remove">ដកចេញ</string>

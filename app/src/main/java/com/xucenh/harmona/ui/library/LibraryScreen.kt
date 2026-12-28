@@ -49,6 +49,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Deselect
@@ -179,6 +180,7 @@ fun LibraryScreen(
     onRequestPermission: () -> Unit,
     onOpenSettings: () -> Unit,
     onRefresh: () -> Unit,
+    onShareLogs: () -> Unit,
     onCreatePlaylist: (String, (Long) -> Unit) -> Unit,
     onAddSongsToPlaylist: (Long, List<Long>) -> Unit,
     onRemoveSongsFromPlaylist: (Long, List<Long>) -> Unit,
@@ -237,6 +239,16 @@ fun LibraryScreen(
                 Button(onClick = onRefresh) {
                     Text(stringResource(R.string.action_retry))
                 }
+                Spacer(Modifier.height(8.dp))
+                FilledTonalButton(onClick = onShareLogs) {
+                    Icon(
+                        imageVector = Icons.Rounded.BugReport,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.action_share_logs))
+                }
             }
 
             is LibraryUiState.Ready -> {
@@ -276,6 +288,7 @@ fun LibraryScreen(
                         onDeleteSongs = onDeleteSongs,
                         onDeletePlaylists = onDeletePlaylists,
                         onSearchClick = onSearchClick,
+                        onShareLogs = onShareLogs,
                         onCreatePlaylist = onCreatePlaylist,
                         onAddSongsToPlaylist = onAddSongsToPlaylist,
                         onRemoveSongsFromPlaylist = onRemoveSongsFromPlaylist,
@@ -297,6 +310,7 @@ private fun LibraryHeader(
     pagerState: PagerState,
     subtitle: String,
     onSearchClick: () -> Unit,
+    onShareLogs: () -> Unit,
     searchBarModifier: Modifier = Modifier,
     searchIconModifier: Modifier = Modifier,
 ) {
@@ -319,6 +333,13 @@ private fun LibraryHeader(
                         style = MaterialTheme.typography.displaySmallEmphasized,
                         modifier = Modifier.weight(1f),
                     )
+                    IconButton(onClick = onShareLogs) {
+                        Icon(
+                            imageVector = Icons.Rounded.BugReport,
+                            contentDescription = stringResource(R.string.action_share_logs),
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
                     IconButton(
                         onClick = onSearchClick,
                         modifier = searchBarModifier,
@@ -492,6 +513,7 @@ private fun LibraryContent(
     onDeleteSongs: (List<Song>) -> Unit,
     onDeletePlaylists: (List<Playlist>) -> Unit,
     onSearchClick: () -> Unit,
+    onShareLogs: () -> Unit,
     onCreatePlaylist: (String, (Long) -> Unit) -> Unit,
     onAddSongsToPlaylist: (Long, List<Long>) -> Unit,
     onRemoveSongsFromPlaylist: (Long, List<Long>) -> Unit,
@@ -814,6 +836,7 @@ private fun LibraryContent(
                     pagerState = pagerState,
                     subtitle = headerSubtitle,
                     onSearchClick = onSearchClick,
+                    onShareLogs = onShareLogs,
                     searchBarModifier = searchBarModifier,
                     searchIconModifier = searchIconModifier,
                 )

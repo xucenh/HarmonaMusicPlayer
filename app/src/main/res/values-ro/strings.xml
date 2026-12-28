@@ -111,6 +111,8 @@
     <string name="action_like">Adaugă la preferate</string>
     <string name="action_unlike">Elimină din preferate</string>
     <string name="action_share">Partajează</string>
+    <string name="action_share_logs">Partajează jurnalele</string>
+    <string name="log_share_prompt">Ceva nu a mers bine. Vrei să partajezi jurnalul aplicației ca să ne ajuți să reparăm problema?</string>
     <string name="action_add_to_queue">Adaugă în coadă</string>
     <string name="action_delete">Șterge</string>
     <string name="action_remove">Elimină</string>

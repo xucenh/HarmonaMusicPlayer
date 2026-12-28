@@ -102,6 +102,8 @@
     <string name="action_like">Lägg till i favoriter</string>
     <string name="action_unlike">Ta bort från favoriter</string>
     <string name="action_share">Dela</string>
+    <string name="action_share_logs">Dela loggar</string>
+    <string name="log_share_prompt">Något gick fel. Vill du dela apploggen så att vi kan åtgärda det?</string>
     <string name="action_add_to_queue">Lägg till i kön</string>
     <string name="action_delete">Radera</string>
     <string name="action_remove">Ta bort</string>

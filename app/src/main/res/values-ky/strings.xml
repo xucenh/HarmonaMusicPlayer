@@ -102,6 +102,8 @@
     <string name="action_like">Сүйүктүүлөргө кошуу</string>
     <string name="action_unlike">Сүйүктүүлөрдөн алуу</string>
     <string name="action_share">Бөлүшүү</string>
+    <string name="action_share_logs">Журналдарды бөлүшүү</string>
+    <string name="log_share_prompt">Бир жерден ката кетти. Аны оңдоого жардам берүү үчүн колдонмо журналын бөлүшөсүзбү?</string>
     <string name="action_add_to_queue">Кезекке кошуу</string>
     <string name="action_delete">Өчүрүү</string>
     <string name="action_remove">Алып салуу</string>

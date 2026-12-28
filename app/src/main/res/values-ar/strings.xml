@@ -138,6 +138,8 @@
     <string name="action_like">إضافة إلى المفضلة</string>
     <string name="action_unlike">إزالة من المفضلة</string>
     <string name="action_share">مشاركة</string>
+    <string name="action_share_logs">مشاركة السجلات</string>
+    <string name="log_share_prompt">حدث خطأ ما. هل تريد مشاركة سجل التطبيق لمساعدتنا في إصلاحه؟</string>
     <string name="action_add_to_queue">إضافة إلى قائمة الانتظار</string>
     <string name="action_delete">حذف</string>
     <string name="action_remove">إزالة</string>

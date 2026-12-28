@@ -53,11 +53,12 @@ Release signing reads `keystore.properties` from the repo root (`storeFile`, `st
 
 Harmona records playback failures, library/load errors, and uncaught crashes with stack traces. Entries are mirrored to logcat under the `Harmona` tag and kept in a size-capped file on the device (rotated when it reaches 512 KiB).
 
+- **Share from the app** — when an error occurs while running, or after a crash on the next launch, Harmona asks whether to share the log through Android's share sheet. Tap the bug icon in the Library header to share logs at any time.
 - Live log: `adb logcat -s Harmona`
 - Saved log: `adb shell cat /sdcard/Android/data/com.xucenh.harmona/files/logs/harmona.log`
 - Pull saved log: `adb pull /sdcard/Android/data/com.xucenh.harmona/files/logs/harmona.log`
 
-No diagnostic data leaves the device; the app has no internet permission.
+Shared log content is copied to an app-private cache snapshot exposed read-only through a `FileProvider` URI; diagnostic data only leaves the device when the user completes the Android share action. The app has no internet permission.
 
 ## Stack
 

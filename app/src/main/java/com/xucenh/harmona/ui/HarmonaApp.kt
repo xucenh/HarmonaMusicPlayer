@@ -47,12 +47,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.core.content.ContextCompat
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.MusicLibrary
-import com.xucenh.harmona.diagnostics.AppLog
 import com.xucenh.harmona.data.Playlist
 import com.xucenh.harmona.data.Song
+import com.xucenh.harmona.diagnostics.AppLog
+import com.xucenh.harmona.diagnostics.LogSharing
 import com.xucenh.harmona.data.SongDeleteResult
 import com.xucenh.harmona.ui.components.ArtworkSize
 import com.xucenh.harmona.ui.components.preloadArtwork
+import com.xucenh.harmona.ui.diagnostics.LogSharePromptDialog
 import com.xucenh.harmona.ui.library.AddToPlaylistDrawer
 import com.xucenh.harmona.ui.library.DeletePlaylistsDialog
 import com.xucenh.harmona.ui.library.DeleteSongsDialog
@@ -71,6 +73,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentSongIdState = viewModel.currentSongId.collectAsStateWithLifecycle()
+    val pendingLogShare by AppLog.pendingShare.collectAsStateWithLifecycle()
     val libraryVisibleFraction = remember { mutableFloatStateOf(1f) }
     var playerExpanded by rememberSaveable { mutableStateOf(false) }
     var permissionDenied by rememberSaveable { mutableStateOf(false) }
@@ -304,6 +307,11 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                             onRequestPermission = { permissionLauncher.launch(audioPermission) },
                             onOpenSettings = { openAppSettings(context) },
                             onRefresh = viewModel::refreshLibrary,
+                            onShareLogs = {
+                                if (LogSharing.share(context)) {
+                                    AppLog.clearPendingShare(context)
+                                }
+                            },
                             onCreatePlaylist = viewModel::createPlaylist,
                             onAddSongsToPlaylist = viewModel::addSongsToPlaylist,
                             onRemoveSongsFromPlaylist = viewModel::removeSongsFromPlaylist,
@@ -414,6 +422,17 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                     onConfirm = {
                         deletePlaylists = null
                         viewModel.deletePlaylists(playlists)
+                    },
+                )
+            }
+
+            if (pendingLogShare) {
+                LogSharePromptDialog(
+                    onDismiss = { AppLog.clearPendingShare(context) },
+                    onShare = {
+                        if (LogSharing.share(context)) {
+                            AppLog.clearPendingShare(context)
+                        }
                     },
                 )
             }

@@ -93,6 +93,8 @@
     <string name="action_like">添加到收藏</string>
     <string name="action_unlike">从收藏中移除</string>
     <string name="action_share">分享</string>
+    <string name="action_share_logs">分享日志</string>
+    <string name="log_share_prompt">出了点问题。分享应用日志以帮助我们修复吗？</string>
     <string name="action_add_to_queue">添加到队列</string>
     <string name="action_delete">删除</string>
     <string name="action_remove">移除</string>

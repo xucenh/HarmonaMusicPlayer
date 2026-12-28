@@ -93,6 +93,8 @@
     <string name="action_like">お気に入りに追加</string>
     <string name="action_unlike">お気に入りから削除</string>
     <string name="action_share">共有</string>
+    <string name="action_share_logs">ログを共有</string>
+    <string name="log_share_prompt">問題が発生しました。修正のためにアプリのログを共有しますか？</string>
     <string name="action_add_to_queue">キューに追加</string>
     <string name="action_delete">削除</string>
     <string name="action_remove">外す</string>

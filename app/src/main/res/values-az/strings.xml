@@ -102,6 +102,8 @@
     <string name="action_like">Sevimlilərə əlavə et</string>
     <string name="action_unlike">Sevimlilərdən çıxar</string>
     <string name="action_share">Paylaş</string>
+    <string name="action_share_logs">Jurnalları paylaş</string>
+    <string name="log_share_prompt">Nəsə xəta baş verdi. Bunu düzəltməyimizə kömək etmək üçün tətbiq jurnalını paylaşarsınız?</string>
     <string name="action_add_to_queue">Növbəyə əlavə et</string>
     <string name="action_delete">Sil</string>
     <string name="action_remove">Çıxar</string>

@@ -120,6 +120,8 @@
     <string name="action_like">Додати до улюблених</string>
     <string name="action_unlike">Вилучити з улюблених</string>
     <string name="action_share">Поділитися</string>
+    <string name="action_share_logs">Поділитися журналами</string>
+    <string name="log_share_prompt">Щось пішло не так. Поділитися журналом застосунку, щоб допомогти нам це виправити?</string>
     <string name="action_add_to_queue">Додати до черги</string>
     <string name="action_delete">Видалити</string>
     <string name="action_remove">Вилучити</string>

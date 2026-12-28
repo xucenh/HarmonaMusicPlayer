@@ -102,6 +102,8 @@
     <string name="action_like">Zu Favoriten hinzufügen</string>
     <string name="action_unlike">Aus Favoriten entfernen</string>
     <string name="action_share">Teilen</string>
+    <string name="action_share_logs">Protokolle teilen</string>
+    <string name="log_share_prompt">Etwas ist schiefgelaufen. Möchtest du das App-Protokoll teilen, damit wir das Problem beheben können?</string>
     <string name="action_add_to_queue">Zur Warteschlange hinzufügen</string>
     <string name="action_delete">Löschen</string>
     <string name="action_remove">Entfernen</string>

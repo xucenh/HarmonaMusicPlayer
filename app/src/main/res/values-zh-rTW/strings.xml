@@ -93,6 +93,8 @@
     <string name="action_like">加入最愛</string>
     <string name="action_unlike">從最愛移除</string>
     <string name="action_share">分享</string>
+    <string name="action_share_logs">分享日誌</string>
+    <string name="log_share_prompt">發生了一些錯誤。分享應用程式日誌以協助我們修正嗎？</string>
     <string name="action_add_to_queue">加到佇列</string>
     <string name="action_delete">刪除</string>
     <string name="action_remove">移除</string>

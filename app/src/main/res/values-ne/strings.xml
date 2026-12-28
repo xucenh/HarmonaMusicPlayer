@@ -102,6 +102,8 @@
     <string name="action_like">मनपर्नेमा थप्नुहोस्</string>
     <string name="action_unlike">मनपर्नेबाट हटाउनुहोस्</string>
     <string name="action_share">सेयर गर्नुहोस्</string>
+    <string name="action_share_logs">लगहरू सेयर गर्नुहोस्</string>
+    <string name="log_share_prompt">केही गडबड भयो। यसलाई समाधान गर्न मद्दत गर्न एप लग सेयर गर्नुहुन्छ?</string>
     <string name="action_add_to_queue">पङ्क्तिमा थप्नुहोस्</string>
     <string name="action_delete">मेट्नुहोस्</string>
     <string name="action_remove">हटाउनुहोस्</string>

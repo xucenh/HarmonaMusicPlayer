@@ -102,6 +102,8 @@
     <string name="action_like">Hozzáadás a kedvencekhez</string>
     <string name="action_unlike">Eltávolítás a kedvencekből</string>
     <string name="action_share">Megosztás</string>
+    <string name="action_share_logs">Naplók megosztása</string>
+    <string name="log_share_prompt">Valami hiba történt. Megosztanád az alkalmazás naplóját, hogy segíts javítani?</string>
     <string name="action_add_to_queue">Hozzáadás a várólistához</string>
     <string name="action_delete">Törlés</string>
     <string name="action_remove">Eltávolítás</string>

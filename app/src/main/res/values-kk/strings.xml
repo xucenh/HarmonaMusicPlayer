@@ -102,6 +102,8 @@
     <string name="action_like">Таңдаулыларға қосу</string>
     <string name="action_unlike">Таңдаулылардан алу</string>
     <string name="action_share">Бөлісу</string>
+    <string name="action_share_logs">Журналдарды бөлісу</string>
+    <string name="log_share_prompt">Бір нәрсе дұрыс болмады. Оны түзетуге көмектесу үшін қолданба журналын бөлісесіз бе?</string>
     <string name="action_add_to_queue">Кезекке қосу</string>
     <string name="action_delete">Жою</string>
     <string name="action_remove">Алып тастау</string>

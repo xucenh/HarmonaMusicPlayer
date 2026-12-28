@@ -93,6 +93,8 @@
     <string name="action_like">နှစ်သက်ရာသို့ ထည့်ရန်</string>
     <string name="action_unlike">နှစ်သက်ရာမှ ဖယ်ရန်</string>
     <string name="action_share">မျှဝေရန်</string>
+    <string name="action_share_logs">မှတ်တမ်းများကို မျှဝေရန်</string>
+    <string name="log_share_prompt">အမှားတစ်ခု ဖြစ်ပွားခဲ့သည်။ ပြုပြင်ရန် ကူညီရန် အက်ပ် မှတ်တမ်းကို မျှဝေမည်လား။</string>
     <string name="action_add_to_queue">တန်းစီဇယားသို့ ထည့်ရန်</string>
     <string name="action_delete">ဖျက်ရန်</string>
     <string name="action_remove">ဖယ်ရှားရန်</string>

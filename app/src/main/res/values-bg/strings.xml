@@ -102,6 +102,8 @@
     <string name="action_like">Добави в любими</string>
     <string name="action_unlike">Премахни от любими</string>
     <string name="action_share">Сподели</string>
+    <string name="action_share_logs">Споделяне на журнали</string>
+    <string name="log_share_prompt">Нещо се обърка. Искате ли да споделите журнала на приложението, за да ни помогнете да го поправим?</string>
     <string name="action_add_to_queue">Добави в опашката</string>
     <string name="action_delete">Изтрий</string>
     <string name="action_remove">Премахни</string>

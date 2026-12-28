@@ -102,6 +102,8 @@
     <string name="action_like">Sevimlilarga qoʻshish</string>
     <string name="action_unlike">Sevimlilardan olib tashlash</string>
     <string name="action_share">Ulashish</string>
+    <string name="action_share_logs">Jurnallarni ulashish</string>
+    <string name="log_share_prompt">Nimadir xato ketdi. Uni tuzatishimizga yordam berish uchun ilova jurnalini ulashasizmi?</string>
     <string name="action_add_to_queue">Navbatga qoʻshish</string>
     <string name="action_delete">Oʻchirish</string>
     <string name="action_remove">Olib tashlash</string>

@@ -114,6 +114,8 @@
     <string name="action_like">Like</string>
     <string name="action_unlike">Unlike</string>
     <string name="action_share">Share</string>
+    <string name="action_share_logs">Share logs</string>
+    <string name="log_share_prompt">Something went wrong. Share the app log to help us fix it?</string>
     <string name="action_add_to_queue">Add to queue</string>
     <string name="action_delete">Delete</string>
     <string name="action_remove">Remove</string>

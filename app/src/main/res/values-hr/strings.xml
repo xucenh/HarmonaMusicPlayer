@@ -111,6 +111,8 @@
     <string name="action_like">Dodaj u omiljene</string>
     <string name="action_unlike">Ukloni iz omiljenih</string>
     <string name="action_share">Podijeli</string>
+    <string name="action_share_logs">Podijeli zapise</string>
+    <string name="log_share_prompt">Nešto je pošlo po zlu. Želite li podijeliti zapisnik aplikacije kako bismo to mogli popraviti?</string>
     <string name="action_add_to_queue">Dodaj u red</string>
     <string name="action_delete">Izbriši</string>
     <string name="action_remove">Ukloni</string>

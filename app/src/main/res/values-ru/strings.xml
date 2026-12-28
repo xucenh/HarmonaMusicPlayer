@@ -120,6 +120,8 @@
     <string name="action_like">Добавить в избранное</string>
     <string name="action_unlike">Убрать из избранного</string>
     <string name="action_share">Поделиться</string>
+    <string name="action_share_logs">Поделиться журналами</string>
+    <string name="log_share_prompt">Что-то пошло не так. Поделиться журналом приложения, чтобы помочь нам это исправить?</string>
     <string name="action_add_to_queue">Добавить в очередь</string>
     <string name="action_delete">Удалить</string>
     <string name="action_remove">Убрать</string>

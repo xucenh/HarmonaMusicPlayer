@@ -120,6 +120,8 @@
     <string name="action_like">Přidat do oblíbených</string>
     <string name="action_unlike">Odebrat z oblíbených</string>
     <string name="action_share">Sdílet</string>
+    <string name="action_share_logs">Sdílet protokoly</string>
+    <string name="log_share_prompt">Něco se pokazilo. Chcete sdílet protokol aplikace, abyste nám pomohli problém opravit?</string>
     <string name="action_add_to_queue">Přidat do fronty</string>
     <string name="action_delete">Smazat</string>
     <string name="action_remove">Odebrat</string>

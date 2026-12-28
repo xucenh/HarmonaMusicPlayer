@@ -102,6 +102,8 @@
     <string name="action_like">Føj til favoritter</string>
     <string name="action_unlike">Fjern fra favoritter</string>
     <string name="action_share">Del</string>
+    <string name="action_share_logs">Del logs</string>
+    <string name="log_share_prompt">Noget gik galt. Vil du dele apploggen for at hjælpe os med at rette det?</string>
     <string name="action_add_to_queue">Føj til kø</string>
     <string name="action_delete">Slet</string>
     <string name="action_remove">Fjern</string>

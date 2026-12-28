@@ -102,6 +102,8 @@
     <string name="action_like">ප්‍රියතමවලට එක් කරන්න</string>
     <string name="action_unlike">ප්‍රියතමවලින් ඉවත් කරන්න</string>
     <string name="action_share">බෙදාගන්න</string>
+    <string name="action_share_logs">ලොග් බෙදාගන්න</string>
+    <string name="log_share_prompt">යමක් වැරදී ඇත. එය නිවැරදි කිරීමට අපට උපකාර කිරීම සඳහා යෙදුම් ලොගය බෙදාගන්නවාද?</string>
     <string name="action_add_to_queue">පෝලිමට එක් කරන්න</string>
     <string name="action_delete">මකන්න</string>
     <string name="action_remove">ඉවත් කරන්න</string>
