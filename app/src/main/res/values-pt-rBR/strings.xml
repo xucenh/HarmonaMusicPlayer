@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_song_count">
+        <item quantity="one">%1$d música neste dispositivo</item>
+        <item quantity="other">%1$d músicas neste dispositivo</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d música favorita</item>
+        <item quantity="other">%1$d músicas favoritas</item>
+    </plurals>
+    <plurals name="library_album_count">
+        <item quantity="one">%1$d álbum</item>
+        <item quantity="other">%1$d álbuns</item>
+    </plurals>
+    <plurals name="library_artist_count">
+        <item quantity="one">%1$d artista</item>
+        <item quantity="other">%1$d artistas</item>
+    </plurals>
+    <plurals name="library_genre_count">
+        <item quantity="one">%1$d gênero</item>
+        <item quantity="other">%1$d gêneros</item>
+    </plurals>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <string name="library_title">Biblioteca</string>
+    <plurals name="library_collection_song_count">
+        <item quantity="one">%1$d música</item>
+        <item quantity="other">%1$d músicas</item>
+    </plurals>
+    <plurals name="library_collection_album_count">
+        <item quantity="one">%1$d álbum</item>
+        <item quantity="other">%1$d álbuns</item>
+    </plurals>
+    <string name="library_artist_summary">%1$s · %2$s</string>
+    <string name="library_no_favorites_title">Ainda não há favoritos</string>
+    <string name="library_no_favorites_body">Toque no coração enquanto uma música estiver tocando para salvá-la aqui.</string>
+    <string name="library_no_playlists_title">Ainda não há playlists</string>
+    <string name="library_no_playlists_body">Toque em Nova para criar sua primeira playlist.</string>
+    <string name="playlist_new">Nova</string>
+    <string name="playlist_picker_title">Adicionar a playlists</string>
+    <string name="playlist_picker_search_hint">Pesquisar playlists</string>
+    <string name="playlist_picker_no_matches_title">Nenhuma playlist encontrada</string>
+    <string name="playlist_picker_no_matches_body">Tente outro termo de pesquisa.</string>
+    <string name="playlist_create_title">Nova playlist</string>
+    <string name="playlist_name_label">Nome da playlist</string>
+    <string name="playlist_add_songs">Adicionar músicas</string>
+    <string name="playlist_empty_title">Ainda não há músicas</string>
+    <string name="playlist_empty_body">Adicione músicas a esta playlist.</string>
+    <string name="playlist_device_subtitle">%1$s · No dispositivo</string>
+    <string name="playlist_device_empty_body">Esta playlist do dispositivo não tem músicas na sua biblioteca.</string>
+    <string name="action_create">Criar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_add">Adicionar</string>
+    <string name="action_add_count">Adicionar (%1$d)</string>
+    <string name="library_view_songs">Músicas</string>
+    <string name="library_view_albums">Álbuns</string>
+    <string name="library_view_artists">Artistas</string>
+    <string name="library_view_genre">Gêneros</string>
+    <string name="library_view_playlists">Playlists</string>
+    <string name="library_view_favorite">Favoritos</string>
+
+    <string name="search_hint">Pesquisar na biblioteca</string>
+    <string name="search_field_placeholder">Pesquisar músicas, álbuns, artistas, playlists ou gêneros</string>
+    <string name="search_prompt_title">Pesquisar na sua biblioteca</string>
+    <string name="search_prompt_body">Encontre músicas, álbuns, artistas, playlists e gêneros.</string>
+    <string name="search_empty_title">Nenhum resultado</string>
+    <string name="search_empty_body">Tente outro termo de pesquisa.</string>
+    <string name="search_view_all">Tudo</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d resultado</item>
+        <item quantity="other">%1$d resultados</item>
+    </plurals>
+
+    <string name="shuffle_label">Aleatório</string>
+    <string name="sort_by_title">Título</string>
+    <string name="sort_by_artist">Artista</string>
+    <string name="sort_by_album">Álbum</string>
+    <string name="sort_newly_added">Adicionado recentemente</string>
+    <string name="sort_sheet_title">Ordenar por</string>
+    <string name="sort_ascending">Ascendente</string>
+    <string name="sort_descending">Descendente</string>
+
+    <string name="unknown_title">Título desconhecido</string>
+    <string name="unknown_artist">Artista desconhecido</string>
+    <string name="unknown_album">Álbum desconhecido</string>
+    <string name="unknown_genre">Gênero desconhecido</string>
+    <string name="unknown_playlist">Playlist desconhecida</string>
+    <string name="various_artists">Vários artistas</string>
+    <string name="collection_artist_and_songs">%1$s • %2$s</string>
+
+    <string name="action_play">Reproduzir</string>
+    <string name="action_pause">Pausar</string>
+    <string name="action_next">Próxima</string>
+    <string name="action_play_next">Reproduzir a seguir</string>
+    <string name="action_previous">Anterior</string>
+    <string name="action_shuffle_on">Aleatório ativado</string>
+    <string name="action_shuffle_off">Aleatório desativado</string>
+    <string name="action_repeat_off">Repetição desativada</string>
+    <string name="action_repeat_list">Repetir lista</string>
+    <string name="action_repeat_track">Repetir música</string>
+    <string name="action_like">Adicionar aos favoritos</string>
+    <string name="action_unlike">Remover dos favoritos</string>
+    <string name="action_share">Compartilhar</string>
+    <string name="action_add_to_queue">Adicionar à fila</string>
+    <string name="action_delete">Excluir</string>
+    <string name="action_remove">Remover</string>
+    <string name="action_remove_from_playlist">Remover da playlist</string>
+    <string name="delete_song_title">Excluir música?</string>
+    <string name="delete_song_message">Excluir “%1$s” de %2$s deste dispositivo? O arquivo de áudio será excluído permanentemente.</string>
+    <string name="delete_songs_title">Excluir %1$d músicas?</string>
+    <string name="delete_songs_message">Excluir %1$d músicas selecionadas deste dispositivo? Os arquivos de áudio serão excluídos permanentemente.</string>
+    <string name="delete_playlist_title">Excluir playlist?</string>
+    <string name="delete_playlist_message">Excluir “%1$s” do aplicativo? As músicas não serão excluídas.</string>
+    <string name="delete_playlists_title">Excluir %1$d playlists?</string>
+    <string name="delete_playlists_message">Excluir %1$d playlists selecionadas do aplicativo? As músicas não serão excluídas.</string>
+    <string name="action_playlist">Playlist</string>
+    <string name="action_song_options">Opções da música</string>
+    <string name="action_playlist_options">Opções da playlist</string>
+    <string name="action_selection_menu">Opções de seleção</string>
+    <string name="action_select_song">Selecionar</string>
+    <string name="action_select_item">Selecionar</string>
+    <string name="selection_select_all">Tudo</string>
+    <string name="selection_deselect_all">Desmarcar tudo</string>
+    <plurals name="selection_songs_selected">
+        <item quantity="one">%1$d música selecionada</item>
+        <item quantity="other">%1$d músicas selecionadas</item>
+    </plurals>
+    <plurals name="selection_albums_selected">
+        <item quantity="one">%1$d álbum selecionado</item>
+        <item quantity="other">%1$d álbuns selecionados</item>
+    </plurals>
+    <plurals name="selection_artists_selected">
+        <item quantity="one">%1$d artista selecionado</item>
+        <item quantity="other">%1$d artistas selecionados</item>
+    </plurals>
+    <plurals name="selection_genres_selected">
+        <item quantity="one">%1$d gênero selecionado</item>
+        <item quantity="other">%1$d gêneros selecionados</item>
+    </plurals>
+    <plurals name="selection_playlists_selected">
+        <item quantity="one">%1$d playlist selecionada</item>
+        <item quantity="other">%1$d playlists selecionadas</item>
+    </plurals>
+    <plurals name="selection_items_selected">
+        <item quantity="one">%1$d item selecionado</item>
+        <item quantity="other">%1$d itens selecionados</item>
+    </plurals>
+    <string name="action_collapse_player">Fechar reprodutor</string>
+    <string name="action_open_queue">Abrir fila</string>
+    <string name="action_close_queue">Fechar fila</string>
+    <string name="action_remove_from_queue">Remover da fila</string>
+    <string name="action_back">Voltar</string>
+    <string name="action_clear_search">Limpar pesquisa</string>
+    <string name="action_refresh">Atualizar</string>
+    <string name="action_retry">Tentar novamente</string>
+    <string name="action_allow_access">Permitir acesso</string>
+    <string name="action_open_settings">Abrir configurações</string>
+
+    <string name="now_playing">Reproduzindo</string>
+    <string name="queue_title">Fila</string>
+    <plurals name="queue_up_next_count">
+        <item quantity="one">%1$d música a seguir</item>
+        <item quantity="other">%1$d músicas a seguir</item>
+    </plurals>
+    <string name="queue_reorder_handle">Arraste para reordenar</string>
+    <string name="queue_empty_title">Nada a seguir</string>
+    <string name="queue_empty_body">As músicas depois da atual aparecerão aqui.</string>
+    <string name="album_art_description">Capa do álbum</string>
+    <string name="loading_library">Carregando a biblioteca</string>
+
+    <string name="permission_title">Acesso à sua música</string>
+    <string name="permission_body">O Harmona reproduz arquivos de áudio armazenados neste dispositivo. Nada sai do seu telefone.</string>
+    <string name="permission_denied">O acesso à música está desativado. Ative-o para ver suas músicas.</string>
+
+    <string name="empty_title">Ainda não há música</string>
+    <string name="empty_body">Copie arquivos de áudio para este dispositivo e atualize a biblioteca.</string>
+
+    <string name="library_error_title">Não foi possível carregar a biblioteca</string>
+    <string name="library_error_body">Ocorreu um erro ao ler seus arquivos de áudio.</string>
+</resources>
