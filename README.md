@@ -41,6 +41,48 @@ Download `Harmona-0.2.5-beta.apk` from [Releases](../../releases), open it on yo
 
 ## Build
 
+[just](https://github.com/casey/just) recipes live in `justfile`:
+
+```sh
+just build             # debug APK (unrestricted Gradle)
+just release           # signed release APK (debug-signed if no keystore.properties)
+just test              # unit tests
+just lint              # Android lint
+just check             # debug build + unit tests + lint
+just gradle ...        # any Gradle task(s), e.g. just gradle clean
+
+just build-limited     # same builds inside a CPU/memory/IO-limited systemd scope
+just release-limited
+just test-limited
+just lint-limited
+just check-limited
+just gradle-limited ...
+```
+
+The plain recipes run Gradle directly without limits; the `*-limited` recipes apply the systemd limits from `AGENTS.md` (agents use them by default).
+
+Device recipes target tinydroid (`localhost:5555`) unless `ANDROID_SERIAL` or a serial argument is given (`just install <serial>`):
+
+```sh
+just emulator          # start tinydroid (screen: http://localhost:8080)
+just connect           # adb connect localhost:5555
+just install           # install debug APK
+just install-release   # install release APK
+just uninstall         # uninstall app
+just launch            # launch MainActivity
+just stop              # force-stop
+just restart           # force-stop then launch
+just clear-data        # pm clear app data
+just logs              # stream Harmona + AndroidRuntime logcat
+just screenshot        # save screen to /tmp/harmona.png
+just pull-log          # pull saved harmona.log to /tmp/harmona.log
+just ui-dump           # dump UI hierarchy (debug builds only)
+just adb ...           # arbitrary adb command, e.g. just adb shell input tap 100 200
+just shell ...         # arbitrary adb shell command
+```
+
+Without `just`:
+
 ```sh
 ./gradlew :app:assembleDebug        # debug APK
 ./gradlew :app:assembleRelease      # signed release APK (debug-signed if no keystore.properties)

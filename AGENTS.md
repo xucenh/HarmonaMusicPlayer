@@ -83,36 +83,38 @@ Android music player built with Jetpack Compose in the newest Google Material De
 
 ## Device testing (agents)
 
-- **Runtime testing runs on tinydroid** (Android 11 / API 30; see [Tinydroid (agents)](#tinydroid-agents)). Start it with `./emulator.sh`, install `app/build/outputs/apk/debug/app-debug.apk` on `localhost:5555`, and test there.
+- **Runtime testing runs on tinydroid** (Android 11 / API 30; see [Tinydroid (agents)](#tinydroid-agents)). Start it with `just emulator` (or `./emulator.sh`), install the debug APK with `just install` on `localhost:5555`, and test there.
 - **Automated interaction needs the debug build.** Tinydroid only allows `input`, `uiautomator dump`, `monkey`, and similar tools in debuggable apps. A release build can be installed, launched, screenshotted (`screencap`), and read via `logcat`, but not tapped or dumped; test release builds manually on the http://localhost:8080 page.
-- **Target tinydroid explicitly** with `adb -s localhost:5555 ...` (after `adb connect localhost:5555`). A physical phone may also be attached (`adb devices`, non-tinydroid serial); leave it untouched unless the user asks for phone testing.
-- **If tinydroid cannot run** (e.g. another instance is running and must not be stopped, or the user says to skip runtime testing), run only the static checks (`assembleDebug`, `testDebugUnitTest`, `lintDebug`) and report that runtime testing was skipped.
+- **Target tinydroid explicitly.** `just` adb recipes default to `localhost:5555` (after `just connect`); use `just adb ...` / `just shell ...` for arbitrary commands (raw adb equivalent: `adb -s localhost:5555 ...`). A physical phone may also be attached (`just devices`, non-tinydroid serial); leave it untouched unless the user asks for phone testing.
+- **If tinydroid cannot run** (e.g. another instance is running and must not be stopped, or the user says to skip runtime testing), run only the static checks (`just check-limited`) and report that runtime testing was skipped.
 
 ## Tinydroid (agents)
 
-- **Launch it only via `./emulator.sh` from the repo root.** Do not call the Android SDK emulator, `avdmanager`, or Android Studio's Device Manager; the old AVD setup is no longer used. The script wraps the `tinydroid` binary installed at `~/.local/opt/tinydroid/tinydroid` (on PATH as `~/.local/bin/tinydroid`, v0.11.4).
+- **Launch it only via `just emulator` or `./emulator.sh` from the repo root.** Do not call the Android SDK emulator, `avdmanager`, or Android Studio's Device Manager; the old AVD setup is no longer used. The script wraps the `tinydroid` binary installed at `~/.local/opt/tinydroid/tinydroid` (on PATH as `~/.local/bin/tinydroid`, v0.11.4).
 - What it is: Android 11 (API 30) in one process, ~200 MB memory budget (set by `emulator.sh` via `--budget 200`), no VM/KVM, arm64-v8a native libraries only, no Google Play/services, no camera/microphone/location/Bluetooth/NFC/sensors, no JDWP debugger. One app at a time: leaving an app via Home/Back stops it (returning cold-starts it). Only one tinydroid runs per computer.
 - Data and storage live next to the binary: apps and their data in `~/.local/opt/tinydroid/storage/data`, shared storage in `~/.local/opt/tinydroid/storage/storage/emulated/0` (`/sdcard` in the device).
-- Typical flow (`adb devices` may also list the same device as `emulator-5554`; always target `localhost:5555`):
+- Typical flow (`just devices` may also list the same device as `emulator-5554`; always target `localhost:5555`):
 
 ```sh
-./emulator.sh &                               # default: http://localhost:8080, --net, --no-stats, --adb
+just emulator &                               # default: http://localhost:8080, --net, --no-stats, --adb
 until curl -fsS -o /dev/null http://localhost:8080/; do sleep 1; done
-adb connect localhost:5555
-# build with the systemd-run wrapper from Build limits, then:
-adb -s localhost:5555 uninstall com.xucenh.harmona 2>/dev/null || true   # release and debug keys differ
-adb -s localhost:5555 install -r app/build/outputs/apk/debug/app-debug.apk
-adb -s localhost:5555 shell am start -W -n com.xucenh.harmona/.MainActivity
-adb -s localhost:5555 logcat -d | grep -E 'Harmona|AndroidRuntime'
-adb -s localhost:5555 exec-out screencap -p > /tmp/harmona.png
-adb -s localhost:5555 shell uiautomator dump /sdcard/window.xml   # debug build only
-adb -s localhost:5555 shell input tap X Y                          # debug build only
-# stop with Ctrl+C or by killing ./emulator.sh
+just connect
+just build-limited                            # limited build (agents' default)
+just uninstall 2>/dev/null || true            # release and debug keys differ
+just install
+just launch
+just logs                                     # live logcat: Harmona + AndroidRuntime
+just screenshot                               # saves /tmp/harmona.png
+just ui-dump                                  # debug build only
+just adb shell input tap X Y                  # debug build only
+# stop tinydroid with Ctrl+C or by killing `just emulator`
 ```
+
+Other adb helpers: `just install <serial>` / `just install-release`, `just stop`, `just restart`, `just clear-data`, `just pull-log`, `just adb ...`, `just shell ...`. Every recipe takes the serial from `ANDROID_SERIAL` when set; without it they target `localhost:5555` (tinydroid).
 
 Stop tinydroid when done; never leave it running between tasks (it holds the single-instance lock).
 
-- Flags: `./emulator.sh` runs `tinydroid --serve 8080 --net --no-stats --adb --budget 200`; `--port PORT` (or `--serve PORT`) changes the screen port, `--offline` blocks the network, `--no-adb` disables adb. All other arguments pass through to tinydroid (`--app FILE`, `--share DIR`, `--size WxH`, `--dpi N`, `--locale CC`, `--fps N`, `--gl gpu|cpu`, `--budget MB` to override the 200 MB default, `--no-jit`, `--safe-writes`, `--data DIR`); `./emulator.sh --help` and `tinydroid --help` list them.
+- Flags: `./emulator.sh` (or `just emulator`) runs `tinydroid --serve 8080 --net --no-stats --adb --budget 200`; `--port PORT` (or `--serve PORT`) changes the screen port, `--offline` blocks the network, `--no-adb` disables adb. All other arguments pass through to tinydroid (`--app FILE`, `--share DIR`, `--size WxH`, `--dpi N`, `--locale CC`, `--fps N`, `--gl gpu|cpu`, `--budget MB` to override the 200 MB default, `--no-jit`, `--safe-writes`, `--data DIR`); `./emulator.sh --help` and `tinydroid --help` list them (`just emulator -- --share /path/to/music`).
 - **Music library testing.** Tinydroid's MediaStore indexes `/sdcard`, reads tags (title, artist, album, genre, duration, album art) from MP3, AAC/M4A, FLAC, and Opus files, and turns indexed `.m3u` files into read-only device playlists. Use either `./emulator.sh --share /path/to/music` (the host folder appears as `/sdcard/Computer`) or copy tracks into `~/.local/opt/tinydroid/storage/storage/emulated/0/Music/`. Keep the test set small (a handful of tracks) so the first library load stays quick. `READ_EXTERNAL_STORAGE` is granted to apps that declare it, so the permission screen is skipped. Sample tracks + `TestPlaylist.m3u` are installed in `~/.local/opt/tinydroid/storage/storage/emulated/0/Music/HarmonaTest/`; inspect the store with `adb -s localhost:5555 shell content query --uri content://media/external/audio/media --projection _id:title:artist:album`.
 - **Sound goes to the browser page.** Tinydroid decodes and mixes audio but streams PCM over the `--serve` page's WebSocket; the browser plays it only after the first click on the page. With no page open/clicked, ExoPlayer still plays and the position advances (logcat shows `Codec: decoder for OMX.tinydroid.<codec>.decoder`), but nothing is audible on the host.
 - **Verified working** (Harmona 0.2.5-beta debug + release): MediaStore songs/albums/artists/genres/folders/device M3U playlists and album art; MP3, AAC (.m4a), FLAC, Opus playback; play/pause, next/previous, seek, shuffle, repeat, favorites; queue (tap-to-play, swipe-left remove, drag reorder); app playlists (create, add, remove); search, sorting, multi-select, song menu; Settings → Share logs (tinydroid Share sheet → Save to Files writes `harmona.log` to `/sdcard/Download`) and Open Android app settings (tinydroid per-app dialog); deleting a song (`RecoverableSecurityException` → tinydroid `Allow` dialog); media notification with prev/pause/next in the status-bar shade; favorites, playlists, sort, and queue/position restored across `am force-stop`.
@@ -123,39 +125,18 @@ Stop tinydroid when done; never leave it running between tasks (it holds the sin
 
 ## Build limits
 
-- **Never let a build pin the laptop.** Wrap every Gradle invocation in a transient user systemd scope with CPU, memory, and I/O limits, and run Gradle without a persistent daemon. This applies to every build, test, lint, release, and emulator build:
-
-```sh
-JOBS=$(( $(nproc) / 2 )); [ "$JOBS" -lt 1 ] && JOBS=1; [ "$JOBS" -gt 4 ] && JOBS=4
-systemd-run --user --scope \
-    -p CPUQuota=300% \
-    -p CPUWeight=20 \
-    -p IOWeight=20 \
-    -p MemoryHigh=3500M \
-    -p MemoryMax=4G \
-    -- nice -n 15 ./gradlew --no-daemon --max-workers="$JOBS" :app:assembleDebug
-```
-
-- Include the `CPUQuota=300%`, `CPUWeight=20`, `IOWeight=20`, `MemoryHigh=3500M`, and `MemoryMax=4G` properties; do not run Gradle directly outside the limited scope.
-- Keep `--no-daemon` so the build processes exit with the scope, and apply `--max-workers="$JOBS"` to every `./gradlew` invocation.
+- **Agents use the limited `just` recipes by default.** Run every build, test, lint, and release through `just build-limited`, `just test-limited`, `just lint-limited`, `just check-limited`, `just release-limited`, or `just gradle-limited <tasks>`. They wrap `./gradlew --no-daemon --max-workers=…` in a transient user systemd scope with CPU, memory, and I/O limits.
+- **Never let a build pin the laptop.** Do not run the plain recipes (`just build`, `just release`, `just test`, `just lint`, `just check`, `just gradle`) or raw `./gradlew` unless the user explicitly asks for an unrestricted build — the plain recipes intentionally apply no limits and are for human use.
+- The limited recipe applies `CPUQuota=300%`, `CPUWeight=20`, `IOWeight=20`, `MemoryHigh=3500M`, `MemoryMax=4G`, and `nice -n 15`; `--max-workers` is half of `nproc`, clamped to 1–4 (the wrapper lives in `justfile`'s `gradle-limited` recipe). Do not weaken these properties, drop `--no-daemon`, or add `--parallel`/higher concurrency/heap settings to `gradle.properties`.
 - Run only one Gradle invocation at a time; never leave builds running in parallel.
-- If the laptop still feels taxed, lower `JOBS` to 2 or stop any daemons (`./gradlew --stop`). Do not raise the limits, use `--parallel`, or add higher concurrency/heap settings to `gradle.properties`.
+- If the laptop still feels taxed, stop any daemons (`./gradlew --stop`); do not raise the limits.
 
 ## Checks
 
 ```sh
-JOBS=$(( $(nproc) / 2 )); [ "$JOBS" -lt 1 ] && JOBS=1; [ "$JOBS" -gt 4 ] && JOBS=4
-run_gradle() {
-    systemd-run --user --scope \
-        -p CPUQuota=300% \
-        -p CPUWeight=20 \
-        -p IOWeight=20 \
-        -p MemoryHigh=3500M \
-        -p MemoryMax=4G \
-        -- nice -n 15 ./gradlew --no-daemon --max-workers="$JOBS" "$@"
-}
-run_gradle :app:assembleDebug
-run_gradle :app:testDebugUnitTest
-run_gradle :app:lintDebug
-run_gradle :app:assembleRelease   # for performance checks
+just build-limited            # :app:assembleDebug
+just test-limited             # :app:testDebugUnitTest
+just lint-limited             # :app:lintDebug
+just check-limited            # all three in one Gradle invocation
+just release-limited          # :app:assembleRelease (for performance checks)
 ```
