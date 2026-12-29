@@ -70,7 +70,8 @@ import com.xucenh.harmona.ui.theme.HarmonaTheme
 private val SettingsRowGutter = 12.dp
 private val SettingsHeaderVerticalPadding = 16.dp
 private val SettingsHeaderRowHeight = 48.dp
-private val SettingsSectionLabelHorizontalPadding = 24.dp
+// The list container is inset by SettingsRowGutter, so labels sit 24 dp from screen edges.
+private val SettingsSectionLabelHorizontalPadding = 12.dp
 private val SettingsSectionLabelBottomPadding = 8.dp
 private val SettingsSectionGap = 24.dp
 private val SettingsRowGap = 12.dp
@@ -178,7 +179,8 @@ internal fun SettingsContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .clip(headerCurveContentShape())
+                .padding(horizontal = SettingsRowGutter)
+                .clip(headerCurveContentShape(inset = SettingsRowGutter))
                 .verticalScroll(rememberScrollState())
                 .padding(
                     top = SettingsBodyCurvePadding,
@@ -319,9 +321,7 @@ private fun SettingsSection(
 ) {
     SettingsSectionLabel(label)
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = SettingsRowGutter),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(SettingsRowGap),
         content = content,
     )
