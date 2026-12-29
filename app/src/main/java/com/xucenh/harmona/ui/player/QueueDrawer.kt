@@ -81,7 +81,11 @@ import com.xucenh.harmona.R
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.ui.QueueTrack
 import com.xucenh.harmona.ui.components.AlbumArt
+import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.rememberScrollbarDragState
 import com.xucenh.harmona.ui.components.headerCurveContentShape
+import com.xucenh.harmona.ui.components.rememberScrollbarVisible
+import com.xucenh.harmona.ui.components.verticalScrollbar
 import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
@@ -120,6 +124,7 @@ fun QueueDrawer(
 ) {
     val density = LocalDensity.current
     val listState = rememberLazyListState()
+    val scrollbarDragState = rememberScrollbarDragState()
     val scope = rememberCoroutineScope()
     val rowHeightPx = with(density) { QueueRowHeight.toPx() }
 
@@ -378,11 +383,13 @@ fun QueueDrawer(
                     QueueEmptyState(modifier = Modifier.fillMaxWidth())
                 }
             } else {
+                val scrollbarVisible = rememberScrollbarVisible(listState)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
                         .clip(headerCurveContentShape())
+                        .verticalScrollbar(listState, scrollbarDragState)
                         .pointerInput(Unit) {
                             awaitEachGesture {
                                 awaitFirstDown(
@@ -398,7 +405,7 @@ fun QueueDrawer(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(
                             start = 8.dp,
-                            end = 8.dp,
+                            end = if (scrollbarVisible) ScrollbarListEndPadding else 8.dp,
                             top = 4.dp,
                             bottom = 24.dp,
                         ),
@@ -415,7 +422,9 @@ fun QueueDrawer(
                                     isDragging = draggingKey == row.key,
                                     dragOffsetY = { dragOffsetY },
                                     canLoadArtwork = {
-                                        !listState.isScrollInProgress && draggingKey == null
+                                        !listState.isScrollInProgress &&
+                                            draggingKey == null &&
+                                            !scrollbarDragState.isDragging
                                     },
                                     onPlay = { onPlay(row.mediaIndex) },
                                     onRemove = { onRemove(row.mediaIndex) },

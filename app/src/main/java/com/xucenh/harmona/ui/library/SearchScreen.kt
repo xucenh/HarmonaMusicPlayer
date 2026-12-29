@@ -82,6 +82,10 @@ import com.xucenh.harmona.data.searchLibrary
 import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.components.PillTab
 import com.xucenh.harmona.ui.components.PillTabRow
+import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.rememberScrollbarDragState
+import com.xucenh.harmona.ui.components.rememberScrollbarVisible
+import com.xucenh.harmona.ui.components.verticalScrollbar
 
 internal val SearchFieldHeight = 56.dp
 
@@ -246,6 +250,8 @@ fun SearchScreen(
                 val view = SearchView.entries[page]
                 val resultCount = view.resultCount(results)
                 val listState = rememberLazyListState()
+                val scrollbarDragState = rememberScrollbarDragState()
+                val scrollbarVisible = rememberScrollbarVisible(listState)
                 val resultItems = remember(view, results) { view.items(results) }
                 val isCurrentView = view == selectedView
                 val selectionMode = isCurrentView && selection.isActive
@@ -309,10 +315,13 @@ fun SearchScreen(
                             }
                             LazyColumn(
                                 state = listState,
-                                modifier = Modifier.fillMaxWidth().weight(1f),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                                    .verticalScrollbar(listState, scrollbarDragState),
                                 contentPadding = PaddingValues(
                                     start = 12.dp,
-                                    end = 12.dp,
+                                    end = if (scrollbarVisible) ScrollbarListEndPadding else 12.dp,
                                     top = 4.dp,
                                     bottom = 128.dp,
                                 ),
@@ -322,7 +331,10 @@ fun SearchScreen(
                                         item = item,
                                         results = results,
                                         currentSongId = currentSongId,
-                                        canLoadArtwork = { !listState.isScrollInProgress },
+                                        canLoadArtwork = {
+                                            !listState.isScrollInProgress &&
+                                                !scrollbarDragState.isDragging
+                                        },
                                         selectionNumber = if (isCurrentView) {
                                             selection.numberFor(item.selectionKey)
                                         } else {

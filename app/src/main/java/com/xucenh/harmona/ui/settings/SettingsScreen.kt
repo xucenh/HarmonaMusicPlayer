@@ -44,6 +44,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -64,8 +65,12 @@ import com.xucenh.harmona.data.ThemeMode
 import com.xucenh.harmona.ui.AppDestination
 import com.xucenh.harmona.ui.AppDestinationMenu
 import com.xucenh.harmona.ui.components.HeaderCurveRadius
+import com.xucenh.harmona.ui.components.LocalScrollbarBottomInset
+import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
 import com.xucenh.harmona.ui.components.headerCurveBackground
 import com.xucenh.harmona.ui.components.headerCurveContentShape
+import com.xucenh.harmona.ui.components.rememberScrollbarVisible
+import com.xucenh.harmona.ui.components.verticalScrollbar
 import com.xucenh.harmona.ui.theme.HarmonaTheme
 
 private val SettingsRowGutter = 12.dp
@@ -119,19 +124,21 @@ fun SettingsScreen(
         modifier = modifier,
     )
     if (excludedFoldersOpen) {
-        ExcludedFoldersSheet(
-            folders = folders,
-            excludedFolders = settings.excludedFolders,
-            onToggleFolder = { path ->
-                val updated = if (path in settings.excludedFolders) {
-                    settings.excludedFolders - path
-                } else {
-                    settings.excludedFolders + path
-                }
-                onSettingsChange(settings.copy(excludedFolders = updated))
-            },
-            onDismissRequest = { excludedFoldersOpen = false },
-        )
+        CompositionLocalProvider(LocalScrollbarBottomInset provides 0.dp) {
+            ExcludedFoldersSheet(
+                folders = folders,
+                excludedFolders = settings.excludedFolders,
+                onToggleFolder = { path ->
+                    val updated = if (path in settings.excludedFolders) {
+                        settings.excludedFolders - path
+                    } else {
+                        settings.excludedFolders + path
+                    }
+                    onSettingsChange(settings.copy(excludedFolders = updated))
+                },
+                onDismissRequest = { excludedFoldersOpen = false },
+            )
+        }
     }
     if (resetDialogOpen) {
         ResetSettingsDialog(
@@ -170,6 +177,8 @@ internal fun SettingsContent(
     }
     val githubUrl = stringResource(R.string.url_github)
     val creatorUrl = stringResource(R.string.url_creator)
+    val scrollState = rememberScrollState()
+    val scrollbarVisible = rememberScrollbarVisible(scrollState)
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -181,9 +190,13 @@ internal fun SettingsContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .padding(horizontal = SettingsRowGutter)
+                .verticalScrollbar(scrollState)
+                .padding(
+                    start = SettingsRowGutter,
+                    end = if (scrollbarVisible) ScrollbarListEndPadding else SettingsRowGutter,
+                )
                 .clip(headerCurveContentShape(radius = HeaderCurveRadius - SettingsRowGutter))
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(
                     top = SettingsBodyCurvePadding,
                     bottom = SettingsBottomContentPadding,

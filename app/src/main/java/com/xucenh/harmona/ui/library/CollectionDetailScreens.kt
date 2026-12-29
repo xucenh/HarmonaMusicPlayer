@@ -57,6 +57,10 @@ import com.xucenh.harmona.data.sortFor
 import com.xucenh.harmona.data.toAlbums
 import com.xucenh.harmona.ui.components.PillTab
 import com.xucenh.harmona.ui.components.PillTabRow
+import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.rememberScrollbarDragState
+import com.xucenh.harmona.ui.components.rememberScrollbarVisible
+import com.xucenh.harmona.ui.components.verticalScrollbar
 
 internal data class CollectionDetailActions(
     val onSongClick: (List<Song>, Int) -> Unit,
@@ -88,6 +92,12 @@ private fun DetailSelectionLifecycle(
     }
 }
 
+private val AlbumDetailSortFields = listOf(
+    SortField.Title,
+    SortField.Artist,
+    SortField.NewlyAdded,
+)
+
 @Composable
 internal fun AlbumDetail(
     album: AlbumCollection,
@@ -97,7 +107,9 @@ internal fun AlbumDetail(
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
-    val sortState = rememberDetailSort()
+    val scrollbarDragState = rememberScrollbarDragState()
+    val scrollbarVisible = rememberScrollbarVisible(listState)
+    val sortState = rememberDetailSort(AlbumDetailSortFields)
     val sort = sortState.value
     val sortedSongs = remember(album.songs, sort) {
         album.songs.sortFor(sort)
@@ -140,6 +152,7 @@ internal fun AlbumDetail(
                         onShuffle = { actions.onShufflePlay(sortedSongs) },
                         sort = sort,
                         onSortSelected = { field -> sortState.value = sort.select(field) },
+                        fields = AlbumDetailSortFields,
                     )
                 },
                 selectedContent = {
@@ -164,8 +177,11 @@ internal fun AlbumDetail(
         content = {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 128.dp),
+                modifier = Modifier.fillMaxSize().verticalScrollbar(listState, scrollbarDragState),
+                contentPadding = PaddingValues(
+                    end = if (scrollbarVisible) ScrollbarListEndPadding - 12.dp else 0.dp,
+                    bottom = 128.dp,
+                ),
             ) {
                 itemsIndexed(
                     sortedSongs,
@@ -175,7 +191,9 @@ internal fun AlbumDetail(
                     SongRow(
                         song = song,
                         isCurrent = song.id == currentSongId(),
-                        canLoadArtwork = { !listState.isScrollInProgress },
+                        canLoadArtwork = {
+                            !listState.isScrollInProgress && !scrollbarDragState.isDragging
+                        },
                         onClick = {
                             if (selection.isActive) {
                                 selection.toggle(selectionKey)
@@ -268,6 +286,8 @@ private fun SongCollectionDetail(
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
+    val scrollbarDragState = rememberScrollbarDragState()
+    val scrollbarVisible = rememberScrollbarVisible(listState)
     val sortState = rememberDetailSort()
     val sort = sortState.value
     val sortedSongs = remember(songs, sort) {
@@ -330,8 +350,11 @@ private fun SongCollectionDetail(
         content = {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 128.dp),
+                modifier = Modifier.fillMaxSize().verticalScrollbar(listState, scrollbarDragState),
+                contentPadding = PaddingValues(
+                    end = if (scrollbarVisible) ScrollbarListEndPadding - 12.dp else 0.dp,
+                    bottom = 128.dp,
+                ),
             ) {
                 itemsIndexed(
                     sortedSongs,
@@ -341,7 +364,9 @@ private fun SongCollectionDetail(
                     SongRow(
                         song = song,
                         isCurrent = song.id == currentSongId(),
-                        canLoadArtwork = { !listState.isScrollInProgress },
+                        canLoadArtwork = {
+                            !listState.isScrollInProgress && !scrollbarDragState.isDragging
+                        },
                         onClick = {
                             if (selection.isActive) {
                                 selection.toggle(selectionKey)
@@ -379,6 +404,12 @@ private fun SongCollectionDetail(
 
 private enum class ArtistTab { Songs, Albums }
 
+private val ArtistDetailSortFields = listOf(
+    SortField.Title,
+    SortField.Album,
+    SortField.NewlyAdded,
+)
+
 @Composable
 internal fun ArtistDetail(
     artist: ArtistCollection,
@@ -390,7 +421,7 @@ internal fun ArtistDetail(
 ) {
     val pagerState = rememberPagerState { ArtistTab.entries.size }
     val listStates = remember { ArtistTab.entries.map { LazyListState() } }
-    val sortState = rememberDetailSort()
+    val sortState = rememberDetailSort(ArtistDetailSortFields)
     val sort = sortState.value
     val sortedSongs = remember(artist.songs, sort) {
         artist.songs.sortFor(sort)
@@ -398,13 +429,7 @@ internal fun ArtistDetail(
     val albums = remember(artist.songs, sort) {
         artist.songs.toAlbums().sortedFor(
             sort = sort,
-            name = { album ->
-                if (sort.field == SortField.Artist) {
-                    album.artists.joinToString(", ")
-                } else {
-                    album.name
-                }
-            },
+            name = { it.name },
             newest = { it.newestAddedSeconds },
         )
     }
@@ -452,6 +477,7 @@ internal fun ArtistDetail(
                         onShuffle = { actions.onShufflePlay(sortedSongs) },
                         sort = sort,
                         onSortSelected = { field -> sortState.value = sort.select(field) },
+                        fields = ArtistDetailSortFields,
                     )
                 },
                 selectedContent = {
@@ -498,13 +524,20 @@ internal fun ArtistDetail(
             ) { page ->
                 val tab = ArtistTab.entries[page]
                 val listState = listStates[page]
+                val scrollbarDragState = rememberScrollbarDragState()
+                val scrollbarVisible = rememberScrollbarVisible(listState)
                 val canLoadArtwork = {
-                    !listState.isScrollInProgress && !pagerState.isScrollInProgress
+                    !listState.isScrollInProgress &&
+                        !pagerState.isScrollInProgress &&
+                        !scrollbarDragState.isDragging
                 }
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 128.dp),
+                    modifier = Modifier.fillMaxSize().verticalScrollbar(listState, scrollbarDragState),
+                    contentPadding = PaddingValues(
+                        end = if (scrollbarVisible) ScrollbarListEndPadding - 12.dp else 0.dp,
+                        bottom = 128.dp,
+                    ),
                 ) {
                     when (tab) {
                         ArtistTab.Songs -> itemsIndexed(
@@ -709,6 +742,8 @@ internal fun PlaylistDetail(
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
+    val scrollbarDragState = rememberScrollbarDragState()
+    val scrollbarVisible = rememberScrollbarVisible(listState)
     val sortState = rememberDetailSort()
     val sort = sortState.value
     val playlistSongs = remember(songs, playlist.songIds) {
@@ -797,8 +832,11 @@ internal fun PlaylistDetail(
         content = {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 128.dp),
+                modifier = Modifier.fillMaxSize().verticalScrollbar(listState, scrollbarDragState),
+                contentPadding = PaddingValues(
+                    end = if (scrollbarVisible) ScrollbarListEndPadding - 12.dp else 0.dp,
+                    bottom = 128.dp,
+                ),
             ) {
                 if (playlistSongs.isEmpty()) {
                     item(key = "playlist-empty") {
@@ -824,7 +862,9 @@ internal fun PlaylistDetail(
                         SongRow(
                             song = song,
                             isCurrent = song.id == currentSongId(),
-                            canLoadArtwork = { !listState.isScrollInProgress },
+                            canLoadArtwork = {
+                                !listState.isScrollInProgress && !scrollbarDragState.isDragging
+                            },
                             onClick = {
                                 if (selection.isActive) {
                                     selection.toggle(selectionKey)

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
@@ -50,10 +51,12 @@ import com.xucenh.harmona.data.FolderChoice
 import com.xucenh.harmona.data.FolderCollection
 import com.xucenh.harmona.data.excludedFolderChoices
 import com.xucenh.harmona.ui.components.DrawerHandle
+import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.rememberScrollbarVisible
+import com.xucenh.harmona.ui.components.verticalScrollbar
 
 private const val ExcludedFoldersHeightFraction = 0.82f
 private val ExcludedFoldersHorizontalPadding = 20.dp
-private val ExcludedFoldersListPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -107,6 +110,8 @@ internal fun ExcludedFoldersContent(
     val choices = remember(folders, excludedFolders) {
         excludedFolderChoices(folders, excludedFolders)
     }
+    val listState = rememberLazyListState()
+    val scrollbarVisible = rememberScrollbarVisible(listState)
     Column(modifier = modifier.navigationBarsPadding()) {
         DrawerHandle(Modifier.align(Alignment.CenterHorizontally))
         Text(
@@ -146,10 +151,17 @@ internal fun ExcludedFoldersContent(
             }
         } else {
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
-                contentPadding = ExcludedFoldersListPadding,
+                    .weight(1f)
+                    .verticalScrollbar(listState),
+                contentPadding = PaddingValues(
+                    start = 12.dp,
+                    end = if (scrollbarVisible) ScrollbarListEndPadding - 4.dp else 12.dp,
+                    top = 8.dp,
+                    bottom = 8.dp,
+                ),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 items(choices, key = { it.path }) { choice ->

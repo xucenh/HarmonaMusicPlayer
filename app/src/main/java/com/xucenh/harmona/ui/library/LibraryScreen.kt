@@ -151,6 +151,10 @@ import com.xucenh.harmona.ui.components.headerCurveBackground
 import com.xucenh.harmona.ui.components.MarqueeText
 import com.xucenh.harmona.ui.components.PillTab
 import com.xucenh.harmona.ui.components.PillTabRow
+import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.rememberScrollbarDragState
+import com.xucenh.harmona.ui.components.rememberScrollbarVisible
+import com.xucenh.harmona.ui.components.verticalScrollbar
 import kotlinx.coroutines.launch
 
 sealed interface LibraryOpenRequest {
@@ -874,13 +878,26 @@ private fun LibraryContent(
                                 }
 
                                 else -> {
+                                    val scrollbarDragState = rememberScrollbarDragState()
                                     val canLoadArtwork = {
-                                        !listState.isScrollInProgress && !pagerState.isScrollInProgress
+                                        !listState.isScrollInProgress &&
+                                            !pagerState.isScrollInProgress &&
+                                            !scrollbarDragState.isDragging
                                     }
+                                    val scrollbarVisible = rememberScrollbarVisible(listState)
                                     LazyColumn(
                                         state = listState,
-                                        modifier = Modifier.fillMaxSize(),
-                                        contentPadding = PaddingValues(bottom = 128.dp),
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .verticalScrollbar(listState, scrollbarDragState),
+                                        contentPadding = PaddingValues(
+                                            end = if (scrollbarVisible) {
+                                                ScrollbarListEndPadding - 12.dp
+                                            } else {
+                                                0.dp
+                                            },
+                                            bottom = 128.dp,
+                                        ),
                                     ) {
                                         when (view) {
                                             LibraryView.Tracks -> itemsIndexed(
@@ -1115,6 +1132,8 @@ private fun AddSongsScreen(
 ) {
     var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
     val listState = rememberLazyListState()
+    val scrollbarDragState = rememberScrollbarDragState()
+    val scrollbarVisible = rememberScrollbarVisible(listState)
     Column(modifier = modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
@@ -1159,8 +1178,14 @@ private fun AddSongsScreen(
         }
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxWidth().weight(1f),
-            contentPadding = PaddingValues(bottom = 128.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScrollbar(listState, scrollbarDragState),
+            contentPadding = PaddingValues(
+                end = if (scrollbarVisible) ScrollbarListEndPadding - 12.dp else 0.dp,
+                bottom = 128.dp,
+            ),
         ) {
             itemsIndexed(songs, key = { _, song -> "add-song-${song.id}" }) { _, song ->
                 SelectableSongRow(
@@ -1174,7 +1199,9 @@ private fun AddSongsScreen(
                             selectedIds + song.id
                         }
                     },
-                    canLoadArtwork = { !listState.isScrollInProgress },
+                    canLoadArtwork = {
+                        !listState.isScrollInProgress && !scrollbarDragState.isDragging
+                    },
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
             }

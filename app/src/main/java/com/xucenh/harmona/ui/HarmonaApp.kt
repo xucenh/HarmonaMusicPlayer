@@ -18,14 +18,19 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope.ResizeMode.Companion.RemeasureToBounds
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.getValue
@@ -40,6 +45,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -54,6 +61,7 @@ import com.xucenh.harmona.diagnostics.AppLog
 import com.xucenh.harmona.diagnostics.LogSharing
 import com.xucenh.harmona.data.SongDeleteResult
 import com.xucenh.harmona.ui.components.ArtworkSize
+import com.xucenh.harmona.ui.components.LocalScrollbarBottomInset
 import com.xucenh.harmona.ui.components.preloadArtwork
 import com.xucenh.harmona.ui.diagnostics.LogSharePromptDialog
 import com.xucenh.harmona.ui.library.AddToPlaylistDrawer
@@ -64,6 +72,8 @@ import com.xucenh.harmona.ui.library.LibraryScreen
 import com.xucenh.harmona.ui.library.SearchScreen
 import com.xucenh.harmona.ui.library.SongMenuDrawer
 import com.xucenh.harmona.ui.player.AlbumColorTheme
+import com.xucenh.harmona.ui.player.MiniPlayerBarHeight
+import com.xucenh.harmona.ui.player.MiniPlayerBarMarginVertical
 import com.xucenh.harmona.ui.player.PlayerOverlay
 import com.xucenh.harmona.ui.settings.SettingsScreen
 import kotlinx.coroutines.CompletableDeferred
@@ -214,6 +224,24 @@ fun HarmonaApp(
 
     val motionScheme = MaterialTheme.motionScheme
     val searchBarShape = MaterialTheme.shapes.extraLarge
+    val density = LocalDensity.current
+    val navigationBarBottom = with(density) {
+        WindowInsets.navigationBars.getBottom(this).toDp()
+    }
+    val imeBottom = WindowInsets.ime.getBottom(density)
+    val miniPlayerShown = currentSongIdState.value != null &&
+        !selectionActive &&
+        !playerExpanded &&
+        imeBottom == 0
+    val scrollbarBottomInset by animateDpAsState(
+        targetValue = if (miniPlayerShown) {
+            MiniPlayerBarHeight + MiniPlayerBarMarginVertical + navigationBarBottom
+        } else {
+            0.dp
+        },
+        animationSpec = motionScheme.defaultSpatialSpec(),
+        label = "scrollbarBottomInset",
+    )
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -236,6 +264,9 @@ fun HarmonaApp(
                         }
                     },
             ) {
+                CompositionLocalProvider(
+                    LocalScrollbarBottomInset provides scrollbarBottomInset,
+                ) {
                 AnimatedContent(
                     targetState = destination,
                     transitionSpec = {
@@ -393,6 +424,7 @@ fun HarmonaApp(
                             )
                         }
                     }
+                }
                 }
             }
 
