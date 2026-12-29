@@ -103,7 +103,7 @@ interface PlaylistDao {
         LibrarySortEntity::class,
         PlaybackSnapshotEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 abstract class LikedSongsDatabase : RoomDatabase() {
@@ -165,6 +165,34 @@ abstract class LikedSongsDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `playback_snapshot_new` (" +
+                        "`id` INTEGER NOT NULL, " +
+                        "`queue_ids` TEXT NOT NULL, " +
+                        "`current_song_id` INTEGER NOT NULL, " +
+                        "`current_index` INTEGER NOT NULL, " +
+                        "`position_ms` INTEGER NOT NULL, " +
+                        "`shuffle_enabled` INTEGER NOT NULL, " +
+                        "`repeat_mode` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`id`))",
+                )
+                db.execSQL(
+                    "INSERT INTO `playback_snapshot_new` " +
+                        "(`id`, `queue_ids`, `current_song_id`, `current_index`, " +
+                        "`position_ms`, `shuffle_enabled`, `repeat_mode`) " +
+                        "SELECT `id`, `queue_ids`, `current_song_id`, `current_index`, " +
+                        "`position_ms`, `shuffle_enabled`, `repeat_mode` " +
+                        "FROM `playback_snapshot`",
+                )
+                db.execSQL("DROP TABLE `playback_snapshot`")
+                db.execSQL(
+                    "ALTER TABLE `playback_snapshot_new` RENAME TO `playback_snapshot`",
+                )
+            }
+        }
+
         @Volatile
         private var instance: LikedSongsDatabase? = null
 
@@ -174,7 +202,7 @@ abstract class LikedSongsDatabase : RoomDatabase() {
                     context.applicationContext,
                     LikedSongsDatabase::class.java,
                     DATABASE_NAME,
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     .build()
                     .also { instance = it }
             }
