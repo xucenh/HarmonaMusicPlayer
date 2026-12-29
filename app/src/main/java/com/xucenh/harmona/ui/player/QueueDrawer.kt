@@ -81,6 +81,7 @@ import com.xucenh.harmona.R
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.ui.QueueTrack
 import com.xucenh.harmona.ui.components.AlbumArt
+import com.xucenh.harmona.ui.components.headerCurveContentShape
 import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
@@ -381,6 +382,7 @@ fun QueueDrawer(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
+                        .clip(headerCurveContentShape())
                         .pointerInput(Unit) {
                             awaitEachGesture {
                                 awaitFirstDown(

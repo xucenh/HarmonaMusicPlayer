@@ -64,6 +64,7 @@ import com.xucenh.harmona.data.ThemeMode
 import com.xucenh.harmona.ui.AppDestination
 import com.xucenh.harmona.ui.AppDestinationMenu
 import com.xucenh.harmona.ui.components.headerCurveBackground
+import com.xucenh.harmona.ui.components.headerCurveContentShape
 import com.xucenh.harmona.ui.theme.HarmonaTheme
 
 private val SettingsRowGutter = 12.dp
@@ -74,6 +75,7 @@ private val SettingsSectionLabelBottomPadding = 8.dp
 private val SettingsSectionGap = 24.dp
 private val SettingsRowGap = 12.dp
 private val SettingsBodyTopPadding = 8.dp
+private val SettingsBodyCurvePadding = 12.dp
 private val SettingsBottomContentPadding = 128.dp
 private val SettingsActionHorizontalPadding = 16.dp
 private val SettingsActionVerticalPadding = 14.dp
@@ -176,8 +178,12 @@ internal fun SettingsContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .clip(headerCurveContentShape())
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = SettingsBottomContentPadding),
+                .padding(
+                    top = SettingsBodyCurvePadding,
+                    bottom = SettingsBottomContentPadding,
+                ),
         ) {
             SettingsSection(stringResource(R.string.settings_section_appearance)) {
                 SettingsThemeRow(
