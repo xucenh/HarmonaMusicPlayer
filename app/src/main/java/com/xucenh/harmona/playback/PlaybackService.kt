@@ -40,8 +40,10 @@ import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
+import com.xucenh.harmona.HarmonaApplication
 import com.xucenh.harmona.MainActivity
 import com.xucenh.harmona.R
+import com.xucenh.harmona.data.AppSettingsRepository
 import com.xucenh.harmona.diagnostics.AppLog
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
@@ -50,6 +52,11 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 @androidx.annotation.OptIn(UnstableApi::class)
 class PlaybackService : MediaSessionService() {
@@ -68,6 +75,10 @@ class PlaybackService : MediaSessionService() {
     private var consecutivePlaybackErrorSkips = 0
     @Volatile
     private var foregroundStarted = false
+    private val settingsScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val settingsRepository: AppSettingsRepository by lazy {
+        (application as HarmonaApplication).settingsRepository
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -84,6 +95,7 @@ class PlaybackService : MediaSessionService() {
         )
         startSelfIntent = Intent(this, PlaybackService::class.java)
 
+        val initialSettings = settingsRepository.settings.value
         val player = ExoPlayer.Builder(this)
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -92,7 +104,7 @@ class PlaybackService : MediaSessionService() {
                     .build(),
                 true,
             )
-            .setHandleAudioBecomingNoisy(true)
+            .setHandleAudioBecomingNoisy(initialSettings.pauseWhenHeadphonesDisconnect)
             .build()
         player.addListener(
             object : Player.Listener {
@@ -242,6 +254,13 @@ class PlaybackService : MediaSessionService() {
             )
             .buildAsync()
         notificationControllerRelease = { MediaController.releaseFuture(controllerFuture) }
+        settingsScope.launch {
+            settingsRepository.settings.collect { settings ->
+                val exoPlayer = mediaSession?.player as? ExoPlayer ?: return@collect
+                exoPlayer.setSkipSilenceEnabled(settings.skipSilence)
+                exoPlayer.setHandleAudioBecomingNoisy(settings.pauseWhenHeadphonesDisconnect)
+            }
+        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
@@ -545,6 +564,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        settingsScope.cancel()
         notificationControllerRelease?.invoke()
         notificationControllerRelease = null
         mediaSession?.let { session ->
