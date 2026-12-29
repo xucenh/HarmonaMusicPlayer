@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d τραγούδι σε αυτή τη συσκευή</item>
-        <item quantity="other">%1$d τραγούδια σε αυτή τη συσκευή</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d αγαπημένο τραγούδι</item>
-        <item quantity="other">%1$d αγαπημένα τραγούδια</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d άλμπουμ</item>
-        <item quantity="other">%1$d άλμπουμ</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d καλλιτέχνης</item>
-        <item quantity="other">%1$d καλλιτέχνες</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d είδος</item>
-        <item quantity="other">%1$d είδη</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d λίστα αναπαραγωγής</item>
-        <item quantity="other">%1$d λίστες αναπαραγωγής</item>
-    </plurals>
     <string name="library_title">Βιβλιοθήκη</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d τραγούδι</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">Δεν ήταν δυνατή η φόρτωση της βιβλιοθήκης</string>
     <string name="library_error_body">Παρουσιάστηκε σφάλμα κατά την ανάγνωση των αρχείων ήχου σας.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d φάκελος</item>
-        <item quantity="other">%1$d φάκελοι</item>
-    </plurals>
     <string name="library_view_folders">Φάκελοι</string>
     <string name="folder_internal_storage">Εσωτερικός χώρος αποθήκευσης</string>
     <string name="folder_unknown_name">Άγνωστος φάκελος</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">Αλλαγή προβολής</string>
     <string name="settings_title">Ρυθμίσεις</string>
-    <string name="settings_subtitle">Εμφάνιση, αναπαραγωγή, βιβλιοθήκη και άλλα</string>
     <string name="settings_section_diagnostics">Διαγνωστικά</string>
     <string name="settings_share_logs_description">Στείλτε το αποθηκευμένο αρχείο σφαλμάτων μέσω του μενού κοινοποίησης του Android.</string>
     <string name="settings_section_system">Σύστημα</string>
@@ -227,12 +198,12 @@
         <item quantity="one">%1$d φάκελος κρυμμένος από τη βιβλιοθήκη σας</item>
         <item quantity="other">%1$d φάκελοι κρυμμένοι από τη βιβλιοθήκη σας</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Να ζητείται κοινοποίηση αρχείων καταγραφής μετά από σφάλματα</string>
+    <string name="settings_prompt_log_share_title">Να ζητείται κοινοποίηση αρχείων καταγραφής</string>
     <string name="settings_prompt_log_share_description">Εμφάνιση προτροπής για κοινοποίηση του αποθηκευμένου αρχείου καταγραφής όταν παρουσιαστεί πρόβλημα.</string>
     <string name="settings_app_version_title">Έκδοση εφαρμογής</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Πηγαίος κώδικας και εκδόσεις στο GitHub.</string>
-    <string name="settings_creator_website_title">Ιστότοπος δημιουργού</string>
+    <string name="settings_creator_website_title">Δημιουργός</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Επαναφορά ρυθμίσεων</string>
     <string name="settings_reset_description">Επαναφορά προεπιλεγμένων ρυθμίσεων και ταξινόμησης βιβλιοθήκης.</string>

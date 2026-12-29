@@ -351,25 +351,16 @@ private fun SettingsHeader(
                 verticalAlignment = Alignment.Top,
             ) {
                 headerMenu()
-                Column(
+                Row(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(start = 4.dp),
+                        .padding(start = 4.dp)
+                        .height(SettingsHeaderRowHeight),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(
-                        modifier = Modifier.height(SettingsHeaderRowHeight),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_title),
-                            style = MaterialTheme.typography.displaySmallEmphasized,
-                        )
-                    }
-                    Spacer(Modifier.height(2.dp))
                     Text(
-                        text = stringResource(R.string.settings_subtitle),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = stringResource(R.string.settings_title),
+                        style = MaterialTheme.typography.displaySmallEmphasized,
                     )
                 }
             }

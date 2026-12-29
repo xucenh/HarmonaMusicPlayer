@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d cançó en aquest dispositiu</item>
-        <item quantity="other">%1$d cançons en aquest dispositiu</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d cançó preferida</item>
-        <item quantity="other">%1$d cançons preferides</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d àlbum</item>
-        <item quantity="other">%1$d àlbums</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d artista</item>
-        <item quantity="other">%1$d artistes</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d gènere</item>
-        <item quantity="other">%1$d gèneres</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d llista de reproducció</item>
-        <item quantity="other">%1$d llistes de reproducció</item>
-    </plurals>
     <string name="library_title">Biblioteca</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d cançó</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">No s’ha pogut carregar la biblioteca</string>
     <string name="library_error_body">S’ha produït un error en llegir els teus fitxers d’àudio.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d carpeta</item>
-        <item quantity="other">%1$d carpetes</item>
-    </plurals>
     <string name="library_view_folders">Carpetes</string>
     <string name="folder_internal_storage">Emmagatzematge intern</string>
     <string name="folder_unknown_name">Carpeta desconeguda</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">Canvia la vista</string>
     <string name="settings_title">Configuració</string>
-    <string name="settings_subtitle">Aparença, reproducció, biblioteca i més</string>
     <string name="settings_section_diagnostics">Diagnòstics</string>
     <string name="settings_share_logs_description">Envia el registre d\'errors desat mitjançant el full de compartició d\'Android.</string>
     <string name="settings_section_system">Sistema</string>
@@ -227,12 +198,12 @@
         <item quantity="one">%1$d carpeta amagada a la biblioteca</item>
         <item quantity="other">%1$d carpetes amagades a la biblioteca</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Demana compartir els registres després d\'errors</string>
+    <string name="settings_prompt_log_share_title">Demana compartir els registres</string>
     <string name="settings_prompt_log_share_description">Mostra un avís per compartir el registre desat quan alguna cosa falla.</string>
     <string name="settings_app_version_title">Versió de l\'aplicació</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Codi font i versions disponibles a GitHub.</string>
-    <string name="settings_creator_website_title">Lloc web del creador</string>
+    <string name="settings_creator_website_title">Creador</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Restableix la configuració</string>
     <string name="settings_reset_description">Restaura la configuració predeterminada i l\'ordenació de la biblioteca.</string>

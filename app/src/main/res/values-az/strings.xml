@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">Bu cihazda %1$d mahnı</item>
-        <item quantity="other">Bu cihazda %1$d mahnı</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d sevimli mahnı</item>
-        <item quantity="other">%1$d sevimli mahnı</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d albom</item>
-        <item quantity="other">%1$d albom</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d ifaçı</item>
-        <item quantity="other">%1$d ifaçı</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d janr</item>
-        <item quantity="other">%1$d janr</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d pleylist</item>
-        <item quantity="other">%1$d pleylist</item>
-    </plurals>
     <string name="library_title">Kitabxana</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d mahnı</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">Kitabxananız yüklənmədi</string>
     <string name="library_error_body">Audio fayllarınız oxunarkən xəta baş verdi.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d qovluq</item>
-        <item quantity="other">%1$d qovluq</item>
-    </plurals>
     <string name="library_view_folders">Qovluqlar</string>
     <string name="folder_internal_storage">Daxili yaddaş</string>
     <string name="folder_unknown_name">Naməlum qovluq</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">Görünüşü dəyiş</string>
     <string name="settings_title">Tənzimləmələr</string>
-    <string name="settings_subtitle">Görünüş, oxutma, kitabxana və daha çox</string>
     <string name="settings_section_diagnostics">Diaqnostika</string>
     <string name="settings_share_logs_description">Saxlanılmış xəta jurnalını Android paylaşma vərəqi vasitəsilə göndərin.</string>
     <string name="settings_section_system">Sistem</string>
@@ -227,12 +198,12 @@
         <item quantity="one">%1$d qovluq kitabxananızdan gizlədilib</item>
         <item quantity="other">%1$d qovluq kitabxananızdan gizlədilib</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Xətalardan sonra jurnal paylaşma sorğusu</string>
+    <string name="settings_prompt_log_share_title">Jurnal paylaşma sorğusu</string>
     <string name="settings_prompt_log_share_description">Bir şey səhv olduqda saxlanılan jurnalı paylaşmaq üçün sorğu göstərin.</string>
     <string name="settings_app_version_title">Tətbiq versiyası</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Mənbə kodu və buraxılışlar GitHub-da.</string>
-    <string name="settings_creator_website_title">Yaradıcının veb-saytı</string>
+    <string name="settings_creator_website_title">Yaradıcı</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Parametrləri sıfırla</string>
     <string name="settings_reset_description">Standart parametrləri və kitabxana sıralamasını bərpa edin.</string>

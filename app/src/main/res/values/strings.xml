@@ -1,34 +1,6 @@
 <resources>
     <string name="app_name" translatable="false">Harmona</string>
 
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d song on this device</item>
-        <item quantity="other">%1$d songs on this device</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d favorite song</item>
-        <item quantity="other">%1$d favorite songs</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="other">%1$d albums</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d artist</item>
-        <item quantity="other">%1$d artists</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d genre</item>
-        <item quantity="other">%1$d genres</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d playlist</item>
-        <item quantity="other">%1$d playlists</item>
-    </plurals>
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d folder</item>
-        <item quantity="other">%1$d folders</item>
-    </plurals>
     <string name="library_title">Library</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d song</item>
@@ -176,7 +148,6 @@
     <string name="action_open_settings">Open settings</string>
     <string name="action_open_views">Switch view</string>
     <string name="settings_title">Settings</string>
-    <string name="settings_subtitle">Appearance, playback, library, and more</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_playback">Playback</string>
     <string name="settings_section_library">Library</string>
@@ -205,12 +176,12 @@
         <item quantity="one">%1$d folder hidden from your library</item>
         <item quantity="other">%1$d folders hidden from your library</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Ask to share logs after errors</string>
+    <string name="settings_prompt_log_share_title">Ask to share logs</string>
     <string name="settings_prompt_log_share_description">Show a prompt to share the saved log when something goes wrong.</string>
     <string name="settings_app_version_title">App version</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Source code and releases on GitHub.</string>
-    <string name="settings_creator_website_title">Creator website</string>
+    <string name="settings_creator_website_title">Creator</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Reset settings</string>
     <string name="settings_reset_description">Restore default settings and library sorting.</string>

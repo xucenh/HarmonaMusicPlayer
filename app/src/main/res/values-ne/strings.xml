@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">यो यन्त्रमा %1$d गीत</item>
-        <item quantity="other">यो यन्त्रमा %1$d गीतहरू</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d मनपर्ने गीत</item>
-        <item quantity="other">%1$d मनपर्ने गीतहरू</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d एल्बम</item>
-        <item quantity="other">%1$d एल्बमहरू</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d कलाकार</item>
-        <item quantity="other">%1$d कलाकारहरू</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d विधा</item>
-        <item quantity="other">%1$d विधाहरू</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d प्लेलिस्ट</item>
-        <item quantity="other">%1$d प्लेलिस्टहरू</item>
-    </plurals>
     <string name="library_title">पुस्तकालय</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d गीत</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">पुस्तकालय लोड भएन</string>
     <string name="library_error_body">तपाईंका अडियो फाइलहरू पढ्दा समस्या आयो।</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d फोल्डर</item>
-        <item quantity="other">%1$d फोल्डरहरू</item>
-    </plurals>
     <string name="library_view_folders">फोल्डरहरू</string>
     <string name="folder_internal_storage">आन्तरिक भण्डारण</string>
     <string name="folder_unknown_name">अज्ञात फोल्डर</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">दृश्य परिवर्तन गर्नुहोस्</string>
     <string name="settings_title">सेटिङ</string>
-    <string name="settings_subtitle">देखावा, प्लेब्याक, लाइब्रेरी, र थप</string>
     <string name="settings_section_diagnostics">डायग्नोस्टिक्स</string>
     <string name="settings_share_logs_description">सुरक्षित गरिएको त्रुटि लग Android को सेयर पाना मार्फत पठाउनुहोस्।</string>
     <string name="settings_section_system">प्रणाली</string>
@@ -227,12 +198,12 @@
         <item quantity="one">तपाईंको लाइब्रेरीबाट %1$d फोल्डर लुकाइएको छ।</item>
         <item quantity="other">तपाईंको लाइब्रेरीबाट %1$d फोल्डरहरू लुकाइएका छन्।</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">त्रुटि भएपछि लग साझा गर्न सोध्नुहोस्</string>
+    <string name="settings_prompt_log_share_title">लग साझा गर्न सोध्नुहोस्</string>
     <string name="settings_prompt_log_share_description">केही गलत हुँदा सङ्ग्रह गरिएको लग साझा गर्न सूचना देखाउनुहोस्।</string>
     <string name="settings_app_version_title">एप संस्करण</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">GitHub मा स्रोत कोड र रिलिजहरू।</string>
-    <string name="settings_creator_website_title">निर्माताको वेबसाइट</string>
+    <string name="settings_creator_website_title">निर्माता</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">सेटिङहरू रिसेट गर्नुहोस्</string>
     <string name="settings_reset_description">पूर्वनिर्धारित सेटिङहरू र लाइब्रेरी क्रमबद्धता पुनर्स्थापित गर्नुहोस्।</string>

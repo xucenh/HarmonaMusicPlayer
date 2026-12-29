@@ -1,52 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="zero">%1$d أغنية على هذا الجهاز</item>
-        <item quantity="one">%1$d أغنية على هذا الجهاز</item>
-        <item quantity="two">%1$d أغنيتان على هذا الجهاز</item>
-        <item quantity="few">%1$d أغانٍ على هذا الجهاز</item>
-        <item quantity="many">%1$d أغنية على هذا الجهاز</item>
-        <item quantity="other">%1$d أغنية على هذا الجهاز</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="zero">%1$d أغنية مفضلة</item>
-        <item quantity="one">%1$d أغنية مفضلة</item>
-        <item quantity="two">%1$d أغنيتان مفضلتان</item>
-        <item quantity="few">%1$d أغانٍ مفضلة</item>
-        <item quantity="many">%1$d أغنية مفضلة</item>
-        <item quantity="other">%1$d أغنية مفضلة</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="zero">%1$d ألبوم</item>
-        <item quantity="one">%1$d ألبوم</item>
-        <item quantity="two">%1$d ألبومان</item>
-        <item quantity="few">%1$d ألبومات</item>
-        <item quantity="many">%1$d ألبومًا</item>
-        <item quantity="other">%1$d ألبوم</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="zero">%1$d فنان</item>
-        <item quantity="one">%1$d فنان</item>
-        <item quantity="two">%1$d فنانان</item>
-        <item quantity="few">%1$d فنانين</item>
-        <item quantity="many">%1$d فنانًا</item>
-        <item quantity="other">%1$d فنان</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="zero">%1$d نوع</item>
-        <item quantity="one">%1$d نوع</item>
-        <item quantity="two">%1$d نوعان</item>
-        <item quantity="few">%1$d أنواع</item>
-        <item quantity="many">%1$d نوعًا</item>
-        <item quantity="other">%1$d نوع</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="zero">%1$d قائمة تشغيل</item>
-        <item quantity="one">%1$d قائمة تشغيل</item>
-        <item quantity="two">%1$d قائمتا تشغيل</item>
-        <item quantity="few">%1$d قوائم تشغيل</item>
-        <item quantity="many">%1$d قائمة تشغيل</item>
-        <item quantity="other">%1$d قائمة تشغيل</item>
-    </plurals>
     <string name="library_title">المكتبة</string>
     <plurals name="library_collection_song_count">
         <item quantity="zero">%1$d أغنية</item>
@@ -245,14 +197,6 @@
     <string name="library_error_title">تعذّر تحميل مكتبتك</string>
     <string name="library_error_body">حدث خطأ أثناء قراءة ملفاتك الصوتية.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="zero">%1$d مجلد</item>
-        <item quantity="one">%1$d مجلد</item>
-        <item quantity="two">%1$d مجلدان</item>
-        <item quantity="few">%1$d مجلدات</item>
-        <item quantity="many">%1$d مجلدًا</item>
-        <item quantity="other">%1$d مجلد</item>
-    </plurals>
     <string name="library_view_folders">المجلدات</string>
     <string name="folder_internal_storage">التخزين الداخلي</string>
     <string name="folder_unknown_name">مجلد غير معروف</string>
@@ -267,7 +211,6 @@
     </plurals>
     <string name="action_open_views">تبديل العرض</string>
     <string name="settings_title">الإعدادات</string>
-    <string name="settings_subtitle">المظهر والتشغيل والمكتبة والمزيد</string>
     <string name="settings_section_diagnostics">التشخيص</string>
     <string name="settings_share_logs_description">إرسال سجل الأخطاء المحفوظ عبر قائمة المشاركة في Android.</string>
     <string name="settings_section_system">النظام</string>
@@ -303,12 +246,12 @@
         <item quantity="many">%1$d مجلدًا مخفيًا من مكتبتك</item>
         <item quantity="other">%1$d مجلد مخفي من مكتبتك</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">طلب مشاركة السجلات بعد الأخطاء</string>
+    <string name="settings_prompt_log_share_title">طلب مشاركة السجلات</string>
     <string name="settings_prompt_log_share_description">عرض مطالبة لمشاركة السجل المحفوظ عند حدوث خطأ.</string>
     <string name="settings_app_version_title">إصدار التطبيق</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">الشيفرة المصدرية والإصدارات على GitHub.</string>
-    <string name="settings_creator_website_title">موقع المنشئ</string>
+    <string name="settings_creator_website_title">المنشئ</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">إعادة تعيين الإعدادات</string>
     <string name="settings_reset_description">استعادة الإعدادات الافتراضية وترتيب المكتبة.</string>

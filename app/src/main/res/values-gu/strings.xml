@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">આ ડિવાઇસ પર %1$d ગીત</item>
-        <item quantity="other">આ ડિવાઇસ પર %1$d ગીતો</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d મનપસંદ ગીત</item>
-        <item quantity="other">%1$d મનપસંદ ગીતો</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d આલ્બમ</item>
-        <item quantity="other">%1$d આલ્બમ</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d કલાકાર</item>
-        <item quantity="other">%1$d કલાકાર</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d શૈલી</item>
-        <item quantity="other">%1$d શૈલીઓ</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d પ્લેલિસ્ટ</item>
-        <item quantity="other">%1$d પ્લેલિસ્ટ</item>
-    </plurals>
     <string name="library_title">લાઇબ્રેરી</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d ગીત</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">લાઇબ્રેરી લોડ થઈ નથી</string>
     <string name="library_error_body">તમારી ઑડિયો ફાઇલો વાંચતી વખતે સમસ્યા આવી.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d ફોલ્ડર</item>
-        <item quantity="other">%1$d ફોલ્ડર</item>
-    </plurals>
     <string name="library_view_folders">ફોલ્ડર્સ</string>
     <string name="folder_internal_storage">આંતરિક સ્ટોરેજ</string>
     <string name="folder_unknown_name">અજ્ઞાત ફોલ્ડર</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">દૃશ્ય બદલો</string>
     <string name="settings_title">સેટિંગ્સ</string>
-    <string name="settings_subtitle">દેખાવ, પ્લેબેક, લાઇબ્રેરી અને વધુ</string>
     <string name="settings_section_diagnostics">ડાયગ્નોસ્ટિક્સ</string>
     <string name="settings_share_logs_description">સાચવેલી એરર લોગ Android ની શેર શીટ દ્વારા મોકલો.</string>
     <string name="settings_section_system">સિસ્ટમ</string>
@@ -227,12 +198,12 @@
         <item quantity="one">%1$d ફોલ્ડર તમારી લાઇબ્રેરીમાંથી છુપાવેલું છે</item>
         <item quantity="other">%1$d ફોલ્ડર્સ તમારી લાઇબ્રેરીમાંથી છુપાવેલાં છે</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">ભૂલો પછી લોગ શેર કરવાનું પૂછો</string>
+    <string name="settings_prompt_log_share_title">લોગ શેર કરવાનું પૂછો</string>
     <string name="settings_prompt_log_share_description">કંઈક ખોટું થાય ત્યારે સાચવેલો લોગ શેર કરવાની સૂચના બતાવો.</string>
     <string name="settings_app_version_title">એપ સંસ્કરણ</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">GitHub પર સ્રોત કોડ અને રિલીઝ ઉપલબ્ધ છે.</string>
-    <string name="settings_creator_website_title">નિર્માતાની વેબસાઇટ</string>
+    <string name="settings_creator_website_title">નિર્માતા</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">સેટિંગ્સ રીસેટ કરો</string>
     <string name="settings_reset_description">મૂળભૂત સેટિંગ્સ અને લાઇબ્રેરી સૉર્ટિંગ પુનઃસ્થાપિત કરો.</string>

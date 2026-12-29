@@ -1,34 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d pjesma na ovom uređaju</item>
-        <item quantity="few">%1$d pjesme na ovom uređaju</item>
-        <item quantity="other">%1$d pjesama na ovom uređaju</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d omiljena pjesma</item>
-        <item quantity="few">%1$d omiljene pjesme</item>
-        <item quantity="other">%1$d omiljenih pjesama</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="few">%1$d albuma</item>
-        <item quantity="other">%1$d albuma</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d izvođač</item>
-        <item quantity="few">%1$d izvođača</item>
-        <item quantity="other">%1$d izvođača</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d žanr</item>
-        <item quantity="few">%1$d žanra</item>
-        <item quantity="other">%1$d žanrova</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d playlista</item>
-        <item quantity="few">%1$d playliste</item>
-        <item quantity="other">%1$d playlista</item>
-    </plurals>
     <string name="library_title">Biblioteka</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d pjesma</item>
@@ -197,11 +167,6 @@
     <string name="library_error_title">Biblioteku nije moguće učitati</string>
     <string name="library_error_body">Došlo je do pogreške pri čitanju vaših audio datoteka.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d mapa</item>
-        <item quantity="few">%1$d mape</item>
-        <item quantity="other">%1$d mapa</item>
-    </plurals>
     <string name="library_view_folders">Mape</string>
     <string name="folder_internal_storage">Interna pohrana</string>
     <string name="folder_unknown_name">Nepoznata mapa</string>
@@ -213,7 +178,6 @@
     </plurals>
     <string name="action_open_views">Promjena prikaza</string>
     <string name="settings_title">Postavke</string>
-    <string name="settings_subtitle">Izgled, reprodukcija, biblioteka i još mnogo toga</string>
     <string name="settings_section_diagnostics">Dijagnostika</string>
     <string name="settings_share_logs_description">Pošaljite spremljeni zapis pogreške putem Android izbornika za dijeljenje.</string>
     <string name="settings_section_system">Sustav</string>
@@ -246,12 +210,12 @@
         <item quantity="few">%1$d mape izuzete iz vaše biblioteke</item>
         <item quantity="other">%1$d mapa izuzetih iz vaše biblioteke</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Zatraži dijeljenje zapisnika nakon pogrešaka</string>
+    <string name="settings_prompt_log_share_title">Zatraži dijeljenje zapisnika</string>
     <string name="settings_prompt_log_share_description">Prikaži upit za dijeljenje spremljenog zapisnika kada nešto pođe po zlu.</string>
     <string name="settings_app_version_title">Verzija aplikacije</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Izvorni kôd i izdanja na GitHubu.</string>
-    <string name="settings_creator_website_title">Web stranica autora</string>
+    <string name="settings_creator_website_title">Autor</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Poništi postavke</string>
     <string name="settings_reset_description">Vrati zadane postavke i zadano sortiranje biblioteke.</string>

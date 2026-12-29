@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">Bu enjamda %1$d aýdym</item>
-        <item quantity="other">Bu enjamda %1$d aýdym</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d halaýan aýdym</item>
-        <item quantity="other">%1$d halaýan aýdym</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d albom</item>
-        <item quantity="other">%1$d albom</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d artist</item>
-        <item quantity="other">%1$d artist</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d janr</item>
-        <item quantity="other">%1$d janr</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d pleýlist</item>
-        <item quantity="other">%1$d pleýlist</item>
-    </plurals>
     <string name="library_title">Kitaphana</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d aýdym</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">Kitaphanaňyz ýüklenmedi</string>
     <string name="library_error_body">Ses faýllaryňyzy okanyňyzda ýalňyşlyk boldy.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d papka</item>
-        <item quantity="other">%1$d papka</item>
-    </plurals>
     <string name="library_view_folders">Papkalar</string>
     <string name="folder_internal_storage">Içki saklaýyş</string>
     <string name="folder_unknown_name">Nämälim papka</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">Görnüşi çalyşmak</string>
     <string name="settings_title">Sazlamalar</string>
-    <string name="settings_subtitle">Görnüş, çalgy, kitaphana we beýlekiler</string>
     <string name="settings_section_diagnostics">Diagnostika</string>
     <string name="settings_share_logs_description">Saklanan ýalňyş žurnalyny Android paýlaşma sahypasy arkaly iberiň.</string>
     <string name="settings_section_system">Ulgam</string>
@@ -227,12 +198,12 @@
         <item quantity="one">Kitaphanaňyzdan %1$d papka gizlendi</item>
         <item quantity="other">Kitaphanaňyzdan %1$d sany papka gizlendi</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Ýalňyşlyklardan soň loglary paýlaşmagy sora</string>
+    <string name="settings_prompt_log_share_title">Loglary paýlaşmagy sora</string>
     <string name="settings_prompt_log_share_description">Bir zat nädogry bolanda saklanan logy paýlaşmak üçin sorag görkez.</string>
     <string name="settings_app_version_title">Programmanyň wersiýasy</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Çeşme kody we goýberilen wersiýalar GitHub-da.</string>
-    <string name="settings_creator_website_title">Döredijiniň saýty</string>
+    <string name="settings_creator_website_title">Dörediji</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Sazlamalary öňki halyna getir</string>
     <string name="settings_reset_description">Adaty sazlamalary we kitaphana tertiplemesini dikeldiň.</string>

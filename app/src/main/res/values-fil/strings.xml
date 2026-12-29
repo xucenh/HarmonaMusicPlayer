@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d kanta sa device na ito</item>
-        <item quantity="other">%1$d kanta sa device na ito</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d paboritong kanta</item>
-        <item quantity="other">%1$d paboritong kanta</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="other">%1$d album</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d artist</item>
-        <item quantity="other">%1$d artist</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d genre</item>
-        <item quantity="other">%1$d genre</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d playlist</item>
-        <item quantity="other">%1$d playlist</item>
-    </plurals>
     <string name="library_title">Library</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d kanta</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">Hindi ma-load ang library</string>
     <string name="library_error_body">Nagkaroon ng error habang binabasa ang mga audio file mo.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d folder</item>
-        <item quantity="other">%1$d folder</item>
-    </plurals>
     <string name="library_view_folders">Mga Folder</string>
     <string name="folder_internal_storage">Panloob na imbakan</string>
     <string name="folder_unknown_name">Hindi kilalang folder</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">Lumipat ng view</string>
     <string name="settings_title">Mga setting</string>
-    <string name="settings_subtitle">Hitsura, pag-playback, aklatan, at iba pa</string>
     <string name="settings_section_diagnostics">Mga diagnostic</string>
     <string name="settings_share_logs_description">Ipadala ang naka-save na error log sa share sheet ng Android.</string>
     <string name="settings_section_system">System</string>
@@ -227,12 +198,12 @@
         <item quantity="one">May %1$d folder na nakatago mula sa iyong aklatan</item>
         <item quantity="other">May %1$d na folder na nakatago mula sa iyong aklatan</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Magtanong kung ibabahagi ang mga log pagkatapos ng mga error</string>
+    <string name="settings_prompt_log_share_title">Magtanong kung ibabahagi ang mga log</string>
     <string name="settings_prompt_log_share_description">Magpakita ng prompt para ibahagi ang naka-save na log kapag may nangyaring mali.</string>
     <string name="settings_app_version_title">Bersyon ng app</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Source code at mga release sa GitHub.</string>
-    <string name="settings_creator_website_title">Website ng lumikha</string>
+    <string name="settings_creator_website_title">Lumikha</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">I-reset ang mga setting</string>
     <string name="settings_reset_description">Ibalik ang mga default na setting at pagkakasunod-sunod ng aklatan.</string>

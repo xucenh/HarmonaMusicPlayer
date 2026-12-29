@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">Ushbu qurilmada %1$d ta qoʻshiq</item>
-        <item quantity="other">Ushbu qurilmada %1$d ta qoʻshiq</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d ta sevimli qoʻshiq</item>
-        <item quantity="other">%1$d ta sevimli qoʻshiq</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d ta albom</item>
-        <item quantity="other">%1$d ta albom</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d ta ijrochi</item>
-        <item quantity="other">%1$d ta ijrochi</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d ta janr</item>
-        <item quantity="other">%1$d ta janr</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d ta pleylist</item>
-        <item quantity="other">%1$d ta pleylist</item>
-    </plurals>
     <string name="library_title">Kutubxona</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d ta qoʻshiq</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">Kutubxona yuklanmadi</string>
     <string name="library_error_body">Audio fayllaringizni oʻqishda xatolik yuz berdi.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d ta papka</item>
-        <item quantity="other">%1$d ta papka</item>
-    </plurals>
     <string name="library_view_folders">Papkalar</string>
     <string name="folder_internal_storage">Ichki xotira</string>
     <string name="folder_unknown_name">Nomaʼlum papka</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">Ko‘rinishni almashtirish</string>
     <string name="settings_title">Sozlamalar</string>
-    <string name="settings_subtitle">Tashqi ko‘rinish, ijro, kutubxona va boshqalar</string>
     <string name="settings_section_diagnostics">Diagnostika</string>
     <string name="settings_share_logs_description">Saqlangan xato jurnalini Android ulashish varag‘i orqali yuboring.</string>
     <string name="settings_section_system">Tizim</string>
@@ -227,12 +198,12 @@
         <item quantity="one">%1$d ta papka kutubxonangizdan yashirilgan</item>
         <item quantity="other">%1$d ta papka kutubxonangizdan yashirilgan</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Xatolardan so‘ng jurnallarni ulashishni so‘rash</string>
+    <string name="settings_prompt_log_share_title">Jurnallarni ulashishni so‘rash</string>
     <string name="settings_prompt_log_share_description">Xatolik yuz berganda saqlangan jurnalni ulashish taklifini ko‘rsating.</string>
     <string name="settings_app_version_title">Ilova versiyasi</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Manba kodi va nashrlar GitHub’da.</string>
-    <string name="settings_creator_website_title">Yaratuvchi veb-sayti</string>
+    <string name="settings_creator_website_title">Yaratuvchi</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Sozlamalarni tiklash</string>
     <string name="settings_reset_description">Standart sozlamalarni va kutubxona saralashini tiklang.</string>

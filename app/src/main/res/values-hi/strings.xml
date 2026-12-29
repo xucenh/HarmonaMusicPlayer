@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">इस डिवाइस पर %1$d गाना</item>
-        <item quantity="other">इस डिवाइस पर %1$d गाने</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d पसंदीदा गाना</item>
-        <item quantity="other">%1$d पसंदीदा गाने</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d एल्बम</item>
-        <item quantity="other">%1$d एल्बम</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d कलाकार</item>
-        <item quantity="other">%1$d कलाकार</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d शैली</item>
-        <item quantity="other">%1$d शैलियाँ</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d प्लेलिस्ट</item>
-        <item quantity="other">%1$d प्लेलिस्ट</item>
-    </plurals>
     <string name="library_title">लाइब्रेरी</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d गाना</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">लाइब्रेरी लोड नहीं हुई</string>
     <string name="library_error_body">आपकी ऑडियो फ़ाइलें पढ़ने में कोई समस्या आई।</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d फ़ोल्डर</item>
-        <item quantity="other">%1$d फ़ोल्डर</item>
-    </plurals>
     <string name="library_view_folders">फ़ोल्डर</string>
     <string name="folder_internal_storage">आंतरिक स्टोरेज</string>
     <string name="folder_unknown_name">अज्ञात फ़ोल्डर</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">दृश्य बदलें</string>
     <string name="settings_title">सेटिंग्स</string>
-    <string name="settings_subtitle">दिखावट, प्लेबैक, लाइब्रेरी और अन्य</string>
     <string name="settings_section_diagnostics">डायग्नोस्टिक्स</string>
     <string name="settings_share_logs_description">सहेजा गया त्रुटि लॉग Android की शेयर शीट से भेजें।</string>
     <string name="settings_section_system">सिस्टम</string>
@@ -227,12 +198,12 @@
         <item quantity="one">आपकी लाइब्रेरी से %1$d फ़ोल्डर छिपाया गया है</item>
         <item quantity="other">आपकी लाइब्रेरी से %1$d फ़ोल्डर छिपाए गए हैं</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">त्रुटि के बाद लॉग साझा करने के लिए पूछें</string>
+    <string name="settings_prompt_log_share_title">लॉग साझा करने के लिए पूछें</string>
     <string name="settings_prompt_log_share_description">कुछ गलत होने पर सहेजा गया लॉग साझा करने का संकेत दिखाएं।</string>
     <string name="settings_app_version_title">ऐप संस्करण</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">GitHub पर स्रोत कोड और रिलीज़।</string>
-    <string name="settings_creator_website_title">निर्माता की वेबसाइट</string>
+    <string name="settings_creator_website_title">निर्माता</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">सेटिंग्स रीसेट करें</string>
     <string name="settings_reset_description">डिफ़ॉल्ट सेटिंग्स और लाइब्रेरी की क्रमबद्धता बहाल करें।</string>

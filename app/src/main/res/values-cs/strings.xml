@@ -1,40 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d skladba na tomto zařízení</item>
-        <item quantity="few">%1$d skladby na tomto zařízení</item>
-        <item quantity="many">%1$d skladeb na tomto zařízení</item>
-        <item quantity="other">%1$d skladby na tomto zařízení</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d oblíbená skladba</item>
-        <item quantity="few">%1$d oblíbené skladby</item>
-        <item quantity="many">%1$d oblíbených skladeb</item>
-        <item quantity="other">%1$d oblíbené skladby</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="few">%1$d alba</item>
-        <item quantity="many">%1$d alb</item>
-        <item quantity="other">%1$d alba</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d interpret</item>
-        <item quantity="few">%1$d interpreti</item>
-        <item quantity="many">%1$d interpretů</item>
-        <item quantity="other">%1$d interpreta</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d žánr</item>
-        <item quantity="few">%1$d žánry</item>
-        <item quantity="many">%1$d žánrů</item>
-        <item quantity="other">%1$d žánru</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d playlist</item>
-        <item quantity="few">%1$d playlisty</item>
-        <item quantity="many">%1$d playlistů</item>
-        <item quantity="other">%1$d playlistu</item>
-    </plurals>
     <string name="library_title">Knihovna</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d skladba</item>
@@ -213,12 +177,6 @@
     <string name="library_error_title">Knihovnu se nepodařilo načíst</string>
     <string name="library_error_body">Při čtení vašich zvukových souborů došlo k chybě.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d složka</item>
-        <item quantity="few">%1$d složky</item>
-        <item quantity="many">%1$d složek</item>
-        <item quantity="other">%1$d složky</item>
-    </plurals>
     <string name="library_view_folders">Složky</string>
     <string name="folder_internal_storage">Interní úložiště</string>
     <string name="folder_unknown_name">Neznámá složka</string>
@@ -231,7 +189,6 @@
     </plurals>
     <string name="action_open_views">Přepnout zobrazení</string>
     <string name="settings_title">Nastavení</string>
-    <string name="settings_subtitle">Vzhled, přehrávání, knihovna a další</string>
     <string name="settings_section_diagnostics">Diagnostika</string>
     <string name="settings_share_logs_description">Odešlete uložený protokol chyb přes sdílenou nabídku Androidu.</string>
     <string name="settings_section_system">Systém</string>
@@ -265,12 +222,12 @@
         <item quantity="many">%1$d složky skryté v knihovně</item>
         <item quantity="other">%1$d složek skrytých v knihovně</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Ptát se, zda sdílet protokoly po chybách</string>
+    <string name="settings_prompt_log_share_title">Ptát se, zda sdílet protokoly</string>
     <string name="settings_prompt_log_share_description">Zobrazit výzvu ke sdílení uloženého protokolu, když se něco pokazí.</string>
     <string name="settings_app_version_title">Verze aplikace</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Zdrojový kód a vydání na GitHubu.</string>
-    <string name="settings_creator_website_title">Web tvůrce</string>
+    <string name="settings_creator_website_title">Tvůrce</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Obnovit výchozí nastavení</string>
     <string name="settings_reset_description">Obnovit výchozí nastavení a řazení knihovny.</string>

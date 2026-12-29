@@ -1,22 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="other">此设备上有 %1$d 首歌曲</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="other">%1$d 首收藏歌曲</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="other">%1$d 张专辑</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="other">%1$d 位艺人</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="other">%1$d 种流派</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="other">%1$d 个播放列表</item>
-    </plurals>
     <string name="library_title">音乐库</string>
     <plurals name="library_collection_song_count">
         <item quantity="other">%1$d 首歌曲</item>
@@ -165,9 +147,6 @@
     <string name="library_error_title">无法加载音乐库</string>
     <string name="library_error_body">读取您的音频文件时出错。</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="other">%1$d 个文件夹</item>
-    </plurals>
     <string name="library_view_folders">文件夹</string>
     <string name="folder_internal_storage">内部存储</string>
     <string name="folder_unknown_name">未知文件夹</string>
@@ -177,7 +156,6 @@
     </plurals>
     <string name="action_open_views">切换视图</string>
     <string name="settings_title">设置</string>
-    <string name="settings_subtitle">外观、播放、曲库等</string>
     <string name="settings_section_diagnostics">诊断</string>
     <string name="settings_share_logs_description">通过 Android 分享面板发送已保存的错误日志。</string>
     <string name="settings_section_system">系统</string>
@@ -208,12 +186,12 @@
     <plurals name="settings_excluded_folders_count">
         <item quantity="other">曲库中已隐藏 %1$d 个文件夹</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">出错后询问是否分享日志</string>
+    <string name="settings_prompt_log_share_title">询问是否分享日志</string>
     <string name="settings_prompt_log_share_description">出现问题时显示提示，询问是否分享已保存的日志。</string>
     <string name="settings_app_version_title">应用版本</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">GitHub 上的源代码和发布版本。</string>
-    <string name="settings_creator_website_title">创作者网站</string>
+    <string name="settings_creator_website_title">创作者</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">重置设置</string>
     <string name="settings_reset_description">恢复默认设置和曲库排序。</string>

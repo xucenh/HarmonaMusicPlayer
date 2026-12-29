@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">ఈ పరికరంలో %1$d పాట</item>
-        <item quantity="other">ఈ పరికరంలో %1$d పాటలు</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d ఇష్టమైన పాట</item>
-        <item quantity="other">%1$d ఇష్టమైన పాటలు</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d ఆల్బమ్</item>
-        <item quantity="other">%1$d ఆల్బమ్‌లు</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d కళాకారుడు</item>
-        <item quantity="other">%1$d కళాకారులు</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d జానర్</item>
-        <item quantity="other">%1$d జానర్‌లు</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d ప్లేలిస్ట్</item>
-        <item quantity="other">%1$d ప్లేలిస్ట్‌లు</item>
-    </plurals>
     <string name="library_title">లైబ్రరీ</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d పాట</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">లైబ్రరీ లోడ్ కాలేదు</string>
     <string name="library_error_body">మీ ఆడియో ఫైల్‌లను చదవడంలో సమస్య వచ్చింది.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d ఫోల్డర్</item>
-        <item quantity="other">%1$d ఫోల్డర్‌లు</item>
-    </plurals>
     <string name="library_view_folders">ఫోల్డర్‌లు</string>
     <string name="folder_internal_storage">అంతర్గత నిల్వ</string>
     <string name="folder_unknown_name">తెలియని ఫోల్డర్</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">వీక్షణను మార్చండి</string>
     <string name="settings_title">సెట్టింగ్‌లు</string>
-    <string name="settings_subtitle">రూపం, ప్లేబ్యాక్, లైబ్రరీ మరియు మరిన్ని</string>
     <string name="settings_section_diagnostics">డయాగ్నస్టిక్స్</string>
     <string name="settings_share_logs_description">సేవ్ చేసిన ఎర్రర్ లాగ్‌ను Android షేర్ షీట్ ద్వారా పంపండి.</string>
     <string name="settings_section_system">సిస్టమ్</string>
@@ -227,12 +198,12 @@
         <item quantity="one">%1$d ఫోల్డర్ మీ లైబ్రరీ నుండి దాచబడింది</item>
         <item quantity="other">%1$d ఫోల్డర్‌లు మీ లైబ్రరీ నుండి దాచబడ్డాయి</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">లోపాల తర్వాత లాగ్‌లను షేర్ చేయమని అడగండి</string>
+    <string name="settings_prompt_log_share_title">లాగ్‌లను షేర్ చేయమని అడగండి</string>
     <string name="settings_prompt_log_share_description">ఏదైనా తప్పు జరిగినప్పుడు సేవ్ చేసిన లాగ్‌ను షేర్ చేయమని ప్రాంప్ట్‌ను చూపించండి.</string>
     <string name="settings_app_version_title">యాప్ వెర్షన్</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">GitHubలో సోర్స్ కోడ్ మరియు విడుదలలు.</string>
-    <string name="settings_creator_website_title">సృష్టికర్త వెబ్‌సైట్</string>
+    <string name="settings_creator_website_title">సృష్టికర్త</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">సెట్టింగ్‌లను రీసెట్ చేయండి</string>
     <string name="settings_reset_description">డిఫాల్ట్ సెట్టింగ్‌లు మరియు లైబ్రరీ క్రమాన్ని పునరుద్ధరించండి.</string>

@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">এই ডিভাইসে %1$dটি গান</item>
-        <item quantity="other">এই ডিভাইসে %1$dটি গান</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$dটি প্রিয় গান</item>
-        <item quantity="other">%1$dটি প্রিয় গান</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$dটি অ্যালবাম</item>
-        <item quantity="other">%1$dটি অ্যালবাম</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d জন শিল্পী</item>
-        <item quantity="other">%1$d জন শিল্পী</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$dটি জেনার</item>
-        <item quantity="other">%1$dটি জেনার</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$dটি প্লেলিস্ট</item>
-        <item quantity="other">%1$dটি প্লেলিস্ট</item>
-    </plurals>
     <string name="library_title">লাইব্রেরি</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$dটি গান</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">লাইব্রেরি লোড হয়নি</string>
     <string name="library_error_body">আপনার অডিও ফাইল পড়তে সমস্যা হয়েছে।</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$dটি ফোল্ডার</item>
-        <item quantity="other">%1$dটি ফোল্ডার</item>
-    </plurals>
     <string name="library_view_folders">ফোল্ডার</string>
     <string name="folder_internal_storage">অভ্যন্তরীণ স্টোরেজ</string>
     <string name="folder_unknown_name">অজানা ফোল্ডার</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">ভিউ বদলান</string>
     <string name="settings_title">সেটিংস</string>
-    <string name="settings_subtitle">চেহারা, প্লেব্যাক, লাইব্রেরি এবং আরও অনেক কিছু</string>
     <string name="settings_section_diagnostics">ডায়াগনস্টিকস</string>
     <string name="settings_share_logs_description">Android-এর শেয়ার শিটের মাধ্যমে সংরক্ষিত ত্রুটি লগ পাঠান।</string>
     <string name="settings_section_system">সিস্টেম</string>
@@ -227,12 +198,12 @@
         <item quantity="one">%1$dটি ফোল্ডার আপনার লাইব্রেরি থেকে লুকানো আছে</item>
         <item quantity="other">%1$dটি ফোল্ডার আপনার লাইব্রেরি থেকে লুকানো আছে</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">ত্রুটির পরে লগ শেয়ার করতে জিজ্ঞাসা করুন</string>
+    <string name="settings_prompt_log_share_title">লগ শেয়ার করতে জিজ্ঞাসা করুন</string>
     <string name="settings_prompt_log_share_description">কিছু ভুল হলে সংরক্ষিত লগ শেয়ার করার জন্য একটি অনুরোধ দেখান।</string>
     <string name="settings_app_version_title">অ্যাপের সংস্করণ</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">GitHub-এ সোর্স কোড ও রিলিজ।</string>
-    <string name="settings_creator_website_title">নির্মাতার ওয়েবসাইট</string>
+    <string name="settings_creator_website_title">নির্মাতা</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">সেটিংস রিসেট করুন</string>
     <string name="settings_reset_description">ডিফল্ট সেটিংস এবং লাইব্রেরি সাজানোর ক্রম ফিরিয়ে আনুন।</string>

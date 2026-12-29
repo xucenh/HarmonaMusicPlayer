@@ -1,22 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="other">이 기기에 %1$d곡</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="other">즐겨찾기 %1$d곡</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="other">앨범 %1$d개</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="other">아티스트 %1$d명</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="other">장르 %1$d개</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="other">재생목록 %1$d개</item>
-    </plurals>
     <string name="library_title">라이브러리</string>
     <plurals name="library_collection_song_count">
         <item quantity="other">%1$d곡</item>
@@ -165,9 +147,6 @@
     <string name="library_error_title">라이브러리를 불러오지 못했습니다</string>
     <string name="library_error_body">오디오 파일을 읽는 중 문제가 발생했습니다.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="other">폴더 %1$d개</item>
-    </plurals>
     <string name="library_view_folders">폴더</string>
     <string name="folder_internal_storage">내부 저장소</string>
     <string name="folder_unknown_name">알 수 없는 폴더</string>
@@ -177,7 +156,6 @@
     </plurals>
     <string name="action_open_views">보기 전환</string>
     <string name="settings_title">설정</string>
-    <string name="settings_subtitle">모양, 재생, 라이브러리 등</string>
     <string name="settings_section_diagnostics">진단</string>
     <string name="settings_share_logs_description">저장된 오류 로그를 Android 공유 시트로 보냅니다.</string>
     <string name="settings_section_system">시스템</string>
@@ -208,12 +186,12 @@
     <plurals name="settings_excluded_folders_count">
         <item quantity="other">라이브러리에서 폴더 %1$d개가 숨겨져 있습니다.</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">오류 발생 시 로그 공유 요청</string>
+    <string name="settings_prompt_log_share_title">로그 공유 요청</string>
     <string name="settings_prompt_log_share_description">문제가 발생하면 저장된 로그를 공유하라는 메시지를 표시합니다.</string>
     <string name="settings_app_version_title">앱 버전</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">GitHub에서 소스 코드와 릴리스를 확인할 수 있습니다.</string>
-    <string name="settings_creator_website_title">제작자 웹사이트</string>
+    <string name="settings_creator_website_title">제작자</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">설정 초기화</string>
     <string name="settings_reset_description">기본 설정과 라이브러리 정렬을 복원합니다.</string>

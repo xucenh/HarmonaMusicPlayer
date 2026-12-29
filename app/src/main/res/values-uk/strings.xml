@@ -1,40 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">На цьому пристрої %1$d пісня</item>
-        <item quantity="few">На цьому пристрої %1$d пісні</item>
-        <item quantity="many">На цьому пристрої %1$d пісень</item>
-        <item quantity="other">На цьому пристрої %1$d пісні</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d улюблена пісня</item>
-        <item quantity="few">%1$d улюблені пісні</item>
-        <item quantity="many">%1$d улюблених пісень</item>
-        <item quantity="other">%1$d улюблених пісень</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d альбом</item>
-        <item quantity="few">%1$d альбоми</item>
-        <item quantity="many">%1$d альбомів</item>
-        <item quantity="other">%1$d альбому</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d виконавець</item>
-        <item quantity="few">%1$d виконавці</item>
-        <item quantity="many">%1$d виконавців</item>
-        <item quantity="other">%1$d виконавця</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d жанр</item>
-        <item quantity="few">%1$d жанри</item>
-        <item quantity="many">%1$d жанрів</item>
-        <item quantity="other">%1$d жанру</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d плейлист</item>
-        <item quantity="few">%1$d плейлисти</item>
-        <item quantity="many">%1$d плейлистів</item>
-        <item quantity="other">%1$d плейлиста</item>
-    </plurals>
     <string name="library_title">Бібліотека</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d пісня</item>
@@ -213,12 +177,6 @@
     <string name="library_error_title">Не вдалося завантажити бібліотеку</string>
     <string name="library_error_body">Під час читання ваших аудіофайлів сталася помилка.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d папка</item>
-        <item quantity="few">%1$d папки</item>
-        <item quantity="many">%1$d папок</item>
-        <item quantity="other">%1$d папки</item>
-    </plurals>
     <string name="library_view_folders">Папки</string>
     <string name="folder_internal_storage">Внутрішня пам\'ять</string>
     <string name="folder_unknown_name">Невідома папка</string>
@@ -231,7 +189,6 @@
     </plurals>
     <string name="action_open_views">Перемкнути вигляд</string>
     <string name="settings_title">Налаштування</string>
-    <string name="settings_subtitle">Вигляд, відтворення, бібліотека та інше</string>
     <string name="settings_section_diagnostics">Діагностика</string>
     <string name="settings_share_logs_description">Надішліть збережений журнал помилок через меню поширення Android.</string>
     <string name="settings_section_system">Система</string>
@@ -265,12 +222,12 @@
         <item quantity="many">З вашої бібліотеки приховано %1$d папок</item>
         <item quantity="other">З вашої бібліотеки приховано %1$d папки</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Пропонувати надсилати журнали після помилок</string>
+    <string name="settings_prompt_log_share_title">Пропонувати надсилати журнали</string>
     <string name="settings_prompt_log_share_description">Показувати пропозицію надіслати збережений журнал, коли щось іде не так.</string>
     <string name="settings_app_version_title">Версія програми</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Вихідний код і релізи на GitHub.</string>
-    <string name="settings_creator_website_title">Сайт автора</string>
+    <string name="settings_creator_website_title">Автор</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Скинути налаштування</string>
     <string name="settings_reset_description">Відновити стандартні налаштування та сортування бібліотеки.</string>

@@ -1,40 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d utwór na tym urządzeniu</item>
-        <item quantity="few">%1$d utwory na tym urządzeniu</item>
-        <item quantity="many">%1$d utworów na tym urządzeniu</item>
-        <item quantity="other">%1$d utworu na tym urządzeniu</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d ulubiony utwór</item>
-        <item quantity="few">%1$d ulubione utwory</item>
-        <item quantity="many">%1$d ulubionych utworów</item>
-        <item quantity="other">%1$d ulubionego utworu</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="few">%1$d albumy</item>
-        <item quantity="many">%1$d albumów</item>
-        <item quantity="other">%1$d albumu</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d artysta</item>
-        <item quantity="few">%1$d artystów</item>
-        <item quantity="many">%1$d artystów</item>
-        <item quantity="other">%1$d artysty</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d gatunek</item>
-        <item quantity="few">%1$d gatunki</item>
-        <item quantity="many">%1$d gatunków</item>
-        <item quantity="other">%1$d gatunku</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d playlista</item>
-        <item quantity="few">%1$d playlisty</item>
-        <item quantity="many">%1$d playlist</item>
-        <item quantity="other">%1$d playlisty</item>
-    </plurals>
     <string name="library_title">Biblioteka</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d utwór</item>
@@ -213,12 +177,6 @@
     <string name="library_error_title">Nie udało się załadować biblioteki</string>
     <string name="library_error_body">Wystąpił błąd podczas odczytywania Twoich plików audio.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d folder</item>
-        <item quantity="few">%1$d foldery</item>
-        <item quantity="many">%1$d folderów</item>
-        <item quantity="other">%1$d foldery</item>
-    </plurals>
     <string name="library_view_folders">Foldery</string>
     <string name="folder_internal_storage">Pamięć wewnętrzna</string>
     <string name="folder_unknown_name">Nieznany folder</string>
@@ -231,7 +189,6 @@
     </plurals>
     <string name="action_open_views">Przełącz widok</string>
     <string name="settings_title">Ustawienia</string>
-    <string name="settings_subtitle">Wygląd, odtwarzanie, biblioteka i więcej</string>
     <string name="settings_section_diagnostics">Diagnostyka</string>
     <string name="settings_share_logs_description">Wyślij zapisany dziennik błędów przez arkusz udostępniania Androida.</string>
     <string name="settings_section_system">System</string>
@@ -265,12 +222,12 @@
         <item quantity="many">%1$d folderów ukrytych w bibliotece</item>
         <item quantity="other">%1$d folderów ukrytych w bibliotece</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Pytaj o udostępnienie logów po błędach</string>
+    <string name="settings_prompt_log_share_title">Pytaj o udostępnienie logów</string>
     <string name="settings_prompt_log_share_description">Wyświetl prośbę o udostępnienie zapisanego logu, gdy wystąpi błąd.</string>
     <string name="settings_app_version_title">Wersja aplikacji</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Kod źródłowy i wydania w serwisie GitHub.</string>
-    <string name="settings_creator_website_title">Strona autora</string>
+    <string name="settings_creator_website_title">Autor</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Resetuj ustawienia</string>
     <string name="settings_reset_description">Przywróć ustawienia domyślne i sortowanie biblioteki.</string>

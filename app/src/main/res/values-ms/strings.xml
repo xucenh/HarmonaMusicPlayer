@@ -1,22 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="other">%1$d lagu pada peranti ini</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="other">%1$d lagu kegemaran</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="other">%1$d album</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="other">%1$d artis</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="other">%1$d genre</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="other">%1$d senarai main</item>
-    </plurals>
     <string name="library_title">Pustaka</string>
     <plurals name="library_collection_song_count">
         <item quantity="other">%1$d lagu</item>
@@ -165,9 +147,6 @@
     <string name="library_error_title">Tidak dapat memuatkan pustaka</string>
     <string name="library_error_body">Ralat berlaku semasa membaca fail audio anda.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="other">%1$d folder</item>
-    </plurals>
     <string name="library_view_folders">Folder</string>
     <string name="folder_internal_storage">Storan dalaman</string>
     <string name="folder_unknown_name">Folder tidak diketahui</string>
@@ -177,7 +156,6 @@
     </plurals>
     <string name="action_open_views">Tukar paparan</string>
     <string name="settings_title">Tetapan</string>
-    <string name="settings_subtitle">Rupa, main balik, pustaka dan banyak lagi</string>
     <string name="settings_section_diagnostics">Diagnostik</string>
     <string name="settings_share_logs_description">Hantar log ralat yang disimpan melalui helaian kongsi Android.</string>
     <string name="settings_section_system">Sistem</string>
@@ -208,12 +186,12 @@
     <plurals name="settings_excluded_folders_count">
         <item quantity="other">%1$d folder disembunyikan daripada pustaka anda</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Minta kongsi log selepas ralat</string>
+    <string name="settings_prompt_log_share_title">Minta kongsi log</string>
     <string name="settings_prompt_log_share_description">Tunjukkan gesaan untuk berkongsi log yang disimpan apabila berlaku ralat.</string>
     <string name="settings_app_version_title">Versi apl</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Kod sumber dan keluaran di GitHub.</string>
-    <string name="settings_creator_website_title">Laman web pencipta</string>
+    <string name="settings_creator_website_title">Pencipta</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Tetapkan semula tetapan</string>
     <string name="settings_reset_description">Pulihkan tetapan lalai dan susunan pustaka.</string>

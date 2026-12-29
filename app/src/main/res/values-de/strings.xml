@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d Titel auf diesem Gerät</item>
-        <item quantity="other">%1$d Titel auf diesem Gerät</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d Favorit</item>
-        <item quantity="other">%1$d Favoriten</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d Album</item>
-        <item quantity="other">%1$d Alben</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d Interpret</item>
-        <item quantity="other">%1$d Interpreten</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d Genre</item>
-        <item quantity="other">%1$d Genres</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d Playlist</item>
-        <item quantity="other">%1$d Playlists</item>
-    </plurals>
     <string name="library_title">Bibliothek</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d Titel</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">Bibliothek konnte nicht geladen werden</string>
     <string name="library_error_body">Beim Lesen deiner Audiodateien ist ein Fehler aufgetreten.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d Ordner</item>
-        <item quantity="other">%1$d Ordner</item>
-    </plurals>
     <string name="library_view_folders">Ordner</string>
     <string name="folder_internal_storage">Interner Speicher</string>
     <string name="folder_unknown_name">Unbekannter Ordner</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">Ansicht wechseln</string>
     <string name="settings_title">Einstellungen</string>
-    <string name="settings_subtitle">Darstellung, Wiedergabe, Bibliothek und mehr</string>
     <string name="settings_section_diagnostics">Diagnose</string>
     <string name="settings_share_logs_description">Sende das gespeicherte Fehlerprotokoll über das Teilen-Menü von Android.</string>
     <string name="settings_section_system">System</string>
@@ -227,12 +198,12 @@
         <item quantity="one">%1$d Ordner ist aus deiner Bibliothek ausgeblendet</item>
         <item quantity="other">%1$d Ordner sind aus deiner Bibliothek ausgeblendet</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Nach Fehlern zum Teilen von Protokollen auffordern</string>
+    <string name="settings_prompt_log_share_title">Zum Teilen von Protokollen auffordern</string>
     <string name="settings_prompt_log_share_description">Zeige eine Aufforderung zum Teilen des gespeicherten Protokolls, wenn etwas schiefgeht.</string>
     <string name="settings_app_version_title">App-Version</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Quellcode und Releases auf GitHub.</string>
-    <string name="settings_creator_website_title">Website des Erstellers</string>
+    <string name="settings_creator_website_title">Ersteller</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Einstellungen zurücksetzen</string>
     <string name="settings_reset_description">Standardeinstellungen und Bibliothekssortierung wiederherstellen.</string>

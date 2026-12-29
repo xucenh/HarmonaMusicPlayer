@@ -1,22 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="other">此裝置上有 %1$d 首歌曲</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="other">%1$d 首最愛歌曲</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="other">%1$d 張專輯</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="other">%1$d 位藝人</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="other">%1$d 種曲風</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="other">%1$d 個播放清單</item>
-    </plurals>
     <string name="library_title">音樂庫</string>
     <plurals name="library_collection_song_count">
         <item quantity="other">%1$d 首歌曲</item>
@@ -165,9 +147,6 @@
     <string name="library_error_title">無法載入音樂庫</string>
     <string name="library_error_body">讀取您的音訊檔案時發生錯誤。</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="other">%1$d 個資料夾</item>
-    </plurals>
     <string name="library_view_folders">資料夾</string>
     <string name="folder_internal_storage">內部儲存空間</string>
     <string name="folder_unknown_name">未知的資料夾</string>
@@ -177,7 +156,6 @@
     </plurals>
     <string name="action_open_views">切換檢視</string>
     <string name="settings_title">設定</string>
-    <string name="settings_subtitle">外觀、播放、音樂庫與更多設定</string>
     <string name="settings_section_diagnostics">診斷</string>
     <string name="settings_share_logs_description">透過 Android 分享面板傳送已儲存的錯誤日誌。</string>
     <string name="settings_section_system">系統</string>
@@ -208,12 +186,12 @@
     <plurals name="settings_excluded_folders_count">
         <item quantity="other">已從音樂庫隱藏 %1$d 個資料夾</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">發生錯誤後詢問是否分享日誌</string>
+    <string name="settings_prompt_log_share_title">詢問是否分享日誌</string>
     <string name="settings_prompt_log_share_description">發生問題時顯示提示，詢問是否分享已儲存的日誌。</string>
     <string name="settings_app_version_title">應用程式版本</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">在 GitHub 上查看原始碼與發行版本。</string>
-    <string name="settings_creator_website_title">創作者網站</string>
+    <string name="settings_creator_website_title">創作者</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">重設設定</string>
     <string name="settings_reset_description">還原預設設定與音樂庫排序。</string>

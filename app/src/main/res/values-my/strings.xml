@@ -1,22 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="other">ဤစက်ပစ္စည်းတွင် သီချင်း %1$d ပုဒ်</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="other">နှစ်သက်ရာ သီချင်း %1$d ပုဒ်</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="other">အယ်လ်ဘမ် %1$d ခု</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="other">အနုပညာရှင် %1$d ဦး</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="other">ဂီတအမျိုးအစား %1$d မျိုး</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="other">သီချင်းစာရင်း %1$d ခု</item>
-    </plurals>
     <string name="library_title">စာကြည့်တိုက်</string>
     <plurals name="library_collection_song_count">
         <item quantity="other">သီချင်း %1$d ပုဒ်</item>
@@ -165,9 +147,6 @@
     <string name="library_error_title">စာကြည့်တိုက်ကို ဖွင့်၍ မရပါ</string>
     <string name="library_error_body">သင့်အသံဖိုင်များကို ဖတ်ရှုစဉ် အမှားတစ်ခု ဖြစ်ပွားခဲ့သည်။</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="other">ဖိုင်တွဲ %1$d ခု</item>
-    </plurals>
     <string name="library_view_folders">ဖိုင်တွဲများ</string>
     <string name="folder_internal_storage">စက်တွင်းသိုလှောင်မှု</string>
     <string name="folder_unknown_name">မသိသော ဖိုင်တွဲ</string>
@@ -177,7 +156,6 @@
     </plurals>
     <string name="action_open_views">မြင်ကွင်းပြောင်းရန်</string>
     <string name="settings_title">ဆက်တင်များ</string>
-    <string name="settings_subtitle">အသွင်အပြင်၊ အသံဖွင့်ခြင်း၊ စာကြည့်တိုက်နှင့် အခြားအရာများ</string>
     <string name="settings_section_diagnostics">စစ်ဆေးမှု</string>
     <string name="settings_share_logs_description">သိမ်းထားသော အမှားမှတ်တမ်းကို Android ၏ မျှဝေရန် စာမျက်နှာမှ ပို့ပါ။</string>
     <string name="settings_section_system">စနစ်</string>
@@ -208,12 +186,12 @@
     <plurals name="settings_excluded_folders_count">
         <item quantity="other">သင့်စာကြည့်တိုက်မှ ဖျောက်ထားသော ဖိုလ်ဒါ %1$d ခု</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">အမှားများဖြစ်ပြီးနောက် မှတ်တမ်းများကို မျှဝေရန် မေးမြန်းပါ</string>
+    <string name="settings_prompt_log_share_title">မှတ်တမ်းများကို မျှဝေရန် မေးမြန်းပါ</string>
     <string name="settings_prompt_log_share_description">တစ်ခုခုမှားယွင်းသောအခါ သိမ်းဆည်းထားသော မှတ်တမ်းကို မျှဝေရန် မေးမြန်းချက်ပြပါ။</string>
     <string name="settings_app_version_title">အက်ပ်ဗားရှင်း</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">GitHub တွင် ရင်းမြစ်ကုဒ်နှင့် ထုတ်ဝေမှုများရှိသည်။</string>
-    <string name="settings_creator_website_title">ဖန်တီးသူ ဝဘ်ဆိုက်</string>
+    <string name="settings_creator_website_title">ဖန်တီးသူ</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">ဆက်တင်များကို ပြန်လည်သတ်မှတ်ရန်</string>
     <string name="settings_reset_description">မူလဆက်တင်များနှင့် စာကြည့်တိုက်စီစဉ်မှုကို ပြန်လည်ရယူပါ။</string>

@@ -1,40 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">На этом устройстве %1$d песня</item>
-        <item quantity="few">На этом устройстве %1$d песни</item>
-        <item quantity="many">На этом устройстве %1$d песен</item>
-        <item quantity="other">На этом устройстве %1$d песни</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d песня в избранном</item>
-        <item quantity="few">%1$d песни в избранном</item>
-        <item quantity="many">%1$d песен в избранном</item>
-        <item quantity="other">%1$d песни в избранном</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d альбом</item>
-        <item quantity="few">%1$d альбома</item>
-        <item quantity="many">%1$d альбомов</item>
-        <item quantity="other">%1$d альбома</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d исполнитель</item>
-        <item quantity="few">%1$d исполнителя</item>
-        <item quantity="many">%1$d исполнителей</item>
-        <item quantity="other">%1$d исполнителя</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d жанр</item>
-        <item quantity="few">%1$d жанра</item>
-        <item quantity="many">%1$d жанров</item>
-        <item quantity="other">%1$d жанра</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d плейлист</item>
-        <item quantity="few">%1$d плейлиста</item>
-        <item quantity="many">%1$d плейлистов</item>
-        <item quantity="other">%1$d плейлиста</item>
-    </plurals>
     <string name="library_title">Библиотека</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d песня</item>
@@ -213,12 +177,6 @@
     <string name="library_error_title">Не удалось загрузить библиотеку</string>
     <string name="library_error_body">При чтении аудиофайлов произошла ошибка.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d папка</item>
-        <item quantity="few">%1$d папки</item>
-        <item quantity="many">%1$d папок</item>
-        <item quantity="other">%1$d папки</item>
-    </plurals>
     <string name="library_view_folders">Папки</string>
     <string name="folder_internal_storage">Внутренняя память</string>
     <string name="folder_unknown_name">Неизвестная папка</string>
@@ -231,7 +189,6 @@
     </plurals>
     <string name="action_open_views">Переключить вид</string>
     <string name="settings_title">Настройки</string>
-    <string name="settings_subtitle">Внешний вид, воспроизведение, библиотека и другое</string>
     <string name="settings_section_diagnostics">Диагностика</string>
     <string name="settings_share_logs_description">Отправьте сохранённый журнал ошибок через меню «Поделиться» в Android.</string>
     <string name="settings_section_system">Система</string>
@@ -265,12 +222,12 @@
         <item quantity="many">%1$d папок скрыто из библиотеки</item>
         <item quantity="other">%1$d папок скрыто из библиотеки</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Запрашивать отправку журналов после ошибок</string>
+    <string name="settings_prompt_log_share_title">Запрашивать отправку журналов</string>
     <string name="settings_prompt_log_share_description">Показывать запрос на отправку сохранённого журнала при возникновении ошибки.</string>
     <string name="settings_app_version_title">Версия приложения</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Исходный код и релизы на GitHub.</string>
-    <string name="settings_creator_website_title">Сайт автора</string>
+    <string name="settings_creator_website_title">Автор</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Сбросить настройки</string>
     <string name="settings_reset_description">Восстановить настройки по умолчанию и сортировку библиотеки.</string>

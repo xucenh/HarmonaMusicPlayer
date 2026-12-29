@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d آهنگ در این دستگاه</item>
-        <item quantity="other">%1$d آهنگ در این دستگاه</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d آهنگ مورد علاقه</item>
-        <item quantity="other">%1$d آهنگ مورد علاقه</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d آلبوم</item>
-        <item quantity="other">%1$d آلبوم</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d هنرمند</item>
-        <item quantity="other">%1$d هنرمند</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d ژانر</item>
-        <item quantity="other">%1$d ژانر</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d پلی‌لیست</item>
-        <item quantity="other">%1$d پلی‌لیست</item>
-    </plurals>
     <string name="library_title">کتابخانه</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d آهنگ</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">کتابخانه بارگذاری نشد</string>
     <string name="library_error_body">هنگام خواندن فایل‌های صوتی مشکلی پیش آمد.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d پوشه</item>
-        <item quantity="other">%1$d پوشه</item>
-    </plurals>
     <string name="library_view_folders">پوشه‌ها</string>
     <string name="folder_internal_storage">حافظه داخلی</string>
     <string name="folder_unknown_name">پوشه ناشناخته</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">تغییر نما</string>
     <string name="settings_title">تنظیمات</string>
-    <string name="settings_subtitle">ظاهر، پخش، کتابخانه و موارد دیگر</string>
     <string name="settings_section_diagnostics">عیب‌یابی</string>
     <string name="settings_share_logs_description">گزارش خطای ذخیره‌شده را از طریق برگه اشتراک‌گذاری Android ارسال کنید.</string>
     <string name="settings_section_system">سیستم</string>
@@ -227,12 +198,12 @@
         <item quantity="one">%1$d پوشه از کتابخانه شما پنهان شده است</item>
         <item quantity="other">%1$d پوشه از کتابخانه شما پنهان شده‌اند</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">درخواست اشتراک‌گذاری گزارش‌ها پس از خطا</string>
+    <string name="settings_prompt_log_share_title">درخواست اشتراک‌گذاری گزارش‌ها</string>
     <string name="settings_prompt_log_share_description">هنگام بروز مشکل، پیامی برای اشتراک‌گذاری گزارش ذخیره‌شده نمایش دهید.</string>
     <string name="settings_app_version_title">نسخه برنامه</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">کد منبع و نسخه‌های انتشار در GitHub.</string>
-    <string name="settings_creator_website_title">وب‌سایت سازنده</string>
+    <string name="settings_creator_website_title">سازنده</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">بازنشانی تنظیمات</string>
     <string name="settings_reset_description">تنظیمات پیش‌فرض و مرتب‌سازی کتابخانه را بازگردانید.</string>

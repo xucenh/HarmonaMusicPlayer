@@ -323,7 +323,6 @@ fun LibraryScreen(
 @Composable
 private fun LibraryHeader(
     pagerState: PagerState,
-    subtitle: String,
     headerMenu: @Composable () -> Unit,
     onSearchClick: () -> Unit,
     searchBarModifier: Modifier = Modifier,
@@ -344,34 +343,27 @@ private fun LibraryHeader(
                     verticalAlignment = Alignment.Top,
                 ) {
                     headerMenu()
-                    Column(
+                    Row(
                         modifier = Modifier
                             .weight(1f)
                             .padding(start = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = stringResource(R.string.library_title),
-                                style = MaterialTheme.typography.displaySmallEmphasized,
-                                modifier = Modifier.weight(1f),
-                            )
-                            IconButton(
-                                onClick = onSearchClick,
-                                modifier = searchBarModifier,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Search,
-                                    contentDescription = stringResource(R.string.search_hint),
-                                    modifier = Modifier.size(24.dp).then(searchIconModifier),
-                                )
-                            }
-                        }
-                        Spacer(Modifier.height(2.dp))
                         Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            text = stringResource(R.string.library_title),
+                            style = MaterialTheme.typography.displaySmallEmphasized,
+                            modifier = Modifier.weight(1f),
                         )
+                        IconButton(
+                            onClick = onSearchClick,
+                            modifier = searchBarModifier,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Search,
+                                contentDescription = stringResource(R.string.search_hint),
+                                modifier = Modifier.size(24.dp).then(searchIconModifier),
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -805,52 +797,8 @@ private fun LibraryContent(
             }
 
             null -> Column(modifier = Modifier.fillMaxSize()) {
-                val headerSubtitle = when (selectedView) {
-                    LibraryView.Favorite -> pluralStringResource(
-                        R.plurals.library_favorite_count,
-                        favorites.size,
-                        favorites.size,
-                    )
-
-                    LibraryView.Tracks -> pluralStringResource(
-                        R.plurals.library_song_count,
-                        songs.size,
-                        songs.size,
-                    )
-
-                    LibraryView.Albums -> pluralStringResource(
-                        R.plurals.library_album_count,
-                        albums.size,
-                        albums.size,
-                    )
-
-                    LibraryView.Artists -> pluralStringResource(
-                        R.plurals.library_artist_count,
-                        artists.size,
-                        artists.size,
-                    )
-
-                    LibraryView.Genre -> pluralStringResource(
-                        R.plurals.library_genre_count,
-                        genres.size,
-                        genres.size,
-                    )
-
-                    LibraryView.Playlists -> pluralStringResource(
-                        R.plurals.library_playlist_count,
-                        sortedPlaylists.size,
-                        sortedPlaylists.size,
-                    )
-
-                    LibraryView.Folders -> pluralStringResource(
-                        R.plurals.library_folder_count,
-                        folders.size,
-                        folders.size,
-                    )
-                }
                 LibraryHeader(
                     pagerState = pagerState,
-                    subtitle = headerSubtitle,
                     headerMenu = headerMenu,
                     onSearchClick = onSearchClick,
                     searchBarModifier = searchBarModifier,

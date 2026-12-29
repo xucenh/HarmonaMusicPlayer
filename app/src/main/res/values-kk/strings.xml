@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">Осы құрылғыда %1$d ән</item>
-        <item quantity="other">Осы құрылғыда %1$d ән</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d таңдаулы ән</item>
-        <item quantity="other">%1$d таңдаулы ән</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d альбом</item>
-        <item quantity="other">%1$d альбом</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d орындаушы</item>
-        <item quantity="other">%1$d орындаушы</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d жанр</item>
-        <item quantity="other">%1$d жанр</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d плейлист</item>
-        <item quantity="other">%1$d плейлист</item>
-    </plurals>
     <string name="library_title">Кітапхана</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d ән</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">Кітапханаңыз жүктелмеді</string>
     <string name="library_error_body">Аудио файлдарыңызды оқу кезінде қате орын алды.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d қалта</item>
-        <item quantity="other">%1$d қалта</item>
-    </plurals>
     <string name="library_view_folders">Қалталар</string>
     <string name="folder_internal_storage">Ішкі сақтау орны</string>
     <string name="folder_unknown_name">Белгісіз қалта</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">Көріністі ауыстыру</string>
     <string name="settings_title">Параметрлер</string>
-    <string name="settings_subtitle">Сыртқы түр, ойнату, кітапхана және тағы басқа</string>
     <string name="settings_section_diagnostics">Диагностика</string>
     <string name="settings_share_logs_description">Сақталған қате журналын Android бөлісу парағы арқылы жіберіңіз.</string>
     <string name="settings_section_system">Жүйе</string>
@@ -227,12 +198,12 @@
         <item quantity="one">Кітапханаңыздан %1$d қалта жасырылған</item>
         <item quantity="other">Кітапханаңыздан %1$d қалта жасырылған</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Қателерден кейін журналдарды бөлісуді сұрау</string>
+    <string name="settings_prompt_log_share_title">Журналдарды бөлісуді сұрау</string>
     <string name="settings_prompt_log_share_description">Бірдеңе дұрыс болмағанда сақталған журналды бөлісуге арналған сұрауды көрсетіңіз.</string>
     <string name="settings_app_version_title">Қосымша нұсқасы</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">GitHub сайтында бастапқы код пен шығарылымдар.</string>
-    <string name="settings_creator_website_title">Жасаушының сайты</string>
+    <string name="settings_creator_website_title">Жасаушы</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Параметрлерді қалпына келтіру</string>
     <string name="settings_reset_description">Әдепкі параметрлерді және кітапхана сұрыптауын қалпына келтіріңіз.</string>

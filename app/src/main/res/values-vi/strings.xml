@@ -1,22 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="other">Có %1$d bài hát trên thiết bị này</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="other">%1$d bài hát yêu thích</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="other">%1$d album</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="other">%1$d nghệ sĩ</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="other">%1$d thể loại</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="other">%1$d danh sách phát</item>
-    </plurals>
     <string name="library_title">Thư viện</string>
     <plurals name="library_collection_song_count">
         <item quantity="other">%1$d bài hát</item>
@@ -165,9 +147,6 @@
     <string name="library_error_title">Không thể tải thư viện</string>
     <string name="library_error_body">Đã xảy ra lỗi khi đọc tệp âm thanh của bạn.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="other">%1$d thư mục</item>
-    </plurals>
     <string name="library_view_folders">Thư mục</string>
     <string name="folder_internal_storage">Bộ nhớ trong</string>
     <string name="folder_unknown_name">Thư mục không xác định</string>
@@ -177,7 +156,6 @@
     </plurals>
     <string name="action_open_views">Chuyển chế độ xem</string>
     <string name="settings_title">Cài đặt</string>
-    <string name="settings_subtitle">Giao diện, phát nhạc, thư viện và nhiều hơn nữa</string>
     <string name="settings_section_diagnostics">Chẩn đoán</string>
     <string name="settings_share_logs_description">Gửi nhật ký lỗi đã lưu qua bảng chia sẻ của Android.</string>
     <string name="settings_section_system">Hệ thống</string>
@@ -208,12 +186,12 @@
     <plurals name="settings_excluded_folders_count">
         <item quantity="other">%1$d thư mục bị ẩn khỏi thư viện của bạn</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Hỏi chia sẻ nhật ký sau khi gặp lỗi</string>
+    <string name="settings_prompt_log_share_title">Hỏi chia sẻ nhật ký</string>
     <string name="settings_prompt_log_share_description">Hiển thị lời nhắc chia sẻ nhật ký đã lưu khi có sự cố.</string>
     <string name="settings_app_version_title">Phiên bản ứng dụng</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Mã nguồn và bản phát hành trên GitHub.</string>
-    <string name="settings_creator_website_title">Trang web của tác giả</string>
+    <string name="settings_creator_website_title">Tác giả</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Đặt lại cài đặt</string>
     <string name="settings_reset_description">Khôi phục cài đặt mặc định và cách sắp xếp thư viện.</string>

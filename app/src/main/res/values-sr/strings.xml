@@ -1,34 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d песма на овом уређају</item>
-        <item quantity="few">%1$d песме на овом уређају</item>
-        <item quantity="other">%1$d песама на овом уређају</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d омиљена песма</item>
-        <item quantity="few">%1$d омиљене песме</item>
-        <item quantity="other">%1$d омиљених песама</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d албум</item>
-        <item quantity="few">%1$d албума</item>
-        <item quantity="other">%1$d албума</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d извођач</item>
-        <item quantity="few">%1$d извођача</item>
-        <item quantity="other">%1$d извођача</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d жанр</item>
-        <item quantity="few">%1$d жанра</item>
-        <item quantity="other">%1$d жанрова</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d плејлиста</item>
-        <item quantity="few">%1$d плејлисте</item>
-        <item quantity="other">%1$d плејлиста</item>
-    </plurals>
     <string name="library_title">Библиотека</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d песма</item>
@@ -197,11 +167,6 @@
     <string name="library_error_title">Библиотека није учитана</string>
     <string name="library_error_body">Дошло је до грешке при читању ваших аудио датотека.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d фасцикла</item>
-        <item quantity="few">%1$d фасцикле</item>
-        <item quantity="other">%1$d фасцикла</item>
-    </plurals>
     <string name="library_view_folders">Фасцикле</string>
     <string name="folder_internal_storage">Унутрашња меморија</string>
     <string name="folder_unknown_name">Непозната фасцикла</string>
@@ -213,7 +178,6 @@
     </plurals>
     <string name="action_open_views">Промени приказ</string>
     <string name="settings_title">Подешавања</string>
-    <string name="settings_subtitle">Изглед, репродукција, библиотека и још много тога</string>
     <string name="settings_section_diagnostics">Дијагностика</string>
     <string name="settings_share_logs_description">Пошаљите сачувани дневник грешака преко Android менија за дељење.</string>
     <string name="settings_section_system">Систем</string>
@@ -246,12 +210,12 @@
         <item quantity="few">Из ваше библиотеке су сакривена %1$d фолдера</item>
         <item quantity="other">Из ваше библиотеке је сакривено %1$d фолдера</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Понуди дељење дневника након грешака</string>
+    <string name="settings_prompt_log_share_title">Понуди дељење дневника</string>
     <string name="settings_prompt_log_share_description">Приказује упит за дељење сачуваног дневника када дође до грешке.</string>
     <string name="settings_app_version_title">Верзија апликације</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Изворни код и издања на GitHub-у.</string>
-    <string name="settings_creator_website_title">Веб-сајт аутора</string>
+    <string name="settings_creator_website_title">Аутор</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Ресетуј подешавања</string>
     <string name="settings_reset_description">Врати подразумевана подешавања и подразумевано сортирање библиотеке.</string>

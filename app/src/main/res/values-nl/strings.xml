@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d nummer op dit apparaat</item>
-        <item quantity="other">%1$d nummers op dit apparaat</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d favoriet nummer</item>
-        <item quantity="other">%1$d favoriete nummers</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="other">%1$d albums</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d artiest</item>
-        <item quantity="other">%1$d artiesten</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d genre</item>
-        <item quantity="other">%1$d genres</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d afspeellijst</item>
-        <item quantity="other">%1$d afspeellijsten</item>
-    </plurals>
     <string name="library_title">Bibliotheek</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d nummer</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">Kan bibliotheek niet laden</string>
     <string name="library_error_body">Er is een fout opgetreden bij het lezen van je audiobestanden.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d map</item>
-        <item quantity="other">%1$d mappen</item>
-    </plurals>
     <string name="library_view_folders">Mappen</string>
     <string name="folder_internal_storage">Interne opslag</string>
     <string name="folder_unknown_name">Onbekende map</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">Weergave wisselen</string>
     <string name="settings_title">Instellingen</string>
-    <string name="settings_subtitle">Weergave, afspelen, bibliotheek en meer</string>
     <string name="settings_section_diagnostics">Diagnostiek</string>
     <string name="settings_share_logs_description">Stuur het opgeslagen foutenlogboek via het deelvenster van Android.</string>
     <string name="settings_section_system">Systeem</string>
@@ -227,12 +198,12 @@
         <item quantity="one">%1$d map uitgesloten van je bibliotheek</item>
         <item quantity="other">%1$d mappen uitgesloten van je bibliotheek</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Vragen om logbestanden te delen na fouten</string>
+    <string name="settings_prompt_log_share_title">Vragen om logbestanden te delen</string>
     <string name="settings_prompt_log_share_description">Toon een melding om het opgeslagen logbestand te delen wanneer er iets misgaat.</string>
     <string name="settings_app_version_title">App-versie</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Broncode en releases op GitHub.</string>
-    <string name="settings_creator_website_title">Website van de maker</string>
+    <string name="settings_creator_website_title">Maker</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Instellingen resetten</string>
     <string name="settings_reset_description">Standaardinstellingen en bibliotheeksortering herstellen.</string>

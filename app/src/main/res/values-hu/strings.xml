@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d dal ezen az eszközön</item>
-        <item quantity="other">%1$d dal ezen az eszközön</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d kedvenc dal</item>
-        <item quantity="other">%1$d kedvenc dal</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="other">%1$d album</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d előadó</item>
-        <item quantity="other">%1$d előadó</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d műfaj</item>
-        <item quantity="other">%1$d műfaj</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d lejátszási lista</item>
-        <item quantity="other">%1$d lejátszási lista</item>
-    </plurals>
     <string name="library_title">Könyvtár</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d dal</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">Nem sikerült betölteni a könyvtárat</string>
     <string name="library_error_body">Hiba történt a hangfájlok olvasása közben.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d mappa</item>
-        <item quantity="other">%1$d mappa</item>
-    </plurals>
     <string name="library_view_folders">Mappák</string>
     <string name="folder_internal_storage">Belső tárhely</string>
     <string name="folder_unknown_name">Ismeretlen mappa</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">Nézet váltása</string>
     <string name="settings_title">Beállítások</string>
-    <string name="settings_subtitle">Megjelenés, lejátszás, könyvtár és egyebek</string>
     <string name="settings_section_diagnostics">Diagnosztika</string>
     <string name="settings_share_logs_description">A mentett hibanapló küldése az Android megosztási felületén keresztül.</string>
     <string name="settings_section_system">Rendszer</string>
@@ -227,12 +198,12 @@
         <item quantity="one">%1$d mappa elrejtve a könyvtárából</item>
         <item quantity="other">%1$d mappa elrejtve a könyvtárából</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Naplók megosztásának kérése hibák után</string>
+    <string name="settings_prompt_log_share_title">Naplók megosztásának kérése</string>
     <string name="settings_prompt_log_share_description">Kérés megjelenítése a mentett napló megosztására, ha hiba lép fel.</string>
     <string name="settings_app_version_title">Alkalmazásverzió</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Forráskód és kiadások a GitHubon.</string>
-    <string name="settings_creator_website_title">Készítő weboldala</string>
+    <string name="settings_creator_website_title">Készítő</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Beállítások visszaállítása</string>
     <string name="settings_reset_description">Alapértelmezett beállítások és könyvtárrendezés visszaállítása.</string>

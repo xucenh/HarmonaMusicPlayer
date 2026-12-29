@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d canción en este dispositivo</item>
-        <item quantity="other">%1$d canciones en este dispositivo</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d canción favorita</item>
-        <item quantity="other">%1$d canciones favoritas</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d álbum</item>
-        <item quantity="other">%1$d álbumes</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d artista</item>
-        <item quantity="other">%1$d artistas</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d género</item>
-        <item quantity="other">%1$d géneros</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d lista de reproducción</item>
-        <item quantity="other">%1$d listas de reproducción</item>
-    </plurals>
     <string name="library_title">Biblioteca</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d canción</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">No se pudo cargar la biblioteca</string>
     <string name="library_error_body">Se produjo un error al leer tus archivos de audio.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d carpeta</item>
-        <item quantity="other">%1$d carpetas</item>
-    </plurals>
     <string name="library_view_folders">Carpetas</string>
     <string name="folder_internal_storage">Almacenamiento interno</string>
     <string name="folder_unknown_name">Carpeta desconocida</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">Cambiar vista</string>
     <string name="settings_title">Ajustes</string>
-    <string name="settings_subtitle">Apariencia, reproducción, biblioteca y más</string>
     <string name="settings_section_diagnostics">Diagnóstico</string>
     <string name="settings_share_logs_description">Envía el registro de errores guardado mediante el menú de compartir de Android.</string>
     <string name="settings_section_system">Sistema</string>
@@ -227,12 +198,12 @@
         <item quantity="one">%1$d carpeta oculta de tu biblioteca</item>
         <item quantity="other">%1$d carpetas ocultas de tu biblioteca</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Preguntar si se comparten registros tras errores</string>
+    <string name="settings_prompt_log_share_title">Preguntar si se comparten registros</string>
     <string name="settings_prompt_log_share_description">Muestra un aviso para compartir el registro guardado cuando algo falla.</string>
     <string name="settings_app_version_title">Versión de la aplicación</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Código fuente y versiones en GitHub.</string>
-    <string name="settings_creator_website_title">Sitio web del creador</string>
+    <string name="settings_creator_website_title">Creador</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Restablecer ajustes</string>
     <string name="settings_reset_description">Restaura los ajustes predeterminados y el orden de la biblioteca.</string>

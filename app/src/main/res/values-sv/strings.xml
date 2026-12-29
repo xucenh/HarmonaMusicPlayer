@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d låt på den här enheten</item>
-        <item quantity="other">%1$d låtar på den här enheten</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d favoritlåt</item>
-        <item quantity="other">%1$d favoritlåtar</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="other">%1$d album</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d artist</item>
-        <item quantity="other">%1$d artister</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d genre</item>
-        <item quantity="other">%1$d genrer</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d spellista</item>
-        <item quantity="other">%1$d spellistor</item>
-    </plurals>
     <string name="library_title">Bibliotek</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d låt</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">Kunde inte läsa in biblioteket</string>
     <string name="library_error_body">Ett fel uppstod när dina ljudfiler skulle läsas.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d mapp</item>
-        <item quantity="other">%1$d mappar</item>
-    </plurals>
     <string name="library_view_folders">Mappar</string>
     <string name="folder_internal_storage">Internt lagringsutrymme</string>
     <string name="folder_unknown_name">Okänd mapp</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">Byt vy</string>
     <string name="settings_title">Inställningar</string>
-    <string name="settings_subtitle">Utseende, uppspelning, bibliotek med mera</string>
     <string name="settings_section_diagnostics">Diagnostik</string>
     <string name="settings_share_logs_description">Skicka den sparade felloggen via Androids delningsmeny.</string>
     <string name="settings_section_system">System</string>
@@ -227,12 +198,12 @@
         <item quantity="one">%1$d mapp dold från biblioteket</item>
         <item quantity="other">%1$d mappar dolda från biblioteket</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Fråga om att dela loggar efter fel</string>
+    <string name="settings_prompt_log_share_title">Fråga om att dela loggar</string>
     <string name="settings_prompt_log_share_description">Visa en uppmaning att dela den sparade loggen när något går fel.</string>
     <string name="settings_app_version_title">Appversion</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Källkod och utgåvor på GitHub.</string>
-    <string name="settings_creator_website_title">Skaparens webbplats</string>
+    <string name="settings_creator_website_title">Skapare</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Återställ inställningar</string>
     <string name="settings_reset_description">Återställ standardinställningar och bibliotekssortering.</string>

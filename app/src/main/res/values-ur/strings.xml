@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">اس ڈیوائس پر %1$d گانا</item>
-        <item quantity="other">اس ڈیوائس پر %1$d گانے</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d پسندیدہ گانا</item>
-        <item quantity="other">%1$d پسندیدہ گانے</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d البم</item>
-        <item quantity="other">%1$d البم</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d فنکار</item>
-        <item quantity="other">%1$d فنکار</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d صنف</item>
-        <item quantity="other">%1$d صنفیں</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d پلے لسٹ</item>
-        <item quantity="other">%1$d پلے لسٹیں</item>
-    </plurals>
     <string name="library_title">لائبریری</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d گانا</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">لائبریری لوڈ نہیں ہوئی</string>
     <string name="library_error_body">آپ کی آڈیو فائلیں پڑھنے میں کوئی مسئلہ پیش آیا۔</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d فولڈر</item>
-        <item quantity="other">%1$d فولڈرز</item>
-    </plurals>
     <string name="library_view_folders">فولڈرز</string>
     <string name="folder_internal_storage">اندرونی اسٹوریج</string>
     <string name="folder_unknown_name">نامعلوم فولڈر</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">منظر تبدیل کریں</string>
     <string name="settings_title">ترتیبات</string>
-    <string name="settings_subtitle">ظاہری شکل، پلے بیک، لائبریری اور مزید</string>
     <string name="settings_section_diagnostics">تشخیص</string>
     <string name="settings_share_logs_description">محفوظ شدہ خرابی لاگ کو Android شیئر شیٹ کے ذریعے بھیجیں۔</string>
     <string name="settings_section_system">نظام</string>
@@ -227,12 +198,12 @@
         <item quantity="one">%1$d فولڈر آپ کی لائبریری سے چھپایا گیا ہے</item>
         <item quantity="other">%1$d فولڈرز آپ کی لائبریری سے چھپائے گئے ہیں</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">غلطیوں کے بعد لاگز شیئر کرنے کی درخواست کریں</string>
+    <string name="settings_prompt_log_share_title">لاگز شیئر کرنے کی درخواست کریں</string>
     <string name="settings_prompt_log_share_description">کچھ غلط ہونے پر محفوظ شدہ لاگ شیئر کرنے کا پرامپٹ دکھائیں۔</string>
     <string name="settings_app_version_title">ایپ کا ورژن</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">GitHub پر سورس کوڈ اور ریلیزز دستیاب ہیں۔</string>
-    <string name="settings_creator_website_title">تخلیق کار کی ویب سائٹ</string>
+    <string name="settings_creator_website_title">تخلیق کار</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">ترتیبات ری سیٹ کریں</string>
     <string name="settings_reset_description">ڈیفالٹ ترتیبات اور لائبریری کی ترتیب بحال کریں۔</string>

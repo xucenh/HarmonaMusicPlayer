@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d kappale tällä laitteella</item>
-        <item quantity="other">%1$d kappaletta tällä laitteella</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d suosikkikappale</item>
-        <item quantity="other">%1$d suosikkikappaletta</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d albumi</item>
-        <item quantity="other">%1$d albumia</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d artisti</item>
-        <item quantity="other">%1$d artistia</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d genre</item>
-        <item quantity="other">%1$d genreä</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d soittolista</item>
-        <item quantity="other">%1$d soittolistaa</item>
-    </plurals>
     <string name="library_title">Kirjasto</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d kappale</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">Kirjastoa ei voitu ladata</string>
     <string name="library_error_body">Äänitiedostojesi lukemisessa tapahtui virhe.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d kansio</item>
-        <item quantity="other">%1$d kansiota</item>
-    </plurals>
     <string name="library_view_folders">Kansiot</string>
     <string name="folder_internal_storage">Sisäinen tallennustila</string>
     <string name="folder_unknown_name">Tuntematon kansio</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">Vaihda näkymää</string>
     <string name="settings_title">Asetukset</string>
-    <string name="settings_subtitle">Ulkoasu, toisto, kirjasto ja paljon muuta</string>
     <string name="settings_section_diagnostics">Diagnostiikka</string>
     <string name="settings_share_logs_description">Lähetä tallennettu virheloki Androin jakovalikon kautta.</string>
     <string name="settings_section_system">Järjestelmä</string>
@@ -227,12 +198,12 @@
         <item quantity="one">Kirjastostasi on piilotettu %1$d kansio.</item>
         <item quantity="other">Kirjastostasi on piilotettu %1$d kansiota.</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Kysy lokien jakamisesta virheiden jälkeen</string>
+    <string name="settings_prompt_log_share_title">Kysy lokien jakamisesta</string>
     <string name="settings_prompt_log_share_description">Näytä kehote tallennetun lokin jakamiseen, kun jokin menee pieleen.</string>
     <string name="settings_app_version_title">Sovelluksen versio</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Lähdekoodi ja julkaisut GitHubissa.</string>
-    <string name="settings_creator_website_title">Tekijän verkkosivusto</string>
+    <string name="settings_creator_website_title">Tekijä</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Palauta asetukset</string>
     <string name="settings_reset_description">Palauta oletusasetukset ja kirjaston lajittelu.</string>

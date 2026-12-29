@@ -1,34 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d melodie pe acest dispozitiv</item>
-        <item quantity="few">%1$d melodii pe acest dispozitiv</item>
-        <item quantity="other">%1$d de melodii pe acest dispozitiv</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d melodie preferată</item>
-        <item quantity="few">%1$d melodii preferate</item>
-        <item quantity="other">%1$d de melodii preferate</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="few">%1$d albume</item>
-        <item quantity="other">%1$d de albume</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d artist</item>
-        <item quantity="few">%1$d artiști</item>
-        <item quantity="other">%1$d de artiști</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d gen</item>
-        <item quantity="few">%1$d genuri</item>
-        <item quantity="other">%1$d de genuri</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d playlist</item>
-        <item quantity="few">%1$d playlisturi</item>
-        <item quantity="other">%1$d de playlisturi</item>
-    </plurals>
     <string name="library_title">Bibliotecă</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d melodie</item>
@@ -197,11 +167,6 @@
     <string name="library_error_title">Biblioteca nu a putut fi încărcată</string>
     <string name="library_error_body">A apărut o eroare la citirea fișierelor audio.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d folder</item>
-        <item quantity="few">%1$d foldere</item>
-        <item quantity="other">%1$d de foldere</item>
-    </plurals>
     <string name="library_view_folders">Foldere</string>
     <string name="folder_internal_storage">Stocare internă</string>
     <string name="folder_unknown_name">Folder necunoscut</string>
@@ -213,7 +178,6 @@
     </plurals>
     <string name="action_open_views">Schimbă vizualizarea</string>
     <string name="settings_title">Setări</string>
-    <string name="settings_subtitle">Aspect, redare, bibliotecă și multe altele</string>
     <string name="settings_section_diagnostics">Diagnosticare</string>
     <string name="settings_share_logs_description">Trimite jurnalul de erori salvat prin meniul de partajare Android.</string>
     <string name="settings_section_system">Sistem</string>
@@ -246,12 +210,12 @@
         <item quantity="few">%1$d dosare ascunse din bibliotecă</item>
         <item quantity="other">%1$d de dosare ascunse din bibliotecă</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Solicită partajarea jurnalelor după erori</string>
+    <string name="settings_prompt_log_share_title">Solicită partajarea jurnalelor</string>
     <string name="settings_prompt_log_share_description">Afișează o solicitare pentru partajarea jurnalului salvat când apare o eroare.</string>
     <string name="settings_app_version_title">Versiunea aplicației</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Cod sursă și versiuni pe GitHub.</string>
-    <string name="settings_creator_website_title">Site-ul creatorului</string>
+    <string name="settings_creator_website_title">Creator</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Resetare setări</string>
     <string name="settings_reset_description">Restabilește setările implicite și sortarea bibliotecii.</string>

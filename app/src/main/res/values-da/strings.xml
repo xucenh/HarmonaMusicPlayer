@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d sang på denne enhed</item>
-        <item quantity="other">%1$d sange på denne enhed</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d yndlingssang</item>
-        <item quantity="other">%1$d yndlingssange</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="other">%1$d album</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d kunstner</item>
-        <item quantity="other">%1$d kunstnere</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d genre</item>
-        <item quantity="other">%1$d genrer</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d playliste</item>
-        <item quantity="other">%1$d playlister</item>
-    </plurals>
     <string name="library_title">Bibliotek</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d sang</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">Biblioteket kunne ikke indlæses</string>
     <string name="library_error_body">Der opstod en fejl under læsning af dine lydfiler.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d mappe</item>
-        <item quantity="other">%1$d mapper</item>
-    </plurals>
     <string name="library_view_folders">Mapper</string>
     <string name="folder_internal_storage">Intern lagring</string>
     <string name="folder_unknown_name">Ukendt mappe</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">Skift visning</string>
     <string name="settings_title">Indstillinger</string>
-    <string name="settings_subtitle">Udseende, afspilning, bibliotek og mere</string>
     <string name="settings_section_diagnostics">Diagnostik</string>
     <string name="settings_share_logs_description">Send den gemte fejllog via Androids delingsmenu.</string>
     <string name="settings_section_system">System</string>
@@ -227,12 +198,12 @@
         <item quantity="one">%1$d mappe er skjult fra dit bibliotek</item>
         <item quantity="other">%1$d mapper er skjult fra dit bibliotek</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Spørg om deling af logfiler efter fejl</string>
+    <string name="settings_prompt_log_share_title">Spørg om deling af logfiler</string>
     <string name="settings_prompt_log_share_description">Vis en forespørgsel om at dele den gemte logfil, når noget går galt.</string>
     <string name="settings_app_version_title">Appversion</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Kildekode og udgivelser på GitHub.</string>
-    <string name="settings_creator_website_title">Skaberens websted</string>
+    <string name="settings_creator_website_title">Skaber</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Nulstil indstillinger</string>
     <string name="settings_reset_description">Gendan standardindstillinger og sortering i biblioteket.</string>

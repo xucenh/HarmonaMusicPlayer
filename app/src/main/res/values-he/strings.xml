@@ -1,40 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d שיר במכשיר הזה</item>
-        <item quantity="two">%1$d שירים במכשיר הזה</item>
-        <item quantity="many">%1$d שירים במכשיר הזה</item>
-        <item quantity="other">%1$d שירים במכשיר הזה</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d שיר מועדף</item>
-        <item quantity="two">%1$d שירים מועדפים</item>
-        <item quantity="many">%1$d שירים מועדפים</item>
-        <item quantity="other">%1$d שירים מועדפים</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d אלבום</item>
-        <item quantity="two">%1$d אלבומים</item>
-        <item quantity="many">%1$d אלבומים</item>
-        <item quantity="other">%1$d אלבומים</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d אמן</item>
-        <item quantity="two">%1$d אמנים</item>
-        <item quantity="many">%1$d אמנים</item>
-        <item quantity="other">%1$d אמנים</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d ז\'אנר</item>
-        <item quantity="two">%1$d ז\'אנרים</item>
-        <item quantity="many">%1$d ז\'אנרים</item>
-        <item quantity="other">%1$d ז\'אנרים</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d רשימת השמעה</item>
-        <item quantity="two">%1$d רשימות השמעה</item>
-        <item quantity="many">%1$d רשימות השמעה</item>
-        <item quantity="other">%1$d רשימות השמעה</item>
-    </plurals>
     <string name="library_title">ספרייה</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d שיר</item>
@@ -213,12 +177,6 @@
     <string name="library_error_title">לא ניתן לטעון את הספרייה</string>
     <string name="library_error_body">אירעה שגיאה בקריאת קובצי האודיו שלכם.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d תיקייה</item>
-        <item quantity="two">%1$d תיקיות</item>
-        <item quantity="many">%1$d תיקיות</item>
-        <item quantity="other">%1$d תיקיות</item>
-    </plurals>
     <string name="library_view_folders">תיקיות</string>
     <string name="folder_internal_storage">אחסון פנימי</string>
     <string name="folder_unknown_name">תיקייה לא ידועה</string>
@@ -231,7 +189,6 @@
     </plurals>
     <string name="action_open_views">החלפת תצוגה</string>
     <string name="settings_title">הגדרות</string>
-    <string name="settings_subtitle">מראה, נגינה, ספרייה ועוד</string>
     <string name="settings_section_diagnostics">אבחון</string>
     <string name="settings_share_logs_description">שליחת יומן השגיאות השמור דרך תפריט השיתוף של Android.</string>
     <string name="settings_section_system">מערכת</string>
@@ -265,12 +222,12 @@
         <item quantity="many">%1$d תיקיות מוסתרות מהספרייה</item>
         <item quantity="other">%1$d תיקיות מוסתרות מהספרייה</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">בקשה לשיתוף יומנים לאחר שגיאות</string>
+    <string name="settings_prompt_log_share_title">בקשה לשיתוף יומנים</string>
     <string name="settings_prompt_log_share_description">הצגת בקשה לשיתוף היומן השמור בעת תקלה.</string>
     <string name="settings_app_version_title">גרסת האפליקציה</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">קוד המקור והגרסאות ב-GitHub.</string>
-    <string name="settings_creator_website_title">אתר היוצר</string>
+    <string name="settings_creator_website_title">היוצר</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">איפוס ההגדרות</string>
     <string name="settings_reset_description">שחזור הגדרות ברירת המחדל ומיון הספרייה.</string>

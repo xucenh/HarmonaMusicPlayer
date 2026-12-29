@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">මෙම උපාංගයේ %1$d ගීතයක්</item>
-        <item quantity="other">මෙම උපාංගයේ ගීත %1$dක්</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d ප්‍රියතම ගීතයක්</item>
-        <item quantity="other">ප්‍රියතම ගීත %1$dක්</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">ඇල්බම %1$dක්</item>
-        <item quantity="other">ඇල්බම %1$dක්</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">කලාකරුවෙක් %1$d</item>
-        <item quantity="other">කලාකරුවන් %1$dක්</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d ප්‍රභේදයක්</item>
-        <item quantity="other">ප්‍රභේද %1$dක්</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">ධාවන ලැයිස්තුවක් %1$d</item>
-        <item quantity="other">ධාවන ලැයිස්තු %1$dක්</item>
-    </plurals>
     <string name="library_title">පුස්තකාලය</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d ගීතයක්</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">පුස්තකාලය පූරණය කළ නොහැකි විය</string>
     <string name="library_error_body">ඔබේ ශ්‍රව්‍ය ගොනු කියවීමේදී දෝෂයක් ඇති විය.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">ෆෝල්ඩරයක් %1$d</item>
-        <item quantity="other">ෆෝල්ඩර %1$dක්</item>
-    </plurals>
     <string name="library_view_folders">ෆෝල්ඩර</string>
     <string name="folder_internal_storage">අභ්‍යන්තර ගබඩාව</string>
     <string name="folder_unknown_name">නොදන්නා ෆෝල්ඩරය</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">දසුන මාරු කරන්න</string>
     <string name="settings_title">සැකසුම්</string>
-    <string name="settings_subtitle">පෙනුම, වාදනය, පුස්තකාලය සහ තවත් දේ</string>
     <string name="settings_section_diagnostics">රෝග විනිශ්චය</string>
     <string name="settings_share_logs_description">සුරකින ලද දෝෂ ලොගය Android හරහා බෙදාගැනීමේ පත්‍රිකාවෙන් යවන්න.</string>
     <string name="settings_section_system">පද්ධතිය</string>
@@ -227,12 +198,12 @@
         <item quantity="one">ඔබේ පුස්තකාලයෙන් ෆෝල්ඩර %1$dක් සඟවා ඇත</item>
         <item quantity="other">ඔබේ පුස්තකාලයෙන් ෆෝල්ඩර %1$dක් සඟවා ඇත</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">දෝෂ ඇති වූ පසු ලොග් බෙදාගැනීමට අසන්න</string>
+    <string name="settings_prompt_log_share_title">ලොග් බෙදාගැනීමට අසන්න</string>
     <string name="settings_prompt_log_share_description">යම් දෙයක් වැරදුණු විට සුරකින ලද ලොගය බෙදාගැනීමට විමසුමක් පෙන්වන්න.</string>
     <string name="settings_app_version_title">යෙදුම් අනුවාදය</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">GitHub හි මූලාශ්‍ර කේතය සහ නිකුත් කිරීම්.</string>
-    <string name="settings_creator_website_title">නිර්මාපක වෙබ් අඩවිය</string>
+    <string name="settings_creator_website_title">නිර්මාපක</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">සැකසුම් යළි පිහිටුවන්න</string>
     <string name="settings_reset_description">පෙරනිමි සැකසුම් සහ පුස්තකාල වර්ගීකරණය නැවත පිහිටුවන්න.</string>

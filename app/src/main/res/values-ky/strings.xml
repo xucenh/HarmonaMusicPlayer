@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">Ушул түзмөктө %1$d ыр</item>
-        <item quantity="other">Ушул түзмөктө %1$d ыр</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d сүйүктүү ыр</item>
-        <item quantity="other">%1$d сүйүктүү ыр</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d альбом</item>
-        <item quantity="other">%1$d альбом</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d аткаруучу</item>
-        <item quantity="other">%1$d аткаруучу</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d жанр</item>
-        <item quantity="other">%1$d жанр</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d плейлист</item>
-        <item quantity="other">%1$d плейлист</item>
-    </plurals>
     <string name="library_title">Китепкана</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d ыр</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">Китепканаңыз жүктөлбөдү</string>
     <string name="library_error_body">Аудио файлдарыңызды окууда ката кетти.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d папка</item>
-        <item quantity="other">%1$d папка</item>
-    </plurals>
     <string name="library_view_folders">Папкалар</string>
     <string name="folder_internal_storage">Ички сактоо</string>
     <string name="folder_unknown_name">Белгисиз папка</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">Көрүнүштү алмаштыруу</string>
     <string name="settings_title">Жөндөөлөр</string>
-    <string name="settings_subtitle">Көрүнүш, ойнотуу, китепкана жана башкалар</string>
     <string name="settings_section_diagnostics">Диагностика</string>
     <string name="settings_share_logs_description">Сакталган ката журналын Android бөлүшүү баракчасы аркылуу жөнөтүңүз.</string>
     <string name="settings_section_system">Система</string>
@@ -227,12 +198,12 @@
         <item quantity="one">Китепканаңыздан %1$d папка жашырылган</item>
         <item quantity="other">Китепканаңыздан %1$d папка жашырылган</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Каталардан кийин журналдарды бөлүшүүнү сураңыз</string>
+    <string name="settings_prompt_log_share_title">Журналдарды бөлүшүүнү сураңыз</string>
     <string name="settings_prompt_log_share_description">Бир нерсе туура эмес болгондо сакталган журналды бөлүшүү үчүн эскертүү көрсөтүңүз.</string>
     <string name="settings_app_version_title">Колдонмо версиясы</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Баштапкы код жана чыгарылыштар GitHub сайтында.</string>
-    <string name="settings_creator_website_title">Автордун веб-сайты</string>
+    <string name="settings_creator_website_title">Автор</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Жөндөөлөрдү баштапкы абалга келтирүү</string>
     <string name="settings_reset_description">Демейки жөндөөлөрдү жана китепкананын иреттөө тартибин калыбына келтирүү.</string>

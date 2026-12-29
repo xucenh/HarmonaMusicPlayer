@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">%1$d песен на това устройство</item>
-        <item quantity="other">%1$d песни на това устройство</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d любима песен</item>
-        <item quantity="other">%1$d любими песни</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d албум</item>
-        <item quantity="other">%1$d албума</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d изпълнител</item>
-        <item quantity="other">%1$d изпълнители</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d жанр</item>
-        <item quantity="other">%1$d жанра</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d плейлист</item>
-        <item quantity="other">%1$d плейлиста</item>
-    </plurals>
     <string name="library_title">Библиотека</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d песен</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">Библиотеката не можа да се зареди</string>
     <string name="library_error_body">Възникна грешка при четенето на вашите аудио файлове.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d папка</item>
-        <item quantity="other">%1$d папки</item>
-    </plurals>
     <string name="library_view_folders">Папки</string>
     <string name="folder_internal_storage">Вътрешно хранилище</string>
     <string name="folder_unknown_name">Неизвестна папка</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">Превключване на изглед</string>
     <string name="settings_title">Настройки</string>
-    <string name="settings_subtitle">Външен вид, възпроизвеждане, библиотека и още</string>
     <string name="settings_section_diagnostics">Диагностика</string>
     <string name="settings_share_logs_description">Изпратете запазения журнал за грешки през менюто за споделяне на Android.</string>
     <string name="settings_section_system">Система</string>
@@ -227,12 +198,12 @@
         <item quantity="one">%1$d папка е скрита от библиотеката ви</item>
         <item quantity="other">%1$d папки са скрити от библиотеката ви</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Запитване за споделяне на логове след грешки</string>
+    <string name="settings_prompt_log_share_title">Запитване за споделяне на логове</string>
     <string name="settings_prompt_log_share_description">Показва подкана за споделяне на запазения дневник, когато възникне проблем.</string>
     <string name="settings_app_version_title">Версия на приложението</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Изходен код и издания в GitHub.</string>
-    <string name="settings_creator_website_title">Уебсайт на създателя</string>
+    <string name="settings_creator_website_title">Създател</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Нулиране на настройките</string>
     <string name="settings_reset_description">Възстановява настройките по подразбиране и сортирането на библиотеката.</string>

@@ -1,28 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="one">Bu cihazda %1$d şarkı</item>
-        <item quantity="other">Bu cihazda %1$d şarkı</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="one">%1$d favori şarkı</item>
-        <item quantity="other">%1$d favori şarkı</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="one">%1$d albüm</item>
-        <item quantity="other">%1$d albüm</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="one">%1$d sanatçı</item>
-        <item quantity="other">%1$d sanatçı</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="one">%1$d tür</item>
-        <item quantity="other">%1$d tür</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="one">%1$d çalma listesi</item>
-        <item quantity="other">%1$d çalma listesi</item>
-    </plurals>
     <string name="library_title">Kitaplık</string>
     <plurals name="library_collection_song_count">
         <item quantity="one">%1$d şarkı</item>
@@ -181,10 +157,6 @@
     <string name="library_error_title">Kitaplığınız yüklenemedi</string>
     <string name="library_error_body">Ses dosyalarınız okunurken bir sorun oluştu.</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="one">%1$d klasör</item>
-        <item quantity="other">%1$d klasör</item>
-    </plurals>
     <string name="library_view_folders">Klasörler</string>
     <string name="folder_internal_storage">Dahili depolama</string>
     <string name="folder_unknown_name">Bilinmeyen klasör</string>
@@ -195,7 +167,6 @@
     </plurals>
     <string name="action_open_views">Görünümü değiştir</string>
     <string name="settings_title">Ayarlar</string>
-    <string name="settings_subtitle">Görünüm, oynatma, kitaplık ve daha fazlası</string>
     <string name="settings_section_diagnostics">Tanılama</string>
     <string name="settings_share_logs_description">Kaydedilen hata günlüğünü Android paylaşım sayfası üzerinden gönderin.</string>
     <string name="settings_section_system">Sistem</string>
@@ -227,12 +198,12 @@
         <item quantity="one">%1$d klasör kitaplığınızdan gizlendi</item>
         <item quantity="other">%1$d klasör kitaplığınızdan gizlendi</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">Hatalardan sonra günlükleri paylaşmayı sor</string>
+    <string name="settings_prompt_log_share_title">Günlükleri paylaşmayı sor</string>
     <string name="settings_prompt_log_share_description">Bir sorun oluştuğunda kaydedilen günlüğü paylaşmak için bir istem gösterin.</string>
     <string name="settings_app_version_title">Uygulama sürümü</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">Kaynak kodu ve sürümler GitHub\'da.</string>
-    <string name="settings_creator_website_title">Oluşturanın web sitesi</string>
+    <string name="settings_creator_website_title">Oluşturan</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">Ayarları sıfırla</string>
     <string name="settings_reset_description">Varsayılan ayarları ve kitaplık sıralamasını geri yükleyin.</string>

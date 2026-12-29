@@ -1,22 +1,4 @@
 <resources>
-    <plurals name="library_song_count">
-        <item quantity="other">មានចម្រៀង %1$d នៅលើឧបករណ៍នេះ</item>
-    </plurals>
-    <plurals name="library_favorite_count">
-        <item quantity="other">ចម្រៀងសំណព្វ %1$d</item>
-    </plurals>
-    <plurals name="library_album_count">
-        <item quantity="other">អាល់ប៊ុម %1$d</item>
-    </plurals>
-    <plurals name="library_artist_count">
-        <item quantity="other">សិល្បករ %1$d</item>
-    </plurals>
-    <plurals name="library_genre_count">
-        <item quantity="other">ប្រភេទ %1$d</item>
-    </plurals>
-    <plurals name="library_playlist_count">
-        <item quantity="other">បញ្ជីចាក់ %1$d</item>
-    </plurals>
     <string name="library_title">បណ្ណាល័យ</string>
     <plurals name="library_collection_song_count">
         <item quantity="other">ចម្រៀង %1$d</item>
@@ -165,9 +147,6 @@
     <string name="library_error_title">មិនអាចផ្ទុកបណ្ណាល័យបានទេ</string>
     <string name="library_error_body">មានបញ្ហាកើតឡើងពេលអានឯកសារសំឡេងរបស់អ្នក។</string>
 
-    <plurals name="library_folder_count">
-        <item quantity="other">ថត %1$d</item>
-    </plurals>
     <string name="library_view_folders">ថត</string>
     <string name="folder_internal_storage">កន្លែងផ្ទុកខាងក្នុង</string>
     <string name="folder_unknown_name">ថតមិនស្គាល់</string>
@@ -177,7 +156,6 @@
     </plurals>
     <string name="action_open_views">ប្តូរទិដ្ឋភាព</string>
     <string name="settings_title">ការកំណត់</string>
-    <string name="settings_subtitle">រូបរាង ការចាក់សំឡេង បណ្ណាល័យ និងច្រើនទៀត</string>
     <string name="settings_section_diagnostics">ការវិភាគរោគ</string>
     <string name="settings_share_logs_description">ផ្ញើកំណត់ហេតុកំហុសដែលបានរក្សាទុកតាមរយៈផ្ទាំងចែករំលែករបស់ Android។</string>
     <string name="settings_section_system">ប្រព័ន្ធ</string>
@@ -208,12 +186,12 @@
     <plurals name="settings_excluded_folders_count">
         <item quantity="other">%1$d ថតត្រូវបានលាក់ពីបណ្ណាល័យរបស់អ្នក</item>
     </plurals>
-    <string name="settings_prompt_log_share_title">ស្នើឱ្យចែករំលែកកំណត់ហេតុ បន្ទាប់ពីមានកំហុស</string>
+    <string name="settings_prompt_log_share_title">ស្នើឱ្យចែករំលែកកំណត់ហេតុ</string>
     <string name="settings_prompt_log_share_description">បង្ហាញការស្នើឱ្យចែករំលែកកំណត់ហេតុដែលបានរក្សាទុក នៅពេលមានបញ្ហា។</string>
     <string name="settings_app_version_title">កំណែកម្មវិធី</string>
     <string name="settings_github_title">GitHub</string>
     <string name="settings_github_description">កូដប្រភព និងការចេញផ្សាយនៅលើ GitHub។</string>
-    <string name="settings_creator_website_title">គេហទំព័រអ្នកបង្កើត</string>
+    <string name="settings_creator_website_title">អ្នកបង្កើត</string>
     <string name="settings_creator_website_description">xucenhh.cv</string>
     <string name="settings_reset_title">កំណត់ការកំណត់ឡើងវិញ</string>
     <string name="settings_reset_description">ស្តារការកំណត់លំនាំដើម និងការតម្រៀបបណ្ណាល័យ។</string>
