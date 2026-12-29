@@ -3,9 +3,12 @@ package com.xucenh.harmona
 import android.app.Application
 import android.os.Build
 import android.os.Process
+import com.xucenh.harmona.data.AppSettingsRepository
 import com.xucenh.harmona.diagnostics.AppLog
 
 class HarmonaApplication : Application() {
+    val settingsRepository: AppSettingsRepository by lazy { AppSettingsRepository(this) }
+
     override fun onCreate() {
         super.onCreate()
         AppLog.init(this)
