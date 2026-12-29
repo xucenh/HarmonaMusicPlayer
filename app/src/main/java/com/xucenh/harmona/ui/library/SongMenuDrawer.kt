@@ -61,6 +61,8 @@ import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.components.DrawerHandle
 import com.xucenh.harmona.ui.components.MarqueeText
+import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.verticalScrollbar
 import com.xucenh.harmona.ui.theme.HarmonaTheme
 
 private const val SongMenuHeightFraction = 0.6f
@@ -145,10 +147,12 @@ internal fun SongMenuSheetContent(
     onRemoveFromPlaylist: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
+    val scrollState = rememberScrollState()
     Column(
         modifier = modifier
             .navigationBarsPadding()
-            .verticalScroll(rememberScrollState()),
+            .verticalScrollbar(scrollState)
+            .verticalScroll(scrollState),
     ) {
         DrawerHandle(Modifier.align(Alignment.CenterHorizontally))
         SongMenuContent(
@@ -185,7 +189,7 @@ internal fun SongMenuContent(
     Column(
         modifier = modifier.padding(
             start = SongMenuHorizontalPadding,
-            end = SongMenuHorizontalPadding,
+            end = ScrollbarListEndPadding,
             bottom = SongMenuBottomPadding,
         ),
         verticalArrangement = Arrangement.spacedBy(SongMenuContentGap),

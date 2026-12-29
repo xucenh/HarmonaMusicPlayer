@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
@@ -67,6 +68,8 @@ import com.xucenh.harmona.R
 import com.xucenh.harmona.data.Playlist
 import com.xucenh.harmona.data.searchPlaylists
 import com.xucenh.harmona.ui.components.DrawerHandle
+import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.verticalScrollbar
 import com.xucenh.harmona.ui.theme.HarmonaTheme
 
 private const val AddToPlaylistHeightFraction = 0.82f
@@ -75,7 +78,7 @@ private val AddToPlaylistSearchHeight = 56.dp
 private val AddToPlaylistButtonHeight = 56.dp
 private val AddToPlaylistListPadding = PaddingValues(
     start = 12.dp,
-    end = 12.dp,
+    end = ScrollbarListEndPadding,
     top = 4.dp,
     bottom = 8.dp,
 )
@@ -197,6 +200,7 @@ internal fun AddToPlaylistContent(
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val selectedCount = selectedIds.size
+    val listState = rememberLazyListState()
     Column(modifier = modifier) {
         DrawerHandle(Modifier.align(Alignment.CenterHorizontally))
         Text(
@@ -271,9 +275,11 @@ internal fun AddToPlaylistContent(
             )
         } else {
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .weight(1f)
+                    .verticalScrollbar(listState),
                 contentPadding = AddToPlaylistListPadding,
             ) {
                 items(playlists, key = { it.key }) { playlist ->

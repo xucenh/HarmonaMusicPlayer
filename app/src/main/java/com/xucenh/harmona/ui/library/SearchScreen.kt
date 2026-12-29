@@ -82,6 +82,8 @@ import com.xucenh.harmona.data.searchLibrary
 import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.components.PillTab
 import com.xucenh.harmona.ui.components.PillTabRow
+import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.verticalScrollbar
 
 internal val SearchFieldHeight = 56.dp
 
@@ -309,10 +311,13 @@ fun SearchScreen(
                             }
                             LazyColumn(
                                 state = listState,
-                                modifier = Modifier.fillMaxWidth().weight(1f),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                                    .verticalScrollbar(listState),
                                 contentPadding = PaddingValues(
                                     start = 12.dp,
-                                    end = 12.dp,
+                                    end = ScrollbarListEndPadding,
                                     top = 4.dp,
                                     bottom = 128.dp,
                                 ),

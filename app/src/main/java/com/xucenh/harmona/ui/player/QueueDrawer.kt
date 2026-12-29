@@ -81,7 +81,9 @@ import com.xucenh.harmona.R
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.ui.QueueTrack
 import com.xucenh.harmona.ui.components.AlbumArt
+import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
 import com.xucenh.harmona.ui.components.headerCurveContentShape
+import com.xucenh.harmona.ui.components.verticalScrollbar
 import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
@@ -383,6 +385,7 @@ fun QueueDrawer(
                         .fillMaxWidth()
                         .weight(1f)
                         .clip(headerCurveContentShape())
+                        .verticalScrollbar(listState)
                         .pointerInput(Unit) {
                             awaitEachGesture {
                                 awaitFirstDown(
@@ -398,7 +401,7 @@ fun QueueDrawer(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(
                             start = 8.dp,
-                            end = 8.dp,
+                            end = ScrollbarListEndPadding,
                             top = 4.dp,
                             bottom = 24.dp,
                         ),

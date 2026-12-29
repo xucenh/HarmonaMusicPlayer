@@ -57,6 +57,8 @@ import com.xucenh.harmona.data.sortFor
 import com.xucenh.harmona.data.toAlbums
 import com.xucenh.harmona.ui.components.PillTab
 import com.xucenh.harmona.ui.components.PillTabRow
+import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.verticalScrollbar
 
 internal data class CollectionDetailActions(
     val onSongClick: (List<Song>, Int) -> Unit,
@@ -164,8 +166,11 @@ internal fun AlbumDetail(
         content = {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 128.dp),
+                modifier = Modifier.fillMaxSize().verticalScrollbar(listState),
+                contentPadding = PaddingValues(
+                    end = ScrollbarListEndPadding - 12.dp,
+                    bottom = 128.dp,
+                ),
             ) {
                 itemsIndexed(
                     sortedSongs,
@@ -330,8 +335,11 @@ private fun SongCollectionDetail(
         content = {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 128.dp),
+                modifier = Modifier.fillMaxSize().verticalScrollbar(listState),
+                contentPadding = PaddingValues(
+                    end = ScrollbarListEndPadding - 12.dp,
+                    bottom = 128.dp,
+                ),
             ) {
                 itemsIndexed(
                     sortedSongs,
@@ -503,8 +511,11 @@ internal fun ArtistDetail(
                 }
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 128.dp),
+                    modifier = Modifier.fillMaxSize().verticalScrollbar(listState),
+                    contentPadding = PaddingValues(
+                        end = ScrollbarListEndPadding - 12.dp,
+                        bottom = 128.dp,
+                    ),
                 ) {
                     when (tab) {
                         ArtistTab.Songs -> itemsIndexed(
@@ -797,8 +808,11 @@ internal fun PlaylistDetail(
         content = {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 128.dp),
+                modifier = Modifier.fillMaxSize().verticalScrollbar(listState),
+                contentPadding = PaddingValues(
+                    end = ScrollbarListEndPadding - 12.dp,
+                    bottom = 128.dp,
+                ),
             ) {
                 if (playlistSongs.isEmpty()) {
                     item(key = "playlist-empty") {

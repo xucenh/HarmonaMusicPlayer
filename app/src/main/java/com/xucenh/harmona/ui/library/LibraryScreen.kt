@@ -151,6 +151,8 @@ import com.xucenh.harmona.ui.components.headerCurveBackground
 import com.xucenh.harmona.ui.components.MarqueeText
 import com.xucenh.harmona.ui.components.PillTab
 import com.xucenh.harmona.ui.components.PillTabRow
+import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.verticalScrollbar
 import kotlinx.coroutines.launch
 
 sealed interface LibraryOpenRequest {
@@ -879,8 +881,13 @@ private fun LibraryContent(
                                     }
                                     LazyColumn(
                                         state = listState,
-                                        modifier = Modifier.fillMaxSize(),
-                                        contentPadding = PaddingValues(bottom = 128.dp),
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .verticalScrollbar(listState),
+                                        contentPadding = PaddingValues(
+                                            end = ScrollbarListEndPadding - 12.dp,
+                                            bottom = 128.dp,
+                                        ),
                                     ) {
                                         when (view) {
                                             LibraryView.Tracks -> itemsIndexed(
@@ -1159,8 +1166,14 @@ private fun AddSongsScreen(
         }
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxWidth().weight(1f),
-            contentPadding = PaddingValues(bottom = 128.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScrollbar(listState),
+            contentPadding = PaddingValues(
+                end = ScrollbarListEndPadding - 12.dp,
+                bottom = 128.dp,
+            ),
         ) {
             itemsIndexed(songs, key = { _, song -> "add-song-${song.id}" }) { _, song ->
                 SelectableSongRow(
