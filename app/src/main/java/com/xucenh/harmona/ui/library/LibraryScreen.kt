@@ -185,6 +185,7 @@ fun LibraryScreen(
     onAddSongsToPlaylist: (Long, List<Long>) -> Unit,
     onRemoveSongsFromPlaylist: (Long, List<Long>) -> Unit,
     onSelectionActiveChange: (Boolean) -> Unit,
+    headerMenu: @Composable () -> Unit,
     openRequest: LibraryOpenRequest? = null,
     onOpenRequestHandled: () -> Unit = {},
     searchBarModifier: Modifier = Modifier,
@@ -288,11 +289,11 @@ fun LibraryScreen(
                         onDeleteSongs = onDeleteSongs,
                         onDeletePlaylists = onDeletePlaylists,
                         onSearchClick = onSearchClick,
-                        onShareLogs = onShareLogs,
                         onCreatePlaylist = onCreatePlaylist,
                         onAddSongsToPlaylist = onAddSongsToPlaylist,
                         onRemoveSongsFromPlaylist = onRemoveSongsFromPlaylist,
                         onSelectionActiveChange = onSelectionActiveChange,
+                        headerMenu = headerMenu,
                         openRequest = openRequest,
                         onOpenRequestHandled = onOpenRequestHandled,
                         searchBarModifier = searchBarModifier,
@@ -309,8 +310,8 @@ fun LibraryScreen(
 private fun LibraryHeader(
     pagerState: PagerState,
     subtitle: String,
+    headerMenu: @Composable () -> Unit,
     onSearchClick: () -> Unit,
-    onShareLogs: () -> Unit,
     searchBarModifier: Modifier = Modifier,
     searchIconModifier: Modifier = Modifier,
 ) {
@@ -328,18 +329,14 @@ private fun LibraryHeader(
                         .padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    headerMenu()
                     Text(
                         text = stringResource(R.string.library_title),
                         style = MaterialTheme.typography.displaySmallEmphasized,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 4.dp),
                     )
-                    IconButton(onClick = onShareLogs) {
-                        Icon(
-                            imageVector = Icons.Rounded.BugReport,
-                            contentDescription = stringResource(R.string.action_share_logs),
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
                     IconButton(
                         onClick = onSearchClick,
                         modifier = searchBarModifier,
@@ -513,11 +510,11 @@ private fun LibraryContent(
     onDeleteSongs: (List<Song>) -> Unit,
     onDeletePlaylists: (List<Playlist>) -> Unit,
     onSearchClick: () -> Unit,
-    onShareLogs: () -> Unit,
     onCreatePlaylist: (String, (Long) -> Unit) -> Unit,
     onAddSongsToPlaylist: (Long, List<Long>) -> Unit,
     onRemoveSongsFromPlaylist: (Long, List<Long>) -> Unit,
     onSelectionActiveChange: (Boolean) -> Unit,
+    headerMenu: @Composable () -> Unit,
     openRequest: LibraryOpenRequest? = null,
     onOpenRequestHandled: () -> Unit = {},
     searchBarModifier: Modifier = Modifier,
@@ -835,8 +832,8 @@ private fun LibraryContent(
                 LibraryHeader(
                     pagerState = pagerState,
                     subtitle = headerSubtitle,
+                    headerMenu = headerMenu,
                     onSearchClick = onSearchClick,
-                    onShareLogs = onShareLogs,
                     searchBarModifier = searchBarModifier,
                     searchIconModifier = searchIconModifier,
                 )

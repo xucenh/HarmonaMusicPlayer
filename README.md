@@ -14,6 +14,7 @@ A local Android music player built with Jetpack Compose in **Material 3 Expressi
 - **Local library** — reads audio indexed by Android MediaStore (no folder picker, no cloud).
 - **System language** — follows the Android system language; no in-app language setting.
 - **App icon** — Material 3 blue pinwheel adaptive icon with a monochrome themed layer on Android 13+ and legacy launcher rasters on older devices.
+- **Top-level views and Settings** — a menu icon on the leading side of the Library header opens a popup for switching between Library and Settings (the current view is marked). Settings collects **Share logs** and **Open Android app settings**.
 - **Library views** — fixed Library header with pill tabs for Favorite, Songs, Albums, Artists, Genre, Playlists, and Folders (Songs selected by default); each tab shows its own list. Swipe horizontally between tabs and songs, and the active pill follows tab changes and scrolling.
 - **Pull to refresh** — pull down from the top of any Library tab to reload songs, albums, artists, genres, and device playlists from MediaStore. The curved header stays fixed while the loader starts at the action row.
 - **Album, artist, genre, and playlist views** — artwork hero with bottom fade and overlaid marquee title/count (or a title/count header with no artwork), wavy Play at the title-row end, and Shuffle/Sort actions. Scrollable views collapse the artwork to a pinned curved Library-style header with a rotating Play at the top-right; Artist tabs stay in the header. Artists have Songs/Albums tabs; albums open album view from the artist's list. Detail sort is local (not saved) and long titles scroll like player titles.
@@ -53,7 +54,7 @@ Release signing reads `keystore.properties` from the repo root (`storeFile`, `st
 
 Harmona records playback failures, library/load errors, and uncaught crashes with stack traces. Entries are mirrored to logcat under the `Harmona` tag and kept in a size-capped file on the device (rotated when it reaches 512 KiB).
 
-- **Share from the app** — when an error occurs while running, or after a crash on the next launch, Harmona asks whether to share the log through Android's share sheet. Tap the bug icon in the Library header to share logs at any time.
+- **Share from the app** — when an error occurs while running, or after a crash on the next launch, Harmona asks whether to share the log through Android's share sheet. Open **Settings → Share logs** to share logs at any time.
 - Live log: `adb logcat -s Harmona`
 - Saved log: `adb shell cat /sdcard/Android/data/com.xucenh.harmona/files/logs/harmona.log`
 - Pull saved log: `adb pull /sdcard/Android/data/com.xucenh.harmona/files/logs/harmona.log`

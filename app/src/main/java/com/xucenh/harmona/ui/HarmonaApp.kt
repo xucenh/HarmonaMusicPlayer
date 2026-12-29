@@ -64,6 +64,7 @@ import com.xucenh.harmona.ui.library.SearchScreen
 import com.xucenh.harmona.ui.library.SongMenuDrawer
 import com.xucenh.harmona.ui.player.AlbumColorTheme
 import com.xucenh.harmona.ui.player.PlayerOverlay
+import com.xucenh.harmona.ui.settings.SettingsScreen
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -78,6 +79,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
     var playerExpanded by rememberSaveable { mutableStateOf(false) }
     var permissionDenied by rememberSaveable { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var destination by rememberSaveable { mutableStateOf(AppDestination.Library) }
     var selectionActive by remember { mutableStateOf(false) }
     var libraryOpenRequest by remember { mutableStateOf<LibraryOpenRequest?>(null) }
     var menuTarget by remember { mutableStateOf<SongMenuTarget?>(null) }
@@ -85,6 +87,16 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
     var deleteSongs by remember { mutableStateOf<List<Song>?>(null) }
     var deletePlaylists by remember { mutableStateOf<List<Playlist>?>(null) }
     val scope = rememberCoroutineScope()
+    val navigateTo: (AppDestination) -> Unit = { target ->
+        if (target != destination) {
+            if (destination == AppDestination.Library && target != AppDestination.Library) {
+                searchOpen = false
+                selectionActive = false
+                libraryOpenRequest = null
+            }
+            destination = target
+        }
+    }
 
     val audioPermission = remember {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -217,110 +229,154 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                         }
                     },
             ) {
-                val searchBarState = rememberSharedContentState(key = "librarySearchBar")
-                val searchIconState = rememberSharedContentState(key = "librarySearchIcon")
                 AnimatedContent(
-                    targetState = searchOpen && readyLibrary != null,
+                    targetState = destination,
                     transitionSpec = {
                         fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
                             fadeOut(motionScheme.defaultEffectsSpec())
                     },
-                    label = "librarySearch",
+                    label = "appDestination",
                     modifier = Modifier.fillMaxSize(),
-                ) { showSearch ->
-                    val searchBarModifier = Modifier
-                        .sharedBounds(
-                            sharedContentState = searchBarState,
-                            animatedVisibilityScope = this@AnimatedContent,
-                            enter = fadeIn(motionScheme.defaultEffectsSpec()),
-                            exit = fadeOut(motionScheme.defaultEffectsSpec()),
-                            boundsTransform = BoundsTransform { _, _ ->
-                                motionScheme.defaultEffectsSpec()
-                            },
-                            resizeMode = RemeasureToBounds,
-                            zIndexInOverlay = 1f,
-                        )
-                        .clip(searchBarShape)
-                    val searchIconModifier = Modifier.sharedElement(
-                        sharedContentState = searchIconState,
-                        animatedVisibilityScope = this@AnimatedContent,
-                        boundsTransform = BoundsTransform { _, _ ->
-                            motionScheme.defaultEffectsSpec()
-                        },
-                        zIndexInOverlay = 2f,
-                    )
-                    if (showSearch) {
-                        SearchScreen(
-                            songs = readyLibrary?.songs.orEmpty(),
-                            playlists = uiState.playlists,
-                            currentSongId = { currentSongIdState.value },
-                            onSongClick = { resultSongs, index ->
-                                viewModel.play(resultSongs, index)
-                            },
-                            onSongMenuClick = { songs, index ->
-                                if (index in songs.indices) {
-                                    menuTarget = SongMenuTarget(songs[index], songs, index)
+                ) { currentDestination ->
+                    when (currentDestination) {
+                        AppDestination.Library -> {
+                            val searchBarState = rememberSharedContentState(key = "librarySearchBar")
+                            val searchIconState = rememberSharedContentState(key = "librarySearchIcon")
+                            AnimatedContent(
+                                targetState = searchOpen && readyLibrary != null,
+                                transitionSpec = {
+                                    fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
+                                        fadeOut(motionScheme.defaultEffectsSpec())
+                                },
+                                label = "librarySearch",
+                                modifier = Modifier.fillMaxSize(),
+                            ) { showSearch ->
+                                val searchScope = this
+                                val searchBarModifier = Modifier
+                                    .sharedBounds(
+                                        sharedContentState = searchBarState,
+                                        animatedVisibilityScope = searchScope,
+                                        enter = fadeIn(motionScheme.defaultEffectsSpec()),
+                                        exit = fadeOut(motionScheme.defaultEffectsSpec()),
+                                        boundsTransform = BoundsTransform { _, _ ->
+                                            motionScheme.defaultEffectsSpec()
+                                        },
+                                        resizeMode = RemeasureToBounds,
+                                        zIndexInOverlay = 1f,
+                                    )
+                                    .clip(searchBarShape)
+                                val searchIconModifier = Modifier.sharedElement(
+                                    sharedContentState = searchIconState,
+                                    animatedVisibilityScope = searchScope,
+                                    boundsTransform = BoundsTransform { _, _ ->
+                                        motionScheme.defaultEffectsSpec()
+                                    },
+                                    zIndexInOverlay = 2f,
+                                )
+                                if (showSearch) {
+                                    SearchScreen(
+                                        songs = readyLibrary?.songs.orEmpty(),
+                                        playlists = uiState.playlists,
+                                        currentSongId = { currentSongIdState.value },
+                                        onSongClick = { resultSongs, index ->
+                                            viewModel.play(resultSongs, index)
+                                        },
+                                        onSongMenuClick = { songs, index ->
+                                            if (index in songs.indices) {
+                                                menuTarget = SongMenuTarget(songs[index], songs, index)
+                                            }
+                                        },
+                                        onPlayCollection = { resultSongs ->
+                                            viewModel.play(resultSongs, 0)
+                                        },
+                                        onShufflePlay = viewModel::shufflePlay,
+                                        onAddToQueue = { songs -> viewModel.addToQueue(songs) },
+                                        onPlayNext = { songs -> viewModel.playNext(songs) },
+                                        onAddToPlaylist = { songs ->
+                                            playlistSongIds = songs.map { it.id }
+                                        },
+                                        onShareSongs = { songs -> shareSongs(context, songs) },
+                                        onDeleteSongs = { songs -> deleteSongs = songs },
+                                        onDeletePlaylists = { playlists -> deletePlaylists = playlists },
+                                        onSelectionActiveChange = { selectionActive = it },
+                                        onBack = { searchOpen = false },
+                                        searchBarModifier = searchBarModifier,
+                                        searchIconModifier = searchIconModifier,
+                                    )
+                                } else {
+                                    LibraryScreen(
+                                        state = uiState.library,
+                                        sorts = uiState.sorts,
+                                        currentSongId = { currentSongIdState.value },
+                                        likedSongIds = uiState.likedSongIds,
+                                        playlists = uiState.playlists,
+                                        permissionDenied = permissionDenied,
+                                        onSongClick = viewModel::play,
+                                        onSongMenuClick = { songs, index, playlist ->
+                                            if (index in songs.indices) {
+                                                menuTarget = SongMenuTarget(
+                                                    songs[index],
+                                                    songs,
+                                                    index,
+                                                    playlist,
+                                                )
+                                            }
+                                        },
+                                        onSortSelected = viewModel::selectSort,
+                                        onShufflePlay = viewModel::shufflePlay,
+                                        onAddToQueue = { songs -> viewModel.addToQueue(songs) },
+                                        onPlayNext = { songs -> viewModel.playNext(songs) },
+                                        onAddToPlaylist = { songs ->
+                                            playlistSongIds = songs.map { it.id }
+                                        },
+                                        onShareSongs = { songs -> shareSongs(context, songs) },
+                                        onDeleteSongs = { songs -> deleteSongs = songs },
+                                        onDeletePlaylists = { playlists -> deletePlaylists = playlists },
+                                        onSearchClick = { searchOpen = true },
+                                        onRequestPermission = { permissionLauncher.launch(audioPermission) },
+                                        onOpenSettings = { openAppSettings(context) },
+                                        onRefresh = viewModel::refreshLibrary,
+                                        onShareLogs = {
+                                            if (LogSharing.share(context)) {
+                                                AppLog.clearPendingShare(context)
+                                            }
+                                        },
+                                        onCreatePlaylist = viewModel::createPlaylist,
+                                        onAddSongsToPlaylist = viewModel::addSongsToPlaylist,
+                                        onRemoveSongsFromPlaylist = viewModel::removeSongsFromPlaylist,
+                                        onSelectionActiveChange = { selectionActive = it },
+                                        headerMenu = {
+                                            AppDestinationMenu(
+                                                currentDestination = currentDestination,
+                                                onDestinationSelected = navigateTo,
+                                            )
+                                        },
+                                        openRequest = libraryOpenRequest,
+                                        onOpenRequestHandled = { libraryOpenRequest = null },
+                                        searchBarModifier = searchBarModifier,
+                                        searchIconModifier = searchIconModifier,
+                                    )
                                 }
-                            },
-                            onPlayCollection = { resultSongs ->
-                                viewModel.play(resultSongs, 0)
-                            },
-                            onShufflePlay = viewModel::shufflePlay,
-                            onAddToQueue = { songs -> viewModel.addToQueue(songs) },
-                            onPlayNext = { songs -> viewModel.playNext(songs) },
-                            onAddToPlaylist = { songs ->
-                                playlistSongIds = songs.map { it.id }
-                            },
-                            onShareSongs = { songs -> shareSongs(context, songs) },
-                            onDeleteSongs = { songs -> deleteSongs = songs },
-                            onDeletePlaylists = { playlists -> deletePlaylists = playlists },
-                            onSelectionActiveChange = { selectionActive = it },
-                            onBack = { searchOpen = false },
-                            searchBarModifier = searchBarModifier,
-                            searchIconModifier = searchIconModifier,
-                        )
-                    } else {
-                        LibraryScreen(
-                            state = uiState.library,
-                            sorts = uiState.sorts,
-                            currentSongId = { currentSongIdState.value },
-                            likedSongIds = uiState.likedSongIds,
-                            playlists = uiState.playlists,
-                            permissionDenied = permissionDenied,
-                            onSongClick = viewModel::play,
-                            onSongMenuClick = { songs, index, playlist ->
-                                if (index in songs.indices) {
-                                    menuTarget = SongMenuTarget(songs[index], songs, index, playlist)
-                                }
-                            },
-                            onSortSelected = viewModel::selectSort,
-                            onShufflePlay = viewModel::shufflePlay,
-                            onAddToQueue = { songs -> viewModel.addToQueue(songs) },
-                            onPlayNext = { songs -> viewModel.playNext(songs) },
-                            onAddToPlaylist = { songs ->
-                                playlistSongIds = songs.map { it.id }
-                            },
-                            onShareSongs = { songs -> shareSongs(context, songs) },
-                            onDeleteSongs = { songs -> deleteSongs = songs },
-                            onDeletePlaylists = { playlists -> deletePlaylists = playlists },
-                            onSearchClick = { searchOpen = true },
-                            onRequestPermission = { permissionLauncher.launch(audioPermission) },
-                            onOpenSettings = { openAppSettings(context) },
-                            onRefresh = viewModel::refreshLibrary,
-                            onShareLogs = {
-                                if (LogSharing.share(context)) {
-                                    AppLog.clearPendingShare(context)
-                                }
-                            },
-                            onCreatePlaylist = viewModel::createPlaylist,
-                            onAddSongsToPlaylist = viewModel::addSongsToPlaylist,
-                            onRemoveSongsFromPlaylist = viewModel::removeSongsFromPlaylist,
-                            onSelectionActiveChange = { selectionActive = it },
-                            openRequest = libraryOpenRequest,
-                            onOpenRequestHandled = { libraryOpenRequest = null },
-                            searchBarModifier = searchBarModifier,
-                            searchIconModifier = searchIconModifier,
-                        )
+                            }
+                        }
+
+                        AppDestination.Settings -> {
+                            SettingsScreen(
+                                onShareLogs = {
+                                    if (LogSharing.share(context)) {
+                                        AppLog.clearPendingShare(context)
+                                    }
+                                },
+                                onOpenSystemSettings = { openAppSettings(context) },
+                                onBack = { navigateTo(AppDestination.Library) },
+                                headerMenu = {
+                                    AppDestinationMenu(
+                                        currentDestination = currentDestination,
+                                        onDestinationSelected = navigateTo,
+                                    )
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -335,12 +391,16 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                 onCollapse = { playerExpanded = false },
                 onOpenAlbum = { songId ->
                     playerExpanded = false
+                    destination = AppDestination.Library
                     searchOpen = false
+                    selectionActive = false
                     libraryOpenRequest = LibraryOpenRequest.Album(songId)
                 },
                 onOpenArtist = { songId ->
                     playerExpanded = false
+                    destination = AppDestination.Library
                     searchOpen = false
+                    selectionActive = false
                     libraryOpenRequest = LibraryOpenRequest.Artist(songId)
                 },
                 modifier = Modifier.fillMaxSize(),
