@@ -193,4 +193,12 @@
         <item quantity="one">%1$d mapp markerad</item>
         <item quantity="other">%1$d mappar markerade</item>
     </plurals>
+    <string name="action_open_views">Byt vy</string>
+    <string name="settings_title">Inställningar</string>
+    <string name="settings_subtitle">Diagnostik och Android-appinställningar</string>
+    <string name="settings_section_diagnostics">Diagnostik</string>
+    <string name="settings_share_logs_description">Skicka den sparade felloggen via Androids delningsmeny.</string>
+    <string name="settings_section_system">System</string>
+    <string name="settings_open_system_settings">Öppna Android-appinställningar</string>
+    <string name="settings_open_system_settings_description">Behörigheter, aviseringar och lagring för Harmona.</string>
 </resources>

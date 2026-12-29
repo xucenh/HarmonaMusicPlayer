@@ -175,4 +175,12 @@
     <plurals name="selection_folders_selected">
         <item quantity="other">%1$dフォルダーを選択中</item>
     </plurals>
+    <string name="action_open_views">表示を切り替え</string>
+    <string name="settings_title">設定</string>
+    <string name="settings_subtitle">診断と Android アプリの設定</string>
+    <string name="settings_section_diagnostics">診断</string>
+    <string name="settings_share_logs_description">保存されたエラーログを Android の共有シートから送信します。</string>
+    <string name="settings_section_system">システム</string>
+    <string name="settings_open_system_settings">Android アプリの設定を開く</string>
+    <string name="settings_open_system_settings_description">Harmona の権限、通知、ストレージ。</string>
 </resources>

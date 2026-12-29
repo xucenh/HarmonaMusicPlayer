@@ -193,4 +193,12 @@
         <item quantity="one">%1$d ta papka tanlandi</item>
         <item quantity="other">%1$d ta papka tanlandi</item>
     </plurals>
+    <string name="action_open_views">Ko‘rinishni almashtirish</string>
+    <string name="settings_title">Sozlamalar</string>
+    <string name="settings_subtitle">Diagnostika va Android ilovasi sozlamalari</string>
+    <string name="settings_section_diagnostics">Diagnostika</string>
+    <string name="settings_share_logs_description">Saqlangan xato jurnalini Android ulashish varag‘i orqali yuboring.</string>
+    <string name="settings_section_system">Tizim</string>
+    <string name="settings_open_system_settings">Android ilovasi sozlamalarini ochish</string>
+    <string name="settings_open_system_settings_description">Harmona uchun ruxsatlar, bildirishnomalar va xotira.</string>
 </resources>

@@ -193,4 +193,12 @@
         <item quantity="one">ෆෝල්ඩරයක් %1$d තෝරා ඇත</item>
         <item quantity="other">ෆෝල්ඩර %1$dක් තෝරා ඇත</item>
     </plurals>
+    <string name="action_open_views">දසුන මාරු කරන්න</string>
+    <string name="settings_title">සැකසුම්</string>
+    <string name="settings_subtitle">රෝග විනිශ්චය සහ Android යෙදුම් සැකසුම්</string>
+    <string name="settings_section_diagnostics">රෝග විනිශ්චය</string>
+    <string name="settings_share_logs_description">සුරකින ලද දෝෂ ලොගය Android හරහා බෙදාගැනීමේ පත්‍රිකාවෙන් යවන්න.</string>
+    <string name="settings_section_system">පද්ධතිය</string>
+    <string name="settings_open_system_settings">Android යෙදුම් සැකසුම් විවෘත කරන්න</string>
+    <string name="settings_open_system_settings_description">Harmona සඳහා අවසර, දැනුම්දීම් සහ ගබඩාව.</string>
 </resources>

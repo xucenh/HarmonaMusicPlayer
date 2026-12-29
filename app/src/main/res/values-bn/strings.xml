@@ -193,4 +193,12 @@
         <item quantity="one">%1$dটি ফোল্ডার নির্বাচিত</item>
         <item quantity="other">%1$dটি ফোল্ডার নির্বাচিত</item>
     </plurals>
+    <string name="action_open_views">ভিউ বদলান</string>
+    <string name="settings_title">সেটিংস</string>
+    <string name="settings_subtitle">ডায়াগনস্টিকস এবং Android অ্যাপ সেটিংস</string>
+    <string name="settings_section_diagnostics">ডায়াগনস্টিকস</string>
+    <string name="settings_share_logs_description">Android-এর শেয়ার শিটের মাধ্যমে সংরক্ষিত ত্রুটি লগ পাঠান।</string>
+    <string name="settings_section_system">সিস্টেম</string>
+    <string name="settings_open_system_settings">Android অ্যাপ সেটিংস খুলুন</string>
+    <string name="settings_open_system_settings_description">Harmona-এর অনুমতি, বিজ্ঞপ্তি এবং স্টোরেজ।</string>
 </resources>

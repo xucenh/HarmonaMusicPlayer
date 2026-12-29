@@ -175,4 +175,12 @@
     <plurals name="selection_folders_selected">
         <item quantity="other">%1$d folder dipilih</item>
     </plurals>
+    <string name="action_open_views">Tukar paparan</string>
+    <string name="settings_title">Tetapan</string>
+    <string name="settings_subtitle">Diagnostik dan tetapan apl Android</string>
+    <string name="settings_section_diagnostics">Diagnostik</string>
+    <string name="settings_share_logs_description">Hantar log ralat yang disimpan melalui helaian kongsi Android.</string>
+    <string name="settings_section_system">Sistem</string>
+    <string name="settings_open_system_settings">Buka tetapan apl Android</string>
+    <string name="settings_open_system_settings_description">Kebenaran, pemberitahuan dan storan untuk Harmona.</string>
 </resources>

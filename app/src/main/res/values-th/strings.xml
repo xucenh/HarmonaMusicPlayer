@@ -175,4 +175,12 @@
     <plurals name="selection_folders_selected">
         <item quantity="other">%1$d โฟลเดอร์ที่เลือก</item>
     </plurals>
+    <string name="action_open_views">สลับมุมมอง</string>
+    <string name="settings_title">การตั้งค่า</string>
+    <string name="settings_subtitle">การวินิจฉัยและการตั้งค่าแอป Android</string>
+    <string name="settings_section_diagnostics">การวินิจฉัย</string>
+    <string name="settings_share_logs_description">ส่งบันทึกข้อผิดพลาดที่บันทึกไว้ผ่านแผ่นแชร์ของ Android</string>
+    <string name="settings_section_system">ระบบ</string>
+    <string name="settings_open_system_settings">เปิดการตั้งค่าแอป Android</string>
+    <string name="settings_open_system_settings_description">สิทธิ์ การแจ้งเตือน และพื้นที่เก็บข้อมูลสำหรับ Harmona</string>
 </resources>

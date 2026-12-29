@@ -229,4 +229,12 @@
         <item quantity="many">%1$d תיקיות נבחרו</item>
         <item quantity="other">%1$d תיקיות נבחרו</item>
     </plurals>
+    <string name="action_open_views">החלפת תצוגה</string>
+    <string name="settings_title">הגדרות</string>
+    <string name="settings_subtitle">אבחון והגדרות של אפליקציית Android</string>
+    <string name="settings_section_diagnostics">אבחון</string>
+    <string name="settings_share_logs_description">שליחת יומן השגיאות השמור דרך תפריט השיתוף של Android.</string>
+    <string name="settings_section_system">מערכת</string>
+    <string name="settings_open_system_settings">פתיחת הגדרות אפליקציית Android</string>
+    <string name="settings_open_system_settings_description">הרשאות, התראות ואחסון עבור Harmona.</string>
 </resources>

@@ -175,4 +175,12 @@
     <plurals name="selection_folders_selected">
         <item quantity="other">已選取 %1$d 個資料夾</item>
     </plurals>
+    <string name="action_open_views">切換檢視</string>
+    <string name="settings_title">設定</string>
+    <string name="settings_subtitle">診斷與 Android 應用程式設定</string>
+    <string name="settings_section_diagnostics">診斷</string>
+    <string name="settings_share_logs_description">透過 Android 分享面板傳送已儲存的錯誤日誌。</string>
+    <string name="settings_section_system">系統</string>
+    <string name="settings_open_system_settings">開啟 Android 應用程式設定</string>
+    <string name="settings_open_system_settings_description">Harmona 的權限、通知與儲存空間。</string>
 </resources>

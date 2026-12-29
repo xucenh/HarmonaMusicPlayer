@@ -193,4 +193,12 @@
         <item quantity="one">%1$d map geselecteerd</item>
         <item quantity="other">%1$d mappen geselecteerd</item>
     </plurals>
+    <string name="action_open_views">Weergave wisselen</string>
+    <string name="settings_title">Instellingen</string>
+    <string name="settings_subtitle">Diagnostiek en Android-appinstellingen</string>
+    <string name="settings_section_diagnostics">Diagnostiek</string>
+    <string name="settings_share_logs_description">Stuur het opgeslagen foutenlogboek via het deelvenster van Android.</string>
+    <string name="settings_section_system">Systeem</string>
+    <string name="settings_open_system_settings">Android-appinstellingen openen</string>
+    <string name="settings_open_system_settings_description">Machtigingen, meldingen en opslag voor Harmona.</string>
 </resources>

@@ -193,4 +193,12 @@
         <item quantity="one">%1$d mappa kijelölve</item>
         <item quantity="other">%1$d mappa kijelölve</item>
     </plurals>
+    <string name="action_open_views">Nézet váltása</string>
+    <string name="settings_title">Beállítások</string>
+    <string name="settings_subtitle">Diagnosztika és Android-alkalmazás beállításai</string>
+    <string name="settings_section_diagnostics">Diagnosztika</string>
+    <string name="settings_share_logs_description">A mentett hibanapló küldése az Android megosztási felületén keresztül.</string>
+    <string name="settings_section_system">Rendszer</string>
+    <string name="settings_open_system_settings">Android-alkalmazás beállításainak megnyitása</string>
+    <string name="settings_open_system_settings_description">Engedélyek, értesítések és tárhely a Harmona számára.</string>
 </resources>

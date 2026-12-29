@@ -211,4 +211,12 @@
         <item quantity="few">%1$d mape odabrane</item>
         <item quantity="other">%1$d mapa odabrano</item>
     </plurals>
+    <string name="action_open_views">Promjena prikaza</string>
+    <string name="settings_title">Postavke</string>
+    <string name="settings_subtitle">Dijagnostika i postavke Android aplikacije</string>
+    <string name="settings_section_diagnostics">Dijagnostika</string>
+    <string name="settings_share_logs_description">Pošaljite spremljeni zapis pogreške putem Android izbornika za dijeljenje.</string>
+    <string name="settings_section_system">Sustav</string>
+    <string name="settings_open_system_settings">Otvori postavke Android aplikacije</string>
+    <string name="settings_open_system_settings_description">Dopuštenja, obavijesti i pohrana za Harmona.</string>
 </resources>

@@ -229,4 +229,12 @@
         <item quantity="many">Выбрано: %1$d папок</item>
         <item quantity="other">Выбрано: %1$d папки</item>
     </plurals>
+    <string name="action_open_views">Переключить вид</string>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_subtitle">Диагностика и настройки приложения Android</string>
+    <string name="settings_section_diagnostics">Диагностика</string>
+    <string name="settings_share_logs_description">Отправьте сохранённый журнал ошибок через меню «Поделиться» в Android.</string>
+    <string name="settings_section_system">Система</string>
+    <string name="settings_open_system_settings">Открыть настройки приложения Android</string>
+    <string name="settings_open_system_settings_description">Разрешения, уведомления и хранилище для Harmona.</string>
 </resources>

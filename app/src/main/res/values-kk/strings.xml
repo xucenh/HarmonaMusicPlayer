@@ -193,4 +193,12 @@
         <item quantity="one">%1$d қалта таңдалды</item>
         <item quantity="other">%1$d қалта таңдалды</item>
     </plurals>
+    <string name="action_open_views">Көріністі ауыстыру</string>
+    <string name="settings_title">Параметрлер</string>
+    <string name="settings_subtitle">Диагностика және Android қолданбасының параметрлері</string>
+    <string name="settings_section_diagnostics">Диагностика</string>
+    <string name="settings_share_logs_description">Сақталған қате журналын Android бөлісу парағы арқылы жіберіңіз.</string>
+    <string name="settings_section_system">Жүйе</string>
+    <string name="settings_open_system_settings">Android қолданбасының параметрлерін ашу</string>
+    <string name="settings_open_system_settings_description">Harmona үшін рұқсаттар, хабарламалар және сақтау орны.</string>
 </resources>

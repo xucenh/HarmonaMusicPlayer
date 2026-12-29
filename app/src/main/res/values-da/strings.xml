@@ -193,4 +193,12 @@
         <item quantity="one">%1$d mappe valgt</item>
         <item quantity="other">%1$d mapper valgt</item>
     </plurals>
+    <string name="action_open_views">Skift visning</string>
+    <string name="settings_title">Indstillinger</string>
+    <string name="settings_subtitle">Diagnostik og Android-appindstillinger</string>
+    <string name="settings_section_diagnostics">Diagnostik</string>
+    <string name="settings_share_logs_description">Send den gemte fejllog via Androids delingsmenu.</string>
+    <string name="settings_section_system">System</string>
+    <string name="settings_open_system_settings">Åbn Android-appindstillinger</string>
+    <string name="settings_open_system_settings_description">Tilladelser, notifikationer og lager til Harmona.</string>
 </resources>

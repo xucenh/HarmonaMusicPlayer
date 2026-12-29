@@ -229,4 +229,12 @@
         <item quantity="many">%1$d folderów wybranych</item>
         <item quantity="other">%1$d foldery wybrane</item>
     </plurals>
+    <string name="action_open_views">Przełącz widok</string>
+    <string name="settings_title">Ustawienia</string>
+    <string name="settings_subtitle">Diagnostyka i ustawienia aplikacji Android</string>
+    <string name="settings_section_diagnostics">Diagnostyka</string>
+    <string name="settings_share_logs_description">Wyślij zapisany dziennik błędów przez arkusz udostępniania Androida.</string>
+    <string name="settings_section_system">System</string>
+    <string name="settings_open_system_settings">Otwórz ustawienia aplikacji Android</string>
+    <string name="settings_open_system_settings_description">Uprawnienia, powiadomienia i pamięć dla Harmona.</string>
 </resources>

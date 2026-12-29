@@ -211,4 +211,12 @@
         <item quantity="few">%1$d фасцикле изабране</item>
         <item quantity="other">%1$d фасцикла изабрано</item>
     </plurals>
+    <string name="action_open_views">Промени приказ</string>
+    <string name="settings_title">Подешавања</string>
+    <string name="settings_subtitle">Дијагностика и подешавања Android апликације</string>
+    <string name="settings_section_diagnostics">Дијагностика</string>
+    <string name="settings_share_logs_description">Пошаљите сачувани дневник грешака преко Android менија за дељење.</string>
+    <string name="settings_section_system">Систем</string>
+    <string name="settings_open_system_settings">Отвори подешавања Android апликације</string>
+    <string name="settings_open_system_settings_description">Дозволе, обавештења и складиште за Harmona.</string>
 </resources>

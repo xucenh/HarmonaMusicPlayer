@@ -193,4 +193,12 @@
         <item quantity="one">%1$d dossier sélectionné</item>
         <item quantity="other">%1$d dossiers sélectionnés</item>
     </plurals>
+    <string name="action_open_views">Changer de vue</string>
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_subtitle">Diagnostics et paramètres de l\'application Android</string>
+    <string name="settings_section_diagnostics">Diagnostics</string>
+    <string name="settings_share_logs_description">Envoyez le journal d\'erreurs enregistré via le menu de partage d\'Android.</string>
+    <string name="settings_section_system">Système</string>
+    <string name="settings_open_system_settings">Ouvrir les paramètres de l\'application Android</string>
+    <string name="settings_open_system_settings_description">Autorisations, notifications et stockage pour Harmona.</string>
 </resources>

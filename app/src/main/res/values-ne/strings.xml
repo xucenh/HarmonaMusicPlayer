@@ -193,4 +193,12 @@
         <item quantity="one">%1$d फोल्डर चयन गरिएको</item>
         <item quantity="other">%1$d फोल्डरहरू चयन गरिएका</item>
     </plurals>
+    <string name="action_open_views">दृश्य परिवर्तन गर्नुहोस्</string>
+    <string name="settings_title">सेटिङ</string>
+    <string name="settings_subtitle">डायग्नोस्टिक्स र Android एप सेटिङ</string>
+    <string name="settings_section_diagnostics">डायग्नोस्टिक्स</string>
+    <string name="settings_share_logs_description">सुरक्षित गरिएको त्रुटि लग Android को सेयर पाना मार्फत पठाउनुहोस्।</string>
+    <string name="settings_section_system">प्रणाली</string>
+    <string name="settings_open_system_settings">Android एप सेटिङ खोल्नुहोस्</string>
+    <string name="settings_open_system_settings_description">Harmona का लागि अनुमति, सूचना र भण्डारण।</string>
 </resources>

@@ -193,4 +193,12 @@
         <item quantity="one">%1$d folder ang napili</item>
         <item quantity="other">%1$d folder ang napili</item>
     </plurals>
+    <string name="action_open_views">Lumipat ng view</string>
+    <string name="settings_title">Mga setting</string>
+    <string name="settings_subtitle">Mga diagnostic at setting ng Android app</string>
+    <string name="settings_section_diagnostics">Mga diagnostic</string>
+    <string name="settings_share_logs_description">Ipadala ang naka-save na error log sa share sheet ng Android.</string>
+    <string name="settings_section_system">System</string>
+    <string name="settings_open_system_settings">Buksan ang mga setting ng Android app</string>
+    <string name="settings_open_system_settings_description">Mga pahintulot, notification, at storage para sa Harmona.</string>
 </resources>

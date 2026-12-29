@@ -193,4 +193,12 @@
         <item quantity="one">%1$d پوشه انتخاب شده</item>
         <item quantity="other">%1$d پوشه انتخاب شده</item>
     </plurals>
+    <string name="action_open_views">تغییر نما</string>
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_subtitle">عیب‌یابی و تنظیمات برنامه Android</string>
+    <string name="settings_section_diagnostics">عیب‌یابی</string>
+    <string name="settings_share_logs_description">گزارش خطای ذخیره‌شده را از طریق برگه اشتراک‌گذاری Android ارسال کنید.</string>
+    <string name="settings_section_system">سیستم</string>
+    <string name="settings_open_system_settings">باز کردن تنظیمات برنامه Android</string>
+    <string name="settings_open_system_settings_description">مجوزها، اعلان‌ها و ذخیره‌سازی برای Harmona.</string>
 </resources>

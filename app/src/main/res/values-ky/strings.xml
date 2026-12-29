@@ -193,4 +193,12 @@
         <item quantity="one">%1$d папка тандалды</item>
         <item quantity="other">%1$d папка тандалды</item>
     </plurals>
+    <string name="action_open_views">Көрүнүштү алмаштыруу</string>
+    <string name="settings_title">Жөндөөлөр</string>
+    <string name="settings_subtitle">Диагностика жана Android колдонмосунун жөндөөлөрү</string>
+    <string name="settings_section_diagnostics">Диагностика</string>
+    <string name="settings_share_logs_description">Сакталган ката журналын Android бөлүшүү баракчасы аркылуу жөнөтүңүз.</string>
+    <string name="settings_section_system">Система</string>
+    <string name="settings_open_system_settings">Android колдонмосунун жөндөөлөрүн ачуу</string>
+    <string name="settings_open_system_settings_description">Harmona үчүн уруксаттар, эскертүүлөр жана сактоо орду.</string>
 </resources>

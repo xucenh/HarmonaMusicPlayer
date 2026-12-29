@@ -175,4 +175,12 @@
     <plurals name="selection_folders_selected">
         <item quantity="other">បានជ្រើសរើសថត %1$d</item>
     </plurals>
+    <string name="action_open_views">ប្តូរទិដ្ឋភាព</string>
+    <string name="settings_title">ការកំណត់</string>
+    <string name="settings_subtitle">ការវិភាគរោគ និងការកំណត់កម្មវិធី Android</string>
+    <string name="settings_section_diagnostics">ការវិភាគរោគ</string>
+    <string name="settings_share_logs_description">ផ្ញើកំណត់ហេតុកំហុសដែលបានរក្សាទុកតាមរយៈផ្ទាំងចែករំលែករបស់ Android។</string>
+    <string name="settings_section_system">ប្រព័ន្ធ</string>
+    <string name="settings_open_system_settings">បើកការកំណត់កម្មវិធី Android</string>
+    <string name="settings_open_system_settings_description">ការអនុញ្ញាត ការជូនដំណឹង និងការផ្ទុកសម្រាប់ Harmona។</string>
 </resources>

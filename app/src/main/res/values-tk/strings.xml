@@ -193,4 +193,12 @@
         <item quantity="one">%1$d papka saýlandy</item>
         <item quantity="other">%1$d papka saýlandy</item>
     </plurals>
+    <string name="action_open_views">Görnüşi çalyşmak</string>
+    <string name="settings_title">Sazlamalar</string>
+    <string name="settings_subtitle">Diagnostika we Android programmasynyň sazlamalary</string>
+    <string name="settings_section_diagnostics">Diagnostika</string>
+    <string name="settings_share_logs_description">Saklanan ýalňyş žurnalyny Android paýlaşma sahypasy arkaly iberiň.</string>
+    <string name="settings_section_system">Ulgam</string>
+    <string name="settings_open_system_settings">Android programmasynyň sazlamalaryny açmak</string>
+    <string name="settings_open_system_settings_description">Harmona üçin rugsatlar, bildirişler we ammar.</string>
 </resources>

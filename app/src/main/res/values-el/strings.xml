@@ -193,4 +193,12 @@
         <item quantity="one">%1$d φάκελος επιλεγμένος</item>
         <item quantity="other">%1$d φάκελοι επιλεγμένοι</item>
     </plurals>
+    <string name="action_open_views">Αλλαγή προβολής</string>
+    <string name="settings_title">Ρυθμίσεις</string>
+    <string name="settings_subtitle">Διαγνωστικά και ρυθμίσεις εφαρμογής Android</string>
+    <string name="settings_section_diagnostics">Διαγνωστικά</string>
+    <string name="settings_share_logs_description">Στείλτε το αποθηκευμένο αρχείο σφαλμάτων μέσω του μενού κοινοποίησης του Android.</string>
+    <string name="settings_section_system">Σύστημα</string>
+    <string name="settings_open_system_settings">Άνοιγμα ρυθμίσεων εφαρμογής Android</string>
+    <string name="settings_open_system_settings_description">Άδειες, ειδοποιήσεις και αποθήκευση για το Harmona.</string>
 </resources>

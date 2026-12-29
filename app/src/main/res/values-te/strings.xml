@@ -193,4 +193,12 @@
         <item quantity="one">%1$d ఫోల్డర్ ఎంచుకోబడింది</item>
         <item quantity="other">%1$d ఫోల్డర్‌లు ఎంచుకోబడ్డాయి</item>
     </plurals>
+    <string name="action_open_views">వీక్షణను మార్చండి</string>
+    <string name="settings_title">సెట్టింగ్‌లు</string>
+    <string name="settings_subtitle">డయాగ్నస్టిక్స్ మరియు Android యాప్ సెట్టింగ్‌లు</string>
+    <string name="settings_section_diagnostics">డయాగ్నస్టిక్స్</string>
+    <string name="settings_share_logs_description">సేవ్ చేసిన ఎర్రర్ లాగ్‌ను Android షేర్ షీట్ ద్వారా పంపండి.</string>
+    <string name="settings_section_system">సిస్టమ్</string>
+    <string name="settings_open_system_settings">Android యాప్ సెట్టింగ్‌లను తెరవండి</string>
+    <string name="settings_open_system_settings_description">Harmona కోసం అనుమతులు, నోటిఫికేషన్‌లు మరియు నిల్వ.</string>
 </resources>

@@ -174,6 +174,14 @@
     <string name="action_retry">Retry</string>
     <string name="action_allow_access">Allow access</string>
     <string name="action_open_settings">Open settings</string>
+    <string name="action_open_views">Switch view</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Diagnostics and Android app settings</string>
+    <string name="settings_section_diagnostics">Diagnostics</string>
+    <string name="settings_share_logs_description">Send the saved error log through Android\'s share sheet.</string>
+    <string name="settings_section_system">System</string>
+    <string name="settings_open_system_settings">Open Android app settings</string>
+    <string name="settings_open_system_settings_description">Permissions, notifications, and storage for Harmona.</string>
 
     <string name="now_playing">Now playing</string>
     <string name="queue_title">Queue</string>

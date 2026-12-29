@@ -229,4 +229,12 @@
         <item quantity="many">%1$d složek vybráno</item>
         <item quantity="other">%1$d složek vybráno</item>
     </plurals>
+    <string name="action_open_views">Přepnout zobrazení</string>
+    <string name="settings_title">Nastavení</string>
+    <string name="settings_subtitle">Diagnostika a nastavení aplikace Android</string>
+    <string name="settings_section_diagnostics">Diagnostika</string>
+    <string name="settings_share_logs_description">Odešlete uložený protokol chyb přes sdílenou nabídku Androidu.</string>
+    <string name="settings_section_system">Systém</string>
+    <string name="settings_open_system_settings">Otevřít nastavení aplikace Android</string>
+    <string name="settings_open_system_settings_description">Oprávnění, oznámení a úložiště pro Harmona.</string>
 </resources>

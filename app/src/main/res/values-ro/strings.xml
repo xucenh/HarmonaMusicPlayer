@@ -211,4 +211,12 @@
         <item quantity="few">%1$d foldere selectate</item>
         <item quantity="other">%1$d de foldere selectate</item>
     </plurals>
+    <string name="action_open_views">Schimbă vizualizarea</string>
+    <string name="settings_title">Setări</string>
+    <string name="settings_subtitle">Diagnosticare și setări ale aplicației Android</string>
+    <string name="settings_section_diagnostics">Diagnosticare</string>
+    <string name="settings_share_logs_description">Trimite jurnalul de erori salvat prin meniul de partajare Android.</string>
+    <string name="settings_section_system">Sistem</string>
+    <string name="settings_open_system_settings">Deschide setările aplicației Android</string>
+    <string name="settings_open_system_settings_description">Permisiuni, notificări și stocare pentru Harmona.</string>
 </resources>

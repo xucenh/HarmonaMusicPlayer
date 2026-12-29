@@ -193,4 +193,12 @@
         <item quantity="one">%1$d qovluq seçildi</item>
         <item quantity="other">%1$d qovluq seçildi</item>
     </plurals>
+    <string name="action_open_views">Görünüşü dəyiş</string>
+    <string name="settings_title">Tənzimləmələr</string>
+    <string name="settings_subtitle">Diaqnostika və Android tətbiq tənzimləmələri</string>
+    <string name="settings_section_diagnostics">Diaqnostika</string>
+    <string name="settings_share_logs_description">Saxlanılmış xəta jurnalını Android paylaşma vərəqi vasitəsilə göndərin.</string>
+    <string name="settings_section_system">Sistem</string>
+    <string name="settings_open_system_settings">Android tətbiq tənzimləmələrini aç</string>
+    <string name="settings_open_system_settings_description">Harmona üçün icazələr, bildirişlər və yaddaş.</string>
 </resources>

@@ -193,4 +193,12 @@
         <item quantity="one">%1$d pasta selecionada</item>
         <item quantity="other">%1$d pastas selecionadas</item>
     </plurals>
+    <string name="action_open_views">Alternar visualização</string>
+    <string name="settings_title">Configurações</string>
+    <string name="settings_subtitle">Diagnóstico e configurações do app Android</string>
+    <string name="settings_section_diagnostics">Diagnóstico</string>
+    <string name="settings_share_logs_description">Envie o registro de erros salvo pela folha de compartilhamento do Android.</string>
+    <string name="settings_section_system">Sistema</string>
+    <string name="settings_open_system_settings">Abrir configurações do app Android</string>
+    <string name="settings_open_system_settings_description">Permissões, notificações e armazenamento para o Harmona.</string>
 </resources>

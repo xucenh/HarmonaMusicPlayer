@@ -175,4 +175,12 @@
     <plurals name="selection_folders_selected">
         <item quantity="other">%1$d thư mục đã chọn</item>
     </plurals>
+    <string name="action_open_views">Chuyển chế độ xem</string>
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_subtitle">Chẩn đoán và cài đặt ứng dụng Android</string>
+    <string name="settings_section_diagnostics">Chẩn đoán</string>
+    <string name="settings_share_logs_description">Gửi nhật ký lỗi đã lưu qua bảng chia sẻ của Android.</string>
+    <string name="settings_section_system">Hệ thống</string>
+    <string name="settings_open_system_settings">Mở cài đặt ứng dụng Android</string>
+    <string name="settings_open_system_settings_description">Quyền, thông báo và bộ nhớ cho Harmona.</string>
 </resources>

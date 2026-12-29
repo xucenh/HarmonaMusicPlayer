@@ -193,4 +193,12 @@
         <item quantity="one">%1$d Ordner ausgewählt</item>
         <item quantity="other">%1$d Ordner ausgewählt</item>
     </plurals>
+    <string name="action_open_views">Ansicht wechseln</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_subtitle">Diagnose und Android-App-Einstellungen</string>
+    <string name="settings_section_diagnostics">Diagnose</string>
+    <string name="settings_share_logs_description">Sende das gespeicherte Fehlerprotokoll über das Teilen-Menü von Android.</string>
+    <string name="settings_section_system">System</string>
+    <string name="settings_open_system_settings">Android-App-Einstellungen öffnen</string>
+    <string name="settings_open_system_settings_description">Berechtigungen, Benachrichtigungen und Speicher für Harmona.</string>
 </resources>

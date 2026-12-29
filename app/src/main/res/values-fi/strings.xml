@@ -193,4 +193,12 @@
         <item quantity="one">%1$d kansio valittu</item>
         <item quantity="other">%1$d kansiota valittu</item>
     </plurals>
+    <string name="action_open_views">Vaihda näkymää</string>
+    <string name="settings_title">Asetukset</string>
+    <string name="settings_subtitle">Diagnostiikka ja Android-sovelluksen asetukset</string>
+    <string name="settings_section_diagnostics">Diagnostiikka</string>
+    <string name="settings_share_logs_description">Lähetä tallennettu virheloki Androin jakovalikon kautta.</string>
+    <string name="settings_section_system">Järjestelmä</string>
+    <string name="settings_open_system_settings">Avaa Android-sovelluksen asetukset</string>
+    <string name="settings_open_system_settings_description">Harmonan käyttöoikeudet, ilmoitukset ja tallennustila.</string>
 </resources>

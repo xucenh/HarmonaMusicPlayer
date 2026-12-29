@@ -193,4 +193,12 @@
         <item quantity="one">%1$d فولڈر منتخب</item>
         <item quantity="other">%1$d فولڈرز منتخب</item>
     </plurals>
+    <string name="action_open_views">منظر تبدیل کریں</string>
+    <string name="settings_title">ترتیبات</string>
+    <string name="settings_subtitle">تشخیص اور Android ایپ کی ترتیبات</string>
+    <string name="settings_section_diagnostics">تشخیص</string>
+    <string name="settings_share_logs_description">محفوظ شدہ خرابی لاگ کو Android شیئر شیٹ کے ذریعے بھیجیں۔</string>
+    <string name="settings_section_system">نظام</string>
+    <string name="settings_open_system_settings">Android ایپ کی ترتیبات کھولیں</string>
+    <string name="settings_open_system_settings_description">Harmona کے لیے اجازتیں، اطلاعات اور اسٹوریج۔</string>
 </resources>

@@ -265,4 +265,12 @@
         <item quantity="many">%1$d مجلدًا محددًا</item>
         <item quantity="other">%1$d مجلد محدد</item>
     </plurals>
+    <string name="action_open_views">تبديل العرض</string>
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_subtitle">التشخيص وإعدادات تطبيق Android</string>
+    <string name="settings_section_diagnostics">التشخيص</string>
+    <string name="settings_share_logs_description">إرسال سجل الأخطاء المحفوظ عبر قائمة المشاركة في Android.</string>
+    <string name="settings_section_system">النظام</string>
+    <string name="settings_open_system_settings">فتح إعدادات تطبيق Android</string>
+    <string name="settings_open_system_settings_description">الأذونات والإشعارات والتخزين لتطبيق Harmona.</string>
 </resources>

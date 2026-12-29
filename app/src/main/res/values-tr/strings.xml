@@ -193,4 +193,12 @@
         <item quantity="one">%1$d klasör seçildi</item>
         <item quantity="other">%1$d klasör seçildi</item>
     </plurals>
+    <string name="action_open_views">Görünümü değiştir</string>
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_subtitle">Tanılama ve Android uygulama ayarları</string>
+    <string name="settings_section_diagnostics">Tanılama</string>
+    <string name="settings_share_logs_description">Kaydedilen hata günlüğünü Android paylaşım sayfası üzerinden gönderin.</string>
+    <string name="settings_section_system">Sistem</string>
+    <string name="settings_open_system_settings">Android uygulama ayarlarını aç</string>
+    <string name="settings_open_system_settings_description">Harmona için izinler, bildirimler ve depolama.</string>
 </resources>

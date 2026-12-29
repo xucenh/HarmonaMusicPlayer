@@ -193,4 +193,12 @@
         <item quantity="one">%1$d carpeta seleccionada</item>
         <item quantity="other">%1$d carpetes seleccionades</item>
     </plurals>
+    <string name="action_open_views">Canvia la vista</string>
+    <string name="settings_title">Configuració</string>
+    <string name="settings_subtitle">Diagnòstics i configuració de l\'aplicació d\'Android</string>
+    <string name="settings_section_diagnostics">Diagnòstics</string>
+    <string name="settings_share_logs_description">Envia el registre d\'errors desat mitjançant el full de compartició d\'Android.</string>
+    <string name="settings_section_system">Sistema</string>
+    <string name="settings_open_system_settings">Obre la configuració de l\'aplicació d\'Android</string>
+    <string name="settings_open_system_settings_description">Permisos, notificacions i emmagatzematge per a Harmona.</string>
 </resources>

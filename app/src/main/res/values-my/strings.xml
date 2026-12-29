@@ -175,4 +175,12 @@
     <plurals name="selection_folders_selected">
         <item quantity="other">ဖိုင်တွဲ %1$d ခု ရွေးထားသည်</item>
     </plurals>
+    <string name="action_open_views">မြင်ကွင်းပြောင်းရန်</string>
+    <string name="settings_title">ဆက်တင်များ</string>
+    <string name="settings_subtitle">စစ်ဆေးမှုနှင့် Android အက်ပ် ဆက်တင်များ</string>
+    <string name="settings_section_diagnostics">စစ်ဆေးမှု</string>
+    <string name="settings_share_logs_description">သိမ်းထားသော အမှားမှတ်တမ်းကို Android ၏ မျှဝေရန် စာမျက်နှာမှ ပို့ပါ။</string>
+    <string name="settings_section_system">စနစ်</string>
+    <string name="settings_open_system_settings">Android အက်ပ် ဆက်တင်များကို ဖွင့်ရန်</string>
+    <string name="settings_open_system_settings_description">Harmona အတွက် ခွင့်ပြုချက်များ၊ အသိပေးချက်များနှင့် သိုလှောင်မှု။</string>
 </resources>
