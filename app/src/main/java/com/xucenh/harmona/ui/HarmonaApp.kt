@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.core.content.ContextCompat
 import com.xucenh.harmona.R
+import com.xucenh.harmona.data.AppSettings
 import com.xucenh.harmona.data.MusicLibrary
 import com.xucenh.harmona.data.Playlist
 import com.xucenh.harmona.data.Song
@@ -70,7 +71,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
+fun HarmonaApp(
+    viewModel: HarmonaViewModel = viewModel(),
+    settings: AppSettings,
+) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentSongIdState = viewModel.currentSongId.collectAsStateWithLifecycle()
@@ -388,6 +392,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                 playerExpanded = playerExpanded,
                 miniPlayerVisible = !selectionActive,
                 libraryVisibleFraction = libraryVisibleFraction,
+                albumArtColors = settings.albumArtColors,
                 onExpand = { playerExpanded = true },
                 onCollapse = { playerExpanded = false },
                 onOpenAlbum = { songId ->
@@ -487,7 +492,12 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                 )
             }
 
-            if (pendingLogShare) {
+            LaunchedEffect(pendingLogShare, settings.promptLogShare) {
+                if (pendingLogShare && !settings.promptLogShare) {
+                    AppLog.clearPendingShare(context)
+                }
+            }
+            if (pendingLogShare && settings.promptLogShare) {
                 LogSharePromptDialog(
                     onDismiss = { AppLog.clearPendingShare(context) },
                     onShare = {
@@ -508,6 +518,7 @@ private fun PlayerHost(
     playerExpanded: Boolean,
     miniPlayerVisible: Boolean,
     libraryVisibleFraction: MutableFloatState,
+    albumArtColors: Boolean,
     onExpand: () -> Unit,
     onCollapse: () -> Unit,
     onOpenAlbum: (Long) -> Unit,
@@ -544,37 +555,42 @@ private fun PlayerHost(
         }
     }
 
+    val playerContent: @Composable () -> Unit = {
+        PlayerOverlay(
+            visible = playerExpanded && currentSong != null,
+            miniPlayerVisible = miniPlayerVisible,
+            song = currentSong,
+            previousSongs = trackWindow.previousSongs,
+            nextSongs = trackWindow.nextSongs,
+            queueTracks = queue.tracks,
+            currentQueueMediaIndex = queue.currentMediaIndex,
+            onMoveQueueTrack = viewModel::moveQueueTrack,
+            onRemoveQueueTrack = viewModel::removeQueueTrack,
+            onPlayQueueTrack = viewModel::playQueueTrack,
+            isPlaying = isPlaying,
+            playbackFlow = viewModel.playback,
+            positionMs = viewModel.positionMs,
+            liked = currentSong?.id?.let { it in likedSongIds } == true,
+            onExpand = onExpand,
+            onTogglePlay = viewModel::togglePlayPause,
+            onNext = viewModel::next,
+            onPrevious = viewModel::previous,
+            onPreviousTrack = viewModel::previousTrack,
+            onToggleShuffle = viewModel::toggleShuffle,
+            onCycleRepeat = viewModel::cycleRepeatMode,
+            onToggleLike = { currentSong?.let { viewModel.toggleLike(it.id) } },
+            onSeek = viewModel::seekTo,
+            onCollapse = onCollapse,
+            onTitleClick = { currentSong?.let { onOpenAlbum(it.id) } },
+            onArtistClick = { currentSong?.let { onOpenArtist(it.id) } },
+            libraryVisibleFraction = libraryVisibleFraction,
+        )
+    }
     Box(modifier = modifier) {
-        AlbumColorTheme(song = currentSong) {
-            PlayerOverlay(
-                visible = playerExpanded && currentSong != null,
-                miniPlayerVisible = miniPlayerVisible,
-                song = currentSong,
-                previousSongs = trackWindow.previousSongs,
-                nextSongs = trackWindow.nextSongs,
-                queueTracks = queue.tracks,
-                currentQueueMediaIndex = queue.currentMediaIndex,
-                onMoveQueueTrack = viewModel::moveQueueTrack,
-                onRemoveQueueTrack = viewModel::removeQueueTrack,
-                onPlayQueueTrack = viewModel::playQueueTrack,
-                isPlaying = isPlaying,
-                playbackFlow = viewModel.playback,
-                positionMs = viewModel.positionMs,
-                liked = currentSong?.id?.let { it in likedSongIds } == true,
-                onExpand = onExpand,
-                onTogglePlay = viewModel::togglePlayPause,
-                onNext = viewModel::next,
-                onPrevious = viewModel::previous,
-                onPreviousTrack = viewModel::previousTrack,
-                onToggleShuffle = viewModel::toggleShuffle,
-                onCycleRepeat = viewModel::cycleRepeatMode,
-                onToggleLike = { currentSong?.let { viewModel.toggleLike(it.id) } },
-                onSeek = viewModel::seekTo,
-                onCollapse = onCollapse,
-                onTitleClick = { currentSong?.let { onOpenAlbum(it.id) } },
-                onArtistClick = { currentSong?.let { onOpenArtist(it.id) } },
-                libraryVisibleFraction = libraryVisibleFraction,
-            )
+        if (albumArtColors) {
+            AlbumColorTheme(song = currentSong) { playerContent() }
+        } else {
+            playerContent()
         }
     }
 }
