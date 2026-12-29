@@ -92,6 +92,12 @@ private fun DetailSelectionLifecycle(
     }
 }
 
+private val AlbumDetailSortFields = listOf(
+    SortField.Title,
+    SortField.Artist,
+    SortField.NewlyAdded,
+)
+
 @Composable
 internal fun AlbumDetail(
     album: AlbumCollection,
@@ -103,7 +109,7 @@ internal fun AlbumDetail(
     val listState = rememberLazyListState()
     val scrollbarDragState = rememberScrollbarDragState()
     val scrollbarVisible = rememberScrollbarVisible(listState)
-    val sortState = rememberDetailSort()
+    val sortState = rememberDetailSort(AlbumDetailSortFields)
     val sort = sortState.value
     val sortedSongs = remember(album.songs, sort) {
         album.songs.sortFor(sort)
@@ -146,6 +152,7 @@ internal fun AlbumDetail(
                         onShuffle = { actions.onShufflePlay(sortedSongs) },
                         sort = sort,
                         onSortSelected = { field -> sortState.value = sort.select(field) },
+                        fields = AlbumDetailSortFields,
                     )
                 },
                 selectedContent = {
