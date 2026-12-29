@@ -83,6 +83,7 @@ import com.xucenh.harmona.ui.QueueTrack
 import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
 import com.xucenh.harmona.ui.components.headerCurveContentShape
+import com.xucenh.harmona.ui.components.rememberScrollbarVisible
 import com.xucenh.harmona.ui.components.verticalScrollbar
 import kotlin.math.abs
 import kotlinx.coroutines.Job
@@ -380,6 +381,7 @@ fun QueueDrawer(
                     QueueEmptyState(modifier = Modifier.fillMaxWidth())
                 }
             } else {
+                val scrollbarVisible = rememberScrollbarVisible(listState)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -401,7 +403,7 @@ fun QueueDrawer(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(
                             start = 8.dp,
-                            end = ScrollbarListEndPadding,
+                            end = if (scrollbarVisible) ScrollbarListEndPadding else 8.dp,
                             top = 4.dp,
                             bottom = 24.dp,
                         ),

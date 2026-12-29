@@ -152,6 +152,7 @@ import com.xucenh.harmona.ui.components.MarqueeText
 import com.xucenh.harmona.ui.components.PillTab
 import com.xucenh.harmona.ui.components.PillTabRow
 import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.rememberScrollbarVisible
 import com.xucenh.harmona.ui.components.verticalScrollbar
 import kotlinx.coroutines.launch
 
@@ -879,13 +880,18 @@ private fun LibraryContent(
                                     val canLoadArtwork = {
                                         !listState.isScrollInProgress && !pagerState.isScrollInProgress
                                     }
+                                    val scrollbarVisible = rememberScrollbarVisible(listState)
                                     LazyColumn(
                                         state = listState,
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .verticalScrollbar(listState),
                                         contentPadding = PaddingValues(
-                                            end = ScrollbarListEndPadding - 12.dp,
+                                            end = if (scrollbarVisible) {
+                                                ScrollbarListEndPadding - 12.dp
+                                            } else {
+                                                0.dp
+                                            },
                                             bottom = 128.dp,
                                         ),
                                     ) {
@@ -1122,6 +1128,7 @@ private fun AddSongsScreen(
 ) {
     var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
     val listState = rememberLazyListState()
+    val scrollbarVisible = rememberScrollbarVisible(listState)
     Column(modifier = modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
@@ -1171,7 +1178,7 @@ private fun AddSongsScreen(
                 .weight(1f)
                 .verticalScrollbar(listState),
             contentPadding = PaddingValues(
-                end = ScrollbarListEndPadding - 12.dp,
+                end = if (scrollbarVisible) ScrollbarListEndPadding - 12.dp else 0.dp,
                 bottom = 128.dp,
             ),
         ) {

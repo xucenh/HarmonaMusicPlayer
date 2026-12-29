@@ -52,16 +52,11 @@ import com.xucenh.harmona.data.FolderCollection
 import com.xucenh.harmona.data.excludedFolderChoices
 import com.xucenh.harmona.ui.components.DrawerHandle
 import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.rememberScrollbarVisible
 import com.xucenh.harmona.ui.components.verticalScrollbar
 
 private const val ExcludedFoldersHeightFraction = 0.82f
 private val ExcludedFoldersHorizontalPadding = 20.dp
-private val ExcludedFoldersListPadding = PaddingValues(
-    start = 12.dp,
-    end = ScrollbarListEndPadding - 4.dp,
-    top = 8.dp,
-    bottom = 8.dp,
-)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -116,6 +111,7 @@ internal fun ExcludedFoldersContent(
         excludedFolderChoices(folders, excludedFolders)
     }
     val listState = rememberLazyListState()
+    val scrollbarVisible = rememberScrollbarVisible(listState)
     Column(modifier = modifier.navigationBarsPadding()) {
         DrawerHandle(Modifier.align(Alignment.CenterHorizontally))
         Text(
@@ -160,7 +156,12 @@ internal fun ExcludedFoldersContent(
                     .fillMaxWidth()
                     .weight(1f)
                     .verticalScrollbar(listState),
-                contentPadding = ExcludedFoldersListPadding,
+                contentPadding = PaddingValues(
+                    start = 12.dp,
+                    end = if (scrollbarVisible) ScrollbarListEndPadding - 4.dp else 12.dp,
+                    top = 8.dp,
+                    bottom = 8.dp,
+                ),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 items(choices, key = { it.path }) { choice ->

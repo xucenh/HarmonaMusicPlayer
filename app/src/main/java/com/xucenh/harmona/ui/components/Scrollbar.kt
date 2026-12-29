@@ -38,6 +38,14 @@ private val ScrollbarHitSlop = 8.dp
 
 internal val LocalScrollbarBottomInset = compositionLocalOf { 0.dp }
 
+@Composable
+fun rememberScrollbarVisible(state: LazyListState): Boolean =
+    state.canScrollForward || state.canScrollBackward
+
+@Composable
+fun rememberScrollbarVisible(state: ScrollState): Boolean =
+    state.maxValue in 1 until Int.MAX_VALUE
+
 private class ScrollbarMetrics(
     val trackLeft: Float,
     val trackTop: Float,

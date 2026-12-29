@@ -69,6 +69,7 @@ import com.xucenh.harmona.ui.components.LocalScrollbarBottomInset
 import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
 import com.xucenh.harmona.ui.components.headerCurveBackground
 import com.xucenh.harmona.ui.components.headerCurveContentShape
+import com.xucenh.harmona.ui.components.rememberScrollbarVisible
 import com.xucenh.harmona.ui.components.verticalScrollbar
 import com.xucenh.harmona.ui.theme.HarmonaTheme
 
@@ -177,6 +178,7 @@ internal fun SettingsContent(
     val githubUrl = stringResource(R.string.url_github)
     val creatorUrl = stringResource(R.string.url_creator)
     val scrollState = rememberScrollState()
+    val scrollbarVisible = rememberScrollbarVisible(scrollState)
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -189,7 +191,10 @@ internal fun SettingsContent(
                 .fillMaxWidth()
                 .weight(1f)
                 .verticalScrollbar(scrollState)
-                .padding(start = SettingsRowGutter, end = ScrollbarListEndPadding)
+                .padding(
+                    start = SettingsRowGutter,
+                    end = if (scrollbarVisible) ScrollbarListEndPadding else SettingsRowGutter,
+                )
                 .clip(headerCurveContentShape(radius = HeaderCurveRadius - SettingsRowGutter))
                 .verticalScroll(scrollState)
                 .padding(

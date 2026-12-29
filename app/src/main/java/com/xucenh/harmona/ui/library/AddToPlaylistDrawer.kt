@@ -69,6 +69,7 @@ import com.xucenh.harmona.data.Playlist
 import com.xucenh.harmona.data.searchPlaylists
 import com.xucenh.harmona.ui.components.DrawerHandle
 import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.rememberScrollbarVisible
 import com.xucenh.harmona.ui.components.verticalScrollbar
 import com.xucenh.harmona.ui.theme.HarmonaTheme
 
@@ -76,12 +77,6 @@ private const val AddToPlaylistHeightFraction = 0.82f
 private val AddToPlaylistHorizontalPadding = 20.dp
 private val AddToPlaylistSearchHeight = 56.dp
 private val AddToPlaylistButtonHeight = 56.dp
-private val AddToPlaylistListPadding = PaddingValues(
-    start = 12.dp,
-    end = ScrollbarListEndPadding,
-    top = 4.dp,
-    bottom = 8.dp,
-)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -201,6 +196,7 @@ internal fun AddToPlaylistContent(
     val keyboardController = LocalSoftwareKeyboardController.current
     val selectedCount = selectedIds.size
     val listState = rememberLazyListState()
+    val scrollbarVisible = rememberScrollbarVisible(listState)
     Column(modifier = modifier) {
         DrawerHandle(Modifier.align(Alignment.CenterHorizontally))
         Text(
@@ -280,7 +276,12 @@ internal fun AddToPlaylistContent(
                     .fillMaxWidth()
                     .weight(1f)
                     .verticalScrollbar(listState),
-                contentPadding = AddToPlaylistListPadding,
+                contentPadding = PaddingValues(
+                    start = 12.dp,
+                    end = if (scrollbarVisible) ScrollbarListEndPadding else 12.dp,
+                    top = 4.dp,
+                    bottom = 8.dp,
+                ),
             ) {
                 items(playlists, key = { it.key }) { playlist ->
                     val alreadyAdded = !playlist.isDevice && songIds.isNotEmpty() &&

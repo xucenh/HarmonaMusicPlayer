@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.Song
@@ -62,6 +63,7 @@ import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.components.DrawerHandle
 import com.xucenh.harmona.ui.components.MarqueeText
 import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.rememberScrollbarVisible
 import com.xucenh.harmona.ui.components.verticalScrollbar
 import com.xucenh.harmona.ui.theme.HarmonaTheme
 
@@ -148,6 +150,7 @@ internal fun SongMenuSheetContent(
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
+    val scrollbarVisible = rememberScrollbarVisible(scrollState)
     Column(
         modifier = modifier
             .navigationBarsPadding()
@@ -167,6 +170,11 @@ internal fun SongMenuSheetContent(
             onPlaylist = onPlaylist,
             onRemoveFromPlaylist = onRemoveFromPlaylist,
             modifier = Modifier.fillMaxWidth(),
+            contentEndPadding = if (scrollbarVisible) {
+                ScrollbarListEndPadding
+            } else {
+                SongMenuHorizontalPadding
+            },
         )
     }
 }
@@ -184,12 +192,13 @@ internal fun SongMenuContent(
     onPlaylist: () -> Unit,
     onRemoveFromPlaylist: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    contentEndPadding: Dp = SongMenuHorizontalPadding,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     Column(
         modifier = modifier.padding(
             start = SongMenuHorizontalPadding,
-            end = ScrollbarListEndPadding,
+            end = contentEndPadding,
             bottom = SongMenuBottomPadding,
         ),
         verticalArrangement = Arrangement.spacedBy(SongMenuContentGap),

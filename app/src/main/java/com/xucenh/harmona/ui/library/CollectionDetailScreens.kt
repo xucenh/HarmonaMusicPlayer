@@ -58,6 +58,7 @@ import com.xucenh.harmona.data.toAlbums
 import com.xucenh.harmona.ui.components.PillTab
 import com.xucenh.harmona.ui.components.PillTabRow
 import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.rememberScrollbarVisible
 import com.xucenh.harmona.ui.components.verticalScrollbar
 
 internal data class CollectionDetailActions(
@@ -99,6 +100,7 @@ internal fun AlbumDetail(
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
+    val scrollbarVisible = rememberScrollbarVisible(listState)
     val sortState = rememberDetailSort()
     val sort = sortState.value
     val sortedSongs = remember(album.songs, sort) {
@@ -168,7 +170,7 @@ internal fun AlbumDetail(
                 state = listState,
                 modifier = Modifier.fillMaxSize().verticalScrollbar(listState),
                 contentPadding = PaddingValues(
-                    end = ScrollbarListEndPadding - 12.dp,
+                    end = if (scrollbarVisible) ScrollbarListEndPadding - 12.dp else 0.dp,
                     bottom = 128.dp,
                 ),
             ) {
@@ -273,6 +275,7 @@ private fun SongCollectionDetail(
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
+    val scrollbarVisible = rememberScrollbarVisible(listState)
     val sortState = rememberDetailSort()
     val sort = sortState.value
     val sortedSongs = remember(songs, sort) {
@@ -337,7 +340,7 @@ private fun SongCollectionDetail(
                 state = listState,
                 modifier = Modifier.fillMaxSize().verticalScrollbar(listState),
                 contentPadding = PaddingValues(
-                    end = ScrollbarListEndPadding - 12.dp,
+                    end = if (scrollbarVisible) ScrollbarListEndPadding - 12.dp else 0.dp,
                     bottom = 128.dp,
                 ),
             ) {
@@ -506,6 +509,7 @@ internal fun ArtistDetail(
             ) { page ->
                 val tab = ArtistTab.entries[page]
                 val listState = listStates[page]
+                val scrollbarVisible = rememberScrollbarVisible(listState)
                 val canLoadArtwork = {
                     !listState.isScrollInProgress && !pagerState.isScrollInProgress
                 }
@@ -513,7 +517,7 @@ internal fun ArtistDetail(
                     state = listState,
                     modifier = Modifier.fillMaxSize().verticalScrollbar(listState),
                     contentPadding = PaddingValues(
-                        end = ScrollbarListEndPadding - 12.dp,
+                        end = if (scrollbarVisible) ScrollbarListEndPadding - 12.dp else 0.dp,
                         bottom = 128.dp,
                     ),
                 ) {
@@ -720,6 +724,7 @@ internal fun PlaylistDetail(
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
+    val scrollbarVisible = rememberScrollbarVisible(listState)
     val sortState = rememberDetailSort()
     val sort = sortState.value
     val playlistSongs = remember(songs, playlist.songIds) {
@@ -810,7 +815,7 @@ internal fun PlaylistDetail(
                 state = listState,
                 modifier = Modifier.fillMaxSize().verticalScrollbar(listState),
                 contentPadding = PaddingValues(
-                    end = ScrollbarListEndPadding - 12.dp,
+                    end = if (scrollbarVisible) ScrollbarListEndPadding - 12.dp else 0.dp,
                     bottom = 128.dp,
                 ),
             ) {
