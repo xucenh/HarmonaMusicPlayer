@@ -327,34 +327,39 @@ private fun LibraryHeader(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.Top,
                 ) {
                     headerMenu()
-                    Text(
-                        text = stringResource(R.string.library_title),
-                        style = MaterialTheme.typography.displaySmallEmphasized,
+                    Column(
                         modifier = Modifier
                             .weight(1f)
                             .padding(start = 4.dp),
-                    )
-                    IconButton(
-                        onClick = onSearchClick,
-                        modifier = searchBarModifier,
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Search,
-                            contentDescription = stringResource(R.string.search_hint),
-                            modifier = Modifier.size(24.dp).then(searchIconModifier),
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = stringResource(R.string.library_title),
+                                style = MaterialTheme.typography.displaySmallEmphasized,
+                                modifier = Modifier.weight(1f),
+                            )
+                            IconButton(
+                                onClick = onSearchClick,
+                                modifier = searchBarModifier,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Search,
+                                    contentDescription = stringResource(R.string.search_hint),
+                                    modifier = Modifier.size(24.dp).then(searchIconModifier),
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 12.dp),
-                )
                 Spacer(Modifier.height(12.dp))
                 ViewTabs(
                     pagerState = pagerState,

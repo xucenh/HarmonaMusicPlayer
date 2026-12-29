@@ -38,6 +38,7 @@ import com.xucenh.harmona.ui.theme.HarmonaTheme
 
 private val SettingsRowGutter = 12.dp
 private val SettingsHeaderVerticalPadding = 16.dp
+private val SettingsHeaderRowHeight = 48.dp
 private val SettingsSectionLabelHorizontalPadding = 24.dp
 private val SettingsSectionLabelBottomPadding = 8.dp
 private val SettingsSectionGap = 24.dp
@@ -126,24 +127,31 @@ private fun SettingsHeader(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = SettingsRowGutter),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Top,
             ) {
                 headerMenu()
-                Text(
-                    text = stringResource(R.string.settings_title),
-                    style = MaterialTheme.typography.displaySmallEmphasized,
+                Column(
                     modifier = Modifier
                         .weight(1f)
                         .padding(start = 4.dp),
-                )
+                ) {
+                    Row(
+                        modifier = Modifier.height(SettingsHeaderRowHeight),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_title),
+                            style = MaterialTheme.typography.displaySmallEmphasized,
+                        )
+                    }
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = stringResource(R.string.settings_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = stringResource(R.string.settings_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = SettingsRowGutter),
-            )
         }
     }
 }
