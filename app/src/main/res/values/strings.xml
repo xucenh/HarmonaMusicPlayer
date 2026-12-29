@@ -189,7 +189,7 @@
     <string name="theme_option_system">System</string>
     <string name="theme_option_light">Light</string>
     <string name="theme_option_dark">Dark</string>
-    <string name="settings_wallpaper_colors_title">Wallpaper colors</string>
+    <string name="settings_wallpaper_colors_title">Material You colors</string>
     <string name="settings_wallpaper_colors_description">Use colors from your wallpaper (Android 12 and newer).</string>
     <string name="settings_album_colors_title">Album art colors</string>
     <string name="settings_album_colors_description">Tint the player to match the current album\'s artwork.</string>
