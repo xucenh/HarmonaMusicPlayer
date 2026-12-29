@@ -52,6 +52,9 @@ interface LibraryPreferencesDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertSortPref(entity: LibrarySortEntity)
 
+    @Query("DELETE FROM library_sort_prefs")
+    suspend fun clearSortPrefs()
+
     @Query("SELECT * FROM playback_snapshot WHERE id = 1")
     suspend fun getPlaybackSnapshot(): PlaybackSnapshotEntity?
 

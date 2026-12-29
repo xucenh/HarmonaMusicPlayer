@@ -204,4 +204,7 @@
 
     <string name="library_error_title">Couldn\'t load your library</string>
     <string name="library_error_body">Something went wrong while reading your audio files.</string>
+    <string name="library_filtered_empty_title">All songs are hidden</string>
+    <string name="library_filtered_empty_body">Your library settings hide every song. Change or reset the filters in Settings.</string>
+    <string name="library_filtered_empty_action">Open settings</string>
 </resources>

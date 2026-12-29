@@ -68,6 +68,13 @@ class LibraryPreferencesRepositoryTest {
         repository.saveSort(LibraryTab.Folders, sort)
         assertEquals(mapOf(LibraryTab.Folders to sort), repository.loadSorts())
     }
+
+    @Test
+    fun clearingSorts_removesStoredSorts() = runBlocking {
+        repository.saveSort(LibraryTab.Folders, LibrarySort(SortField.NewlyAdded, ascending = false))
+        repository.clearSorts()
+        assertEquals(emptyMap<LibraryTab, LibrarySort>(), repository.loadSorts())
+    }
 }
 
 private class FakeLibraryPreferencesDao : LibraryPreferencesDao {
@@ -78,6 +85,10 @@ private class FakeLibraryPreferencesDao : LibraryPreferencesDao {
 
     override suspend fun upsertSortPref(entity: LibrarySortEntity) {
         sorts[entity.tab] = entity
+    }
+
+    override suspend fun clearSortPrefs() {
+        sorts.clear()
     }
 
     override suspend fun getPlaybackSnapshot(): PlaybackSnapshotEntity? = snapshot

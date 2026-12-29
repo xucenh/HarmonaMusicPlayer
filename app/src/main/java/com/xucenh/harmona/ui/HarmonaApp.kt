@@ -335,6 +335,7 @@ fun HarmonaApp(viewModel: HarmonaViewModel = viewModel()) {
                                         onSearchClick = { searchOpen = true },
                                         onRequestPermission = { permissionLauncher.launch(audioPermission) },
                                         onOpenSettings = { openAppSettings(context) },
+                                        onOpenLibrarySettings = { navigateTo(AppDestination.Settings) },
                                         onRefresh = viewModel::refreshLibrary,
                                         onShareLogs = {
                                             if (LogSharing.share(context)) {

@@ -18,6 +18,9 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionResult
 import androidx.media3.session.SessionToken
+import com.xucenh.harmona.HarmonaApplication
+import com.xucenh.harmona.data.AppSettings
+import com.xucenh.harmona.data.FolderCollection
 import com.xucenh.harmona.data.LibraryPreferencesRepository
 import com.xucenh.harmona.data.LibrarySort
 import com.xucenh.harmona.data.LibraryTab
@@ -30,6 +33,8 @@ import com.xucenh.harmona.data.Playlist
 import com.xucenh.harmona.data.PlaylistRepository
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.SortField
+import com.xucenh.harmona.data.isVisibleInLibrary
+import com.xucenh.harmona.data.toFolders
 import com.xucenh.harmona.diagnostics.AppLog
 import com.xucenh.harmona.playback.PlaybackService
 import com.xucenh.harmona.playback.RepeatMode
@@ -69,6 +74,7 @@ sealed interface LibraryUiState {
     data class Ready(
         val songs: List<Song>,
         val isRefreshing: Boolean = false,
+        val hasHiddenSongs: Boolean = false,
     ) : LibraryUiState
     data object Error : LibraryUiState
 }
@@ -120,6 +126,7 @@ data class HarmonaUiState(
     val sorts: Map<LibraryTab, LibrarySort> = emptyMap(),
     val likedSongIds: Set<Long> = emptySet(),
     val playlists: List<Playlist> = emptyList(),
+    val folders: List<FolderCollection> = emptyList(),
 )
 
 class HarmonaViewModel(application: Application) : AndroidViewModel(application) {
@@ -184,6 +191,10 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private val devicePlaylists = MutableStateFlow<List<Playlist>>(emptyList())
     private val libraryPreferencesRepository =
         LibraryPreferencesRepository(database.libraryPreferencesDao())
+    private val settingsRepository = (application as HarmonaApplication).settingsRepository
+    private var currentSettings: AppSettings = settingsRepository.settings.value
+    private var allSongs: List<Song> = emptyList()
+    private var fullPlaylists: List<Playlist> = emptyList()
 
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
@@ -235,6 +246,12 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     init {
         ensurePlaybackConnection()
         refreshLibrary()
+        launchGuarded("observe settings") {
+            settingsRepository.settings.collect { settings ->
+                currentSettings = settings
+                rebuildLibraryState()
+            }
+        }
         launchGuarded("load sort preferences") {
             val savedSorts = libraryPreferencesRepository.loadSorts()
             if (savedSorts.isNotEmpty()) {
@@ -255,7 +272,8 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             combine(playlistRepository.playlists, devicePlaylists) { local, device ->
                 local + device
             }.collect { playlists ->
-                _uiState.update { it.copy(playlists = playlists) }
+                fullPlaylists = playlists
+                rebuildLibraryState()
             }
         }
         launchGuarded("poll playback position") {
@@ -302,7 +320,9 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     fun refreshLibrary() {
         if (!hasAudioPermission()) {
             devicePlaylists.value = emptyList()
+            allSongs = emptyList()
             _uiState.update { it.copy(library = LibraryUiState.PermissionRequired) }
+            rebuildLibraryState()
             return
         }
         libraryJob?.cancel()
@@ -328,9 +348,8 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
                     songsById.clear()
                     songs.forEach { songsById[it.id] = it }
                     loadedLocale = locale
-                    _uiState.update { state ->
-                        state.copy(library = LibraryUiState.Ready(songs))
-                    }
+                    allSongs = songs
+                    rebuildLibraryState(becomeReady = true)
                     maybeRestorePlayback()
                     controller?.takeIf { it.isConnected }?.let(::updatePlaybackState)
                 },
@@ -338,6 +357,37 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
                     _uiState.update { it.copy(library = LibraryUiState.Error) }
                 },
             )
+        }
+    }
+
+    private fun rebuildLibraryState(becomeReady: Boolean = false) {
+        val visible = allSongs.filter { it.isVisibleInLibrary(currentSettings) }
+        val visibleIds = visible.mapTo(HashSet(visible.size)) { it.id }
+        val folders = allSongs.toFolders().sortedBy { it.sortKey }
+        val playlists = fullPlaylists.map { playlist ->
+            playlist.copy(songIds = playlist.songIds.filter { it in visibleIds })
+        }
+        _uiState.update { state ->
+            val currentLibrary = state.library
+            val library = when {
+                becomeReady -> LibraryUiState.Ready(
+                    songs = visible,
+                    hasHiddenSongs = visible.size < allSongs.size,
+                )
+                currentLibrary is LibraryUiState.Ready -> currentLibrary.copy(
+                    songs = visible,
+                    hasHiddenSongs = visible.size < allSongs.size,
+                )
+                else -> currentLibrary
+            }
+            state.copy(library = library, playlists = playlists, folders = folders)
+        }
+    }
+
+    fun resetLibrarySorts() {
+        _uiState.update { state -> state.copy(sorts = emptyMap()) }
+        launchGuarded("clear sort preferences") {
+            libraryPreferencesRepository.clearSorts()
         }
     }
 
@@ -536,18 +586,8 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         if (songs.isEmpty()) return
         val deletedIds = songs.mapTo(HashSet()) { it.id }
         deletedIds.forEach(songsById::remove)
-        _uiState.update { state ->
-            val library = state.library
-            if (library is LibraryUiState.Ready) {
-                state.copy(
-                    library = LibraryUiState.Ready(
-                        library.songs.filterNot { it.id in deletedIds },
-                    ),
-                )
-            } else {
-                state
-            }
-        }
+        allSongs = allSongs.filterNot { it.id in deletedIds }
+        rebuildLibraryState()
         controller?.takeIf { it.isConnected }?.let { player ->
             try {
                 if (player.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS)) {

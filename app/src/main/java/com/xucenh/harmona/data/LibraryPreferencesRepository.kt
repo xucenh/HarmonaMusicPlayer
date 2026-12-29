@@ -33,6 +33,8 @@ class LibraryPreferencesRepository(private val dao: LibraryPreferencesDao) {
         )
     }
 
+    suspend fun clearSorts() = dao.clearSortPrefs()
+
     suspend fun loadPlaybackSnapshot(): PlaybackSnapshot? {
         val entity = dao.getPlaybackSnapshot() ?: return null
         val queueIds = entity.queueIds

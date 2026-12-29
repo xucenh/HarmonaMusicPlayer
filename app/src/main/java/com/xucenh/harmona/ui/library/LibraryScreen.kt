@@ -55,6 +55,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Deselect
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FilterAltOff
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.MoreVert
@@ -179,6 +180,7 @@ fun LibraryScreen(
     onSearchClick: () -> Unit,
     onRequestPermission: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenLibrarySettings: () -> Unit,
     onRefresh: () -> Unit,
     onShareLogs: () -> Unit,
     onCreatePlaylist: (String, (Long) -> Unit) -> Unit,
@@ -254,19 +256,31 @@ fun LibraryScreen(
 
             is LibraryUiState.Ready -> {
                 if (state.songs.isEmpty()) {
-                    StateMessage(
-                        icon = Icons.Rounded.MusicOff,
-                        title = stringResource(R.string.empty_title),
-                        body = stringResource(R.string.empty_body),
-                    ) {
-                        FilledTonalButton(onClick = onRefresh) {
-                            Icon(
-                                imageVector = Icons.Rounded.Refresh,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.action_refresh))
+                    if (state.hasHiddenSongs) {
+                        StateMessage(
+                            icon = Icons.Rounded.FilterAltOff,
+                            title = stringResource(R.string.library_filtered_empty_title),
+                            body = stringResource(R.string.library_filtered_empty_body),
+                        ) {
+                            FilledTonalButton(onClick = onOpenLibrarySettings) {
+                                Text(stringResource(R.string.library_filtered_empty_action))
+                            }
+                        }
+                    } else {
+                        StateMessage(
+                            icon = Icons.Rounded.MusicOff,
+                            title = stringResource(R.string.empty_title),
+                            body = stringResource(R.string.empty_body),
+                        ) {
+                            FilledTonalButton(onClick = onRefresh) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Refresh,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.action_refresh))
+                            }
                         }
                     }
                 } else {
