@@ -10,7 +10,7 @@ class LibraryPreferencesRepositoryTest {
     private val repository = LibraryPreferencesRepository(dao)
 
     @Test
-    fun playbackSnapshot_roundTripsShuffleOrder() = runBlocking {
+    fun playbackSnapshot_roundTrips() = runBlocking {
         val snapshot = PlaybackSnapshot(
             queueIds = listOf(10L, 20L, 30L),
             currentSongId = 20L,
@@ -18,29 +18,11 @@ class LibraryPreferencesRepositoryTest {
             positionMs = 1234L,
             shuffleEnabled = true,
             repeatMode = 1,
-            shuffleOrder = listOf(2, 0, 1),
         )
 
         repository.savePlaybackSnapshot(snapshot)
 
         assertEquals(snapshot, repository.loadPlaybackSnapshot())
-    }
-
-    @Test
-    fun playbackSnapshot_withoutShuffleOrderLoadsWithEmptyOrder() = runBlocking {
-        dao.upsertPlaybackSnapshot(
-            PlaybackSnapshotEntity(
-                queueIds = "10,20",
-                currentSongId = 10L,
-                currentIndex = 0,
-                positionMs = 0L,
-                shuffleEnabled = false,
-                repeatMode = 0,
-                shuffleOrder = "",
-            ),
-        )
-
-        assertEquals(emptyList<Int>(), repository.loadPlaybackSnapshot()?.shuffleOrder)
     }
 
     @Test
@@ -53,7 +35,6 @@ class LibraryPreferencesRepositoryTest {
                 positionMs = 0L,
                 shuffleEnabled = false,
                 repeatMode = 0,
-                shuffleOrder = listOf(0),
             ),
         )
 

@@ -3,7 +3,29 @@ package com.xucenh.harmona.playback
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.source.ShuffleOrder
 import kotlin.random.Random
+
+/**
+ * Generates a fresh shuffle order with Media3's DefaultShuffleOrder engine.
+ * The seed defaults to the current time so every call produces a new order.
+ */
+@androidx.annotation.OptIn(UnstableApi::class)
+internal fun freshShuffleOrder(
+    size: Int,
+    seed: Long = System.nanoTime(),
+): List<Int> {
+    if (size <= 0) return emptyList()
+    val engine = ShuffleOrder.DefaultShuffleOrder(size, seed)
+    val order = ArrayList<Int>(size)
+    var index = engine.firstIndex
+    while (index != C.INDEX_UNSET && order.size < size) {
+        order += index
+        index = engine.getNextIndex(index)
+    }
+    return order
+}
 
 internal fun Timeline.shuffledWindowOrder(): List<Int> {
     if (isEmpty) return emptyList()
@@ -58,19 +80,6 @@ internal fun isValidShuffleOrder(order: List<Int>, size: Int): Boolean {
     return true
 }
 
-internal fun remapShuffleOrder(
-    order: List<Int>,
-    oldToNew: IntArray,
-    newSize: Int,
-): List<Int>? {
-    if (!isValidShuffleOrder(order, oldToNew.size) || newSize < 0) return null
-    val mapped = ArrayList<Int>(newSize)
-    for (oldIndex in order) {
-        val newIndex = oldToNew[oldIndex]
-        if (newIndex >= 0) mapped += newIndex
-    }
-    return if (isValidShuffleOrder(mapped, newSize)) mapped else null
-}
 
 internal fun remappedCurrentIndex(
     savedIndex: Int,

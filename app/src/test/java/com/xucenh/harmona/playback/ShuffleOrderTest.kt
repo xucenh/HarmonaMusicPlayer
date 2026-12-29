@@ -34,19 +34,35 @@ class ShuffleOrderTest {
     }
 
     @Test
-    fun remapShuffleOrder_dropsRemovedTracksAndKeepsShuffleOrder() {
-        val order = listOf(3, 0, 2, 1)
-        val oldToNew = intArrayOf(-1, 0, 1, 2)
-
-        assertEquals(listOf(2, 1, 0), remapShuffleOrder(order, oldToNew, newSize = 3))
+    fun freshShuffleOrder_emptyQueueReturnsEmptyOrder() {
+        assertEquals(emptyList<Int>(), freshShuffleOrder(size = 0, seed = 1L))
     }
 
     @Test
-    fun remapShuffleOrder_rejectsInvalidSavedOrPartialOrder() {
-        assertNull(remapShuffleOrder(listOf(0, 0, 1), intArrayOf(0, 1, 2), newSize = 3))
-        assertNull(remapShuffleOrder(listOf(0, 1), intArrayOf(0, 1, 2), newSize = 3))
-        assertNull(remapShuffleOrder(listOf(0, 1), intArrayOf(0, 1), newSize = 3))
+    fun freshShuffleOrder_returnsValidPermutationForQueueSize() {
+        for (size in listOf(1, 2, 3, 7, 50)) {
+            val order = freshShuffleOrder(size, seed = 42L)
+            assertEquals(size, order.size)
+            assertEquals((0 until size).toList(), order.sorted())
+        }
     }
+
+    @Test
+    fun freshShuffleOrder_sameSeedProducesSameOrder() {
+        assertEquals(
+            freshShuffleOrder(20, seed = 7L),
+            freshShuffleOrder(20, seed = 7L),
+        )
+    }
+
+    @Test
+    fun freshShuffleOrder_differentSeedsProduceDifferentOrders() {
+        assertNotEquals(
+            freshShuffleOrder(20, seed = 1L),
+            freshShuffleOrder(20, seed = 2L),
+        )
+    }
+
 
     @Test
     fun remappedCurrentIndex_usesSavedMediaIndexForDuplicateSongIds() {

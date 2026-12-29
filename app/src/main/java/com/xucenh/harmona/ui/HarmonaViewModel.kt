@@ -41,10 +41,9 @@ import com.xucenh.harmona.playback.RepeatMode
 import com.xucenh.harmona.playback.SHUFFLE_FINGERPRINT_KEY
 import com.xucenh.harmona.playback.SHUFFLE_ORDER_KEY
 import com.xucenh.harmona.playback.collectAdjacentWindowItems
-import com.xucenh.harmona.playback.isValidShuffleOrder
+import com.xucenh.harmona.playback.freshShuffleOrder
 import com.xucenh.harmona.playback.pickShuffleStartIndex
 import com.xucenh.harmona.playback.queueFingerprint
-import com.xucenh.harmona.playback.remapShuffleOrder
 import com.xucenh.harmona.playback.remappedCurrentIndex
 import com.xucenh.harmona.playback.setShuffleOrderCommand
 import com.xucenh.harmona.playback.shuffledWindowOrder
@@ -118,7 +117,6 @@ data class QueueUiState(
 private data class RestoredQueue(
     val songs: List<Song>,
     val currentIndex: Int,
-    val shuffleOrder: List<Int>?,
 )
 
 data class HarmonaUiState(
@@ -178,6 +176,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private var restoreJob: Job? = null
     private var pendingShuffleOrder: Pair<List<Long>, List<Int>>? = null
     private var cachedShuffleOrder: List<Int> = emptyList()
+    private var initialAttachHandled = false
     private var lastPersistedPlayback: PlaybackSnapshot? = null
     private var lastPlaybackPersistAtMs = 0L
     private var cachedAdjacentSongId: Long? = null
@@ -561,7 +560,16 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     fun toggleShuffle() {
         val player = activeController() ?: return
         try {
-            player.shuffleModeEnabled = !player.shuffleModeEnabled
+            val enabled = !player.shuffleModeEnabled
+            player.shuffleModeEnabled = enabled
+            if (enabled) {
+                val queueIds = queueIdsOf(player)
+                if (queueIds.isNotEmpty()) {
+                    launchGuarded("generate shuffle order") {
+                        refreshShuffleOrder(player, queueIds, "shuffle toggled on")
+                    }
+                }
+            }
         } catch (e: Exception) {
             AppLog.error("Shuffle", "Failed to toggle shuffle mode", e)
         }
@@ -925,6 +933,17 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             playNextNow(connected, songs)
         }
         try {
+            if (!initialAttachHandled) {
+                initialAttachHandled = true
+                if (connected.shuffleModeEnabled) {
+                    val queueIds = queueIdsOf(connected)
+                    if (queueIds.isNotEmpty()) {
+                        launchGuarded("generate shuffle order on app open") {
+                            refreshShuffleOrder(connected, queueIds, "app opened")
+                        }
+                    }
+                }
+            }
             maybeRestorePlayback()
             updatePlaybackState(connected, refreshQueue = true)
         } catch (e: Exception) {
@@ -952,8 +971,6 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             try {
                 val queueIds = restored.songs.map { it.id }
                 savedQueueIds = queueIds
-                cachedShuffleOrder = restored.shuffleOrder.orEmpty()
-                pendingShuffleOrder = restored.shuffleOrder?.let { queueIds to it }
                 player.repeatMode = snapshot.repeatMode
                 player.shuffleModeEnabled = snapshot.shuffleEnabled
                 player.setMediaItems(
@@ -961,20 +978,8 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
                     restored.currentIndex,
                     snapshot.positionMs.coerceAtLeast(0L),
                 )
-                val shuffleOrder = restored.shuffleOrder
-                if (shuffleOrder != null) {
-                    val applied = applyShuffleOrder(player, queueIds, shuffleOrder)
-                    if (!applied) {
-                        AppLog.warn(
-                            "Shuffle",
-                            "Saved shuffle order was rejected during restore; using a fresh order " +
-                                "(queueSize=${queueIds.size}, shuffleEnabled=${snapshot.shuffleEnabled})",
-                        )
-                        if (pendingShuffleOrder?.second == shuffleOrder) {
-                            pendingShuffleOrder = null
-                            cachedShuffleOrder = emptyList()
-                        }
-                    }
+                if (snapshot.shuffleEnabled) {
+                    refreshShuffleOrder(player, queueIds, "app opened")
                 }
                 if (!player.isConnected || controller !== player) return@launchGuarded
                 player.prepare()
@@ -1010,8 +1015,49 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         return RestoredQueue(
             songs = songs,
             currentIndex = currentIndex,
-            shuffleOrder = remapShuffleOrder(snapshot.shuffleOrder, oldToNew, songs.size),
         )
+    }
+
+    private suspend fun refreshShuffleOrder(
+        player: MediaController,
+        queueIds: List<Long>,
+        reason: String,
+    ) {
+        if (queueIds.isEmpty()) return
+        val order = freshShuffleOrder(queueIds.size)
+        cachedShuffleOrder = order
+        pendingShuffleOrder = queueIds to order
+        val applied = applyShuffleOrder(player, queueIds, order)
+        if (!applied) {
+            AppLog.warn(
+                "Shuffle",
+                "Could not apply fresh shuffle order ($reason, queueSize=${queueIds.size})",
+            )
+            if (pendingShuffleOrder?.second == order) {
+                pendingShuffleOrder = null
+                cachedShuffleOrder = emptyList()
+            }
+            return
+        }
+        val orderPreview = if (order.size <= SHUFFLE_LOG_LIMIT) {
+            order.joinToString(",")
+        } else {
+            order.take(SHUFFLE_LOG_LIMIT).joinToString(",") + ",...(${order.size})"
+        }
+        AppLog.info(
+            "Shuffle",
+            "Generated new shuffle order ($reason, queueSize=${queueIds.size}, order=$orderPreview)",
+        )
+    }
+
+    private fun queueIdsOf(player: Player): List<Long> {
+        val size = player.mediaItemCount
+        val ids = ArrayList<Long>(size)
+        for (index in 0 until size) {
+            val id = player.getMediaItemAt(index).mediaId.toLongOrNull() ?: return emptyList()
+            ids += id
+        }
+        return ids
     }
 
     private suspend fun applyShuffleOrder(
@@ -1100,9 +1146,6 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         val queueIds = savedQueueIds
         val currentIndex = player.currentMediaItemIndex
         if (queueIds.isEmpty() || currentIndex !in queueIds.indices) return
-        val shuffleOrder = cachedShuffleOrder.takeIf {
-            isValidShuffleOrder(it, queueIds.size)
-        }.orEmpty()
         val candidate = PlaybackSnapshot(
             queueIds = queueIds,
             currentSongId = currentMediaId,
@@ -1110,7 +1153,6 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             positionMs = player.currentPosition.coerceAtLeast(0L),
             shuffleEnabled = player.shuffleModeEnabled,
             repeatMode = player.repeatMode,
-            shuffleOrder = shuffleOrder,
         )
         val previous = lastPersistedPlayback
         if (previous == candidate) return
@@ -1119,8 +1161,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             previous.currentSongId != candidate.currentSongId ||
             previous.currentIndex != candidate.currentIndex ||
             previous.shuffleEnabled != candidate.shuffleEnabled ||
-            previous.repeatMode != candidate.repeatMode ||
-            previous.shuffleOrder != candidate.shuffleOrder
+            previous.repeatMode != candidate.repeatMode
         val isPlaying = player.playWhenReady &&
             player.playbackState != Player.STATE_ENDED &&
             player.playbackState != Player.STATE_IDLE
@@ -1291,6 +1332,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         const val RESTART_THRESHOLD_MS = 3_000L
         const val ADJACENT_LOOKAHEAD = 3
         const val ADJACENT_SCAN_LIMIT = 16
+        const val SHUFFLE_LOG_LIMIT = 32
         const val INITIAL_RECONNECT_DELAY_MS = 250L
         const val MAX_RECONNECT_DELAY_MS = 5_000L
         const val PLAYBACK_SAVE_INTERVAL_MS = 1_000L
