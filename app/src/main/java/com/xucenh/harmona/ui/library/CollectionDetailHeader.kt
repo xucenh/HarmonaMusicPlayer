@@ -91,19 +91,26 @@ private class DetailCollapseState {
     var rangePx: Float = 1f
 }
 
-private val DetailSortSaver = listSaver<LibrarySort, Any>(
+private fun detailSortSaver(fields: List<SortField>) = listSaver<LibrarySort, Any>(
     save = { listOf(it.field.ordinal, it.ascending) },
     restore = {
-        LibrarySort(
-            field = SortField.entries[it[0] as Int],
-            ascending = it[1] as Boolean,
-        )
+        val field = SortField.entries[it[0] as Int]
+        if (field in fields) {
+            LibrarySort(
+                field = field,
+                ascending = it[1] as Boolean,
+            )
+        } else {
+            LibrarySort.defaultFor(fields.firstOrNull() ?: SortField.Title)
+        }
     },
 )
 
 @Composable
-internal fun rememberDetailSort(): MutableState<LibrarySort> =
-    rememberSaveable(stateSaver = DetailSortSaver) { mutableStateOf(LibrarySort()) }
+internal fun rememberDetailSort(
+    fields: List<SortField> = SortField.entries,
+): MutableState<LibrarySort> =
+    rememberSaveable(stateSaver = detailSortSaver(fields)) { mutableStateOf(LibrarySort()) }
 
 @Composable
 internal fun DetailActionRow(
@@ -111,6 +118,7 @@ internal fun DetailActionRow(
     sort: LibrarySort,
     onSortSelected: (SortField) -> Unit,
     modifier: Modifier = Modifier,
+    fields: List<SortField> = SortField.entries,
     center: (@Composable () -> Unit)? = null,
 ) {
     Row(
@@ -132,6 +140,7 @@ internal fun DetailActionRow(
         SortMenuButton(
             sort = sort,
             onSortSelected = onSortSelected,
+            fields = fields,
         )
     }
 }

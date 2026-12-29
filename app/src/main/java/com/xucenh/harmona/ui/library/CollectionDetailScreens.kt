@@ -397,6 +397,12 @@ private fun SongCollectionDetail(
 
 private enum class ArtistTab { Songs, Albums }
 
+private val ArtistDetailSortFields = listOf(
+    SortField.Title,
+    SortField.Album,
+    SortField.NewlyAdded,
+)
+
 @Composable
 internal fun ArtistDetail(
     artist: ArtistCollection,
@@ -408,7 +414,7 @@ internal fun ArtistDetail(
 ) {
     val pagerState = rememberPagerState { ArtistTab.entries.size }
     val listStates = remember { ArtistTab.entries.map { LazyListState() } }
-    val sortState = rememberDetailSort()
+    val sortState = rememberDetailSort(ArtistDetailSortFields)
     val sort = sortState.value
     val sortedSongs = remember(artist.songs, sort) {
         artist.songs.sortFor(sort)
@@ -416,13 +422,7 @@ internal fun ArtistDetail(
     val albums = remember(artist.songs, sort) {
         artist.songs.toAlbums().sortedFor(
             sort = sort,
-            name = { album ->
-                if (sort.field == SortField.Artist) {
-                    album.artists.joinToString(", ")
-                } else {
-                    album.name
-                }
-            },
+            name = { it.name },
             newest = { it.newestAddedSeconds },
         )
     }
@@ -470,6 +470,7 @@ internal fun ArtistDetail(
                         onShuffle = { actions.onShufflePlay(sortedSongs) },
                         sort = sort,
                         onSortSelected = { field -> sortState.value = sort.select(field) },
+                        fields = ArtistDetailSortFields,
                     )
                 },
                 selectedContent = {
