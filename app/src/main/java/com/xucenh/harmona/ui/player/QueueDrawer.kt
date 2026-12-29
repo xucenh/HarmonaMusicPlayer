@@ -82,6 +82,7 @@ import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.ui.QueueTrack
 import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.rememberScrollbarDragState
 import com.xucenh.harmona.ui.components.headerCurveContentShape
 import com.xucenh.harmona.ui.components.rememberScrollbarVisible
 import com.xucenh.harmona.ui.components.verticalScrollbar
@@ -123,6 +124,7 @@ fun QueueDrawer(
 ) {
     val density = LocalDensity.current
     val listState = rememberLazyListState()
+    val scrollbarDragState = rememberScrollbarDragState()
     val scope = rememberCoroutineScope()
     val rowHeightPx = with(density) { QueueRowHeight.toPx() }
 
@@ -387,7 +389,7 @@ fun QueueDrawer(
                         .fillMaxWidth()
                         .weight(1f)
                         .clip(headerCurveContentShape())
-                        .verticalScrollbar(listState)
+                        .verticalScrollbar(listState, scrollbarDragState)
                         .pointerInput(Unit) {
                             awaitEachGesture {
                                 awaitFirstDown(
@@ -420,7 +422,9 @@ fun QueueDrawer(
                                     isDragging = draggingKey == row.key,
                                     dragOffsetY = { dragOffsetY },
                                     canLoadArtwork = {
-                                        !listState.isScrollInProgress && draggingKey == null
+                                        !listState.isScrollInProgress &&
+                                            draggingKey == null &&
+                                            !scrollbarDragState.isDragging
                                     },
                                     onPlay = { onPlay(row.mediaIndex) },
                                     onRemove = { onRemove(row.mediaIndex) },

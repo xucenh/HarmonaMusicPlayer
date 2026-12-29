@@ -8,8 +8,14 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -24,7 +30,10 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 // Segmented scrollbar geometry, sized from the right-edge reference crop at 2x density.
@@ -36,7 +45,20 @@ private val ScrollbarActiveHeight = 52.dp
 private val ScrollbarSegmentGap = 4.5.dp
 private val ScrollbarHitSlop = 8.dp
 
+// Keep lazy-list drags to roughly one row per frame so LazyColumn composes only the rows that
+// enter the viewport instead of rebuilding a full page in a single frame.
+private const val ScrollbarMaxStepRows = 1.25f
+
 internal val LocalScrollbarBottomInset = compositionLocalOf { 0.dp }
+
+@Stable
+class ScrollbarDragState internal constructor() {
+    var isDragging: Boolean by mutableStateOf(false)
+        internal set
+}
+
+@Composable
+fun rememberScrollbarDragState(): ScrollbarDragState = remember { ScrollbarDragState() }
 
 @Composable
 fun rememberScrollbarVisible(state: LazyListState): Boolean =
@@ -70,14 +92,17 @@ private class ScrollbarMetrics(
         return inHorizontalBounds && position.y in trackTop..trackBottom
     }
 
-    fun activeTop(scrollOffset: Int): Float {
-        val fraction = if (maxScrollOffset > 0) {
+    fun fractionForScrollOffset(scrollOffset: Int): Float =
+        if (maxScrollOffset > 0) {
             (scrollOffset.toFloat() / maxScrollOffset).coerceIn(0f, 1f)
         } else {
             0f
         }
-        return activeTopMin + fraction * activeTravel
-    }
+
+    fun activeTopForFraction(fraction: Float): Float =
+        activeTopMin + fraction.coerceIn(0f, 1f) * activeTravel
+
+    fun activeTop(scrollOffset: Int): Float = activeTopForFraction(fractionForScrollOffset(scrollOffset))
 
     fun fractionForActiveTop(top: Float): Float =
         if (activeTravel > 0f) {
@@ -127,41 +152,117 @@ private fun scrollbarMetrics(
     )
 }
 
-@Composable
-fun Modifier.verticalScrollbar(state: LazyListState): Modifier {
-    val indicatorState = state.scrollIndicatorState
-    return verticalScrollbar(indicatorState) { fraction ->
-        if (indicatorState != null) {
-            val maxScrollOffset = indicatorState.contentSize - indicatorState.viewportSize
-            if (maxScrollOffset > 0) {
-                val targetPx = fraction * maxScrollOffset
-                val deltaPx = targetPx - indicatorState.scrollOffset
-                state.scrollBy(deltaPx)
-            }
-        }
-    }
+private fun lazyListScrollTarget(
+    state: LazyListState,
+    fraction: Float,
+): Pair<Int, Int>? {
+    val indicatorState = state.scrollIndicatorState ?: return null
+    val layoutInfo = state.layoutInfo
+    val totalItems = layoutInfo.totalItemsCount
+    val visibleItems = layoutInfo.visibleItemsInfo
+    if (totalItems <= 0 || visibleItems.isEmpty()) return null
+
+    val viewportSize = indicatorState.viewportSize
+    val contentSize = indicatorState.contentSize
+    if (viewportSize <= 0 || contentSize <= viewportSize) return null
+    val maxScrollOffset = contentSize - viewportSize
+
+    var visibleSizeSum = 0L
+    for (item in visibleItems) visibleSizeSum += item.size
+    val averageItemSize = visibleSizeSum.toFloat() / visibleItems.size +
+        layoutInfo.mainAxisItemSpacing
+    if (averageItemSize <= 0f) return null
+
+    val targetOffset = (fraction.coerceIn(0f, 1f) * maxScrollOffset).roundToInt()
+    val targetIndex = (targetOffset / averageItemSize).toInt()
+        .coerceIn(0, totalItems - 1)
+    val targetItemOffset = (targetOffset - targetIndex * averageItemSize)
+        .roundToInt()
+        .coerceAtLeast(0)
+    return targetIndex to targetItemOffset
+}
+
+private fun averageLazyItemSize(state: LazyListState): Float? {
+    val layoutInfo = state.layoutInfo
+    val visibleItems = layoutInfo.visibleItemsInfo
+    if (visibleItems.isEmpty()) return null
+    var visibleSizeSum = 0L
+    for (item in visibleItems) visibleSizeSum += item.size
+    val averageItemSize = visibleSizeSum.toFloat() / visibleItems.size +
+        layoutInfo.mainAxisItemSpacing
+    return averageItemSize.takeIf { it > 0f }
+}
+
+private suspend fun scrollLazyListTowardFraction(
+    state: LazyListState,
+    fraction: Float,
+) {
+    val indicatorState = state.scrollIndicatorState ?: return
+    val viewportSize = indicatorState.viewportSize
+    val contentSize = indicatorState.contentSize
+    if (viewportSize <= 0 || contentSize <= viewportSize) return
+
+    val maxScrollOffset = contentSize - viewportSize
+    val targetOffset = fraction.coerceIn(0f, 1f) * maxScrollOffset
+    val delta = targetOffset - indicatorState.scrollOffset
+    if (abs(delta) < 0.5f) return
+
+    val averageItemSize = averageLazyItemSize(state) ?: return
+    val maxStep = averageItemSize * ScrollbarMaxStepRows
+    state.scrollBy(delta.coerceIn(-maxStep, maxStep))
 }
 
 @Composable
-fun Modifier.verticalScrollbar(state: ScrollState): Modifier {
-    val indicatorState = state.scrollIndicatorState
-    return verticalScrollbar(indicatorState) { fraction ->
-        if (indicatorState != null) {
-            val maxScrollOffset = indicatorState.contentSize - indicatorState.viewportSize
-            if (maxScrollOffset > 0) {
-                state.scrollTo((fraction * maxScrollOffset).roundToInt())
-            }
+fun Modifier.verticalScrollbar(
+    state: LazyListState,
+    dragState: ScrollbarDragState? = null,
+): Modifier = verticalScrollbar(
+    state = state.scrollIndicatorState,
+    dragState = dragState,
+    paced = true,
+    onJumpToFraction = { fraction ->
+        lazyListScrollTarget(state, fraction)?.let { (index, offset) ->
+            state.requestScrollToItem(index, offset)
         }
-    }
+    },
+    onStepToFraction = { fraction -> scrollLazyListTowardFraction(state, fraction) },
+)
+
+@Composable
+fun Modifier.verticalScrollbar(
+    state: ScrollState,
+    dragState: ScrollbarDragState? = null,
+): Modifier {
+    val indicatorState = state.scrollIndicatorState
+    return verticalScrollbar(
+        state = indicatorState,
+        dragState = dragState,
+        paced = false,
+        onJumpToFraction = { fraction ->
+            if (indicatorState != null) {
+                val maxScrollOffset = indicatorState.contentSize - indicatorState.viewportSize
+                if (maxScrollOffset > 0) {
+                    val target = (fraction.coerceIn(0f, 1f) * maxScrollOffset)
+                        .roundToInt()
+                        .coerceIn(0, state.maxValue)
+                    state.dispatchRawDelta((target - state.value).toFloat())
+                }
+            }
+        },
+    )
 }
 
 @Composable
 private fun Modifier.verticalScrollbar(
     state: ScrollIndicatorState?,
-    onScrollToFraction: suspend (Float) -> Unit,
+    dragState: ScrollbarDragState?,
+    paced: Boolean,
+    onJumpToFraction: (Float) -> Unit,
+    onStepToFraction: (suspend (Float) -> Unit)? = null,
 ): Modifier {
     if (state == null) return this
     val scope = rememberCoroutineScope()
+    val dragFraction = remember { mutableStateOf<Float?>(null) }
     val layoutDirection = LocalLayoutDirection.current
     val bottomInset = with(LocalDensity.current) { LocalScrollbarBottomInset.current.toPx() }
     val inactiveColor = MaterialTheme.colorScheme.secondaryContainer
@@ -177,7 +278,9 @@ private fun Modifier.verticalScrollbar(
                 layoutDirection = layoutDirection,
                 bottomInset = bottomInset,
             ) ?: return@drawWithContent
-            val activeTop = metrics.activeTop(state.scrollOffset)
+            val activeTop = metrics.activeTopForFraction(
+                dragFraction.value ?: metrics.fractionForScrollOffset(state.scrollOffset),
+            )
             val cornerRadius = CornerRadius(metrics.trackWidth / 2f)
 
             val topSegmentHeight = activeTop - metrics.segmentGap - metrics.trackTop
@@ -208,7 +311,7 @@ private fun Modifier.verticalScrollbar(
                 )
             }
         }
-        .pointerInput(state, layoutDirection, bottomInset) {
+        .pointerInput(state, layoutDirection, bottomInset, dragState, paced) {
             val density = this
             val hitSlop = with(density) { ScrollbarHitSlop.toPx() }
             awaitEachGesture {
@@ -228,36 +331,67 @@ private fun Modifier.verticalScrollbar(
                     return@awaitEachGesture
                 }
                 down.consume()
+                dragState?.isDragging = true
+                var frameJob: Job? = null
 
-                val activeTop = metrics.activeTop(state.scrollOffset)
-                val dragOffsetInActive = if (
-                    down.position.y in activeTop..(activeTop + metrics.activeHeight)
-                ) {
-                    (down.position.y - activeTop).coerceIn(0f, metrics.activeHeight)
-                } else {
-                    val targetTop = (down.position.y - metrics.activeHeight / 2f)
-                        .coerceIn(metrics.activeTopMin, metrics.activeTopMax)
-                    scope.launch {
-                        onScrollToFraction(metrics.fractionForActiveTop(targetTop))
-                    }
-                    (down.position.y - targetTop).coerceIn(0f, metrics.activeHeight)
-                }
-
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                    if (!change.pressed) {
-                        change.consume()
-                        break
-                    }
-                    if (change.positionChanged()) {
-                        change.consume()
-                        val targetTop = (change.position.y - dragOffsetInActive)
-                            .coerceIn(metrics.activeTopMin, metrics.activeTopMax)
-                        scope.launch {
-                            onScrollToFraction(metrics.fractionForActiveTop(targetTop))
+                fun updatePacedFraction(fraction: Float) {
+                    dragFraction.value = fraction
+                    if (frameJob == null && paced) {
+                        val step = onStepToFraction ?: return
+                        frameJob = scope.launch {
+                            while (isActive) {
+                                withFrameNanos { }
+                                val target = dragFraction.value ?: break
+                                step(target)
+                            }
                         }
                     }
+                }
+
+                try {
+                    val activeTop = metrics.activeTop(state.scrollOffset)
+                    val dragOffsetInActive = if (
+                        down.position.y in activeTop..(activeTop + metrics.activeHeight)
+                    ) {
+                        (down.position.y - activeTop).coerceIn(0f, metrics.activeHeight)
+                    } else {
+                        val targetTop = (down.position.y - metrics.activeHeight / 2f)
+                            .coerceIn(metrics.activeTopMin, metrics.activeTopMax)
+                        val fraction = metrics.fractionForActiveTop(targetTop)
+                        if (paced) {
+                            updatePacedFraction(fraction)
+                        } else {
+                            onJumpToFraction(fraction)
+                        }
+                        (down.position.y - targetTop).coerceIn(0f, metrics.activeHeight)
+                    }
+
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if (!change.pressed) {
+                            change.consume()
+                            break
+                        }
+                        if (change.positionChanged()) {
+                            change.consume()
+                            val targetTop = (change.position.y - dragOffsetInActive)
+                                .coerceIn(metrics.activeTopMin, metrics.activeTopMax)
+                            val fraction = metrics.fractionForActiveTop(targetTop)
+                            if (paced) {
+                                updatePacedFraction(fraction)
+                            } else {
+                                onJumpToFraction(fraction)
+                            }
+                        }
+                    }
+                } finally {
+                    frameJob?.cancel()
+                    if (paced) {
+                        dragFraction.value?.let(onJumpToFraction)
+                        dragFraction.value = null
+                    }
+                    dragState?.isDragging = false
                 }
             }
         }

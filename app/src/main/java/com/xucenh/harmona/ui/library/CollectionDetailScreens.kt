@@ -58,6 +58,7 @@ import com.xucenh.harmona.data.toAlbums
 import com.xucenh.harmona.ui.components.PillTab
 import com.xucenh.harmona.ui.components.PillTabRow
 import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.rememberScrollbarDragState
 import com.xucenh.harmona.ui.components.rememberScrollbarVisible
 import com.xucenh.harmona.ui.components.verticalScrollbar
 
@@ -100,6 +101,7 @@ internal fun AlbumDetail(
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
+    val scrollbarDragState = rememberScrollbarDragState()
     val scrollbarVisible = rememberScrollbarVisible(listState)
     val sortState = rememberDetailSort()
     val sort = sortState.value
@@ -168,7 +170,7 @@ internal fun AlbumDetail(
         content = {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize().verticalScrollbar(listState),
+                modifier = Modifier.fillMaxSize().verticalScrollbar(listState, scrollbarDragState),
                 contentPadding = PaddingValues(
                     end = if (scrollbarVisible) ScrollbarListEndPadding - 12.dp else 0.dp,
                     bottom = 128.dp,
@@ -182,7 +184,9 @@ internal fun AlbumDetail(
                     SongRow(
                         song = song,
                         isCurrent = song.id == currentSongId(),
-                        canLoadArtwork = { !listState.isScrollInProgress },
+                        canLoadArtwork = {
+                            !listState.isScrollInProgress && !scrollbarDragState.isDragging
+                        },
                         onClick = {
                             if (selection.isActive) {
                                 selection.toggle(selectionKey)
@@ -275,6 +279,7 @@ private fun SongCollectionDetail(
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
+    val scrollbarDragState = rememberScrollbarDragState()
     val scrollbarVisible = rememberScrollbarVisible(listState)
     val sortState = rememberDetailSort()
     val sort = sortState.value
@@ -338,7 +343,7 @@ private fun SongCollectionDetail(
         content = {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize().verticalScrollbar(listState),
+                modifier = Modifier.fillMaxSize().verticalScrollbar(listState, scrollbarDragState),
                 contentPadding = PaddingValues(
                     end = if (scrollbarVisible) ScrollbarListEndPadding - 12.dp else 0.dp,
                     bottom = 128.dp,
@@ -352,7 +357,9 @@ private fun SongCollectionDetail(
                     SongRow(
                         song = song,
                         isCurrent = song.id == currentSongId(),
-                        canLoadArtwork = { !listState.isScrollInProgress },
+                        canLoadArtwork = {
+                            !listState.isScrollInProgress && !scrollbarDragState.isDragging
+                        },
                         onClick = {
                             if (selection.isActive) {
                                 selection.toggle(selectionKey)
@@ -509,13 +516,16 @@ internal fun ArtistDetail(
             ) { page ->
                 val tab = ArtistTab.entries[page]
                 val listState = listStates[page]
+                val scrollbarDragState = rememberScrollbarDragState()
                 val scrollbarVisible = rememberScrollbarVisible(listState)
                 val canLoadArtwork = {
-                    !listState.isScrollInProgress && !pagerState.isScrollInProgress
+                    !listState.isScrollInProgress &&
+                        !pagerState.isScrollInProgress &&
+                        !scrollbarDragState.isDragging
                 }
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize().verticalScrollbar(listState),
+                    modifier = Modifier.fillMaxSize().verticalScrollbar(listState, scrollbarDragState),
                     contentPadding = PaddingValues(
                         end = if (scrollbarVisible) ScrollbarListEndPadding - 12.dp else 0.dp,
                         bottom = 128.dp,
@@ -724,6 +734,7 @@ internal fun PlaylistDetail(
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
+    val scrollbarDragState = rememberScrollbarDragState()
     val scrollbarVisible = rememberScrollbarVisible(listState)
     val sortState = rememberDetailSort()
     val sort = sortState.value
@@ -813,7 +824,7 @@ internal fun PlaylistDetail(
         content = {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize().verticalScrollbar(listState),
+                modifier = Modifier.fillMaxSize().verticalScrollbar(listState, scrollbarDragState),
                 contentPadding = PaddingValues(
                     end = if (scrollbarVisible) ScrollbarListEndPadding - 12.dp else 0.dp,
                     bottom = 128.dp,
@@ -843,7 +854,9 @@ internal fun PlaylistDetail(
                         SongRow(
                             song = song,
                             isCurrent = song.id == currentSongId(),
-                            canLoadArtwork = { !listState.isScrollInProgress },
+                            canLoadArtwork = {
+                                !listState.isScrollInProgress && !scrollbarDragState.isDragging
+                            },
                             onClick = {
                                 if (selection.isActive) {
                                     selection.toggle(selectionKey)

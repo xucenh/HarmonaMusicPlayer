@@ -152,6 +152,7 @@ import com.xucenh.harmona.ui.components.MarqueeText
 import com.xucenh.harmona.ui.components.PillTab
 import com.xucenh.harmona.ui.components.PillTabRow
 import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.rememberScrollbarDragState
 import com.xucenh.harmona.ui.components.rememberScrollbarVisible
 import com.xucenh.harmona.ui.components.verticalScrollbar
 import kotlinx.coroutines.launch
@@ -877,15 +878,18 @@ private fun LibraryContent(
                                 }
 
                                 else -> {
+                                    val scrollbarDragState = rememberScrollbarDragState()
                                     val canLoadArtwork = {
-                                        !listState.isScrollInProgress && !pagerState.isScrollInProgress
+                                        !listState.isScrollInProgress &&
+                                            !pagerState.isScrollInProgress &&
+                                            !scrollbarDragState.isDragging
                                     }
                                     val scrollbarVisible = rememberScrollbarVisible(listState)
                                     LazyColumn(
                                         state = listState,
                                         modifier = Modifier
                                             .fillMaxSize()
-                                            .verticalScrollbar(listState),
+                                            .verticalScrollbar(listState, scrollbarDragState),
                                         contentPadding = PaddingValues(
                                             end = if (scrollbarVisible) {
                                                 ScrollbarListEndPadding - 12.dp
@@ -1128,6 +1132,7 @@ private fun AddSongsScreen(
 ) {
     var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
     val listState = rememberLazyListState()
+    val scrollbarDragState = rememberScrollbarDragState()
     val scrollbarVisible = rememberScrollbarVisible(listState)
     Column(modifier = modifier.fillMaxSize()) {
         Row(
@@ -1176,7 +1181,7 @@ private fun AddSongsScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .verticalScrollbar(listState),
+                .verticalScrollbar(listState, scrollbarDragState),
             contentPadding = PaddingValues(
                 end = if (scrollbarVisible) ScrollbarListEndPadding - 12.dp else 0.dp,
                 bottom = 128.dp,
@@ -1194,7 +1199,9 @@ private fun AddSongsScreen(
                             selectedIds + song.id
                         }
                     },
-                    canLoadArtwork = { !listState.isScrollInProgress },
+                    canLoadArtwork = {
+                        !listState.isScrollInProgress && !scrollbarDragState.isDragging
+                    },
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
             }
