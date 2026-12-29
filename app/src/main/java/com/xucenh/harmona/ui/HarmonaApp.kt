@@ -74,8 +74,11 @@ import kotlinx.coroutines.launch
 fun HarmonaApp(
     viewModel: HarmonaViewModel = viewModel(),
     settings: AppSettings,
+    onSettingsChange: (AppSettings) -> Unit,
+    onResetSettings: () -> Unit,
 ) {
     val context = LocalContext.current
+    val appVersion = remember(context) { appVersionName(context) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentSongIdState = viewModel.currentSongId.collectAsStateWithLifecycle()
     val pendingLogShare by AppLog.pendingShare.collectAsStateWithLifecycle()
@@ -367,12 +370,19 @@ fun HarmonaApp(
 
                         AppDestination.Settings -> {
                             SettingsScreen(
+                                settings = settings,
+                                folders = uiState.folders,
+                                appVersion = appVersion,
+                                dynamicColorAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+                                onSettingsChange = onSettingsChange,
                                 onShareLogs = {
                                     if (LogSharing.share(context)) {
                                         AppLog.clearPendingShare(context)
                                     }
                                 },
                                 onOpenSystemSettings = { openAppSettings(context) },
+                                onOpenUrl = { url -> openUrl(context, url) },
+                                onResetSettings = onResetSettings,
                                 onBack = { navigateTo(AppDestination.Library) },
                                 headerMenu = {
                                     AppDestinationMenu(
@@ -638,4 +648,18 @@ private fun openAppSettings(context: Context) {
         Uri.fromParts("package", context.packageName, null),
     )
     context.startActivity(intent)
+}
+
+@Suppress("DEPRECATION")
+private fun appVersionName(context: Context): String =
+    runCatching {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    }.getOrNull().orEmpty()
+
+private fun openUrl(context: Context, url: String) {
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    } catch (e: Exception) {
+        AppLog.warn("Settings", "No activity available to open $url", e)
+    }
 }

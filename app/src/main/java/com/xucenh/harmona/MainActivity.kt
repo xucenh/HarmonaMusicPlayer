@@ -37,7 +37,15 @@ class MainActivity : ComponentActivity() {
                 )
             }
             HarmonaTheme(darkTheme = darkTheme, dynamicColor = settings.dynamicColor) {
-                HarmonaApp(viewModel = viewModel, settings = settings)
+                HarmonaApp(
+                    viewModel = viewModel,
+                    settings = settings,
+                    onSettingsChange = settingsRepository::set,
+                    onResetSettings = {
+                        settingsRepository.reset()
+                        viewModel.resetLibrarySorts()
+                    },
+                )
             }
         }
     }
