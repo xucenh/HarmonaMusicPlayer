@@ -57,59 +57,35 @@ internal fun Modifier.headerCurveBackground(
 
 /**
  * Clip shape for content that scrolls directly under a [headerCurveBackground] header.
- * With [inset] zero, the curved shoulders match the header curve at the screen edges over
- * the same horizontal distance, so scrolled content is cut out along the header curve
- * instead of a straight line.
- *
- * When the clipped container is inset horizontally by [inset], the shoulders start partway
- * down the same header curve and stay tangent to the container sides, so the gap between
- * header and content stays even across the width without a sharp corner.
+ * The top edge stays flat across the middle and bends down to [radius] at the container
+ * edges over the same horizontal distance, matching the header curve's corner shape and
+ * staying tangent to the sides so scrolled content has a smooth rounded container edge.
  */
-internal fun headerCurveContentShape(
-    radius: Dp = HeaderCurveRadius,
-    inset: Dp = 0.dp,
-): Shape = HeaderCurveContentShape(radius, inset)
+internal fun headerCurveContentShape(radius: Dp = HeaderCurveRadius): Shape =
+    HeaderCurveContentShape(radius)
 
-private class HeaderCurveContentShape(
-    private val radius: Dp,
-    private val inset: Dp,
-) : Shape {
+private class HeaderCurveContentShape(private val radius: Dp) : Shape {
     override fun createOutline(
         size: Size,
         layoutDirection: LayoutDirection,
         density: Density,
     ): Outline {
         val edge = with(density) { radius.toPx() }
-        val insetPx = with(density) { inset.toPx() }.coerceIn(0f, edge)
-        val k = edge * CurveControlFactor
-        // Header corner cubic from the flat top (edge, 0) to the screen edge (0, edge).
-        // Find where the inset container edge starts and how far the header has dropped there.
-        var lo = 0f
-        var hi = 1f
-        repeat(20) {
-            val t = (lo + hi) / 2f
-            val oneMinus = 1f - t
-            val x = edge * oneMinus * oneMinus * oneMinus +
-                3f * (edge - k) * oneMinus * oneMinus * t
-            if (x > insetPx) lo = t else hi = t
-        }
-        val t = (lo + hi) / 2f
-        val drop = (t * t * (3f * (1f - t) * (edge - k) + t * edge))
-            .coerceAtMost(size.height)
-        val span = (edge - insetPx).coerceAtMost(size.width / 2f)
-        val kx = span * CurveControlFactor
-        val ky = drop * CurveControlFactor
+        val vertical = edge.coerceAtMost(size.height)
+        val horizontal = edge.coerceAtMost(size.width / 2f)
+        val kx = horizontal * CurveControlFactor
+        val ky = vertical * CurveControlFactor
         val path = Path().apply {
-            moveTo(0f, drop)
-            cubicTo(0f, drop - ky, span - kx, 0f, span, 0f)
-            lineTo(size.width - span, 0f)
+            moveTo(0f, vertical)
+            cubicTo(0f, vertical - ky, horizontal - kx, 0f, horizontal, 0f)
+            lineTo(size.width - horizontal, 0f)
             cubicTo(
-                size.width - span + kx,
+                size.width - horizontal + kx,
                 0f,
                 size.width,
-                drop - ky,
+                vertical - ky,
                 size.width,
-                drop,
+                vertical,
             )
             lineTo(size.width, size.height)
             lineTo(0f, size.height)
@@ -119,7 +95,7 @@ private class HeaderCurveContentShape(
     }
 
     override fun equals(other: Any?): Boolean =
-        other is HeaderCurveContentShape && other.radius == radius && other.inset == inset
+        other is HeaderCurveContentShape && other.radius == radius
 
-    override fun hashCode(): Int = 31 * radius.hashCode() + inset.hashCode()
+    override fun hashCode(): Int = radius.hashCode()
 }

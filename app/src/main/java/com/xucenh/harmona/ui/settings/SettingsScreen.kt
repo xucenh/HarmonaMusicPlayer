@@ -63,6 +63,7 @@ import com.xucenh.harmona.data.FolderCollection
 import com.xucenh.harmona.data.ThemeMode
 import com.xucenh.harmona.ui.AppDestination
 import com.xucenh.harmona.ui.AppDestinationMenu
+import com.xucenh.harmona.ui.components.HeaderCurveRadius
 import com.xucenh.harmona.ui.components.headerCurveBackground
 import com.xucenh.harmona.ui.components.headerCurveContentShape
 import com.xucenh.harmona.ui.theme.HarmonaTheme
@@ -75,7 +76,8 @@ private val SettingsSectionLabelHorizontalPadding = 12.dp
 private val SettingsSectionLabelBottomPadding = 8.dp
 private val SettingsSectionGap = 24.dp
 private val SettingsRowGap = 12.dp
-private val SettingsBodyTopPadding = 8.dp
+// Same as the side gutter so the curved gap between header and list stays even all around.
+private val SettingsBodyTopPadding = SettingsRowGutter
 private val SettingsBodyCurvePadding = 12.dp
 private val SettingsBottomContentPadding = 128.dp
 private val SettingsActionHorizontalPadding = 16.dp
@@ -180,7 +182,7 @@ internal fun SettingsContent(
                 .fillMaxWidth()
                 .weight(1f)
                 .padding(horizontal = SettingsRowGutter)
-                .clip(headerCurveContentShape(inset = SettingsRowGutter))
+                .clip(headerCurveContentShape(radius = HeaderCurveRadius - SettingsRowGutter))
                 .verticalScroll(rememberScrollState())
                 .padding(
                     top = SettingsBodyCurvePadding,
