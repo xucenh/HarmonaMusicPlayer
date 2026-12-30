@@ -75,6 +75,8 @@ import com.xucenh.harmona.ui.player.AlbumColorTheme
 import com.xucenh.harmona.ui.player.MiniPlayerBarHeight
 import com.xucenh.harmona.ui.player.MiniPlayerBarMarginVertical
 import com.xucenh.harmona.ui.player.PlayerOverlay
+import com.xucenh.harmona.ui.rooms.RoomsScreen
+import com.xucenh.harmona.rooms.RoomsViewModel
 import com.xucenh.harmona.ui.settings.SettingsScreen
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
@@ -83,11 +85,13 @@ import kotlinx.coroutines.launch
 @Composable
 fun HarmonaApp(
     viewModel: HarmonaViewModel = viewModel(),
+    roomsViewModel: RoomsViewModel = viewModel(),
     settings: AppSettings,
     onSettingsChange: (AppSettings) -> Unit,
     onResetSettings: () -> Unit,
 ) {
     val context = LocalContext.current
+    val roomPlaybackState by viewModel.roomPlayback.collectAsStateWithLifecycle()
     val appVersion = remember(context) { appVersionName(context) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentSongIdState = viewModel.currentSongId.collectAsStateWithLifecycle()
@@ -222,6 +226,11 @@ fun HarmonaApp(
         if (readyLibrary == null) searchOpen = false
     }
 
+    val roomOwnsPlayer = roomPlaybackState.ownsPlayer
+    LaunchedEffect(roomOwnsPlayer) {
+        if (roomOwnsPlayer) playerExpanded = false
+    }
+
     val motionScheme = MaterialTheme.motionScheme
     val searchBarShape = MaterialTheme.shapes.extraLarge
     val density = LocalDensity.current
@@ -232,7 +241,8 @@ fun HarmonaApp(
     val miniPlayerShown = currentSongIdState.value != null &&
         !selectionActive &&
         !playerExpanded &&
-        imeBottom == 0
+        imeBottom == 0 &&
+        !roomOwnsPlayer
     val scrollbarBottomInset by animateDpAsState(
         targetValue = if (miniPlayerShown) {
             MiniPlayerBarHeight + MiniPlayerBarMarginVertical + navigationBarBottom
@@ -401,6 +411,23 @@ fun HarmonaApp(
                             }
                         }
 
+                        AppDestination.Rooms -> {
+                            RoomsScreen(
+                                viewModel = roomsViewModel,
+                                roomPlayback = roomPlaybackState,
+                                onEnterRoom = viewModel::enterRoom,
+                                onLeaveRoom = viewModel::leaveRoom,
+                                onSendRoomEvent = viewModel::sendRoomEvent,
+                                headerMenu = {
+                                    AppDestinationMenu(
+                                        currentDestination = currentDestination,
+                                        onDestinationSelected = navigateTo,
+                                    )
+                                },
+                                onBack = { navigateTo(AppDestination.Library) },
+                            )
+                        }
+
                         AppDestination.Settings -> {
                             SettingsScreen(
                                 settings = settings,
@@ -434,7 +461,8 @@ fun HarmonaApp(
                 viewModel = viewModel,
                 likedSongIds = uiState.likedSongIds,
                 playerExpanded = playerExpanded,
-                miniPlayerVisible = !selectionActive,
+                miniPlayerVisible = !selectionActive && !roomOwnsPlayer,
+                roomActive = roomOwnsPlayer,
                 libraryVisibleFraction = libraryVisibleFraction,
                 albumArtColors = settings.albumArtColors,
                 onExpand = { playerExpanded = true },
@@ -559,6 +587,7 @@ private fun PlayerHost(
     likedSongIds: Set<Long>,
     playerExpanded: Boolean,
     miniPlayerVisible: Boolean,
+    roomActive: Boolean,
     libraryVisibleFraction: MutableFloatState,
     albumArtColors: Boolean,
     onExpand: () -> Unit,
@@ -599,7 +628,7 @@ private fun PlayerHost(
 
     val playerContent: @Composable () -> Unit = {
         PlayerOverlay(
-            visible = playerExpanded && currentSong != null,
+            visible = playerExpanded && currentSong != null && !roomActive,
             miniPlayerVisible = miniPlayerVisible,
             song = currentSong,
             previousSongs = trackWindow.previousSongs,

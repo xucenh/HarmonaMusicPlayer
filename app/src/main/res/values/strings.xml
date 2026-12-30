@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Harmona</string>
 
     <string name="library_title">Library</string>
@@ -222,4 +222,138 @@
     <string name="library_filtered_empty_title">All songs are hidden</string>
     <string name="library_filtered_empty_body">Your library settings hide every song. Change or reset the filters in Settings.</string>
     <string name="library_filtered_empty_action">Open settings</string>
+
+    <string name="rooms_title" tools:ignore="MissingTranslation">Rooms</string>
+    <string name="rooms_checking_session" tools:ignore="MissingTranslation">Checking your session…</string>
+    <string name="rooms_signed_out_title" tools:ignore="MissingTranslation">Listen together</string>
+    <string name="rooms_signed_out_body" tools:ignore="MissingTranslation">Sign in to create rooms, join by ID, and sync playback with friends.</string>
+    <string name="rooms_sign_in" tools:ignore="MissingTranslation">Sign in</string>
+    <string name="rooms_create_account" tools:ignore="MissingTranslation">Create account</string>
+    <string name="rooms_sign_out" tools:ignore="MissingTranslation">Sign out</string>
+    <string name="rooms_signed_in_as" tools:ignore="MissingTranslation">Signed in as %1$s</string>
+    <string name="rooms_loading" tools:ignore="MissingTranslation">Loading rooms</string>
+    <string name="rooms_error_title" tools:ignore="MissingTranslation">Couldn\'t load rooms</string>
+    <string name="rooms_empty_title" tools:ignore="MissingTranslation">No rooms yet</string>
+    <string name="rooms_empty_body" tools:ignore="MissingTranslation">Create a room or join one with a room ID.</string>
+    <string name="rooms_create_room" tools:ignore="MissingTranslation">Create room</string>
+    <string name="rooms_join_room" tools:ignore="MissingTranslation">Join room</string>
+    <string name="rooms_refresh" tools:ignore="MissingTranslation">Refresh rooms</string>
+    <string name="rooms_active_room_title" tools:ignore="MissingTranslation">Active room</string>
+    <string name="rooms_return_to_room" tools:ignore="MissingTranslation">Return to room</string>
+    <string name="rooms_leave_room" tools:ignore="MissingTranslation">Leave room</string>
+    <string name="rooms_copy_id" tools:ignore="MissingTranslation">Copy room ID</string>
+    <string name="rooms_id_copied" tools:ignore="MissingTranslation">Room ID copied</string>
+    <string name="rooms_id_subtitle" tools:ignore="MissingTranslation">Room %1$s</string>
+    <string name="rooms_password_protected" tools:ignore="MissingTranslation">Password protected</string>
+    <string name="rooms_open_room" tools:ignore="MissingTranslation">Open %1$s</string>
+    <string name="rooms_owner_actions" tools:ignore="MissingTranslation">Room actions</string>
+    <string name="rooms_rename_room" tools:ignore="MissingTranslation">Rename room</string>
+    <string name="rooms_set_password" tools:ignore="MissingTranslation">Set password</string>
+    <string name="rooms_remove_password" tools:ignore="MissingTranslation">Remove password</string>
+    <string name="rooms_delete_room" tools:ignore="MissingTranslation">Delete room</string>
+    <string name="rooms_offline" tools:ignore="MissingTranslation">Not live</string>
+    <string name="rooms_you" tools:ignore="MissingTranslation">You</string>
+    <string name="rooms_owner" tools:ignore="MissingTranslation">Owner</string>
+    <plurals name="rooms_queue_count" tools:ignore="MissingTranslation">
+        <item quantity="one">%1$d track in queue</item>
+        <item quantity="other">%1$d tracks in queue</item>
+    </plurals>
+    <plurals name="rooms_live_members" tools:ignore="MissingTranslation">
+        <item quantity="one">%1$d listener live</item>
+        <item quantity="other">%1$d listeners live</item>
+    </plurals>
+    <plurals name="rooms_members_count" tools:ignore="MissingTranslation">
+        <item quantity="one">%1$d listener</item>
+        <item quantity="other">%1$d listeners</item>
+    </plurals>
+
+    <string name="rooms_auth_sign_in_title" tools:ignore="MissingTranslation">Sign in</string>
+    <string name="rooms_auth_create_title" tools:ignore="MissingTranslation">Create account</string>
+    <string name="rooms_auth_username_label" tools:ignore="MissingTranslation">Username</string>
+    <string name="rooms_auth_password_label" tools:ignore="MissingTranslation">Password</string>
+    <string name="rooms_auth_confirm_password_label" tools:ignore="MissingTranslation">Confirm password</string>
+    <string name="rooms_auth_username_hint" tools:ignore="MissingTranslation">1–32 characters</string>
+    <string name="rooms_auth_password_hint" tools:ignore="MissingTranslation">At least 8 characters</string>
+    <string name="rooms_auth_submit_sign_in" tools:ignore="MissingTranslation">Sign in</string>
+    <string name="rooms_auth_submit_create" tools:ignore="MissingTranslation">Create account</string>
+    <string name="rooms_error_password_mismatch" tools:ignore="MissingTranslation">Passwords don\'t match.</string>
+
+    <string name="rooms_error_username_empty" tools:ignore="MissingTranslation">Enter a username.</string>
+    <string name="rooms_error_username_too_long" tools:ignore="MissingTranslation">Username must be 32 characters or fewer.</string>
+    <string name="rooms_error_username_control" tools:ignore="MissingTranslation">Username cannot contain tabs or line breaks.</string>
+    <string name="rooms_error_username_reserved" tools:ignore="MissingTranslation">That username is reserved. Choose another.</string>
+    <string name="rooms_error_password_empty" tools:ignore="MissingTranslation">Enter your password.</string>
+    <string name="rooms_error_password_short" tools:ignore="MissingTranslation">Password must be at least 8 characters.</string>
+    <string name="rooms_error_password_long" tools:ignore="MissingTranslation">Password is too long (72 bytes max).</string>
+    <string name="rooms_error_room_name_empty" tools:ignore="MissingTranslation">Enter a room name.</string>
+    <string name="rooms_error_room_name_long" tools:ignore="MissingTranslation">Room name must be 60 characters or fewer.</string>
+    <string name="rooms_error_room_name_control" tools:ignore="MissingTranslation">Room name cannot contain control characters.</string>
+    <string name="rooms_error_room_password_spaces" tools:ignore="MissingTranslation">Room password cannot be only spaces.</string>
+    <string name="rooms_error_room_password_short" tools:ignore="MissingTranslation">Room password must be at least 6 characters.</string>
+    <string name="rooms_error_room_password_long" tools:ignore="MissingTranslation">Room password is too long (72 bytes max).</string>
+    <string name="rooms_error_room_id_empty" tools:ignore="MissingTranslation">Enter a room ID.</string>
+    <string name="rooms_error_network" tools:ignore="MissingTranslation">Couldn\'t reach Harmona. Check your connection and try again.</string>
+    <string name="rooms_error_rate_limited" tools:ignore="MissingTranslation">Too many attempts. Try again in %1$d seconds.</string>
+    <string name="rooms_error_rate_limited_short" tools:ignore="MissingTranslation">Too many attempts. Wait a moment and try again.</string>
+    <string name="rooms_error_generic" tools:ignore="MissingTranslation">Something went wrong. Try again.</string>
+    <string name="rooms_error_session_expired" tools:ignore="MissingTranslation">Your session expired. Sign in again.</string>
+    <string name="rooms_error_room_locked" tools:ignore="MissingTranslation">This room is locked. Enter its password to join.</string>
+    <string name="rooms_error_room_not_found" tools:ignore="MissingTranslation">Room not found. Check the room ID.</string>
+    <string name="rooms_error_room_closed" tools:ignore="MissingTranslation">This room was closed.</string>
+
+    <string name="rooms_create_dialog_title" tools:ignore="MissingTranslation">Create room</string>
+    <string name="rooms_room_name_label" tools:ignore="MissingTranslation">Room name</string>
+    <string name="rooms_room_password_label" tools:ignore="MissingTranslation">Room password (optional)</string>
+    <string name="rooms_room_password_confirm_label" tools:ignore="MissingTranslation">Confirm room password</string>
+    <string name="rooms_room_password_hint" tools:ignore="MissingTranslation">Leave empty for an open room.</string>
+    <string name="rooms_join_dialog_title" tools:ignore="MissingTranslation">Join a room</string>
+    <string name="rooms_join_id_label" tools:ignore="MissingTranslation">Room ID</string>
+    <string name="rooms_join_continue" tools:ignore="MissingTranslation">Continue</string>
+    <string name="rooms_join_locked_title" tools:ignore="MissingTranslation">Room password</string>
+    <string name="rooms_join_locked_body" tools:ignore="MissingTranslation">“%1$s” is password protected.</string>
+    <string name="rooms_join_unlock" tools:ignore="MissingTranslation">Unlock</string>
+    <string name="rooms_rename_dialog_title" tools:ignore="MissingTranslation">Rename room</string>
+    <string name="rooms_rename_action" tools:ignore="MissingTranslation">Rename</string>
+    <string name="rooms_password_dialog_title" tools:ignore="MissingTranslation">Room password</string>
+    <string name="rooms_password_dialog_body" tools:ignore="MissingTranslation">Set a shared password for “%1$s”. Leave it empty to remove the password.</string>
+    <string name="rooms_password_dialog_action" tools:ignore="MissingTranslation">Save password</string>
+    <string name="rooms_delete_dialog_title" tools:ignore="MissingTranslation">Delete room?</string>
+    <string name="rooms_delete_dialog_message" tools:ignore="MissingTranslation">Delete “%1$s”? Live listeners will be disconnected and the room can\'t be recovered.</string>
+
+    <string name="rooms_connecting" tools:ignore="MissingTranslation">Connecting to room</string>
+    <string name="rooms_reconnecting" tools:ignore="MissingTranslation">Reconnecting to room</string>
+    <string name="rooms_reconnecting_attempt" tools:ignore="MissingTranslation">Reconnecting to room (attempt %1$d)</string>
+    <string name="rooms_live_badge" tools:ignore="MissingTranslation">Live</string>
+    <string name="rooms_members_section" tools:ignore="MissingTranslation">Listeners</string>
+    <string name="rooms_now_playing_section" tools:ignore="MissingTranslation">Now playing</string>
+    <string name="rooms_nothing_playing_title" tools:ignore="MissingTranslation">Nothing playing</string>
+    <string name="rooms_nothing_playing_body" tools:ignore="MissingTranslation">Add a track from YouTube Music or jump to a track in the queue.</string>
+    <string name="rooms_queue_section" tools:ignore="MissingTranslation">Queue</string>
+    <string name="rooms_queue_empty_title" tools:ignore="MissingTranslation">Queue is empty</string>
+    <string name="rooms_queue_empty_body" tools:ignore="MissingTranslation">Search YouTube Music to add the first track.</string>
+    <string name="rooms_add_from_ytm" tools:ignore="MissingTranslation">Add from YouTube Music</string>
+    <string name="rooms_queue_remove" tools:ignore="MissingTranslation">Remove from queue</string>
+    <string name="rooms_queue_jump" tools:ignore="MissingTranslation">Jump to %1$s</string>
+    <string name="rooms_ytm_sheet_title" tools:ignore="MissingTranslation">YouTube Music</string>
+    <string name="rooms_ytm_search_hint" tools:ignore="MissingTranslation">Search YouTube Music</string>
+    <string name="rooms_ytm_search_prompt_title" tools:ignore="MissingTranslation">Find a track</string>
+    <string name="rooms_ytm_search_prompt_body" tools:ignore="MissingTranslation">Search YouTube Music and add songs to this room\'s queue.</string>
+    <string name="rooms_ytm_searching" tools:ignore="MissingTranslation">Searching YouTube Music</string>
+    <string name="rooms_ytm_no_results_title" tools:ignore="MissingTranslation">No results</string>
+    <string name="rooms_ytm_no_results_body" tools:ignore="MissingTranslation">Try a different search.</string>
+    <string name="rooms_ytm_add_track" tools:ignore="MissingTranslation">Add %1$s to queue</string>
+    <string name="rooms_ytm_added" tools:ignore="MissingTranslation">Added to queue</string>
+    <string name="rooms_ytm_importing" tools:ignore="MissingTranslation">Adding…</string>
+    <string name="rooms_back_to_rooms" tools:ignore="MissingTranslation">Back to Rooms</string>
+    <string name="rooms_locked_title" tools:ignore="MissingTranslation">Room is locked</string>
+    <string name="rooms_locked_body" tools:ignore="MissingTranslation">Enter the room password to connect.</string>
+    <string name="rooms_closed_title" tools:ignore="MissingTranslation">Room closed</string>
+    <string name="rooms_closed_body" tools:ignore="MissingTranslation">This room was deleted or closed. Your local playback is restored.</string>
+    <string name="rooms_not_found_title" tools:ignore="MissingTranslation">Room not found</string>
+    <string name="rooms_not_found_body" tools:ignore="MissingTranslation">It may have been deleted. Your local playback is restored.</string>
+    <string name="rooms_connection_error_title" tools:ignore="MissingTranslation">Couldn\'t connect to the room</string>
+    <string name="rooms_session_expired_title" tools:ignore="MissingTranslation">Session expired</string>
+    <string name="rooms_seek" tools:ignore="MissingTranslation">Seek in track</string>
+    <string name="rooms_search" tools:ignore="MissingTranslation">Search</string>
+    <string name="rooms_close_sheet" tools:ignore="MissingTranslation">Close</string>
 </resources>
