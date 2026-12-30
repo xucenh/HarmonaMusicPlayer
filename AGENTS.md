@@ -63,6 +63,19 @@ Android music player built with Jetpack Compose in the newest Google Material De
 - Artwork is size-bucketed: 192 px `Thumbnail` for list/mini bar, 768 px `Large` for the player. Decoding is capped at 3 concurrent loads and deferred while the library list scrolls (`canLoad`).
 - R8 `packageScope` includes app + `androidx.**` + `kotlinx.**`. `kotlin.**` stays out: R8 vertical merging of Kotlin stdlib facades produces an `IllegalAccessError` in release.
 
+## Development with ovnfs
+
+The project root is the user's folder; **all development happens in an ovnfs checkout** so the root stays untouched. Do not edit files, build, or run git-mutating commands in the project root.
+
+- **Open a checkout from the project root:** `ovnfs new --name harmona-<task>` prints its path under `~/Workspace/Projects/checkouts/`; `cd` into it and do all edits, builds, tests, and commits there. Names are lowercase and unique (`ovnfs ls` lists checkouts).
+- **Branch in the checkout:** `git switch -c feat/<topic>` (or `fix/…`, `perf/…`), then commit there as usual. The checkout has a private git directory; commits stay in it until you bring them back.
+- **Bring commits back without touching the root files:** from the project root, `ovnfs apply <name> --branch <branch>` creates or updates `<branch>` in the root repository; the root stays on `main` with its files unchanged, for the human to review and merge.
+- **Never `ovnfs land`** unless the human asks for the merge: it fast-forwards the root's checked-out branch and writes its files into the root — that is merging to `main`. `ovnfs apply <name>` without `--branch` merges uncommitted edits into the root; use it only when the human wants uncommitted changes.
+- `ovnfs diff <name> -p` shows the checkout's changes. If the root's `main` moved since the checkout opened, run `git fetch <project-root> main && git rebase FETCH_HEAD` inside the checkout before applying. On conflict markers from `ovnfs apply`, `ovnfs pull <name>` merges the root's newer files into the checkout: resolve there, then apply again.
+- Once `ovnfs apply <name> --branch <branch>` succeeded, remove the checkout: `ovnfs rm <name>`.
+- `local.properties` and `keystore.properties` are local-class paths, read through from the root until the checkout writes them, so builds work unchanged; build output and `.gradle/` stay in the checkout. Commands "from the repo root" in this file run from the checkout root.
+- Never `git worktree add`, `git clone`, or `cp -r` the project for a second copy — use an ovnfs checkout.
+
 ## Version control
 
 - `main` is always releasable. Do work on short-lived branches (`feat/…`, `fix/…`, `perf/…`).
