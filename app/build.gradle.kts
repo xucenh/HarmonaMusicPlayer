@@ -11,6 +11,14 @@ val keystoreProperties = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+val productionBaseUrl = "https://harmona.xycenh.ir"
+// Debug builds may point at a local stub: -Pharmona.baseUrl=... or HARMONA_BASE_URL=... .
+val debugBaseUrl = (providers.gradleProperty("harmona.baseUrl").orNull
+    ?: providers.environmentVariable("HARMONA_BASE_URL").orNull
+    ?: productionBaseUrl).trim().removeSuffix("/")
+fun String.asBuildConfigString(): String =
+    "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
 android {
     namespace = "com.xucenh.harmona"
     compileSdk {
@@ -41,7 +49,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "BASE_URL", debugBaseUrl.asBuildConfigString())
+        }
         release {
+            buildConfigField("String", "BASE_URL", productionBaseUrl.asBuildConfigString())
             // Fall back to debug signing for contributors without the release keystore.
             signingConfig = if (keystoreProperties.isNotEmpty()) {
                 signingConfigs.getByName("release")
@@ -62,6 +74,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -80,9 +93,12 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.session)
+    implementation(libs.okhttp)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
