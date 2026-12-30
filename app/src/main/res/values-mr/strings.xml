@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">गाणी जोडा</string>
     <string name="playlist_empty_title">अजून गाणी नाहीत</string>
     <string name="playlist_empty_body">या प्लेलिस्टमध्ये गाणी जोडा.</string>
-    <string name="playlist_device_subtitle">%1$s · डिव्हाइसवर</string>
-    <string name="playlist_device_empty_body">या डिव्हाइस प्लेलिस्टमध्ये तुमच्या लायब्ररीतील गाणी नाहीत.</string>
     <string name="action_create">तयार करा</string>
     <string name="action_cancel">रद्द करा</string>
     <string name="action_add">जोडा</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">अज्ञात कलाकार</string>
     <string name="unknown_album">अज्ञात अल्बम</string>
     <string name="unknown_genre">अज्ञात शैली</string>
-    <string name="unknown_playlist">अज्ञात प्लेलिस्ट</string>
     <string name="various_artists">विविध कलाकार</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">सर्व गाणी लपवलेली आहेत</string>
     <string name="library_filtered_empty_body">तुमची लायब्ररी सेटिंग्ज प्रत्येक गाणे लपवतात. सेटिंग्जमधील फिल्टर बदला किंवा रीसेट करा.</string>
     <string name="library_filtered_empty_action">सेटिंग्ज उघडा</string>
+    <string name="playlist_add_songs_search_hint">गाणी शोधा</string>
+    <string name="sort_playlist_order">प्लेलिस्ट क्रम</string>
 </resources>

@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Şarkı ekle</string>
     <string name="playlist_empty_title">Henüz şarkı yok</string>
     <string name="playlist_empty_body">Bu çalma listesine şarkı ekleyin.</string>
-    <string name="playlist_device_subtitle">%1$s · Cihazda</string>
-    <string name="playlist_device_empty_body">Cihazdaki bu çalma listesinde kitaplığınıza ait şarkı yok.</string>
     <string name="action_create">Oluştur</string>
     <string name="action_cancel">İptal</string>
     <string name="action_add">Ekle</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Bilinmeyen sanatçı</string>
     <string name="unknown_album">Bilinmeyen albüm</string>
     <string name="unknown_genre">Bilinmeyen tür</string>
-    <string name="unknown_playlist">Bilinmeyen çalma listesi</string>
     <string name="various_artists">Çeşitli sanatçılar</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Tüm şarkılar gizli</string>
     <string name="library_filtered_empty_body">Kitaplık ayarlarınız tüm şarkıları gizliyor. Filtreleri Ayarlar\'da değiştirin veya sıfırlayın.</string>
     <string name="library_filtered_empty_action">Ayarları aç</string>
+    <string name="playlist_add_songs_search_hint">Şarkı ara</string>
+    <string name="sort_playlist_order">Çalma listesi sırası</string>
 </resources>

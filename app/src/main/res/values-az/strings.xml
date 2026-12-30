@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Mahnı əlavə et</string>
     <string name="playlist_empty_title">Hələ mahnı yoxdur</string>
     <string name="playlist_empty_body">Bu pleylistə mahnı əlavə edin.</string>
-    <string name="playlist_device_subtitle">%1$s · Cihazda</string>
-    <string name="playlist_device_empty_body">Bu cihaz pleylistində kitabxananızda olan mahnı yoxdur.</string>
     <string name="action_create">Yarat</string>
     <string name="action_cancel">Ləğv et</string>
     <string name="action_add">Əlavə et</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Naməlum ifaçı</string>
     <string name="unknown_album">Naməlum albom</string>
     <string name="unknown_genre">Naməlum janr</string>
-    <string name="unknown_playlist">Naməlum pleylist</string>
     <string name="various_artists">Müxtəlif ifaçılar</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Bütün mahnılar gizlədilib</string>
     <string name="library_filtered_empty_body">Kitabxana parametrləriniz bütün mahnıları gizlədir. Filtrləri Parametrlərdə dəyişin və ya sıfırlayın.</string>
     <string name="library_filtered_empty_action">Parametrləri aç</string>
+    <string name="playlist_add_songs_search_hint">Mahnı axtar</string>
+    <string name="sort_playlist_order">Pleylist sırası</string>
 </resources>

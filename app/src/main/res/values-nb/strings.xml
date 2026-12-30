@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Legg til sanger</string>
     <string name="playlist_empty_title">Ingen sanger ennå</string>
     <string name="playlist_empty_body">Legg til sanger i denne spillelisten.</string>
-    <string name="playlist_device_subtitle">%1$s · På enheten</string>
-    <string name="playlist_device_empty_body">Denne spillelisten på enheten har ingen sanger fra biblioteket ditt.</string>
     <string name="action_create">Opprett</string>
     <string name="action_cancel">Avbryt</string>
     <string name="action_add">Legg til</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Ukjent artist</string>
     <string name="unknown_album">Ukjent album</string>
     <string name="unknown_genre">Ukjent sjanger</string>
-    <string name="unknown_playlist">Ukjent spilleliste</string>
     <string name="various_artists">Ulike artister</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Alle sanger er skjult</string>
     <string name="library_filtered_empty_body">Innstillingene for biblioteket skjuler alle sanger. Endre eller tilbakestill filtrene i Innstillinger.</string>
     <string name="library_filtered_empty_action">Åpne innstillinger</string>
+    <string name="playlist_add_songs_search_hint">Søk etter sanger</string>
+    <string name="sort_playlist_order">Spillelisterekkefølge</string>
 </resources>

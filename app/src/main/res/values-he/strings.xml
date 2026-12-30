@@ -27,8 +27,6 @@
     <string name="playlist_add_songs">הוספת שירים</string>
     <string name="playlist_empty_title">אין עדיין שירים</string>
     <string name="playlist_empty_body">הוסיפו שירים לרשימת ההשמעה הזו.</string>
-    <string name="playlist_device_subtitle">%1$s · במכשיר</string>
-    <string name="playlist_device_empty_body">רשימת ההשמעה במכשיר זה אינה מכילה שירים מהספרייה שלכם.</string>
     <string name="action_create">יצירה</string>
     <string name="action_cancel">ביטול</string>
     <string name="action_add">הוספה</string>
@@ -67,7 +65,6 @@
     <string name="unknown_artist">אמן לא ידוע</string>
     <string name="unknown_album">אלבום לא ידוע</string>
     <string name="unknown_genre">ז\'אנר לא ידוע</string>
-    <string name="unknown_playlist">רשימת השמעה לא ידועה</string>
     <string name="various_artists">אמנים שונים</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -242,4 +239,6 @@
     <string name="library_filtered_empty_title">כל השירים מוסתרים</string>
     <string name="library_filtered_empty_body">הגדרות הספרייה מסתירות את כל השירים. שנה או אפס את המסננים בהגדרות.</string>
     <string name="library_filtered_empty_action">פתח הגדרות</string>
+    <string name="playlist_add_songs_search_hint">חיפוש שירים</string>
+    <string name="sort_playlist_order">סדר רשימת ההשמעה</string>
 </resources>

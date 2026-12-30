@@ -27,8 +27,6 @@
     <string name="playlist_add_songs">Добавить песни</string>
     <string name="playlist_empty_title">Пока нет песен</string>
     <string name="playlist_empty_body">Добавьте песни в этот плейлист.</string>
-    <string name="playlist_device_subtitle">%1$s · На устройстве</string>
-    <string name="playlist_device_empty_body">В этом плейлисте устройства нет песен из вашей библиотеки.</string>
     <string name="action_create">Создать</string>
     <string name="action_cancel">Отмена</string>
     <string name="action_add">Добавить</string>
@@ -67,7 +65,6 @@
     <string name="unknown_artist">Неизвестный исполнитель</string>
     <string name="unknown_album">Неизвестный альбом</string>
     <string name="unknown_genre">Неизвестный жанр</string>
-    <string name="unknown_playlist">Неизвестный плейлист</string>
     <string name="various_artists">Разные исполнители</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -242,4 +239,6 @@
     <string name="library_filtered_empty_title">Все песни скрыты</string>
     <string name="library_filtered_empty_body">Настройки библиотеки скрывают все песни. Измените или сбросьте фильтры в настройках.</string>
     <string name="library_filtered_empty_action">Открыть настройки</string>
+    <string name="playlist_add_songs_search_hint">Поиск песен</string>
+    <string name="sort_playlist_order">Порядок плейлиста</string>
 </resources>

@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">گانے شامل کریں</string>
     <string name="playlist_empty_title">ابھی کوئی گانا نہیں</string>
     <string name="playlist_empty_body">اس پلے لسٹ میں گانے شامل کریں۔</string>
-    <string name="playlist_device_subtitle">%1$s · ڈیوائس پر</string>
-    <string name="playlist_device_empty_body">اس ڈیوائس کی پلے لسٹ میں آپ کی لائبریری سے کوئی گانا نہیں ہے۔</string>
     <string name="action_create">بنائیں</string>
     <string name="action_cancel">منسوخ</string>
     <string name="action_add">شامل کریں</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">نامعلوم فنکار</string>
     <string name="unknown_album">نامعلوم البم</string>
     <string name="unknown_genre">نامعلوم صنف</string>
-    <string name="unknown_playlist">نامعلوم پلے لسٹ</string>
     <string name="various_artists">مختلف فنکار</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">تمام گانے چھپے ہوئے ہیں</string>
     <string name="library_filtered_empty_body">آپ کی لائبریری کی ترتیبات ہر گانے کو چھپا رہی ہیں۔ ترتیبات میں فلٹرز تبدیل کریں یا ری سیٹ کریں۔</string>
     <string name="library_filtered_empty_action">ترتیبات کھولیں</string>
+    <string name="playlist_add_songs_search_hint">گانے تلاش کریں</string>
+    <string name="sort_playlist_order">پلے لسٹ کی ترتیب</string>
 </resources>

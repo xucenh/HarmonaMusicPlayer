@@ -25,8 +25,6 @@
     <string name="playlist_add_songs">Додај песме</string>
     <string name="playlist_empty_title">Још нема песама</string>
     <string name="playlist_empty_body">Додајте песме на ову плејлисту.</string>
-    <string name="playlist_device_subtitle">%1$s · На уређају</string>
-    <string name="playlist_device_empty_body">Ова плејлиста на уређају нема песме из ваше библиотеке.</string>
     <string name="action_create">Направи</string>
     <string name="action_cancel">Откажи</string>
     <string name="action_add">Додај</string>
@@ -64,7 +62,6 @@
     <string name="unknown_artist">Непознат извођач</string>
     <string name="unknown_album">Непознат албум</string>
     <string name="unknown_genre">Непознат жанр</string>
-    <string name="unknown_playlist">Непозната плејлиста</string>
     <string name="various_artists">Различити извођачи</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -230,4 +227,6 @@
     <string name="library_filtered_empty_title">Све нумере су сакривене</string>
     <string name="library_filtered_empty_body">Подешавања библиотеке сакривају све нумере. Промените или ресетујте филтере у подешавањима.</string>
     <string name="library_filtered_empty_action">Отвори подешавања</string>
+    <string name="playlist_add_songs_search_hint">Претражи песме</string>
+    <string name="sort_playlist_order">Редослед плејлисте</string>
 </resources>

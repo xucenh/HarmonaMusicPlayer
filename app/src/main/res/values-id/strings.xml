@@ -21,8 +21,6 @@
     <string name="playlist_add_songs">Tambah lagu</string>
     <string name="playlist_empty_title">Belum ada lagu</string>
     <string name="playlist_empty_body">Tambahkan lagu ke playlist ini.</string>
-    <string name="playlist_device_subtitle">%1$s · Di perangkat</string>
-    <string name="playlist_device_empty_body">Playlist perangkat ini tidak memiliki lagu dari pustaka Anda.</string>
     <string name="action_create">Buat</string>
     <string name="action_cancel">Batal</string>
     <string name="action_add">Tambah</string>
@@ -58,7 +56,6 @@
     <string name="unknown_artist">Artis tidak diketahui</string>
     <string name="unknown_album">Album tidak diketahui</string>
     <string name="unknown_genre">Genre tidak diketahui</string>
-    <string name="unknown_playlist">Playlist tidak diketahui</string>
     <string name="various_artists">Berbagai artis</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -206,4 +203,6 @@
     <string name="library_filtered_empty_title">Semua lagu disembunyikan</string>
     <string name="library_filtered_empty_body">Setelan pustaka Anda menyembunyikan semua lagu. Ubah atau setel ulang filter di Setelan.</string>
     <string name="library_filtered_empty_action">Buka setelan</string>
+    <string name="playlist_add_songs_search_hint">Cari lagu</string>
+    <string name="sort_playlist_order">Urutan playlist</string>
 </resources>

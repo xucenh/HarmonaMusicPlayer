@@ -21,8 +21,6 @@
     <string name="playlist_add_songs">添加歌曲</string>
     <string name="playlist_empty_title">暂无歌曲</string>
     <string name="playlist_empty_body">向此播放列表添加歌曲。</string>
-    <string name="playlist_device_subtitle">%1$s · 设备上</string>
-    <string name="playlist_device_empty_body">此设备播放列表中没有音乐库中的歌曲。</string>
     <string name="action_create">创建</string>
     <string name="action_cancel">取消</string>
     <string name="action_add">添加</string>
@@ -58,7 +56,6 @@
     <string name="unknown_artist">未知艺人</string>
     <string name="unknown_album">未知专辑</string>
     <string name="unknown_genre">未知流派</string>
-    <string name="unknown_playlist">未知播放列表</string>
     <string name="various_artists">多位艺人</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -206,4 +203,6 @@
     <string name="library_filtered_empty_title">所有歌曲均已隐藏</string>
     <string name="library_filtered_empty_body">曲库设置隐藏了所有歌曲。请在设置中更改或重置筛选条件。</string>
     <string name="library_filtered_empty_action">打开设置</string>
+    <string name="playlist_add_songs_search_hint">搜索歌曲</string>
+    <string name="sort_playlist_order">播放列表顺序</string>
 </resources>

@@ -21,8 +21,6 @@
     <string name="playlist_add_songs">曲を追加</string>
     <string name="playlist_empty_title">曲はまだありません</string>
     <string name="playlist_empty_body">このプレイリストに曲を追加してください。</string>
-    <string name="playlist_device_subtitle">%1$s · 端末内</string>
-    <string name="playlist_device_empty_body">この端末のプレイリストには、ライブラリの曲がありません。</string>
     <string name="action_create">作成</string>
     <string name="action_cancel">キャンセル</string>
     <string name="action_add">追加</string>
@@ -58,7 +56,6 @@
     <string name="unknown_artist">不明なアーティスト</string>
     <string name="unknown_album">不明なアルバム</string>
     <string name="unknown_genre">不明なジャンル</string>
-    <string name="unknown_playlist">不明なプレイリスト</string>
     <string name="various_artists">さまざまなアーティスト</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -206,4 +203,6 @@
     <string name="library_filtered_empty_title">すべての曲が非表示になっています</string>
     <string name="library_filtered_empty_body">ライブラリの設定ですべての曲が非表示になっています。設定でフィルターを変更するか、リセットしてください。</string>
     <string name="library_filtered_empty_action">設定を開く</string>
+    <string name="playlist_add_songs_search_hint">曲を検索</string>
+    <string name="sort_playlist_order">プレイリストの順序</string>
 </resources>

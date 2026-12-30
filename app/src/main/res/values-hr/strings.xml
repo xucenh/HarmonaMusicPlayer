@@ -25,8 +25,6 @@
     <string name="playlist_add_songs">Dodaj pjesme</string>
     <string name="playlist_empty_title">Još nema pjesama</string>
     <string name="playlist_empty_body">Dodajte pjesme na ovu playlistu.</string>
-    <string name="playlist_device_subtitle">%1$s · Na uređaju</string>
-    <string name="playlist_device_empty_body">Ova playlista na uređaju nema pjesama iz vaše biblioteke.</string>
     <string name="action_create">Stvori</string>
     <string name="action_cancel">Odustani</string>
     <string name="action_add">Dodaj</string>
@@ -64,7 +62,6 @@
     <string name="unknown_artist">Nepoznat izvođač</string>
     <string name="unknown_album">Nepoznat album</string>
     <string name="unknown_genre">Nepoznat žanr</string>
-    <string name="unknown_playlist">Nepoznata playlista</string>
     <string name="various_artists">Različiti izvođači</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -230,4 +227,6 @@
     <string name="library_filtered_empty_title">Sve su pjesme skrivene</string>
     <string name="library_filtered_empty_body">Vaše postavke biblioteke skrivaju sve pjesme. Promijenite ili poništite filtre u postavkama.</string>
     <string name="library_filtered_empty_action">Otvori postavke</string>
+    <string name="playlist_add_songs_search_hint">Pretraži pjesme</string>
+    <string name="sort_playlist_order">Redoslijed playliste</string>
 </resources>

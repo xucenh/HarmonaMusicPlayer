@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Titel hinzufügen</string>
     <string name="playlist_empty_title">Noch keine Titel</string>
     <string name="playlist_empty_body">Füge dieser Playlist Titel hinzu.</string>
-    <string name="playlist_device_subtitle">%1$s · Auf dem Gerät</string>
-    <string name="playlist_device_empty_body">Diese Playlist auf dem Gerät enthält keine Titel aus deiner Bibliothek.</string>
     <string name="action_create">Erstellen</string>
     <string name="action_cancel">Abbrechen</string>
     <string name="action_add">Hinzufügen</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Unbekannter Interpret</string>
     <string name="unknown_album">Unbekanntes Album</string>
     <string name="unknown_genre">Unbekanntes Genre</string>
-    <string name="unknown_playlist">Unbekannte Playlist</string>
     <string name="various_artists">Verschiedene Interpreten</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Alle Titel sind ausgeblendet</string>
     <string name="library_filtered_empty_body">Deine Bibliothekseinstellungen blenden alle Titel aus. Ändere oder setze die Filter in den Einstellungen zurück.</string>
     <string name="library_filtered_empty_action">Einstellungen öffnen</string>
+    <string name="playlist_add_songs_search_hint">Titel suchen</string>
+    <string name="sort_playlist_order">Playlist-Reihenfolge</string>
 </resources>

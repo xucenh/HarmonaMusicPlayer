@@ -11,6 +11,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.Update
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
@@ -70,14 +71,26 @@ interface PlaylistDao {
     @Query("SELECT * FROM playlist_songs ORDER BY playlist_id ASC, position ASC, added_at ASC")
     fun observePlaylistSongs(): Flow<List<PlaylistSongEntity>>
 
-    @Query("SELECT song_id FROM playlist_songs WHERE playlist_id = :playlistId")
+    @Query(
+        "SELECT song_id FROM playlist_songs WHERE playlist_id = :playlistId " +
+            "ORDER BY position ASC, added_at ASC",
+    )
     suspend fun songIdsForPlaylist(playlistId: Long): List<Long>
+
+    @Query(
+        "SELECT * FROM playlist_songs WHERE playlist_id = :playlistId " +
+            "ORDER BY position ASC, added_at ASC",
+    )
+    suspend fun playlistSongs(playlistId: Long): List<PlaylistSongEntity>
 
     @Insert
     suspend fun insertPlaylist(playlist: PlaylistEntity): Long
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertPlaylistSongs(songs: List<PlaylistSongEntity>)
+
+    @Update
+    suspend fun updatePlaylistSongs(songs: List<PlaylistSongEntity>)
 
     @Query("SELECT COALESCE(MAX(position), -1) + 1 FROM playlist_songs WHERE playlist_id = :playlistId")
     suspend fun nextPosition(playlistId: Long): Int

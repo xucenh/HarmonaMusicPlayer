@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">गाने जोड़ें</string>
     <string name="playlist_empty_title">अभी कोई गाना नहीं</string>
     <string name="playlist_empty_body">इस प्लेलिस्ट में गाने जोड़ें।</string>
-    <string name="playlist_device_subtitle">%1$s · डिवाइस पर</string>
-    <string name="playlist_device_empty_body">इस डिवाइस प्लेलिस्ट में आपकी लाइब्रेरी से कोई गाना नहीं है।</string>
     <string name="action_create">बनाएँ</string>
     <string name="action_cancel">रद्द करें</string>
     <string name="action_add">जोड़ें</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">अज्ञात कलाकार</string>
     <string name="unknown_album">अज्ञात एल्बम</string>
     <string name="unknown_genre">अज्ञात शैली</string>
-    <string name="unknown_playlist">अज्ञात प्लेलिस्ट</string>
     <string name="various_artists">विभिन्न कलाकार</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">सभी गाने छिपाए गए हैं</string>
     <string name="library_filtered_empty_body">आपकी लाइब्रेरी सेटिंग्स हर गाने को छिपा देती हैं। सेटिंग्स में फ़िल्टर बदलें या रीसेट करें।</string>
     <string name="library_filtered_empty_action">सेटिंग्स खोलें</string>
+    <string name="playlist_add_songs_search_hint">गाने खोजें</string>
+    <string name="sort_playlist_order">प्लेलिस्ट क्रम</string>
 </resources>

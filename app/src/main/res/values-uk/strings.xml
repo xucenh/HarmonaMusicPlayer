@@ -27,8 +27,6 @@
     <string name="playlist_add_songs">Додати пісні</string>
     <string name="playlist_empty_title">Ще немає пісень</string>
     <string name="playlist_empty_body">Додайте пісні до цього плейлиста.</string>
-    <string name="playlist_device_subtitle">%1$s · На пристрої</string>
-    <string name="playlist_device_empty_body">У цьому плейлисті пристрою немає пісень із вашої бібліотеки.</string>
     <string name="action_create">Створити</string>
     <string name="action_cancel">Скасувати</string>
     <string name="action_add">Додати</string>
@@ -67,7 +65,6 @@
     <string name="unknown_artist">Невідомий виконавець</string>
     <string name="unknown_album">Невідомий альбом</string>
     <string name="unknown_genre">Невідомий жанр</string>
-    <string name="unknown_playlist">Невідомий плейлист</string>
     <string name="various_artists">Різні виконавці</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -242,4 +239,6 @@
     <string name="library_filtered_empty_title">Усі пісні приховано</string>
     <string name="library_filtered_empty_body">Ваші налаштування бібліотеки приховують усі пісні. Змініть або скиньте фільтри в налаштуваннях.</string>
     <string name="library_filtered_empty_action">Відкрити налаштування</string>
+    <string name="playlist_add_songs_search_hint">Пошук пісень</string>
+    <string name="sort_playlist_order">Порядок плейлиста</string>
 </resources>

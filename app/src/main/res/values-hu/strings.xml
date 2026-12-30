@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Dalok hozzáadása</string>
     <string name="playlist_empty_title">Még nincsenek dalok</string>
     <string name="playlist_empty_body">Adj dalokat ehhez a lejátszási listához.</string>
-    <string name="playlist_device_subtitle">%1$s · Az eszközön</string>
-    <string name="playlist_device_empty_body">Az eszköz ezen lejátszási listájában nincsenek dalok a könyvtáradból.</string>
     <string name="action_create">Létrehozás</string>
     <string name="action_cancel">Mégse</string>
     <string name="action_add">Hozzáadás</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Ismeretlen előadó</string>
     <string name="unknown_album">Ismeretlen album</string>
     <string name="unknown_genre">Ismeretlen műfaj</string>
-    <string name="unknown_playlist">Ismeretlen lejátszási lista</string>
     <string name="various_artists">Különböző előadók</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Minden zeneszám el van rejtve</string>
     <string name="library_filtered_empty_body">A könyvtár beállításai minden zeneszámot elrejtenek. Módosítsa vagy állítsa vissza a szűrőket a Beállításokban.</string>
     <string name="library_filtered_empty_action">Beállítások megnyitása</string>
+    <string name="playlist_add_songs_search_hint">Dalok keresése</string>
+    <string name="sort_playlist_order">Lejátszási lista sorrendje</string>
 </resources>

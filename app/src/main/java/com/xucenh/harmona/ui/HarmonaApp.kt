@@ -382,7 +382,9 @@ fun HarmonaApp(
                                         },
                                         onCreatePlaylist = viewModel::createPlaylist,
                                         onAddSongsToPlaylist = viewModel::addSongsToPlaylist,
-                                        onRemoveSongsFromPlaylist = viewModel::removeSongsFromPlaylist,
+                                        onRemoveSongsFromPlaylist =
+                                            viewModel::removeSongsFromPlaylist,
+                                        onMoveSongInPlaylist = viewModel::moveSongInPlaylist,
                                         onSelectionActiveChange = { selectionActive = it },
                                         headerMenu = {
                                             AppDestinationMenu(
@@ -485,17 +487,15 @@ fun HarmonaApp(
                         menuTarget = null
                         playlistSongIds = listOf(song.id)
                     },
-                    onRemoveFromPlaylist = target.playlist
-                        ?.takeIf { !it.isDevice }
-                        ?.let { playlist ->
-                            {
-                                menuTarget = null
-                                viewModel.removeSongsFromPlaylist(
-                                    playlist.id,
-                                    listOf(song.id),
-                                )
-                            }
-                        },
+                    onRemoveFromPlaylist = target.playlist?.let { playlist ->
+                        {
+                            menuTarget = null
+                            viewModel.removeSongsFromPlaylist(
+                                playlist.key,
+                                listOf(song.id),
+                            )
+                        }
+                    },
                 )
             }
 
@@ -505,9 +505,9 @@ fun HarmonaApp(
                     playlists = uiState.playlists,
                     onDismissRequest = { playlistSongIds = null },
                     onCreatePlaylist = viewModel::createPlaylist,
-                    onAddToPlaylists = { playlistIds ->
+                    onAddToPlaylists = { playlistKeys ->
                         playlistSongIds = null
-                        viewModel.addSongsToPlaylists(songIds, playlistIds)
+                        viewModel.addSongsToPlaylists(songIds, playlistKeys)
                     },
                 )
             }

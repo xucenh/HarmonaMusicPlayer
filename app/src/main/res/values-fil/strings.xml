@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Magdagdag ng kanta</string>
     <string name="playlist_empty_title">Wala pang kanta</string>
     <string name="playlist_empty_body">Magdagdag ng kanta sa playlist na ito.</string>
-    <string name="playlist_device_subtitle">%1$s · Sa device</string>
-    <string name="playlist_device_empty_body">Walang kanta mula sa library mo ang playlist na ito sa device.</string>
     <string name="action_create">Gumawa</string>
     <string name="action_cancel">Kanselahin</string>
     <string name="action_add">Idagdag</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Hindi kilalang artist</string>
     <string name="unknown_album">Hindi kilalang album</string>
     <string name="unknown_genre">Hindi kilalang genre</string>
-    <string name="unknown_playlist">Hindi kilalang playlist</string>
     <string name="various_artists">Iba’t ibang artist</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Nakatago ang lahat ng kanta</string>
     <string name="library_filtered_empty_body">Itinatago ng mga setting ng iyong aklatan ang bawat kanta. Baguhin o i-reset ang mga filter sa Settings.</string>
     <string name="library_filtered_empty_action">Buksan ang mga setting</string>
+    <string name="playlist_add_songs_search_hint">Maghanap ng kanta</string>
+    <string name="sort_playlist_order">Pagkakasunod-sunod ng playlist</string>
 </resources>

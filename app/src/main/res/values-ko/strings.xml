@@ -21,8 +21,6 @@
     <string name="playlist_add_songs">노래 추가</string>
     <string name="playlist_empty_title">아직 노래가 없습니다</string>
     <string name="playlist_empty_body">이 재생목록에 노래를 추가하세요.</string>
-    <string name="playlist_device_subtitle">%1$s · 기기 내</string>
-    <string name="playlist_device_empty_body">이 기기 재생목록에는 라이브러리의 노래가 없습니다.</string>
     <string name="action_create">만들기</string>
     <string name="action_cancel">취소</string>
     <string name="action_add">추가</string>
@@ -58,7 +56,6 @@
     <string name="unknown_artist">알 수 없는 아티스트</string>
     <string name="unknown_album">알 수 없는 앨범</string>
     <string name="unknown_genre">알 수 없는 장르</string>
-    <string name="unknown_playlist">알 수 없는 재생목록</string>
     <string name="various_artists">여러 아티스트</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -206,4 +203,6 @@
     <string name="library_filtered_empty_title">모든 곡이 숨겨져 있습니다</string>
     <string name="library_filtered_empty_body">라이브러리 설정으로 인해 모든 곡이 숨겨져 있습니다. 설정에서 필터를 변경하거나 초기화하세요.</string>
     <string name="library_filtered_empty_action">설정 열기</string>
+    <string name="playlist_add_songs_search_hint">노래 검색</string>
+    <string name="sort_playlist_order">재생목록 순서</string>
 </resources>

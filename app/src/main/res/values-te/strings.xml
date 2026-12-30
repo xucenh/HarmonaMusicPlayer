@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">పాటలు జోడించండి</string>
     <string name="playlist_empty_title">ఇంకా పాటలు లేవు</string>
     <string name="playlist_empty_body">ఈ ప్లేలిస్ట్‌కు పాటలు జోడించండి.</string>
-    <string name="playlist_device_subtitle">%1$s · పరికరంలో</string>
-    <string name="playlist_device_empty_body">ఈ పరికర ప్లేలిస్ట్‌లో మీ లైబ్రరీ నుండి పాటలు లేవు.</string>
     <string name="action_create">సృష్టించండి</string>
     <string name="action_cancel">రద్దు</string>
     <string name="action_add">జోడించండి</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">తెలియని కళాకారుడు</string>
     <string name="unknown_album">తెలియని ఆల్బమ్</string>
     <string name="unknown_genre">తెలియని జానర్</string>
-    <string name="unknown_playlist">తెలియని ప్లేలిస్ట్</string>
     <string name="various_artists">వివిధ కళాకారులు</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">అన్ని పాటలు దాచబడ్డాయి</string>
     <string name="library_filtered_empty_body">మీ లైబ్రరీ సెట్టింగ్‌లు ప్రతి పాటను దాచుతున్నాయి. సెట్టింగ్‌లలో ఫిల్టర్‌లను మార్చండి లేదా రీసెట్ చేయండి.</string>
     <string name="library_filtered_empty_action">సెట్టింగ్‌లను తెరవండి</string>
+    <string name="playlist_add_songs_search_hint">పాటలను వెతకండి</string>
+    <string name="sort_playlist_order">ప్లేలిస్ట్ క్రమం</string>
 </resources>

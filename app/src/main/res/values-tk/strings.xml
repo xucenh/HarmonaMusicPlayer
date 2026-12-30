@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Aýdym goşmak</string>
     <string name="playlist_empty_title">Häzirçe aýdym ýok</string>
     <string name="playlist_empty_body">Bu pleýliste aýdym goşuň.</string>
-    <string name="playlist_device_subtitle">%1$s · Enjamda</string>
-    <string name="playlist_device_empty_body">Bu enjam pleýlistinde kitaphanaňyzda aýdym ýok.</string>
     <string name="action_create">Döretmek</string>
     <string name="action_cancel">Ýatyrmak</string>
     <string name="action_add">Goşmak</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Nämälim artist</string>
     <string name="unknown_album">Nämälim albom</string>
     <string name="unknown_genre">Nämälim janr</string>
-    <string name="unknown_playlist">Nämälim pleýlist</string>
     <string name="various_artists">Dürli artistler</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Ähli aýdymlar gizlendi</string>
     <string name="library_filtered_empty_body">Kitaphana sazlamalaryňyz her bir aýdymy gizleýär. Sazlamalarda filtrlary üýtgediň ýa-da öňki halyna getiriň.</string>
     <string name="library_filtered_empty_action">Sazlamalary aç</string>
+    <string name="playlist_add_songs_search_hint">Aýdym gözlemek</string>
+    <string name="sort_playlist_order">Pleýlist tertibi</string>
 </resources>

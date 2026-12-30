@@ -62,6 +62,7 @@ internal fun SongRow(
     selectionNumber: Int? = null,
     selectionMode: Boolean = false,
     onLongClick: (() -> Unit)? = null,
+    isDragging: Boolean = false,
 ) {
     val isSelected = selectionNumber != null
     val motionScheme = MaterialTheme.motionScheme
@@ -75,11 +76,16 @@ internal fun SongRow(
         toShape = CircleShape,
         targetSelected = isCurrent,
     )
-    val containerColor = lerp(
+    val baseContainerColor = lerp(
         start = MaterialTheme.colorScheme.surfaceContainerLow,
         stop = MaterialTheme.colorScheme.secondaryContainer,
         fraction = rowAnimation.progress.coerceIn(0f, 1f),
     )
+    val containerColor = if (isDragging) {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    } else {
+        baseContainerColor
+    }
     val artworkBaseShape = MaterialTheme.shapes.medium
     val artworkShape = remember(rowAnimation.progress, artworkBaseShape) {
         lerpCornerShape(

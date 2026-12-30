@@ -21,8 +21,6 @@
     <string name="playlist_add_songs">Thêm bài hát</string>
     <string name="playlist_empty_title">Chưa có bài hát</string>
     <string name="playlist_empty_body">Thêm bài hát vào danh sách phát này.</string>
-    <string name="playlist_device_subtitle">%1$s · Trên thiết bị</string>
-    <string name="playlist_device_empty_body">Danh sách phát trên thiết bị này không có bài hát nào trong thư viện của bạn.</string>
     <string name="action_create">Tạo</string>
     <string name="action_cancel">Hủy</string>
     <string name="action_add">Thêm</string>
@@ -58,7 +56,6 @@
     <string name="unknown_artist">Nghệ sĩ không xác định</string>
     <string name="unknown_album">Album không xác định</string>
     <string name="unknown_genre">Thể loại không xác định</string>
-    <string name="unknown_playlist">Danh sách phát không xác định</string>
     <string name="various_artists">Nhiều nghệ sĩ</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -206,4 +203,6 @@
     <string name="library_filtered_empty_title">Tất cả bài hát đều bị ẩn</string>
     <string name="library_filtered_empty_body">Cài đặt thư viện của bạn đang ẩn mọi bài hát. Hãy thay đổi hoặc đặt lại bộ lọc trong phần Cài đặt.</string>
     <string name="library_filtered_empty_action">Mở cài đặt</string>
+    <string name="playlist_add_songs_search_hint">Tìm bài hát</string>
+    <string name="sort_playlist_order">Thứ tự danh sách phát</string>
 </resources>

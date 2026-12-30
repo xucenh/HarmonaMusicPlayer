@@ -63,13 +63,11 @@ internal enum class SelectionKind {
 internal enum class SelectionDeleteAvailability {
     Hidden,
     Enabled,
-    Disabled,
 }
 
 internal fun selectionDeleteAvailability(
     kind: SelectionKind,
     itemCount: Int,
-    editablePlaylistCount: Int,
 ): SelectionDeleteAvailability = when (kind) {
     SelectionKind.Songs -> SelectionDeleteAvailability.Enabled
     SelectionKind.Albums,
@@ -80,21 +78,20 @@ internal fun selectionDeleteAvailability(
         SelectionDeleteAvailability.Hidden
     }
 
+    SelectionKind.Playlists -> if (itemCount > 0) {
+        SelectionDeleteAvailability.Enabled
+    } else {
+        SelectionDeleteAvailability.Hidden
+    }
+
     SelectionKind.Genres,
     SelectionKind.Folders,
     SelectionKind.Mixed,
     -> SelectionDeleteAvailability.Hidden
-
-    SelectionKind.Playlists -> if (editablePlaylistCount > 0) {
-        SelectionDeleteAvailability.Enabled
-    } else {
-        SelectionDeleteAvailability.Disabled
-    }
 }
 
 internal fun searchAllSelectionDeleteAvailability(
     kinds: List<SelectionKind>,
-    singlePlaylistEditable: Boolean,
 ): SelectionDeleteAvailability = when {
     kinds.isEmpty() -> SelectionDeleteAvailability.Hidden
     kinds.all { it == SelectionKind.Songs } -> SelectionDeleteAvailability.Enabled
@@ -104,12 +101,7 @@ internal fun searchAllSelectionDeleteAvailability(
         SelectionKind.Mixed,
         -> SelectionDeleteAvailability.Hidden
 
-        SelectionKind.Playlists -> if (singlePlaylistEditable) {
-            SelectionDeleteAvailability.Enabled
-        } else {
-            SelectionDeleteAvailability.Disabled
-        }
-
+        SelectionKind.Playlists,
         SelectionKind.Songs,
         SelectionKind.Albums,
         SelectionKind.Artists,

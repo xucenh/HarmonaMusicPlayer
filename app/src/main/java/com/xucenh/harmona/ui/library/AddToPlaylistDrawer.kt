@@ -31,7 +31,6 @@ import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -85,7 +84,7 @@ fun AddToPlaylistDrawer(
     playlists: List<Playlist>,
     onDismissRequest: () -> Unit,
     onCreatePlaylist: (String, (Long) -> Unit) -> Unit,
-    onAddToPlaylists: (List<Long>) -> Unit,
+    onAddToPlaylists: (List<String>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val sheetState = rememberBottomSheetState(
@@ -126,11 +125,11 @@ internal fun AddToPlaylistSheetContent(
     songIds: List<Long>,
     playlists: List<Playlist>,
     onCreatePlaylist: (String, (Long) -> Unit) -> Unit,
-    onAddToPlaylists: (List<Long>) -> Unit,
+    onAddToPlaylists: (List<String>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
+    var selectedKeys by remember { mutableStateOf(emptySet<String>()) }
     var showNewPlaylistDialog by rememberSaveable { mutableStateOf(false) }
     val filteredPlaylists = remember(playlists, query) {
         if (query.isBlank()) playlists else playlists.searchPlaylists(query)
@@ -146,20 +145,20 @@ internal fun AddToPlaylistSheetContent(
             playlists = filteredPlaylists,
             hasAnyPlaylists = playlists.isNotEmpty(),
             query = query,
-            selectedIds = selectedIds,
+            selectedKeys = selectedKeys,
             onQueryChange = { query = it },
             onNewPlaylistClick = { showNewPlaylistDialog = true },
-            onTogglePlaylist = { playlistId ->
-                selectedIds = if (playlistId in selectedIds) {
-                    selectedIds - playlistId
+            onTogglePlaylist = { playlistKey ->
+                selectedKeys = if (playlistKey in selectedKeys) {
+                    selectedKeys - playlistKey
                 } else {
-                    selectedIds + playlistId
+                    selectedKeys + playlistKey
                 }
             },
             onAdd = {
-                val ids = selectedIds.toList()
-                selectedIds = emptySet()
-                onAddToPlaylists(ids)
+                val keys = selectedKeys.toList()
+                selectedKeys = emptySet()
+                onAddToPlaylists(keys)
             },
             modifier = Modifier.fillMaxWidth().weight(1f),
         )
@@ -171,7 +170,7 @@ internal fun AddToPlaylistSheetContent(
             onCreate = { name ->
                 showNewPlaylistDialog = false
                 onCreatePlaylist(name) { playlistId ->
-                    selectedIds = selectedIds + playlistId
+                    selectedKeys = selectedKeys + playlistId.toString()
                     query = ""
                 }
             },
@@ -186,15 +185,15 @@ internal fun AddToPlaylistContent(
     playlists: List<Playlist>,
     hasAnyPlaylists: Boolean,
     query: String,
-    selectedIds: Set<Long>,
+    selectedKeys: Set<String>,
     onQueryChange: (String) -> Unit,
     onNewPlaylistClick: () -> Unit,
-    onTogglePlaylist: (Long) -> Unit,
+    onTogglePlaylist: (String) -> Unit,
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
-    val selectedCount = selectedIds.size
+    val selectedCount = selectedKeys.size
     val listState = rememberLazyListState()
     val scrollbarVisible = rememberScrollbarVisible(listState)
     Column(modifier = modifier) {
@@ -284,15 +283,15 @@ internal fun AddToPlaylistContent(
                 ),
             ) {
                 items(playlists, key = { it.key }) { playlist ->
-                    val alreadyAdded = !playlist.isDevice && songIds.isNotEmpty() &&
+                    val alreadyAdded = songIds.isNotEmpty() &&
                         songIds.all { it in playlist.songIds }
-                    val selected = !playlist.isDevice && playlist.id in selectedIds
+                    val selected = playlist.key in selectedKeys
                     AddToPlaylistRow(
                         playlist = playlist,
                         alreadyAdded = alreadyAdded,
                         selected = selected,
-                        enabled = !playlist.isDevice && !alreadyAdded,
-                        onToggle = { onTogglePlaylist(playlist.id) },
+                        enabled = !alreadyAdded,
+                        onToggle = { onTogglePlaylist(playlist.key) },
                     )
                 }
             }
@@ -392,7 +391,7 @@ private fun AddToPlaylistRow(
     val colorScheme = MaterialTheme.colorScheme
     val checked = alreadyAdded || selected
     val indicatorColor = when {
-        playlist.isDevice || alreadyAdded -> colorScheme.surfaceContainerHighest
+        alreadyAdded -> colorScheme.surfaceContainerHighest
         selected -> colorScheme.primary
         else -> Color.Transparent
     }
@@ -415,7 +414,7 @@ private fun AddToPlaylistRow(
         Column(modifier = Modifier.weight(1f)) {
             CollectionTitle(playlist.name)
             Spacer(Modifier.height(2.dp))
-            CollectionSubtitle(playlistSongCountLabel(playlist.songCount, playlist.isDevice))
+            CollectionSubtitle(collectionSongCount(playlist.songCount))
         }
         Spacer(Modifier.width(8.dp))
         Box(
@@ -432,15 +431,8 @@ private fun AddToPlaylistRow(
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            when {
-                playlist.isDevice -> Icon(
-                    imageVector = Icons.Rounded.Lock,
-                    contentDescription = null,
-                    tint = colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(16.dp),
-                )
-
-                checked -> Icon(
+            if (checked) {
+                Icon(
                     imageVector = Icons.Rounded.Check,
                     contentDescription = null,
                     tint = if (alreadyAdded) {
@@ -478,17 +470,10 @@ private fun AddToPlaylistContentPreview() {
                         dateAddedSeconds = 0L,
                         songIds = listOf(7L),
                     ),
-                    Playlist(
-                        id = 3L,
-                        name = "On device mix",
-                        dateAddedSeconds = 0L,
-                        songIds = emptyList(),
-                        isDevice = true,
-                    ),
                 ),
                 hasAnyPlaylists = true,
                 query = "",
-                selectedIds = setOf(2L),
+                selectedKeys = setOf("2"),
                 onQueryChange = {},
                 onNewPlaylistClick = {},
                 onTogglePlaylist = {},

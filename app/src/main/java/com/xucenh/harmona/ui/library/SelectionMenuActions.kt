@@ -30,7 +30,6 @@ internal fun buildSongSelectionMenuData(songs: List<Song>): SelectionMenuData {
     val availability = selectionDeleteAvailability(
         kind = SelectionKind.Songs,
         itemCount = selected.size,
-        editablePlaylistCount = 0,
     )
     return SelectionMenuData(
         kind = SelectionKind.Songs,
@@ -46,7 +45,6 @@ internal fun buildAlbumSelectionMenuData(albums: List<AlbumCollection>): Selecti
     val availability = selectionDeleteAvailability(
         kind = SelectionKind.Albums,
         itemCount = albums.size,
-        editablePlaylistCount = 0,
     )
     return SelectionMenuData(
         kind = SelectionKind.Albums,
@@ -68,7 +66,6 @@ internal fun buildArtistSelectionMenuData(artists: List<ArtistCollection>): Sele
     val availability = selectionDeleteAvailability(
         kind = SelectionKind.Artists,
         itemCount = artists.size,
-        editablePlaylistCount = 0,
     )
     return SelectionMenuData(
         kind = SelectionKind.Artists,
@@ -114,17 +111,15 @@ internal fun buildPlaylistSelectionMenuData(
     val songsById = allSongs.associateBy { it.id }
     val resolvedSongs = playlistItemsForSelection(selected, songsById)
         .distinctByKey { it.id }
-    val editable = selected.filterNot { it.isDevice }
     val availability = selectionDeleteAvailability(
         kind = SelectionKind.Playlists,
         itemCount = selected.size,
-        editablePlaylistCount = editable.size,
     )
     return SelectionMenuData(
         kind = SelectionKind.Playlists,
         itemCount = selected.size,
         songs = resolvedSongs,
-        delete = SelectionDelete.Playlists(editable),
+        delete = SelectionDelete.Playlists(selected),
         deleteEnabled = availability == SelectionDeleteAvailability.Enabled,
     )
 }
@@ -225,18 +220,10 @@ private fun buildSearchAllSelectionMenuData(
     }
     val resolvedSongs = selected.flatMap { it.songs }.distinctByKey { it.id }
     val kinds = selected.map { it.kind }
-    val availability = searchAllSelectionDeleteAvailability(
-        kinds = kinds,
-        singlePlaylistEditable = (selected.singleOrNull() as? SearchSelectionItem.PlaylistItem)
-            ?.playlist?.playlist?.isDevice == false,
-    )
+    val availability = searchAllSelectionDeleteAvailability(kinds = kinds)
     val delete = when {
         selected.isNotEmpty() && selected.all { it.kind == SelectionKind.Songs } ->
             SelectionDelete.Songs(resolvedSongs)
-
-        availability == SelectionDeleteAvailability.Disabled &&
-            selected.singleOrNull()?.kind == SelectionKind.Playlists ->
-            SelectionDelete.Playlists(emptyList())
 
         availability == SelectionDeleteAvailability.Enabled && selected.size == 1 -> {
             when (val only = selected.single()) {

@@ -71,6 +71,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.xucenh.harmona.R
+import com.xucenh.harmona.data.DefaultSortFields
 import com.xucenh.harmona.data.LibrarySort
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.SortField
@@ -108,9 +109,11 @@ private fun detailSortSaver(fields: List<SortField>) = listSaver<LibrarySort, An
 
 @Composable
 internal fun rememberDetailSort(
-    fields: List<SortField> = SortField.entries,
+    fields: List<SortField> = DefaultSortFields,
 ): MutableState<LibrarySort> =
-    rememberSaveable(stateSaver = detailSortSaver(fields)) { mutableStateOf(LibrarySort()) }
+    rememberSaveable(stateSaver = detailSortSaver(fields)) {
+        mutableStateOf(LibrarySort.defaultFor(fields.firstOrNull() ?: SortField.Title))
+    }
 
 @Composable
 internal fun DetailActionRow(
@@ -118,7 +121,7 @@ internal fun DetailActionRow(
     sort: LibrarySort,
     onSortSelected: (SortField) -> Unit,
     modifier: Modifier = Modifier,
-    fields: List<SortField> = SortField.entries,
+    fields: List<SortField> = DefaultSortFields,
     center: (@Composable () -> Unit)? = null,
 ) {
     Row(
