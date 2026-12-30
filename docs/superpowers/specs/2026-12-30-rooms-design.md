@@ -14,7 +14,7 @@ mode.
 
 ## Contract (shared with the web worker)
 
-- Production base URL: `https://harmona.xycenh.ir`. Release builds always use it and allow HTTPS
+- Production base URL: `https://harmona.xucenhh.cv`. Release builds always use it and allow HTTPS
   only. Debug builds default to the same URL but accept a Gradle property/env override
   (`harmona.baseUrl` / `HARMONA_BASE_URL`) and a debug-only network security config allows
   cleartext for `localhost`, `127.0.0.1`, and `10.0.2.2` for local testing.

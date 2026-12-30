@@ -95,7 +95,7 @@ Release signing reads `keystore.properties` from the repo root (`storeFile`, `st
 
 ### Local Rooms server (debug builds)
 
-Both build types default to the production base URL, `https://harmona.xycenh.ir`. Release builds always use it and only allow HTTPS. Debug builds can point at a local stub for testing (cleartext is allowed only for `localhost`, `127.0.0.1`, and `10.0.2.2` through a debug-only network security config):
+Both build types default to the production base URL, `https://harmona.xucenhh.cv`. Release builds always use it and only allow HTTPS. Debug builds can point at a local stub for testing (cleartext is allowed only for `localhost`, `127.0.0.1`, and `10.0.2.2` through a debug-only network security config):
 
 ```sh
 HARMONA_BASE_URL=http://10.0.2.2:5050 just build-limited

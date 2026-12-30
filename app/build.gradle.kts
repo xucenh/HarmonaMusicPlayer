@@ -11,7 +11,7 @@ val keystoreProperties = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
-val productionBaseUrl = "https://harmona.xycenh.ir"
+val productionBaseUrl = "https://harmona.xucenhh.cv"
 // Debug builds may point at a local stub: -Pharmona.baseUrl=... or HARMONA_BASE_URL=... .
 val debugBaseUrl = (providers.gradleProperty("harmona.baseUrl").orNull
     ?: providers.environmentVariable("HARMONA_BASE_URL").orNull
