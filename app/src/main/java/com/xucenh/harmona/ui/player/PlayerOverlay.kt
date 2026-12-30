@@ -75,8 +75,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -85,7 +83,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.lerp as lerpTextStyle
@@ -777,22 +774,6 @@ private fun miniContentAlpha(progress: Float): Float =
 private fun fullContentAlpha(progress: Float): Float =
     ((progress - FULL_FADE_START) / (1f - FULL_FADE_START)).coerceIn(0f, 1f)
 
-/** Blocks pointer input and semantics for inactive layers during the morph. */
-private fun Modifier.gateInput(blocked: Boolean): Modifier =
-    if (!blocked) {
-        this
-    } else {
-        this
-            .clearAndSetSemantics {}
-            .pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-                    }
-                }
-            }
-    }
-
 @Composable
 private fun PlayerContent(
     song: Song,
@@ -1279,9 +1260,6 @@ private fun SegmentButton(
     }
 }
 
-private const val QUEUE_OPEN_VELOCITY = 700f
-private const val QUEUE_CLOSE_VELOCITY = 800f
-private const val QUEUE_SETTLE_FRACTION = 0.12f
 private const val MORPH_VELOCITY = 1_100f
 private const val MORPH_FRACTION = 0.22f
 private const val MINI_FADE_END = 0.25f
