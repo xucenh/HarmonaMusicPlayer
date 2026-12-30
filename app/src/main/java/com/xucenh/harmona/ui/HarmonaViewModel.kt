@@ -16,6 +16,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
+import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import androidx.media3.session.SessionToken
 import com.xucenh.harmona.HarmonaApplication
@@ -44,8 +45,15 @@ import com.xucenh.harmona.playback.freshShuffleOrder
 import com.xucenh.harmona.playback.pickShuffleStartIndex
 import com.xucenh.harmona.playback.queueFingerprint
 import com.xucenh.harmona.playback.remappedCurrentIndex
+import com.xucenh.harmona.playback.roomEventCommand
+import com.xucenh.harmona.playback.roomEventArgs
+import com.xucenh.harmona.playback.roomJoinArgs
+import com.xucenh.harmona.playback.roomJoinCommand
+import com.xucenh.harmona.playback.roomLeaveCommand
 import com.xucenh.harmona.playback.setShuffleOrderCommand
 import com.xucenh.harmona.playback.shuffledWindowOrder
+import com.xucenh.harmona.rooms.RoomEvent
+import com.xucenh.harmona.rooms.RoomPlaybackUiState
 import java.util.Locale
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
@@ -126,6 +134,9 @@ data class HarmonaUiState(
 )
 
 class HarmonaViewModel(application: Application) : AndroidViewModel(application) {
+    private val roomStore = (application as HarmonaApplication).roomPlaybackStore
+    val roomPlayback: StateFlow<RoomPlaybackUiState> = roomStore.state
+
     private val _uiState = MutableStateFlow(HarmonaUiState())
     val uiState: StateFlow<HarmonaUiState> = _uiState.asStateFlow()
 
@@ -195,6 +206,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
             if (player is MediaController && !player.isConnected) return
+            if (roomStore.current.ownsPlayer) return
             try {
                 updatePlaybackState(
                     player,
@@ -273,7 +285,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         launchGuarded("poll playback position") {
             while (isActive) {
                 controller?.takeIf { it.isConnected }?.let {
-                    if (it.isPlaying) {
+                    if (it.isPlaying && !roomStore.current.ownsPlayer) {
                         try {
                             updatePlaybackState(it, refreshQueue = false)
                         } catch (e: Exception) {
@@ -391,6 +403,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun play(songs: List<Song>, index: Int) {
+        if (roomStore.current.ownsPlayer) return
         if (index !in songs.indices) return
         val player = activeController()
         if (player == null) {
@@ -426,6 +439,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun shufflePlay(songs: List<Song>) {
+        if (roomStore.current.ownsPlayer) return
         if (songs.isEmpty()) return
         val player = activeController()
         if (player == null) {
@@ -468,6 +482,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     fun addToQueue(song: Song) = addToQueue(listOf(song))
 
     fun addToQueue(songs: List<Song>) {
+        if (roomStore.current.ownsPlayer) return
         if (songs.isEmpty()) return
         val player = activeController()
         if (player == null) {
@@ -493,6 +508,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     fun playNext(song: Song) = playNext(listOf(song))
 
     fun playNext(songs: List<Song>) {
+        if (roomStore.current.ownsPlayer) return
         if (songs.isEmpty()) return
         val player = activeController()
         if (player == null) {
@@ -524,6 +540,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun togglePlayPause() {
+        if (roomStore.current.ownsPlayer) return
         val player = activeController() ?: return
         try {
             when {
@@ -549,6 +566,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun toggleShuffle() {
+        if (roomStore.current.ownsPlayer) return
         val player = activeController() ?: return
         try {
             val enabled = !player.shuffleModeEnabled
@@ -567,11 +585,74 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun cycleRepeatMode() {
+        if (roomStore.current.ownsPlayer) return
         val player = activeController() ?: return
         try {
             player.repeatMode = RepeatMode.fromPlayerMode(player.repeatMode).next().toPlayerMode()
         } catch (e: Exception) {
             AppLog.error("Playback", "Failed to cycle repeat mode", e)
+        }
+    }
+
+    fun enterRoom(roomId: String, roomName: String) {
+        cancelPendingRestore()
+        pendingPlay = null
+        pendingShufflePlay = null
+        launchGuarded("join room $roomId") {
+            sendRoomSessionCommand(roomJoinCommand(), roomJoinArgs(roomId, roomName))
+        }
+    }
+
+    fun leaveRoom() {
+        launchGuarded("leave room") {
+            sendRoomSessionCommand(roomLeaveCommand(), Bundle.EMPTY)
+        }
+    }
+
+    fun sendRoomEvent(event: RoomEvent) {
+        launchGuarded("send room event") {
+            sendRoomSessionCommand(roomEventCommand(), roomEventArgs(event))
+        }
+    }
+
+    private suspend fun sendRoomSessionCommand(command: SessionCommand, args: Bundle) {
+        var player = controller?.takeIf { it.isConnected }
+        if (player == null) {
+            ensurePlaybackConnection(immediate = true)
+            connectJob?.join()
+            player = controller?.takeIf { it.isConnected }
+        }
+        if (player == null) {
+            AppLog.warn("Room", "No playback controller for ${command.customAction}")
+            return
+        }
+        val future = try {
+            player.sendCustomCommand(command, args)
+        } catch (e: Exception) {
+            AppLog.error("Room", "Failed to send ${command.customAction}", e)
+            return
+        }
+        val result = suspendCancellableCoroutine<SessionResult?> { continuation ->
+            future.addListener(
+                {
+                    val value = try {
+                        future.get()
+                    } catch (e: Exception) {
+                        if (continuation.isActive) {
+                            AppLog.warn("Room", "Room command ${command.customAction} failed", e)
+                        }
+                        null
+                    }
+                    if (continuation.isActive) continuation.resume(value)
+                },
+                ContextCompat.getMainExecutor(getApplication()),
+            )
+        }
+        if (result != null && result.resultCode != SessionResult.RESULT_SUCCESS) {
+            AppLog.warn(
+                "Room",
+                "Playback service rejected ${command.customAction} (code=${result.resultCode})",
+            )
         }
     }
 
@@ -587,7 +668,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         deletedIds.forEach(songsById::remove)
         allSongs = allSongs.filterNot { it.id in deletedIds }
         rebuildLibraryState()
-        controller?.takeIf { it.isConnected }?.let { player ->
+        controller?.takeIf { it.isConnected && !roomStore.current.ownsPlayer }?.let { player ->
             try {
                 if (player.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS)) {
                     for (index in player.mediaItemCount - 1 downTo 0) {
@@ -675,6 +756,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             }
 
     fun next() {
+        if (roomStore.current.ownsPlayer) return
         val player = activeController() ?: return
         try {
             if (player.hasNextMediaItem()) player.seekToNextMediaItem()
@@ -684,6 +766,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun previous() {
+        if (roomStore.current.ownsPlayer) return
         val player = activeController() ?: return
         try {
             if (player.currentPosition > RESTART_THRESHOLD_MS || !player.hasPreviousMediaItem()) {
@@ -697,6 +780,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun previousTrack() {
+        if (roomStore.current.ownsPlayer) return
         val player = activeController() ?: return
         try {
             if (player.hasPreviousMediaItem()) player.seekToPreviousMediaItem()
@@ -706,6 +790,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun seekTo(positionMs: Long) {
+        if (roomStore.current.ownsPlayer) return
         val player = activeController() ?: return
         try {
             player.seekTo(positionMs.coerceAtLeast(0L))
@@ -716,6 +801,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun moveQueueTrack(fromMediaIndex: Int, toMediaIndex: Int) {
+        if (roomStore.current.ownsPlayer) return
         val player = activeController() ?: return
         if (!player.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS)) return
         if (fromMediaIndex == toMediaIndex) return
@@ -754,6 +840,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun removeQueueTrack(mediaIndex: Int) {
+        if (roomStore.current.ownsPlayer) return
         val player = activeController() ?: return
         if (!player.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS)) return
         val itemCount = player.mediaItemCount
@@ -804,6 +891,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun playQueueTrack(mediaIndex: Int) {
+        if (roomStore.current.ownsPlayer) return
         val player = activeController() ?: return
         val itemCount = player.mediaItemCount
         if (mediaIndex !in 0 until itemCount) return
@@ -961,6 +1049,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun maybeRestorePlayback() {
+        if (roomStore.current.ownsPlayer) return
         val player = controller?.takeIf { it.isConnected } ?: return
         if (restoreJob?.isActive == true) return
         if (player.mediaItemCount > 0 || player.playbackState != Player.STATE_IDLE) return
@@ -1151,6 +1240,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun persistPlaybackSnapshot(player: Player, force: Boolean) {
+        if (roomStore.current.ownsPlayer) return
         val currentMediaId = player.currentMediaItem?.mediaId?.toLongOrNull() ?: return
         val queueIds = savedQueueIds
         val currentIndex = player.currentMediaItemIndex
@@ -1192,6 +1282,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         refreshQueue: Boolean = false,
         forcePersist: Boolean = false,
     ) {
+        if (roomStore.current.ownsPlayer) return
         val mediaId = player.currentMediaItem?.mediaId?.toLongOrNull()
         val previousPlayback = _playback.value
         val currentSong = mediaId?.let(songsById::get)

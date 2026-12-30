@@ -40,11 +40,13 @@ import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
+import com.xucenh.harmona.BuildConfig
 import com.xucenh.harmona.HarmonaApplication
 import com.xucenh.harmona.MainActivity
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.AppSettingsRepository
 import com.xucenh.harmona.diagnostics.AppLog
+import com.xucenh.harmona.rooms.RoomEvent
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -76,6 +78,9 @@ class PlaybackService : MediaSessionService() {
     @Volatile
     private var foregroundStarted = false
     private val settingsScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val roomScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private lateinit var exoPlayer: ExoPlayer
+    private var roomPlaybackController: RoomPlaybackController? = null
     private val settingsRepository: AppSettingsRepository by lazy {
         (application as HarmonaApplication).settingsRepository
     }
@@ -106,6 +111,7 @@ class PlaybackService : MediaSessionService() {
             )
             .setHandleAudioBecomingNoisy(initialSettings.pauseWhenHeadphonesDisconnect)
             .build()
+        exoPlayer = player
         player.addListener(
             object : Player.Listener {
                 override fun onTimelineChanged(timeline: Timeline, reason: Int) {
@@ -121,6 +127,18 @@ class PlaybackService : MediaSessionService() {
                 }
             },
         )
+        val app = application as HarmonaApplication
+        val roomController = RoomPlaybackController(
+            player = player,
+            store = app.roomPlaybackStore,
+            authStore = app.authStore,
+            baseUrl = BuildConfig.BASE_URL,
+            okHttpClient = app.api.okHttpClient,
+            scope = roomScope,
+            onPlayerUpdated = { mediaSession?.let(::updateNotification) },
+        )
+        roomPlaybackController = roomController
+        val roomAwarePlayer = RoomAwarePlayer(player, roomController)
         val sessionActivity = PendingIntent.getActivity(
             this,
             0,
@@ -131,7 +149,7 @@ class PlaybackService : MediaSessionService() {
         )
         val loader = ThumbnailBitmapLoader(this)
         bitmapLoader = loader
-        mediaSession = MediaSession.Builder(this, player)
+        mediaSession = MediaSession.Builder(this, roomAwarePlayer)
             .setSessionActivity(sessionActivity)
             .setBitmapLoader(loader)
             .setCallback(
@@ -157,6 +175,9 @@ class PlaybackService : MediaSessionService() {
                         return MediaSession.ConnectionResult.accept(
                             sessionCommands.buildUpon()
                                 .add(setShuffleOrderCommand())
+                                .add(roomJoinCommand())
+                                .add(roomLeaveCommand())
+                                .add(roomEventCommand())
                                 .build(),
                             playerCommands,
                         )
@@ -168,18 +189,48 @@ class PlaybackService : MediaSessionService() {
                         customCommand: SessionCommand,
                         args: Bundle,
                     ): ListenableFuture<SessionResult> {
-                        if (customCommand.customAction != SET_SHUFFLE_ORDER_ACTION) {
-                            return Futures.immediateFuture(
+                        when (customCommand.customAction) {
+                            ROOM_JOIN_ACTION -> {
+                                val roomId = args.getString(ROOM_ID_KEY)
+                                val roomName = args.getString(ROOM_NAME_KEY).orEmpty()
+                                if (roomId.isNullOrEmpty()) {
+                                    return Futures.immediateFuture(
+                                        SessionResult(SessionError.ERROR_BAD_VALUE),
+                                    )
+                                }
+                                roomPlaybackController?.join(roomId, roomName)
+                                return Futures.immediateFuture(
+                                    SessionResult(SessionResult.RESULT_SUCCESS),
+                                )
+                            }
+                            ROOM_LEAVE_ACTION -> {
+                                roomPlaybackController?.leave()
+                                return Futures.immediateFuture(
+                                    SessionResult(SessionResult.RESULT_SUCCESS),
+                                )
+                            }
+                            ROOM_EVENT_ACTION -> {
+                                val event = roomEventFromArgs(args)
+                                if (event == null) {
+                                    return Futures.immediateFuture(
+                                        SessionResult(SessionError.ERROR_BAD_VALUE),
+                                    )
+                                }
+                                if (event is RoomEvent.Leave) {
+                                    roomPlaybackController?.leave()
+                                } else {
+                                    roomPlaybackController?.sendEvent(event)
+                                }
+                                return Futures.immediateFuture(
+                                    SessionResult(SessionResult.RESULT_SUCCESS),
+                                )
+                            }
+                            SET_SHUFFLE_ORDER_ACTION -> Unit
+                            else -> return Futures.immediateFuture(
                                 SessionResult(SessionError.ERROR_NOT_SUPPORTED),
                             )
                         }
-                        val player = session.player as? ExoPlayer
-                            ?: run {
-                                AppLog.warn("Shuffle", "Rejected shuffle order: player is not an ExoPlayer")
-                                return Futures.immediateFuture(
-                                    SessionResult(SessionError.ERROR_INVALID_STATE),
-                                )
-                            }
+                        val player = exoPlayer
                         val order = args.getIntArray(SHUFFLE_ORDER_KEY)?.toList()
                             ?: run {
                                 AppLog.warn("Shuffle", "Rejected shuffle order: missing order data")
@@ -256,7 +307,6 @@ class PlaybackService : MediaSessionService() {
         notificationControllerRelease = { MediaController.releaseFuture(controllerFuture) }
         settingsScope.launch {
             settingsRepository.settings.collect { settings ->
-                val exoPlayer = mediaSession?.player as? ExoPlayer ?: return@collect
                 exoPlayer.setSkipSilenceEnabled(settings.skipSilence)
                 exoPlayer.setHandleAudioBecomingNoisy(settings.pauseWhenHeadphonesDisconnect)
             }
@@ -322,6 +372,14 @@ class PlaybackService : MediaSessionService() {
                 "failedTrackSkips=$consecutivePlaybackErrorSkips",
             error,
         )
+        if (roomPlaybackController?.isRoomModeActive() == true) {
+            AppLog.warn(
+                "Room",
+                "Ignoring local playback error while in room mode " +
+                    "(code=${error.errorCodeName})",
+            )
+            return
+        }
         if (consecutivePlaybackErrorSkips >= MAX_CONSECUTIVE_SKIPS) {
             AppLog.error(
                 "Playback",
@@ -553,8 +611,11 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        val player = mediaSession?.player
-        if (player == null || !player.playWhenReady || player.mediaItemCount == 0) {
+        if (roomPlaybackController?.isRoomModeActive() == true) {
+            return
+        }
+        val player = exoPlayer
+        if (!player.playWhenReady || player.mediaItemCount == 0) {
             stopSelf()
             super.onTaskRemoved(rootIntent)
         }
@@ -564,6 +625,9 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        roomPlaybackController?.close()
+        roomPlaybackController = null
+        roomScope.cancel()
         settingsScope.cancel()
         notificationControllerRelease?.invoke()
         notificationControllerRelease = null
