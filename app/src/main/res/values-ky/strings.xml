@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Ыр кошуу</string>
     <string name="playlist_empty_title">Азырынча ырлар жок</string>
     <string name="playlist_empty_body">Бул плейлистке ыр кошуңуз.</string>
-    <string name="playlist_device_subtitle">%1$s · Түзмөктө</string>
-    <string name="playlist_device_empty_body">Бул түзмөк плейлистинде китепканаңыздан ырлар жок.</string>
     <string name="action_create">Түзүү</string>
     <string name="action_cancel">Жокко чыгаруу</string>
     <string name="action_add">Кошуу</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Белгисиз аткаруучу</string>
     <string name="unknown_album">Белгисиз альбом</string>
     <string name="unknown_genre">Белгисиз жанр</string>
-    <string name="unknown_playlist">Белгисиз плейлист</string>
     <string name="various_artists">Ар кандай аткаруучулар</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Бардык ырлар жашырылган</string>
     <string name="library_filtered_empty_body">Китепкана жөндөөлөрүңүз бардык ырларды жашырып жатат. Жөндөөлөрдө фильтрлерди өзгөртүңүз же баштапкы абалга келтириңиз.</string>
     <string name="library_filtered_empty_action">Жөндөөлөрдү ачуу</string>
+    <string name="playlist_add_songs_search_hint">Ырларды издөө</string>
+    <string name="sort_playlist_order">Плейлист тартиби</string>
 </resources>

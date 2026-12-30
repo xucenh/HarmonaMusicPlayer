@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Προσθήκη τραγουδιών</string>
     <string name="playlist_empty_title">Δεν υπάρχουν τραγούδια ακόμη</string>
     <string name="playlist_empty_body">Προσθέστε τραγούδια σε αυτή τη λίστα αναπαραγωγής.</string>
-    <string name="playlist_device_subtitle">%1$s · Στη συσκευή</string>
-    <string name="playlist_device_empty_body">Αυτή η λίστα αναπαραγωγής της συσκευής δεν έχει τραγούδια από τη βιβλιοθήκη σας.</string>
     <string name="action_create">Δημιουργία</string>
     <string name="action_cancel">Ακύρωση</string>
     <string name="action_add">Προσθήκη</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Άγνωστος καλλιτέχνης</string>
     <string name="unknown_album">Άγνωστο άλμπουμ</string>
     <string name="unknown_genre">Άγνωστο είδος</string>
-    <string name="unknown_playlist">Άγνωστη λίστα αναπαραγωγής</string>
     <string name="various_artists">Διάφοροι καλλιτέχνες</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Όλα τα τραγούδια είναι κρυμμένα</string>
     <string name="library_filtered_empty_body">Οι ρυθμίσεις της βιβλιοθήκης σας κρύβουν όλα τα τραγούδια. Αλλάξτε ή επαναφέρετε τα φίλτρα στις Ρυθμίσεις.</string>
     <string name="library_filtered_empty_action">Άνοιγμα ρυθμίσεων</string>
+    <string name="playlist_add_songs_search_hint">Αναζήτηση τραγουδιών</string>
+    <string name="sort_playlist_order">Σειρά λίστας αναπαραγωγής</string>
 </resources>

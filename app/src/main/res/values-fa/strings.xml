@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">افزودن آهنگ</string>
     <string name="playlist_empty_title">هنوز آهنگی وجود ندارد</string>
     <string name="playlist_empty_body">آهنگ‌هایی به این پلی‌لیست اضافه کنید.</string>
-    <string name="playlist_device_subtitle">%1$s · روی دستگاه</string>
-    <string name="playlist_device_empty_body">این پلی‌لیست دستگاه هیچ آهنگی از کتابخانه شما ندارد.</string>
     <string name="action_create">ایجاد</string>
     <string name="action_cancel">لغو</string>
     <string name="action_add">افزودن</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">هنرمند ناشناخته</string>
     <string name="unknown_album">آلبوم ناشناخته</string>
     <string name="unknown_genre">ژانر ناشناخته</string>
-    <string name="unknown_playlist">پلی‌لیست ناشناخته</string>
     <string name="various_artists">هنرمندان مختلف</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">همهٔ آهنگ‌ها پنهان شده‌اند</string>
     <string name="library_filtered_empty_body">تنظیمات کتابخانه شما همه آهنگ‌ها را پنهان می‌کند. فیلترها را در تنظیمات تغییر دهید یا بازنشانی کنید.</string>
     <string name="library_filtered_empty_action">باز کردن تنظیمات</string>
+    <string name="playlist_add_songs_search_hint">جستجوی آهنگ‌ها</string>
+    <string name="sort_playlist_order">ترتیب پلی‌لیست</string>
 </resources>

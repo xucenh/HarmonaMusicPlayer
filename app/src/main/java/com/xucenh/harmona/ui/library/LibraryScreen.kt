@@ -52,6 +52,7 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Deselect
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Favorite
@@ -132,12 +133,14 @@ import androidx.compose.ui.window.DialogProperties
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.AlbumCollection
 import com.xucenh.harmona.data.ArtistCollection
+import com.xucenh.harmona.data.DefaultSortFields
 import com.xucenh.harmona.data.FolderCollection
 import com.xucenh.harmona.data.GenreCollection
 import com.xucenh.harmona.data.LibrarySort
 import com.xucenh.harmona.data.LibraryTab
 import com.xucenh.harmona.data.Playlist
 import com.xucenh.harmona.data.Song
+import com.xucenh.harmona.data.search
 import com.xucenh.harmona.data.SortField
 import com.xucenh.harmona.data.sortFor
 import com.xucenh.harmona.data.toAlbums
@@ -188,8 +191,9 @@ fun LibraryScreen(
     onRefresh: () -> Unit,
     onShareLogs: () -> Unit,
     onCreatePlaylist: (String, (Long) -> Unit) -> Unit,
-    onAddSongsToPlaylist: (Long, List<Long>) -> Unit,
-    onRemoveSongsFromPlaylist: (Long, List<Long>) -> Unit,
+    onAddSongsToPlaylist: (String, List<Long>) -> Unit,
+    onRemoveSongsFromPlaylist: (String, List<Long>) -> Unit,
+    onMoveSongInPlaylist: (String, Long, Long) -> Unit,
     onSelectionActiveChange: (Boolean) -> Unit,
     headerMenu: @Composable () -> Unit,
     openRequest: LibraryOpenRequest? = null,
@@ -310,6 +314,7 @@ fun LibraryScreen(
                         onCreatePlaylist = onCreatePlaylist,
                         onAddSongsToPlaylist = onAddSongsToPlaylist,
                         onRemoveSongsFromPlaylist = onRemoveSongsFromPlaylist,
+                        onMoveSongInPlaylist = onMoveSongInPlaylist,
                         onSelectionActiveChange = onSelectionActiveChange,
                         headerMenu = headerMenu,
                         openRequest = openRequest,
@@ -433,7 +438,7 @@ private fun LibraryActionRow(
                     fields = if (view == LibraryView.Folders) {
                         FolderSortFields
                     } else {
-                        SortField.entries
+                        DefaultSortFields
                     },
                 )
             }
@@ -526,8 +531,9 @@ private fun LibraryContent(
     onDeletePlaylists: (List<Playlist>) -> Unit,
     onSearchClick: () -> Unit,
     onCreatePlaylist: (String, (Long) -> Unit) -> Unit,
-    onAddSongsToPlaylist: (Long, List<Long>) -> Unit,
-    onRemoveSongsFromPlaylist: (Long, List<Long>) -> Unit,
+    onAddSongsToPlaylist: (String, List<Long>) -> Unit,
+    onRemoveSongsFromPlaylist: (String, List<Long>) -> Unit,
+    onMoveSongInPlaylist: (String, Long, Long) -> Unit,
     onSelectionActiveChange: (Boolean) -> Unit,
     headerMenu: @Composable () -> Unit,
     openRequest: LibraryOpenRequest? = null,
@@ -546,7 +552,7 @@ private fun LibraryContent(
     var openedGenreKey by rememberSaveable { mutableStateOf<String?>(null) }
     var openedFolderKey by rememberSaveable { mutableStateOf<String?>(null) }
     var openedPlaylistKey by rememberSaveable { mutableStateOf<String?>(null) }
-    var addingSongsPlaylistId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var addingSongsPlaylistKey by rememberSaveable { mutableStateOf<String?>(null) }
     var showNewPlaylistDialog by rememberSaveable { mutableStateOf(false) }
     val selection = remember(selectedView) { SelectionState() }
     var selectionMenu by remember(selectedView) { mutableStateOf<SelectionMenuData?>(null) }
@@ -603,7 +609,7 @@ private fun LibraryContent(
                     openedGenreKey = null
                     openedFolderKey = null
                     openedPlaylistKey = null
-                    addingSongsPlaylistId = null
+                    addingSongsPlaylistKey = null
                     openedAlbumKey = album.detailKey()
                 }
             }
@@ -617,7 +623,7 @@ private fun LibraryContent(
                     openedGenreKey = null
                     openedFolderKey = null
                     openedPlaylistKey = null
-                    addingSongsPlaylistId = null
+                    addingSongsPlaylistKey = null
                     openedArtistKey = artist.detailKey()
                 }
             }
@@ -685,7 +691,7 @@ private fun LibraryContent(
         playlists.firstOrNull { it.key == key }
     }
     val destination: LibraryDestination? = when {
-        addingSongsPlaylistId != null -> LibraryDestination.AddSongs(addingSongsPlaylistId!!)
+        addingSongsPlaylistKey != null -> LibraryDestination.AddSongs(addingSongsPlaylistKey!!)
         openedAlbum != null -> LibraryDestination.Album(openedAlbum.detailKey())
         openedArtist != null -> LibraryDestination.Artist(openedArtist.detailKey())
         openedGenre != null -> LibraryDestination.Genre(openedGenre.detailKey())
@@ -695,7 +701,7 @@ private fun LibraryContent(
     }
     BackHandler(enabled = destination != null && !detailSelectionActive) {
         when {
-            addingSongsPlaylistId != null -> addingSongsPlaylistId = null
+            addingSongsPlaylistKey != null -> addingSongsPlaylistKey = null
             openedAlbumKey != null -> openedAlbumKey = null
             openedFolderKey != null -> openedFolderKey = null
             openedPlaylistKey != null -> openedPlaylistKey = null
@@ -720,6 +726,7 @@ private fun LibraryContent(
         onShareSongs = onShareSongs,
         onDeleteSongs = onDeleteSongs,
         onRemoveSongsFromPlaylist = onRemoveSongsFromPlaylist,
+        onMovePlaylistSong = onMoveSongInPlaylist,
         onSelectionActiveChange = { detailSelectionActive = it },
     )
     val motionScheme = MaterialTheme.motionScheme
@@ -777,26 +784,22 @@ private fun LibraryContent(
                     songs = songs,
                     currentSongId = currentSongId,
                     actions = detailActions,
-                    onAddSongs = if (playlist.isDevice) {
-                        null
-                    } else {
-                        { addingSongsPlaylistId = playlist.id }
-                    },
+                    onAddSongs = { addingSongsPlaylistKey = playlist.key },
                     onBack = { openedPlaylistKey = null },
                 )
             }
 
             is LibraryDestination.AddSongs -> {
-                val playlist = playlists.firstOrNull { !it.isDevice && it.id == detail.playlistId }
+                val playlist = playlists.firstOrNull { it.key == detail.playlistKey }
                 AddSongsScreen(
                     playlistName = playlist?.name.orEmpty(),
                     existingSongIds = playlist?.songIds.orEmpty().toSet(),
                     songs = songs,
                     onAdd = { selectedIds ->
-                        onAddSongsToPlaylist(detail.playlistId, selectedIds)
-                        addingSongsPlaylistId = null
+                        onAddSongsToPlaylist(detail.playlistKey, selectedIds)
+                        addingSongsPlaylistKey = null
                     },
-                    onBack = { addingSongsPlaylistId = null },
+                    onBack = { addingSongsPlaylistKey = null },
                 )
             }
 
@@ -1070,7 +1073,7 @@ private fun LibraryContent(
             onCreate = { name ->
                 showNewPlaylistDialog = false
                 onCreatePlaylist(name) { id ->
-                    openedPlaylistKey = Playlist.localKey(id)
+                    openedPlaylistKey = id.toString()
                 }
             },
         )
@@ -1118,7 +1121,7 @@ private sealed interface LibraryDestination {
     data class Genre(val key: String) : LibraryDestination
     data class Folder(val key: String) : LibraryDestination
     data class Playlist(val key: String) : LibraryDestination
-    data class AddSongs(val playlistId: Long) : LibraryDestination
+    data class AddSongs(val playlistKey: String) : LibraryDestination
 }
 
 @Composable
@@ -1131,6 +1134,12 @@ private fun AddSongsScreen(
     modifier: Modifier = Modifier,
 ) {
     var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val displayedSongs = remember(songs, query) {
+        val term = query.trim()
+        if (term.isEmpty()) songs else songs.search(term)
+    }
     val listState = rememberLazyListState()
     val scrollbarDragState = rememberScrollbarDragState()
     val scrollbarVisible = rememberScrollbarVisible(listState)
@@ -1176,6 +1185,53 @@ private fun AddSongsScreen(
                 )
             }
         }
+        TextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .height(56.dp),
+            singleLine = true,
+            shape = MaterialTheme.shapes.extraLarge,
+            placeholder = {
+                Text(
+                    text = stringResource(R.string.playlist_add_songs_search_hint),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Rounded.Search,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                )
+            },
+            trailingIcon = if (query.isNotEmpty()) {
+                {
+                    IconButton(onClick = { query = "" }) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = stringResource(R.string.action_clear_search),
+                        )
+                    }
+                }
+            } else {
+                null
+            },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                disabledIndicatorColor = Color.Transparent,
+            ),
+        )
         LazyColumn(
             state = listState,
             modifier = Modifier
@@ -1187,23 +1243,39 @@ private fun AddSongsScreen(
                 bottom = 128.dp,
             ),
         ) {
-            itemsIndexed(songs, key = { _, song -> "add-song-${song.id}" }) { _, song ->
-                SelectableSongRow(
-                    song = song,
-                    alreadyAdded = song.id in existingSongIds,
-                    selected = song.id in selectedIds,
-                    onToggle = {
-                        selectedIds = if (song.id in selectedIds) {
-                            selectedIds - song.id
-                        } else {
-                            selectedIds + song.id
-                        }
-                    },
-                    canLoadArtwork = {
-                        !listState.isScrollInProgress && !scrollbarDragState.isDragging
-                    },
-                    modifier = Modifier.padding(horizontal = 12.dp),
-                )
+            if (displayedSongs.isEmpty()) {
+                item(key = "add-songs-empty") {
+                    val searching = query.isNotBlank()
+                    LibraryEmptyMessage(
+                        icon = Icons.Rounded.MusicOff,
+                        title = stringResource(
+                            if (searching) R.string.search_empty_title else R.string.empty_title,
+                        ),
+                        body = stringResource(
+                            if (searching) R.string.search_empty_body else R.string.empty_body,
+                        ),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
+                    )
+                }
+            } else {
+                itemsIndexed(displayedSongs, key = { _, song -> "add-song-${song.id}" }) { _, song ->
+                    SelectableSongRow(
+                        song = song,
+                        alreadyAdded = song.id in existingSongIds,
+                        selected = song.id in selectedIds,
+                        onToggle = {
+                            selectedIds = if (song.id in selectedIds) {
+                                selectedIds - song.id
+                            } else {
+                                selectedIds + song.id
+                            }
+                        },
+                        canLoadArtwork = {
+                            !listState.isScrollInProgress && !scrollbarDragState.isDragging
+                        },
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    )
+                }
             }
         }
     }
@@ -1390,16 +1462,6 @@ internal fun <T> List<T>.sortedFor(
 @Composable
 internal fun collectionSongCount(count: Int): String =
     pluralStringResource(R.plurals.library_collection_song_count, count, count)
-
-@Composable
-internal fun playlistSongCountLabel(count: Int, isDevice: Boolean): String {
-    val songCount = collectionSongCount(count)
-    return if (isDevice) {
-        stringResource(R.string.playlist_device_subtitle, songCount)
-    } else {
-        songCount
-    }
-}
 
 @Composable
 internal fun collectionAlbumCount(count: Int): String =
@@ -1738,7 +1800,7 @@ private fun PlaylistRow(
         Column(modifier = Modifier.weight(1f)) {
             CollectionTitle(playlist.name)
             Spacer(Modifier.height(2.dp))
-            CollectionSubtitle(playlistSongCountLabel(playlist.songCount, playlist.isDevice))
+            CollectionSubtitle(collectionSongCount(playlist.songCount))
         }
     }
 }
@@ -1901,7 +1963,7 @@ internal fun SortMenuButton(
     sort: LibrarySort,
     onSortSelected: (SortField) -> Unit,
     modifier: Modifier = Modifier,
-    fields: List<SortField> = SortField.entries,
+    fields: List<SortField> = DefaultSortFields,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val direction = stringResource(
@@ -1977,7 +2039,7 @@ private fun SortSheet(
     arrow: ImageVector,
     onSortSelected: (SortField) -> Unit,
     modifier: Modifier = Modifier,
-    fields: List<SortField> = SortField.entries,
+    fields: List<SortField> = DefaultSortFields,
 ) {
     Column(modifier.fillMaxWidth().padding(bottom = 24.dp)) {
         Text(
@@ -2025,6 +2087,7 @@ private val SortField.labelRes: Int
         SortField.Artist -> R.string.sort_by_artist
         SortField.Album -> R.string.sort_by_album
         SortField.NewlyAdded -> R.string.sort_newly_added
+        SortField.PlaylistOrder -> R.string.sort_playlist_order
     }
 
 @Composable

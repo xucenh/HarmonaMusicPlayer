@@ -26,7 +26,6 @@ import com.xucenh.harmona.data.LibrarySort
 import com.xucenh.harmona.data.LibraryTab
 import com.xucenh.harmona.data.LikedSongsDatabase
 import com.xucenh.harmona.data.LikedSongsRepository
-import com.xucenh.harmona.data.MediaStorePlaylists
 import com.xucenh.harmona.data.MusicLibrary
 import com.xucenh.harmona.data.PlaybackSnapshot
 import com.xucenh.harmona.data.Playlist
@@ -58,7 +57,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -187,7 +185,6 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
     private val database = LikedSongsDatabase.getInstance(application)
     private val likedSongsRepository = LikedSongsRepository(database.likedSongsDao())
     private val playlistRepository = PlaylistRepository(database.playlistDao())
-    private val devicePlaylists = MutableStateFlow<List<Playlist>>(emptyList())
     private val libraryPreferencesRepository =
         LibraryPreferencesRepository(database.libraryPreferencesDao())
     private val settingsRepository = (application as HarmonaApplication).settingsRepository
@@ -268,9 +265,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             }
         }
         launchGuarded("observe playlists") {
-            combine(playlistRepository.playlists, devicePlaylists) { local, device ->
-                local + device
-            }.collect { playlists ->
+            playlistRepository.playlists.collect { playlists ->
                 fullPlaylists = playlists
                 rebuildLibraryState()
             }
@@ -318,7 +313,6 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
 
     fun refreshLibrary() {
         if (!hasAudioPermission()) {
-            devicePlaylists.value = emptyList()
             allSongs = emptyList()
             _uiState.update { it.copy(library = LibraryUiState.PermissionRequired) }
             rebuildLibraryState()
@@ -332,9 +326,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
             val app = getApplication<Application>()
             val locale = app.resources.configuration.locales[0]
             val result = try {
-                val songs = MusicLibrary.load(app)
-                val devicePlaylists = MediaStorePlaylists.load(app, songs)
-                Result.success(songs to devicePlaylists)
+                Result.success(MusicLibrary.load(app))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -342,8 +334,7 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
                 Result.failure(e)
             }
             result.fold(
-                onSuccess = { (songs, devicePlaylists) ->
-                    this@HarmonaViewModel.devicePlaylists.value = devicePlaylists
+                onSuccess = { songs ->
                     songsById.clear()
                     songs.forEach { songsById[it.id] = it }
                     loadedLocale = locale
@@ -634,36 +625,54 @@ class HarmonaViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun addSongsToPlaylist(playlistId: Long, songIds: List<Long>) {
+    fun addSongsToPlaylist(playlistKey: String, songIds: List<Long>) {
         if (songIds.isEmpty()) return
-        launchGuarded("add songs to playlist $playlistId") {
-            playlistRepository.addSongs(playlistId, songIds)
+        val playlist = playlistForKey(playlistKey) ?: return
+        launchGuarded("add songs to playlist ${playlist.id}") {
+            playlistRepository.addSongs(playlist.id, songIds)
         }
     }
 
-    fun removeSongsFromPlaylist(playlistId: Long, songIds: List<Long>) {
+    fun removeSongsFromPlaylist(playlistKey: String, songIds: List<Long>) {
         if (songIds.isEmpty()) return
-        launchGuarded("remove songs from playlist $playlistId") {
-            playlistRepository.removeSongsFromPlaylist(playlistId, songIds)
+        val playlist = playlistForKey(playlistKey) ?: return
+        launchGuarded("remove songs from playlist ${playlist.id}") {
+            playlistRepository.removeSongsFromPlaylist(playlist.id, songIds)
         }
     }
 
-    fun addSongsToPlaylists(songIds: List<Long>, playlistIds: List<Long>) {
-        if (songIds.isEmpty() || playlistIds.isEmpty()) return
+    fun moveSongInPlaylist(playlistKey: String, fromSongId: Long, toSongId: Long) {
+        if (fromSongId == toSongId) return
+        val playlist = playlistForKey(playlistKey) ?: return
+        launchGuarded("reorder song in playlist ${playlist.id}") {
+            playlistRepository.moveSong(playlist.id, fromSongId, toSongId)
+        }
+    }
+
+    fun addSongsToPlaylists(songIds: List<Long>, playlistKeys: List<String>) {
+        if (songIds.isEmpty() || playlistKeys.isEmpty()) return
+        val targets = playlistKeys.distinct().mapNotNull(::playlistForKey)
+        if (targets.isEmpty()) return
         launchGuarded("add songs to playlists") {
-            playlistIds.distinct().forEach { playlistId ->
-                playlistRepository.addSongs(playlistId, songIds)
+            targets.forEach { playlist ->
+                playlistRepository.addSongs(playlist.id, songIds)
             }
         }
     }
 
     fun deletePlaylists(playlists: List<Playlist>) {
-        val ids = playlists.filterNot { it.isDevice }.map { it.id }.distinct()
+        val ids = playlists.map { it.id }.distinct()
         if (ids.isEmpty()) return
         launchGuarded("delete playlists") {
             playlistRepository.deletePlaylists(ids)
         }
     }
+
+    private fun playlistForKey(key: String): Playlist? =
+        fullPlaylists.firstOrNull { it.key == key }
+            ?: key.toLongOrNull()?.let { id ->
+                Playlist(id = id, name = "", dateAddedSeconds = 0L)
+            }
 
     fun next() {
         val player = activeController() ?: return

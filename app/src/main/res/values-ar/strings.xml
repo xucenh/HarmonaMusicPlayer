@@ -31,8 +31,6 @@
     <string name="playlist_add_songs">إضافة أغانٍ</string>
     <string name="playlist_empty_title">لا توجد أغانٍ بعد</string>
     <string name="playlist_empty_body">أضف أغانٍ إلى قائمة التشغيل هذه.</string>
-    <string name="playlist_device_subtitle">%1$s · على الجهاز</string>
-    <string name="playlist_device_empty_body">لا تحتوي قائمة التشغيل هذه على الجهاز على أغانٍ من مكتبتك.</string>
     <string name="action_create">إنشاء</string>
     <string name="action_cancel">إلغاء</string>
     <string name="action_add">إضافة</string>
@@ -73,7 +71,6 @@
     <string name="unknown_artist">فنان غير معروف</string>
     <string name="unknown_album">ألبوم غير معروف</string>
     <string name="unknown_genre">نوع غير معروف</string>
-    <string name="unknown_playlist">قائمة تشغيل غير معروفة</string>
     <string name="various_artists">فنانون مختلفون</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -266,4 +263,6 @@
     <string name="library_filtered_empty_title">جميع الأغاني مخفية</string>
     <string name="library_filtered_empty_body">تُخفي إعدادات مكتبتك جميع الأغاني. غيّر عوامل التصفية أو أعد تعيينها في الإعدادات.</string>
     <string name="library_filtered_empty_action">فتح الإعدادات</string>
+    <string name="playlist_add_songs_search_hint">البحث في الأغاني</string>
+    <string name="sort_playlist_order">ترتيب قائمة التشغيل</string>
 </resources>

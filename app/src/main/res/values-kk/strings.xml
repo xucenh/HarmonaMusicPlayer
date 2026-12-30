@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Ән қосу</string>
     <string name="playlist_empty_title">Әзірге әндер жоқ</string>
     <string name="playlist_empty_body">Осы плейлистке ән қосыңыз.</string>
-    <string name="playlist_device_subtitle">%1$s · Құрылғыда</string>
-    <string name="playlist_device_empty_body">Бұл құрылғы плейлистінде кітапханаңыздан әндер жоқ.</string>
     <string name="action_create">Жасау</string>
     <string name="action_cancel">Болдырмау</string>
     <string name="action_add">Қосу</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Белгісіз орындаушы</string>
     <string name="unknown_album">Белгісіз альбом</string>
     <string name="unknown_genre">Белгісіз жанр</string>
-    <string name="unknown_playlist">Белгісіз плейлист</string>
     <string name="various_artists">Түрлі орындаушылар</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Барлық әндер жасырылған</string>
     <string name="library_filtered_empty_body">Кітапхана параметрлеріңіз барлық әнді жасырады. Сүзгілерді Параметрлерде өзгертіңіз немесе қалпына келтіріңіз.</string>
     <string name="library_filtered_empty_action">Параметрлерді ашу</string>
+    <string name="playlist_add_songs_search_hint">Әндерді іздеу</string>
+    <string name="sort_playlist_order">Плейлист реті</string>
 </resources>

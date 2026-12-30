@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">ගීත එක් කරන්න</string>
     <string name="playlist_empty_title">තවම ගීත නැත</string>
     <string name="playlist_empty_body">මෙම ධාවන ලැයිස්තුවට ගීත එක් කරන්න.</string>
-    <string name="playlist_device_subtitle">%1$s · උපාංගයේ</string>
-    <string name="playlist_device_empty_body">මෙම උපාංග ධාවන ලැයිස්තුවේ ඔබේ පුස්තකාලයෙන් ගීත නැත.</string>
     <string name="action_create">සාදන්න</string>
     <string name="action_cancel">අවලංගු කරන්න</string>
     <string name="action_add">එක් කරන්න</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">නොදන්නා කලාකරු</string>
     <string name="unknown_album">නොදන්නා ඇල්බමය</string>
     <string name="unknown_genre">නොදන්නා ප්‍රභේදය</string>
-    <string name="unknown_playlist">නොදන්නා ධාවන ලැයිස්තුව</string>
     <string name="various_artists">විවිධ කලාකරුවන්</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">සියලු ගීත සඟවා ඇත</string>
     <string name="library_filtered_empty_body">ඔබේ පුස්තකාල සැකසුම් සෑම ගීතයක්ම සඟවයි. සැකසුම් තුළ පෙරහන් වෙනස් කරන්න හෝ යළි පිහිටුවන්න.</string>
     <string name="library_filtered_empty_action">සැකසුම් විවෘත කරන්න</string>
+    <string name="playlist_add_songs_search_hint">ගීත සොයන්න</string>
+    <string name="sort_playlist_order">ධාවන ලැයිස්තු අනුපිළිවෙල</string>
 </resources>

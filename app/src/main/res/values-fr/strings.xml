@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Ajouter des morceaux</string>
     <string name="playlist_empty_title">Aucun morceau pour l’instant</string>
     <string name="playlist_empty_body">Ajoutez des morceaux à cette playlist.</string>
-    <string name="playlist_device_subtitle">%1$s · Sur l’appareil</string>
-    <string name="playlist_device_empty_body">Cette playlist de l’appareil ne contient aucun morceau de votre bibliothèque.</string>
     <string name="action_create">Créer</string>
     <string name="action_cancel">Annuler</string>
     <string name="action_add">Ajouter</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Artiste inconnu</string>
     <string name="unknown_album">Album inconnu</string>
     <string name="unknown_genre">Genre inconnu</string>
-    <string name="unknown_playlist">Playlist inconnue</string>
     <string name="various_artists">Artistes variés</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Tous les morceaux sont masqués</string>
     <string name="library_filtered_empty_body">Les paramètres de votre bibliothèque masquent tous les morceaux. Modifiez ou réinitialisez les filtres dans les paramètres.</string>
     <string name="library_filtered_empty_action">Ouvrir les paramètres</string>
+    <string name="playlist_add_songs_search_hint">Rechercher des morceaux</string>
+    <string name="sort_playlist_order">Ordre de la playlist</string>
 </resources>

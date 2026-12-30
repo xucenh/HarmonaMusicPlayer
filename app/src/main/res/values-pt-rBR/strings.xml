@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Adicionar músicas</string>
     <string name="playlist_empty_title">Ainda não há músicas</string>
     <string name="playlist_empty_body">Adicione músicas a esta playlist.</string>
-    <string name="playlist_device_subtitle">%1$s · No dispositivo</string>
-    <string name="playlist_device_empty_body">Esta playlist do dispositivo não tem músicas na sua biblioteca.</string>
     <string name="action_create">Criar</string>
     <string name="action_cancel">Cancelar</string>
     <string name="action_add">Adicionar</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Artista desconhecido</string>
     <string name="unknown_album">Álbum desconhecido</string>
     <string name="unknown_genre">Gênero desconhecido</string>
-    <string name="unknown_playlist">Playlist desconhecida</string>
     <string name="various_artists">Vários artistas</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Todas as músicas estão ocultas</string>
     <string name="library_filtered_empty_body">As configurações da biblioteca ocultam todas as músicas. Altere ou redefina os filtros em Configurações.</string>
     <string name="library_filtered_empty_action">Abrir configurações</string>
+    <string name="playlist_add_songs_search_hint">Pesquisar músicas</string>
+    <string name="sort_playlist_order">Ordem da playlist</string>
 </resources>

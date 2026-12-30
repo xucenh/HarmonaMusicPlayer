@@ -27,8 +27,6 @@
     <string name="playlist_add_songs">Dodaj utwory</string>
     <string name="playlist_empty_title">Brak utworów</string>
     <string name="playlist_empty_body">Dodaj utwory do tej playlisty.</string>
-    <string name="playlist_device_subtitle">%1$s · Na urządzeniu</string>
-    <string name="playlist_device_empty_body">Ta playlista na urządzeniu nie zawiera utworów z Twojej biblioteki.</string>
     <string name="action_create">Utwórz</string>
     <string name="action_cancel">Anuluj</string>
     <string name="action_add">Dodaj</string>
@@ -67,7 +65,6 @@
     <string name="unknown_artist">Nieznany artysta</string>
     <string name="unknown_album">Nieznany album</string>
     <string name="unknown_genre">Nieznany gatunek</string>
-    <string name="unknown_playlist">Nieznana playlista</string>
     <string name="various_artists">Różni artyści</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -242,4 +239,6 @@
     <string name="library_filtered_empty_title">Wszystkie utwory są ukryte</string>
     <string name="library_filtered_empty_body">Ustawienia biblioteki ukrywają wszystkie utwory. Zmień lub zresetuj filtry w ustawieniach.</string>
     <string name="library_filtered_empty_action">Otwórz ustawienia</string>
+    <string name="playlist_add_songs_search_hint">Szukaj utworów</string>
+    <string name="sort_playlist_order">Kolejność playlisty</string>
 </resources>

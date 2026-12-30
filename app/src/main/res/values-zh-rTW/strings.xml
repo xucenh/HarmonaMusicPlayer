@@ -21,8 +21,6 @@
     <string name="playlist_add_songs">新增歌曲</string>
     <string name="playlist_empty_title">尚無歌曲</string>
     <string name="playlist_empty_body">將歌曲加入此播放清單。</string>
-    <string name="playlist_device_subtitle">%1$s · 裝置上</string>
-    <string name="playlist_device_empty_body">此裝置播放清單中沒有您音樂庫中的歌曲。</string>
     <string name="action_create">建立</string>
     <string name="action_cancel">取消</string>
     <string name="action_add">新增</string>
@@ -58,7 +56,6 @@
     <string name="unknown_artist">未知的藝人</string>
     <string name="unknown_album">未知的專輯</string>
     <string name="unknown_genre">未知的曲風</string>
-    <string name="unknown_playlist">未知的播放清單</string>
     <string name="various_artists">多位藝人</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -206,4 +203,6 @@
     <string name="library_filtered_empty_title">所有歌曲都已隱藏</string>
     <string name="library_filtered_empty_body">你的音樂庫設定隱藏了所有歌曲。請在設定中變更或重設篩選條件。</string>
     <string name="library_filtered_empty_action">開啟設定</string>
+    <string name="playlist_add_songs_search_hint">搜尋歌曲</string>
+    <string name="sort_playlist_order">播放清單順序</string>
 </resources>

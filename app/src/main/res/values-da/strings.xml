@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Tilføj sange</string>
     <string name="playlist_empty_title">Ingen sange endnu</string>
     <string name="playlist_empty_body">Tilføj sange til denne playliste.</string>
-    <string name="playlist_device_subtitle">%1$s · På enheden</string>
-    <string name="playlist_device_empty_body">Denne playliste på enheden indeholder ingen sange fra dit bibliotek.</string>
     <string name="action_create">Opret</string>
     <string name="action_cancel">Annuller</string>
     <string name="action_add">Tilføj</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Ukendt kunstner</string>
     <string name="unknown_album">Ukendt album</string>
     <string name="unknown_genre">Ukendt genre</string>
-    <string name="unknown_playlist">Ukendt playliste</string>
     <string name="various_artists">Forskellige kunstnere</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Alle sange er skjult</string>
     <string name="library_filtered_empty_body">Dine biblioteksindstillinger skjuler alle sange. Ændr eller nulstil filtrene i Indstillinger.</string>
     <string name="library_filtered_empty_action">Åbn indstillinger</string>
+    <string name="playlist_add_songs_search_hint">Søg sange</string>
+    <string name="sort_playlist_order">Playlistrækkefølge</string>
 </resources>

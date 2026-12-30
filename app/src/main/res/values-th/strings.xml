@@ -21,8 +21,6 @@
     <string name="playlist_add_songs">เพิ่มเพลง</string>
     <string name="playlist_empty_title">ยังไม่มีเพลง</string>
     <string name="playlist_empty_body">เพิ่มเพลงในเพลย์ลิสต์นี้</string>
-    <string name="playlist_device_subtitle">%1$s · ในอุปกรณ์</string>
-    <string name="playlist_device_empty_body">เพลย์ลิสต์ในอุปกรณ์นี้ไม่มีเพลงจากคลังเพลงของคุณ</string>
     <string name="action_create">สร้าง</string>
     <string name="action_cancel">ยกเลิก</string>
     <string name="action_add">เพิ่ม</string>
@@ -58,7 +56,6 @@
     <string name="unknown_artist">ศิลปินไม่ทราบ</string>
     <string name="unknown_album">อัลบั้มไม่ทราบ</string>
     <string name="unknown_genre">แนวเพลงไม่ทราบ</string>
-    <string name="unknown_playlist">เพลย์ลิสต์ไม่ทราบ</string>
     <string name="various_artists">ศิลปินหลายคน</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -206,4 +203,6 @@
     <string name="library_filtered_empty_title">เพลงทั้งหมดถูกซ่อน</string>
     <string name="library_filtered_empty_body">การตั้งค่าคลังเพลงของคุณซ่อนเพลงทั้งหมด เปลี่ยนหรือรีเซ็ตตัวกรองในการตั้งค่า</string>
     <string name="library_filtered_empty_action">เปิดการตั้งค่า</string>
+    <string name="playlist_add_songs_search_hint">ค้นหาเพลง</string>
+    <string name="sort_playlist_order">ลำดับเพลย์ลิสต์</string>
 </resources>

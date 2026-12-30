@@ -21,8 +21,6 @@
     <string name="playlist_add_songs">បន្ថែមចម្រៀង</string>
     <string name="playlist_empty_title">មិនទាន់មានចម្រៀងនៅឡើយទេ</string>
     <string name="playlist_empty_body">បន្ថែមចម្រៀងទៅបញ្ជីចាក់នេះ។</string>
-    <string name="playlist_device_subtitle">%1$s · នៅលើឧបករណ៍</string>
-    <string name="playlist_device_empty_body">បញ្ជីចាក់នៅលើឧបករណ៍នេះមិនមានចម្រៀងពីបណ្ណាល័យរបស់អ្នកទេ។</string>
     <string name="action_create">បង្កើត</string>
     <string name="action_cancel">បោះបង់</string>
     <string name="action_add">បន្ថែម</string>
@@ -58,7 +56,6 @@
     <string name="unknown_artist">សិល្បករមិនស្គាល់</string>
     <string name="unknown_album">អាល់ប៊ុមមិនស្គាល់</string>
     <string name="unknown_genre">ប្រភេទមិនស្គាល់</string>
-    <string name="unknown_playlist">បញ្ជីចាក់មិនស្គាល់</string>
     <string name="various_artists">សិល្បករផ្សេងៗ</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -206,4 +203,6 @@
     <string name="library_filtered_empty_title">បទចម្រៀងទាំងអស់ត្រូវបានលាក់</string>
     <string name="library_filtered_empty_body">ការកំណត់បណ្ណាល័យរបស់អ្នកលាក់បទចម្រៀងទាំងអស់។ ផ្លាស់ប្តូរ ឬកំណត់តម្រងឡើងវិញនៅក្នុងការកំណត់។</string>
     <string name="library_filtered_empty_action">បើកការកំណត់</string>
+    <string name="playlist_add_songs_search_hint">ស្វែងរកចម្រៀង</string>
+    <string name="sort_playlist_order">លំដាប់បញ្ជីចាក់</string>
 </resources>

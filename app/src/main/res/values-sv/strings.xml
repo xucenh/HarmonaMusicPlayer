@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Lägg till låtar</string>
     <string name="playlist_empty_title">Inga låtar än</string>
     <string name="playlist_empty_body">Lägg till låtar i den här spellistan.</string>
-    <string name="playlist_device_subtitle">%1$s · På enheten</string>
-    <string name="playlist_device_empty_body">Den här spellistan på enheten innehåller inga låtar från ditt bibliotek.</string>
     <string name="action_create">Skapa</string>
     <string name="action_cancel">Avbryt</string>
     <string name="action_add">Lägg till</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Okänd artist</string>
     <string name="unknown_album">Okänt album</string>
     <string name="unknown_genre">Okänd genre</string>
-    <string name="unknown_playlist">Okänd spellista</string>
     <string name="various_artists">Olika artister</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Alla låtar är dolda</string>
     <string name="library_filtered_empty_body">Dina biblioteksinställningar döljer alla låtar. Ändra eller återställ filtren i Inställningar.</string>
     <string name="library_filtered_empty_action">Öppna inställningar</string>
+    <string name="playlist_add_songs_search_hint">Sök låtar</string>
+    <string name="sort_playlist_order">Spellistordning</string>
 </resources>

@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Lisää kappaleita</string>
     <string name="playlist_empty_title">Ei vielä kappaleita</string>
     <string name="playlist_empty_body">Lisää kappaleita tähän soittolistaan.</string>
-    <string name="playlist_device_subtitle">%1$s · Laitteella</string>
-    <string name="playlist_device_empty_body">Tässä laitteen soittolistassa ei ole kirjastosi kappaleita.</string>
     <string name="action_create">Luo</string>
     <string name="action_cancel">Peruuta</string>
     <string name="action_add">Lisää</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Tuntematon artisti</string>
     <string name="unknown_album">Tuntematon albumi</string>
     <string name="unknown_genre">Tuntematon genre</string>
-    <string name="unknown_playlist">Tuntematon soittolista</string>
     <string name="various_artists">Useita artisteja</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Kaikki kappaleet on piilotettu</string>
     <string name="library_filtered_empty_body">Kirjastoasetuksesi piilottavat kaikki kappaleet. Muuta tai palauta suodattimet Asetuksissa.</string>
     <string name="library_filtered_empty_action">Avaa asetukset</string>
+    <string name="playlist_add_songs_search_hint">Hae kappaleita</string>
+    <string name="sort_playlist_order">Soittolistan järjestys</string>
 </resources>

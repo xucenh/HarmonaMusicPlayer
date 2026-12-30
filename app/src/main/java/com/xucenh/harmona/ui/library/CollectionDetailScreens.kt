@@ -1,7 +1,10 @@
 package com.xucenh.harmona.ui.library
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,19 +41,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.xucenh.harmona.R
 import com.xucenh.harmona.data.AlbumCollection
 import com.xucenh.harmona.data.ArtistCollection
 import com.xucenh.harmona.data.FolderCollection
 import com.xucenh.harmona.data.GenreCollection
 import com.xucenh.harmona.data.Playlist
+import com.xucenh.harmona.data.PlaylistSortFields
 import com.xucenh.harmona.data.SortField
 import com.xucenh.harmona.data.Song
 import com.xucenh.harmona.data.sortFor
@@ -61,6 +76,8 @@ import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
 import com.xucenh.harmona.ui.components.rememberScrollbarDragState
 import com.xucenh.harmona.ui.components.rememberScrollbarVisible
 import com.xucenh.harmona.ui.components.verticalScrollbar
+import kotlin.math.abs
+import kotlinx.coroutines.withTimeoutOrNull
 
 internal data class CollectionDetailActions(
     val onSongClick: (List<Song>, Int) -> Unit,
@@ -71,7 +88,8 @@ internal data class CollectionDetailActions(
     val onAddToPlaylist: (List<Song>) -> Unit,
     val onShareSongs: (List<Song>) -> Unit,
     val onDeleteSongs: (List<Song>) -> Unit,
-    val onRemoveSongsFromPlaylist: (Long, List<Long>) -> Unit,
+    val onRemoveSongsFromPlaylist: (String, List<Long>) -> Unit,
+    val onMovePlaylistSong: (String, Long, Long) -> Unit,
     val onSelectionActiveChange: (Boolean) -> Unit,
 )
 
@@ -91,6 +109,13 @@ private fun DetailSelectionLifecycle(
         clearSelection()
     }
 }
+
+private val PlaylistRowHeight = 76.dp
+
+private data class PlaylistRowItem(
+    val key: Long,
+    val song: Song,
+)
 
 private val AlbumDetailSortFields = listOf(
     SortField.Title,
@@ -637,7 +662,7 @@ internal fun PlaylistSelectionActionBar(
     selectedCount: Int,
     onSelectAll: () -> Unit,
     onDeselectAll: () -> Unit,
-    onRemoveSongs: (() -> Unit)?,
+    onRemoveSongs: () -> Unit,
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -683,23 +708,21 @@ internal fun PlaylistSelectionActionBar(
                     maxLines = 1,
                 )
             }
-            if (onRemoveSongs != null) {
-                FilledTonalButton(
-                    onClick = onRemoveSongs,
-                    contentPadding = pillPadding,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.PlaylistRemove,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(R.string.action_remove),
-                        style = MaterialTheme.typography.labelLargeEmphasized,
-                        maxLines = 1,
-                    )
-                }
+            FilledTonalButton(
+                onClick = onRemoveSongs,
+                contentPadding = pillPadding,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.PlaylistRemove,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = stringResource(R.string.action_remove),
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                    maxLines = 1,
+                )
             }
         }
         Row(
@@ -737,14 +760,14 @@ internal fun PlaylistDetail(
     songs: List<Song>,
     currentSongId: () -> Long?,
     actions: CollectionDetailActions,
-    onAddSongs: (() -> Unit)?,
+    onAddSongs: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
     val scrollbarDragState = rememberScrollbarDragState()
     val scrollbarVisible = rememberScrollbarVisible(listState)
-    val sortState = rememberDetailSort()
+    val sortState = rememberDetailSort(PlaylistSortFields)
     val sort = sortState.value
     val playlistSongs = remember(songs, playlist.songIds) {
         val byId = songs.associateBy { it.id }
@@ -752,6 +775,95 @@ internal fun PlaylistDetail(
     }
     val sortedSongs = remember(playlistSongs, sort) {
         playlistSongs.sortFor(sort)
+    }
+    val density = LocalDensity.current
+    val haptic = LocalHapticFeedback.current
+    val rowHeightPx = with(density) { PlaylistRowHeight.toPx() }
+    var nextRowKey by remember { mutableLongStateOf(0L) }
+    var rows by remember {
+        mutableStateOf(
+            sortedSongs.mapIndexed { index, song ->
+                PlaylistRowItem(key = -(index + 1).toLong(), song = song)
+            },
+        )
+    }
+    var draggingKey by remember { mutableStateOf<Long?>(null) }
+    var dragOffsetY by remember { mutableFloatStateOf(0f) }
+    var dragStartIndex by remember { mutableIntStateOf(-1) }
+    var dragOriginalOrder by remember { mutableStateOf(emptyList<Long>()) }
+
+    fun syncRows(incoming: List<Song>) {
+        val availableKeys = HashMap<Long, MutableList<Long>>()
+        rows.forEach { row ->
+            availableKeys.getOrPut(row.song.id) { mutableListOf() }.add(row.key)
+        }
+        rows = incoming.map { song ->
+            val keys = availableKeys[song.id]
+            val key = if (keys != null && keys.isNotEmpty()) {
+                keys.removeAt(0)
+            } else {
+                nextRowKey++
+            }
+            PlaylistRowItem(key = key, song = song)
+        }
+    }
+
+    fun reorderRowsForDrag() {
+        val key = draggingKey ?: return
+        while (dragOffsetY > rowHeightPx / 2f) {
+            val index = rows.indexOfFirst { it.key == key }
+            if (index < 0 || index >= rows.lastIndex) {
+                dragOffsetY = minOf(dragOffsetY, rowHeightPx / 2f)
+                break
+            }
+            rows = rows.toMutableList().apply { add(index + 1, removeAt(index)) }
+            dragOffsetY -= rowHeightPx
+        }
+        while (dragOffsetY < -rowHeightPx / 2f) {
+            val index = rows.indexOfFirst { it.key == key }
+            if (index <= 0) {
+                dragOffsetY = maxOf(dragOffsetY, -rowHeightPx / 2f)
+                break
+            }
+            rows = rows.toMutableList().apply { add(index - 1, removeAt(index)) }
+            dragOffsetY += rowHeightPx
+        }
+    }
+
+    fun applyDragDelta(deltaY: Float) {
+        dragOffsetY += deltaY
+        reorderRowsForDrag()
+    }
+
+    fun beginDrag(key: Long) {
+        val index = rows.indexOfFirst { it.key == key }
+        if (index < 0) return
+        draggingKey = key
+        dragOffsetY = 0f
+        dragStartIndex = index
+        dragOriginalOrder = rows.map { it.song.id }
+    }
+
+    fun endDrag() {
+        val key = draggingKey ?: return
+        val start = dragStartIndex
+        val end = rows.indexOfFirst { it.key == key }
+        val originalOrder = dragOriginalOrder
+        draggingKey = null
+        dragOffsetY = 0f
+        dragStartIndex = -1
+        dragOriginalOrder = emptyList()
+        if (start < 0 || end < 0 || start == end) return
+        if (start !in originalOrder.indices || end !in originalOrder.indices) return
+        val fromSongId = originalOrder[start]
+        val toSongId = originalOrder[end]
+        if (fromSongId != toSongId) {
+            actions.onMovePlaylistSong(playlist.key, fromSongId, toSongId)
+        }
+    }
+
+    LaunchedEffect(sortedSongs) {
+        if (draggingKey == null) syncRows(sortedSongs)
     }
     val songsByKey = remember(sortedSongs) {
         sortedSongs.associateBy { songSelectionKey(it.id) }
@@ -762,6 +874,8 @@ internal fun PlaylistDetail(
         selection.clear()
         selectionMenu = null
     }
+    val canReorder = sort.field == SortField.PlaylistOrder && !selection.isActive
+    val viewConfiguration = androidx.compose.ui.platform.LocalViewConfiguration.current
     DetailSelectionLifecycle(
         selection = selection,
         clearSelection = clearSelection,
@@ -770,7 +884,7 @@ internal fun PlaylistDetail(
     val selectedSongs = resolveSelectedSongs(selection.selectedKeys(), songsByKey)
     CollectionDetailScaffold(
         title = playlist.name,
-        subtitle = playlistSongCountLabel(playlist.songCount, playlist.isDevice),
+        subtitle = collectionSongCount(playlist.songCount),
         imageSong = null,
         onPlay = {
             if (selection.isActive) clearSelection()
@@ -787,9 +901,8 @@ internal fun PlaylistDetail(
                         onShuffle = { actions.onShufflePlay(sortedSongs) },
                         sort = sort,
                         onSortSelected = { field -> sortState.value = sort.select(field) },
-                        center = onAddSongs?.let { add ->
-                            { DetailAddSongsPill(onClick = add) }
-                        },
+                        fields = PlaylistSortFields,
+                        center = { DetailAddSongsPill(onClick = onAddSongs) },
                     )
                 },
                 selectedContent = {
@@ -800,86 +913,163 @@ internal fun PlaylistDetail(
                         selectionMenu = buildSongSelectionMenuData(selectedSongs)
                     }
                     val barModifier = Modifier.padding(horizontal = RowSidePadding)
-                    if (playlist.isDevice) {
-                        SelectionActionBar(
-                            selectedCount = selection.count,
-                            onSelectAll = selectAll,
-                            onDeselectAll = clearSelection,
-                            onMenuClick = openMenu,
-                            modifier = barModifier,
-                        )
-                    } else {
-                        PlaylistSelectionActionBar(
-                            selectedCount = selection.count,
-                            onSelectAll = selectAll,
-                            onDeselectAll = clearSelection,
-                            onRemoveSongs = {
-                                actions.onRemoveSongsFromPlaylist(
-                                    playlist.id,
-                                    selectedSongs.map { it.id },
-                                )
-                                clearSelection()
-                            },
-                            onMenuClick = openMenu,
-                            modifier = barModifier,
-                        )
-                    }
+                    PlaylistSelectionActionBar(
+                        selectedCount = selection.count,
+                        onSelectAll = selectAll,
+                        onDeselectAll = clearSelection,
+                        onRemoveSongs = {
+                            actions.onRemoveSongsFromPlaylist(
+                                playlist.key,
+                                selectedSongs.map { it.id },
+                            )
+                            clearSelection()
+                        },
+                        onMenuClick = openMenu,
+                        modifier = barModifier,
+                    )
                 },
             )
         },
         activeListState = { listState },
         modifier = modifier,
         content = {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize().verticalScrollbar(listState, scrollbarDragState),
-                contentPadding = PaddingValues(
-                    end = if (scrollbarVisible) ScrollbarListEndPadding - 12.dp else 0.dp,
-                    bottom = 128.dp,
-                ),
-            ) {
-                if (playlistSongs.isEmpty()) {
-                    item(key = "playlist-empty") {
-                        LibraryEmptyMessage(
-                            icon = Icons.AutoMirrored.Rounded.QueueMusic,
-                            title = stringResource(R.string.playlist_empty_title),
-                            body = stringResource(
-                                if (playlist.isDevice) {
-                                    R.string.playlist_device_empty_body
-                                } else {
-                                    R.string.playlist_empty_body
-                                },
-                            ),
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
-                        )
-                    }
-                } else {
-                    itemsIndexed(
-                        sortedSongs,
-                        key = { _, song -> "playlist-song-${song.id}" },
-                    ) { index, song ->
-                        val selectionKey = songSelectionKey(song.id)
-                        SongRow(
-                            song = song,
-                            isCurrent = song.id == currentSongId(),
-                            canLoadArtwork = {
-                                !listState.isScrollInProgress && !scrollbarDragState.isDragging
-                            },
-                            onClick = {
-                                if (selection.isActive) {
-                                    selection.toggle(selectionKey)
-                                } else {
-                                    actions.onSongClick(sortedSongs, index)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(listState, canReorder, playlist.key) {
+                        if (!canReorder) return@pointerInput
+                        awaitEachGesture {
+                            val down = awaitFirstDown(
+                                requireUnconsumed = false,
+                                pass = PointerEventPass.Initial,
+                            )
+                            val y = down.position.y
+                            val itemInfo = listState.layoutInfo.visibleItemsInfo
+                                .firstOrNull { y >= it.offset && y < it.offset + it.size }
+                            val row = itemInfo?.let { rows.getOrNull(it.index) }
+                                ?: return@awaitEachGesture
+                            val longPressed = withTimeoutOrNull(
+                                viewConfiguration.longPressTimeoutMillis,
+                            ) {
+                                while (true) {
+                                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                                    val change = event.changes.firstOrNull { it.id == down.id }
+                                        ?: return@withTimeoutOrNull false
+                                    if (!change.pressed) return@withTimeoutOrNull false
+                                    val moved = change.position - change.previousPosition
+                                    if (moved.getDistance() > viewConfiguration.touchSlop) {
+                                        return@withTimeoutOrNull false
+                                    }
                                 }
-                            },
-                            onMenuClick = {
-                                actions.onSongMenuClick(sortedSongs, index, playlist)
-                            },
-                            modifier = Modifier.padding(horizontal = 12.dp),
-                            selectionNumber = selection.numberFor(selectionKey),
-                            selectionMode = selection.isActive,
-                            onLongClick = { selection.toggle(selectionKey) },
-                        )
+                            }
+                            if (longPressed == false) return@awaitEachGesture
+                            val dragRow = rows.firstOrNull { it.key == row.key }
+                                ?: return@awaitEachGesture
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            var dragStarted = false
+                            var accumulatedY = 0f
+                            var released = false
+                            try {
+                                while (true) {
+                                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                                    val change = event.changes.firstOrNull { it.id == down.id }
+                                        ?: break
+                                    if (!change.pressed) {
+                                        change.consume()
+                                        released = true
+                                        break
+                                    }
+                                    val delta = change.position - change.previousPosition
+                                    change.consume()
+                                    if (!dragStarted) {
+                                        accumulatedY += delta.y
+                                        if (abs(accumulatedY) > viewConfiguration.touchSlop) {
+                                            beginDrag(dragRow.key)
+                                            dragStarted = true
+                                            applyDragDelta(accumulatedY)
+                                        }
+                                    } else {
+                                        applyDragDelta(delta.y)
+                                    }
+                                }
+                            } finally {
+                                if (dragStarted) endDrag()
+                            }
+                            if (released && !dragStarted) {
+                                selection.toggle(songSelectionKey(dragRow.song.id))
+                            }
+                        }
+                    },
+            ) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScrollbar(listState, scrollbarDragState),
+                    contentPadding = PaddingValues(
+                        end = if (scrollbarVisible) ScrollbarListEndPadding - 12.dp else 0.dp,
+                        bottom = 128.dp,
+                    ),
+                ) {
+                    if (rows.isEmpty()) {
+                        item(key = "playlist-empty") {
+                            LibraryEmptyMessage(
+                                icon = Icons.AutoMirrored.Rounded.QueueMusic,
+                                title = stringResource(R.string.playlist_empty_title),
+                                body = stringResource(R.string.playlist_empty_body),
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
+                            )
+                        }
+                    } else {
+                        // Positional keys keep LazyColumn from re-anchoring scroll while a
+                        // dragged row changes its list index.
+                        items(rows) { row ->
+                            key(row.key) {
+                                val selectionKey = songSelectionKey(row.song.id)
+                                val isDragging = draggingKey == row.key
+                                SongRow(
+                                    song = row.song,
+                                    isCurrent = row.song.id == currentSongId(),
+                                    canLoadArtwork = {
+                                        !listState.isScrollInProgress &&
+                                            !scrollbarDragState.isDragging &&
+                                            draggingKey == null
+                                    },
+                                    onClick = {
+                                        if (selection.isActive) {
+                                            selection.toggle(selectionKey)
+                                        } else {
+                                            val currentSongs = rows.map { it.song }
+                                            val index = rows.indexOfFirst { it.key == row.key }
+                                            actions.onSongClick(currentSongs, index)
+                                        }
+                                    },
+                                    onMenuClick = {
+                                        val currentSongs = rows.map { it.song }
+                                        val index = rows.indexOfFirst { it.key == row.key }
+                                        actions.onSongMenuClick(currentSongs, index, playlist)
+                                    },
+                                    modifier = Modifier
+                                        .padding(horizontal = 12.dp)
+                                        .zIndex(if (isDragging) 1f else 0f)
+                                        .graphicsLayer {
+                                            if (isDragging) {
+                                                translationY = dragOffsetY
+                                                scaleX = 1.02f
+                                                scaleY = 1.02f
+                                            }
+                                        },
+                                    selectionNumber = selection.numberFor(selectionKey),
+                                    selectionMode = selection.isActive,
+                                    onLongClick = if (canReorder) {
+                                        null
+                                    } else {
+                                        { selection.toggle(selectionKey) }
+                                    },
+                                    isDragging = isDragging,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -899,15 +1089,11 @@ internal fun PlaylistDetail(
             onShareSongs = actions.onShareSongs,
             onDeleteSongs = actions.onDeleteSongs,
             onDeletePlaylists = {},
-            onRemoveFromPlaylist = if (playlist.isDevice) {
-                null
-            } else {
-                {
-                    actions.onRemoveSongsFromPlaylist(
-                        playlist.id,
-                        data.songs.map { it.id },
-                    )
-                }
+            onRemoveFromPlaylist = {
+                actions.onRemoveSongsFromPlaylist(
+                    playlist.key,
+                    data.songs.map { it.id },
+                )
             },
         )
     }

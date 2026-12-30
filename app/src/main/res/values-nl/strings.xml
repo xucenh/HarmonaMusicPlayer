@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Nummers toevoegen</string>
     <string name="playlist_empty_title">Nog geen nummers</string>
     <string name="playlist_empty_body">Voeg nummers toe aan deze afspeellijst.</string>
-    <string name="playlist_device_subtitle">%1$s · Op apparaat</string>
-    <string name="playlist_device_empty_body">Deze afspeellijst op het apparaat bevat geen nummers uit je bibliotheek.</string>
     <string name="action_create">Maken</string>
     <string name="action_cancel">Annuleren</string>
     <string name="action_add">Toevoegen</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Onbekende artiest</string>
     <string name="unknown_album">Onbekend album</string>
     <string name="unknown_genre">Onbekend genre</string>
-    <string name="unknown_playlist">Onbekende afspeellijst</string>
     <string name="various_artists">Diverse artiesten</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Alle nummers zijn verborgen</string>
     <string name="library_filtered_empty_body">Je bibliotheekinstellingen verbergen alle nummers. Wijzig of reset de filters in Instellingen.</string>
     <string name="library_filtered_empty_action">Instellingen openen</string>
+    <string name="playlist_add_songs_search_hint">Nummers zoeken</string>
+    <string name="sort_playlist_order">Afspeellijstvolgorde</string>
 </resources>

@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">गीतहरू थप्नुहोस्</string>
     <string name="playlist_empty_title">अझै गीत छैनन्</string>
     <string name="playlist_empty_body">यो प्लेलिस्टमा गीतहरू थप्नुहोस्।</string>
-    <string name="playlist_device_subtitle">%1$s · यन्त्रमा</string>
-    <string name="playlist_device_empty_body">यो यन्त्र प्लेलिस्टमा तपाईंको पुस्तकालयका गीतहरू छैनन्।</string>
     <string name="action_create">बनाउनुहोस्</string>
     <string name="action_cancel">रद्द गर्नुहोस्</string>
     <string name="action_add">थप्नुहोस्</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">अज्ञात कलाकार</string>
     <string name="unknown_album">अज्ञात एल्बम</string>
     <string name="unknown_genre">अज्ञात विधा</string>
-    <string name="unknown_playlist">अज्ञात प्लेलिस्ट</string>
     <string name="various_artists">विभिन्न कलाकार</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">सबै गीतहरू लुकाइएका छन्</string>
     <string name="library_filtered_empty_body">तपाईंको लाइब्रेरी सेटिङले हरेक गीत लुकाउँछ। सेटिङमा फिल्टरहरू परिवर्तन वा रिसेट गर्नुहोस्।</string>
     <string name="library_filtered_empty_action">सेटिङ खोल्नुहोस्</string>
+    <string name="playlist_add_songs_search_hint">गीत खोज्नुहोस्</string>
+    <string name="sort_playlist_order">प्लेलिस्ट क्रम</string>
 </resources>

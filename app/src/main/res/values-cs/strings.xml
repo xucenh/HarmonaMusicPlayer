@@ -27,8 +27,6 @@
     <string name="playlist_add_songs">Přidat skladby</string>
     <string name="playlist_empty_title">Zatím žádné skladby</string>
     <string name="playlist_empty_body">Přidejte do tohoto playlistu skladby.</string>
-    <string name="playlist_device_subtitle">%1$s · V zařízení</string>
-    <string name="playlist_device_empty_body">Tento playlist v zařízení neobsahuje skladby z vaší knihovny.</string>
     <string name="action_create">Vytvořit</string>
     <string name="action_cancel">Zrušit</string>
     <string name="action_add">Přidat</string>
@@ -67,7 +65,6 @@
     <string name="unknown_artist">Neznámý interpret</string>
     <string name="unknown_album">Neznámé album</string>
     <string name="unknown_genre">Neznámý žánr</string>
-    <string name="unknown_playlist">Neznámý playlist</string>
     <string name="various_artists">Různí interpreti</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -242,4 +239,6 @@
     <string name="library_filtered_empty_title">Všechny skladby jsou skryté</string>
     <string name="library_filtered_empty_body">Nastavení knihovny skrývá všechny skladby. Změňte nebo resetujte filtry v Nastavení.</string>
     <string name="library_filtered_empty_action">Otevřít nastavení</string>
+    <string name="playlist_add_songs_search_hint">Hledat skladby</string>
+    <string name="sort_playlist_order">Pořadí playlistu</string>
 </resources>

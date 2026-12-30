@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">ગીતો ઉમેરો</string>
     <string name="playlist_empty_title">હજી કોઈ ગીત નથી</string>
     <string name="playlist_empty_body">આ પ્લેલિસ્ટમાં ગીતો ઉમેરો.</string>
-    <string name="playlist_device_subtitle">%1$s · ડિવાઇસ પર</string>
-    <string name="playlist_device_empty_body">આ ડિવાઇસ પ્લેલિસ્ટમાં તમારી લાઇબ્રેરીનાં ગીતો નથી.</string>
     <string name="action_create">બનાવો</string>
     <string name="action_cancel">રદ કરો</string>
     <string name="action_add">ઉમેરો</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">અજ્ઞાત કલાકાર</string>
     <string name="unknown_album">અજ્ઞાત આલ્બમ</string>
     <string name="unknown_genre">અજ્ઞાત શૈલી</string>
-    <string name="unknown_playlist">અજ્ઞાત પ્લેલિસ્ટ</string>
     <string name="various_artists">વિવિધ કલાકાર</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">બધાં ગીતો છુપાવેલાં છે</string>
     <string name="library_filtered_empty_body">તમારી લાઇબ્રેરી સેટિંગ્સ દરેક ગીતને છુપાવે છે. સેટિંગ્સમાં ફિલ્ટર્સ બદલો અથવા રીસેટ કરો.</string>
     <string name="library_filtered_empty_action">સેટિંગ્સ ખોલો</string>
+    <string name="playlist_add_songs_search_hint">ગીતો શોધો</string>
+    <string name="sort_playlist_order">પ્લેલિસ્ટ ક્રમ</string>
 </resources>

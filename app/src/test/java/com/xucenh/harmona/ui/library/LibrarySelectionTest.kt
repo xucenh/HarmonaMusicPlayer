@@ -16,7 +16,7 @@ import org.junit.Test
 
 class LibrarySelectionTest {
     @Test
-    fun keysUseStablePrefixesAndDistinguishLocalFromDevicePlaylists() {
+    fun keysUseStablePrefixes() {
         assertEquals("song:7", songSelectionKey(7L))
         assertEquals(
             "album:id:5",
@@ -34,9 +34,9 @@ class LibrarySelectionTest {
             "genre:metal",
             genreSelectionKey(GenreCollection("Metal", emptyList())),
         )
-        assertNotEquals(
+        assertEquals(
+            "playlist:7",
             playlistSelectionKey(Playlist(7L, "L", 0L)),
-            playlistSelectionKey(Playlist(7L, "D", 0L, isDevice = true)),
         )
     }
 
@@ -102,39 +102,39 @@ class LibrarySelectionTest {
     fun deleteRulesMatchSelectionKind() {
         assertEquals(
             SelectionDeleteAvailability.Enabled,
-            selectionDeleteAvailability(SelectionKind.Songs, itemCount = 3, editablePlaylistCount = 0),
+            selectionDeleteAvailability(SelectionKind.Songs, itemCount = 3),
         )
         assertEquals(
             SelectionDeleteAvailability.Enabled,
-            selectionDeleteAvailability(SelectionKind.Albums, itemCount = 1, editablePlaylistCount = 0),
+            selectionDeleteAvailability(SelectionKind.Albums, itemCount = 1),
         )
         assertEquals(
             SelectionDeleteAvailability.Hidden,
-            selectionDeleteAvailability(SelectionKind.Albums, itemCount = 2, editablePlaylistCount = 0),
+            selectionDeleteAvailability(SelectionKind.Albums, itemCount = 2),
         )
         assertEquals(
             SelectionDeleteAvailability.Enabled,
-            selectionDeleteAvailability(SelectionKind.Artists, itemCount = 1, editablePlaylistCount = 0),
+            selectionDeleteAvailability(SelectionKind.Artists, itemCount = 1),
         )
         assertEquals(
             SelectionDeleteAvailability.Hidden,
-            selectionDeleteAvailability(SelectionKind.Artists, itemCount = 2, editablePlaylistCount = 0),
+            selectionDeleteAvailability(SelectionKind.Artists, itemCount = 2),
         )
         assertEquals(
             SelectionDeleteAvailability.Hidden,
-            selectionDeleteAvailability(SelectionKind.Genres, itemCount = 1, editablePlaylistCount = 0),
-        )
-        assertEquals(
-            SelectionDeleteAvailability.Disabled,
-            selectionDeleteAvailability(SelectionKind.Playlists, itemCount = 1, editablePlaylistCount = 0),
+            selectionDeleteAvailability(SelectionKind.Genres, itemCount = 1),
         )
         assertEquals(
             SelectionDeleteAvailability.Enabled,
-            selectionDeleteAvailability(SelectionKind.Playlists, itemCount = 2, editablePlaylistCount = 1),
+            selectionDeleteAvailability(SelectionKind.Playlists, itemCount = 1),
+        )
+        assertEquals(
+            SelectionDeleteAvailability.Enabled,
+            selectionDeleteAvailability(SelectionKind.Playlists, itemCount = 2),
         )
         assertEquals(
             SelectionDeleteAvailability.Hidden,
-            selectionDeleteAvailability(SelectionKind.Mixed, itemCount = 1, editablePlaylistCount = 0),
+            selectionDeleteAvailability(SelectionKind.Mixed, itemCount = 1),
         )
     }
 
@@ -144,68 +144,53 @@ class LibrarySelectionTest {
             SelectionDeleteAvailability.Enabled,
             searchAllSelectionDeleteAvailability(
                 listOf(SelectionKind.Songs, SelectionKind.Songs),
-                singlePlaylistEditable = false,
             ),
         )
         assertEquals(
             SelectionDeleteAvailability.Enabled,
             searchAllSelectionDeleteAvailability(
                 listOf(SelectionKind.Albums),
-                singlePlaylistEditable = false,
             ),
         )
         assertEquals(
             SelectionDeleteAvailability.Enabled,
             searchAllSelectionDeleteAvailability(
                 listOf(SelectionKind.Artists),
-                singlePlaylistEditable = false,
             ),
         )
         assertEquals(
             SelectionDeleteAvailability.Enabled,
             searchAllSelectionDeleteAvailability(
                 listOf(SelectionKind.Playlists),
-                singlePlaylistEditable = true,
-            ),
-        )
-        assertEquals(
-            SelectionDeleteAvailability.Disabled,
-            searchAllSelectionDeleteAvailability(
-                listOf(SelectionKind.Playlists),
-                singlePlaylistEditable = false,
             ),
         )
         assertEquals(
             SelectionDeleteAvailability.Hidden,
             searchAllSelectionDeleteAvailability(
                 listOf(SelectionKind.Genres),
-                singlePlaylistEditable = true,
             ),
         )
         assertEquals(
             SelectionDeleteAvailability.Hidden,
             searchAllSelectionDeleteAvailability(
                 listOf(SelectionKind.Albums, SelectionKind.Albums),
-                singlePlaylistEditable = true,
             ),
         )
         assertEquals(
             SelectionDeleteAvailability.Hidden,
             searchAllSelectionDeleteAvailability(
                 listOf(SelectionKind.Playlists, SelectionKind.Playlists),
-                singlePlaylistEditable = true,
             ),
         )
         assertEquals(
             SelectionDeleteAvailability.Hidden,
             searchAllSelectionDeleteAvailability(
                 listOf(SelectionKind.Songs, SelectionKind.Albums),
-                singlePlaylistEditable = true,
             ),
         )
         assertEquals(
             SelectionDeleteAvailability.Hidden,
-            searchAllSelectionDeleteAvailability(emptyList(), singlePlaylistEditable = true),
+            searchAllSelectionDeleteAvailability(emptyList()),
         )
     }
 
@@ -259,11 +244,7 @@ class LibrarySelectionTest {
     fun searchAllDeleteRequiresSinglePlaylistButPlaylistTabKeepsLibraryRule() {
         val localOne = PlaylistSearchResult(Playlist(1L, "Local one", 0L), emptyList())
         val localTwo = PlaylistSearchResult(Playlist(2L, "Local two", 0L), emptyList())
-        val device = PlaylistSearchResult(
-            Playlist(3L, "Device", 0L, isDevice = true),
-            emptyList(),
-        )
-        val results = LibrarySearchResults(playlists = listOf(localOne, localTwo, device))
+        val results = LibrarySearchResults(playlists = listOf(localOne, localTwo))
 
         val singleLocal = buildSearchSelectionMenuData(
             view = SearchView.All,
@@ -277,17 +258,6 @@ class LibrarySelectionTest {
             (singleLocal.delete as SelectionDelete.Playlists).playlists,
         )
         assertTrue(singleLocal.deleteEnabled)
-
-        val singleDevice = buildSearchSelectionMenuData(
-            view = SearchView.All,
-            keys = listOf(playlistSelectionKey(device.playlist)),
-            results = results,
-            allSongs = emptyList(),
-        )
-        assertEquals(SelectionKind.Playlists, singleDevice.kind)
-        assertTrue(singleDevice.delete is SelectionDelete.Playlists)
-        assertTrue((singleDevice.delete as SelectionDelete.Playlists).playlists.isEmpty())
-        assertFalse(singleDevice.deleteEnabled)
 
         val twoLocalsInAll = buildSearchSelectionMenuData(
             view = SearchView.All,
@@ -344,14 +314,12 @@ class LibrarySelectionTest {
             selectionDeleteAvailability(
                 SelectionKind.Folders,
                 itemCount = 1,
-                editablePlaylistCount = 0,
             ),
         )
         assertEquals(
             SelectionDeleteAvailability.Hidden,
             searchAllSelectionDeleteAvailability(
                 listOf(SelectionKind.Folders),
-                singlePlaylistEditable = false,
             ),
         )
     }

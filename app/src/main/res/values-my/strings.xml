@@ -21,8 +21,6 @@
     <string name="playlist_add_songs">သီချင်းများ ထည့်ရန်</string>
     <string name="playlist_empty_title">သီချင်း မရှိသေးပါ</string>
     <string name="playlist_empty_body">ဤသီချင်းစာရင်းထဲသို့ သီချင်းများ ထည့်ပါ။</string>
-    <string name="playlist_device_subtitle">%1$s · စက်ပစ္စည်းပေါ်တွင်</string>
-    <string name="playlist_device_empty_body">ဤစက်ပစ္စည်း သီချင်းစာရင်းတွင် သင့်စာကြည့်တိုက်မှ သီချင်းများ မရှိပါ။</string>
     <string name="action_create">ဖန်တီးရန်</string>
     <string name="action_cancel">ပယ်ဖျက်ရန်</string>
     <string name="action_add">ထည့်ရန်</string>
@@ -58,7 +56,6 @@
     <string name="unknown_artist">မသိသော အနုပညာရှင်</string>
     <string name="unknown_album">မသိသော အယ်လ်ဘမ်</string>
     <string name="unknown_genre">မသိသော ဂီတအမျိုးအစား</string>
-    <string name="unknown_playlist">မသိသော သီချင်းစာရင်း</string>
     <string name="various_artists">အနုပညာရှင်အမျိုးမျိုး</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -206,4 +203,6 @@
     <string name="library_filtered_empty_title">သီချင်းအားလုံးကို ဖျောက်ထားသည်</string>
     <string name="library_filtered_empty_body">သင့်စာကြည့်တိုက်ဆက်တင်များက သီချင်းတိုင်းကို ဖျောက်ထားသည်။ ဆက်တင်များတွင် စစ်ထုတ်မှုများကို ပြောင်းလဲပါ သို့မဟုတ် ပြန်လည်သတ်မှတ်ပါ။</string>
     <string name="library_filtered_empty_action">ဆက်တင်များကို ဖွင့်ရန်</string>
+    <string name="playlist_add_songs_search_hint">သီချင်းများ ရှာရန်</string>
+    <string name="sort_playlist_order">သီချင်းစာရင်း အစဉ်</string>
 </resources>

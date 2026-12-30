@@ -517,10 +517,7 @@ private fun SearchResultRow(
 
         is SearchResultItem.PlaylistItem -> CollectionSearchRow(
             title = item.playlist.playlist.name,
-            subtitle = playlistSongCountLabel(
-                count = item.playlist.songs.size,
-                isDevice = item.playlist.playlist.isDevice,
-            ),
+            subtitle = collectionSongCount(item.playlist.songs.size),
             onPlay = {
                 onRowClick {
                     if (item.playlist.songs.isNotEmpty()) {

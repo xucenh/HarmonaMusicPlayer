@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">গান যোগ করুন</string>
     <string name="playlist_empty_title">এখনও কোনো গান নেই</string>
     <string name="playlist_empty_body">এই প্লেলিস্টে গান যোগ করুন।</string>
-    <string name="playlist_device_subtitle">%1$s · ডিভাইসে</string>
-    <string name="playlist_device_empty_body">এই ডিভাইসের প্লেলিস্টে আপনার লাইব্রেরির কোনো গান নেই।</string>
     <string name="action_create">তৈরি করুন</string>
     <string name="action_cancel">বাতিল</string>
     <string name="action_add">যোগ করুন</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">অজানা শিল্পী</string>
     <string name="unknown_album">অজানা অ্যালবাম</string>
     <string name="unknown_genre">অজানা জেনার</string>
-    <string name="unknown_playlist">অজানা প্লেলিস্ট</string>
     <string name="various_artists">বিভিন্ন শিল্পী</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">সব গান লুকানো আছে</string>
     <string name="library_filtered_empty_body">আপনার লাইব্রেরি সেটিংস প্রতিটি গান লুকিয়ে রাখে। সেটিংসে ফিল্টার পরিবর্তন বা রিসেট করুন।</string>
     <string name="library_filtered_empty_action">সেটিংস খুলুন</string>
+    <string name="playlist_add_songs_search_hint">গান খুঁজুন</string>
+    <string name="sort_playlist_order">প্লেলিস্টের ক্রম</string>
 </resources>

@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Qoʻshiq qoʻshish</string>
     <string name="playlist_empty_title">Hozircha qoʻshiqlar yoʻq</string>
     <string name="playlist_empty_body">Ushbu pleylistga qoʻshiqlar qoʻshing.</string>
-    <string name="playlist_device_subtitle">%1$s · Qurilmada</string>
-    <string name="playlist_device_empty_body">Ushbu qurilma pleylistida kutubxonangizdan qoʻshiqlar yoʻq.</string>
     <string name="action_create">Yaratish</string>
     <string name="action_cancel">Bekor qilish</string>
     <string name="action_add">Qoʻshish</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Nomaʼlum ijrochi</string>
     <string name="unknown_album">Nomaʼlum albom</string>
     <string name="unknown_genre">Nomaʼlum janr</string>
-    <string name="unknown_playlist">Nomaʼlum pleylist</string>
     <string name="various_artists">Turli ijrochilar</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Barcha qo‘shiqlar yashirilgan</string>
     <string name="library_filtered_empty_body">Kutubxona sozlamalaringiz barcha qo‘shiqlarni yashiradi. Filtrlarni Sozlamalarda o‘zgartiring yoki tiklang.</string>
     <string name="library_filtered_empty_action">Sozlamalarni ochish</string>
+    <string name="playlist_add_songs_search_hint">Qoʻshiq qidirish</string>
+    <string name="sort_playlist_order">Pleylist tartibi</string>
 </resources>

@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Afegeix cançons</string>
     <string name="playlist_empty_title">Encara no hi ha cançons</string>
     <string name="playlist_empty_body">Afegeix cançons a aquesta llista de reproducció.</string>
-    <string name="playlist_device_subtitle">%1$s · Al dispositiu</string>
-    <string name="playlist_device_empty_body">Aquesta llista de reproducció del dispositiu no té cançons de la teva biblioteca.</string>
     <string name="action_create">Crea</string>
     <string name="action_cancel">Cancel·la</string>
     <string name="action_add">Afegeix</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Artista desconegut</string>
     <string name="unknown_album">Àlbum desconegut</string>
     <string name="unknown_genre">Gènere desconegut</string>
-    <string name="unknown_playlist">Llista de reproducció desconeguda</string>
     <string name="various_artists">Diversos artistes</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Totes les cançons estan amagades</string>
     <string name="library_filtered_empty_body">La configuració de la biblioteca amaga totes les cançons. Canvia els filtres o restableix-los a Configuració.</string>
     <string name="library_filtered_empty_action">Obre la configuració</string>
+    <string name="playlist_add_songs_search_hint">Cerca cançons</string>
+    <string name="sort_playlist_order">Ordre de la llista de reproducció</string>
 </resources>

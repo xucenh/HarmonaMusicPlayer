@@ -23,8 +23,6 @@
     <string name="playlist_add_songs">Добавяне на песни</string>
     <string name="playlist_empty_title">Все още няма песни</string>
     <string name="playlist_empty_body">Добавете песни към този плейлист.</string>
-    <string name="playlist_device_subtitle">%1$s · На устройството</string>
-    <string name="playlist_device_empty_body">Този плейлист на устройството не съдържа песни от вашата библиотека.</string>
     <string name="action_create">Създай</string>
     <string name="action_cancel">Отказ</string>
     <string name="action_add">Добави</string>
@@ -61,7 +59,6 @@
     <string name="unknown_artist">Неизвестен изпълнител</string>
     <string name="unknown_album">Неизвестен албум</string>
     <string name="unknown_genre">Неизвестен жанр</string>
-    <string name="unknown_playlist">Неизвестен плейлист</string>
     <string name="various_artists">Различни изпълнители</string>
     <string name="collection_artist_and_songs">%1$s • %2$s</string>
 
@@ -218,4 +215,6 @@
     <string name="library_filtered_empty_title">Всички песни са скрити</string>
     <string name="library_filtered_empty_body">Настройките на библиотеката ви скриват всички песни. Променете или нулирайте филтрите в Настройки.</string>
     <string name="library_filtered_empty_action">Отвори настройките</string>
+    <string name="playlist_add_songs_search_hint">Търсене на песни</string>
+    <string name="sort_playlist_order">Ред на плейлиста</string>
 </resources>

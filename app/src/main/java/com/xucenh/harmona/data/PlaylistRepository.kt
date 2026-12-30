@@ -62,6 +62,25 @@ class PlaylistRepository(private val dao: PlaylistDao) {
         dao.removeSongsFromPlaylist(playlistId, ids)
     }
 
+    suspend fun moveSong(playlistId: Long, fromSongId: Long, toSongId: Long) {
+        if (fromSongId == toSongId) return
+        val rows = dao.playlistSongs(playlistId).toMutableList()
+        val fromIndex = rows.indexOfFirst { it.songId == fromSongId }
+        val toIndex = rows.indexOfFirst { it.songId == toSongId }
+        if (fromIndex < 0 || toIndex < 0 || fromIndex == toIndex) return
+        rows.add(toIndex, rows.removeAt(fromIndex))
+        var changed = false
+        val updated = rows.mapIndexed { index, row ->
+            if (row.position != index) {
+                changed = true
+                row.copy(position = index)
+            } else {
+                row
+            }
+        }
+        if (changed) dao.updatePlaylistSongs(updated)
+    }
+
     suspend fun deletePlaylists(playlistIds: List<Long>) {
         val ids = playlistIds.distinct()
         if (ids.isEmpty()) return
