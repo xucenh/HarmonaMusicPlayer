@@ -1,16 +1,23 @@
 package com.xucenh.harmona.ui.rooms
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,7 +32,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -35,9 +44,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MusicNote
@@ -54,6 +63,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -73,17 +83,22 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -104,14 +119,28 @@ import com.xucenh.harmona.rooms.RoomPlaybackUiState
 import com.xucenh.harmona.rooms.RoomStateSnapshot
 import com.xucenh.harmona.rooms.RoomSummary
 import com.xucenh.harmona.rooms.RoomTrack
+import com.xucenh.harmona.rooms.orderRoomMembers
 import com.xucenh.harmona.rooms.targetPositionMs
+import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.components.MarqueeText
 import com.xucenh.harmona.ui.components.headerCurveBackground
-import com.xucenh.harmona.ui.components.rememberAnimatedShape
+import com.xucenh.harmona.ui.components.headerCurveContentShape
 import com.xucenh.harmona.ui.formatDuration
+import com.xucenh.harmona.ui.player.QueueEmptyState
+import com.xucenh.harmona.ui.player.QueueList
+import com.xucenh.harmona.ui.player.QueuePullState
+import com.xucenh.harmona.ui.player.QueueTopGap
+import com.xucenh.harmona.ui.player.QUEUE_CLOSE_VELOCITY
+import com.xucenh.harmona.ui.player.QUEUE_OPEN_VELOCITY
+import com.xucenh.harmona.ui.player.QUEUE_SETTLE_FRACTION
+import com.xucenh.harmona.ui.player.gateInput
+import com.xucenh.harmona.ui.player.rememberQueuePullState
+import com.xucenh.harmona.ui.player.resetPullScrollInGesture
 import com.xucenh.harmona.ui.theme.HarmonaTheme
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 private enum class LiveRoomDialog {
     Rename,
@@ -124,6 +153,16 @@ private enum class LiveRoomStage {
     Loaded,
     Error,
 }
+
+private enum class RoomDrawerTab(val labelRes: Int) {
+    Queue(R.string.rooms_queue_section),
+    Listeners(R.string.rooms_members_section),
+}
+
+private data class RoomQueueItem(
+    val index: Int,
+    val track: RoomTrack,
+)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -319,55 +358,168 @@ internal fun LiveRoomContent(
         else -> LiveRoomStage.Loaded
     }
     val motionScheme = MaterialTheme.motionScheme
-    Column(
+    val spatialSpec = remember(motionScheme) { motionScheme.defaultSpatialSpec<Float>() }
+    val scope = rememberCoroutineScope()
+    var rootHeightPx by remember { mutableFloatStateOf(1f) }
+    var drawerMounted by remember { mutableStateOf(false) }
+    var drawerOpen by remember { mutableStateOf(false) }
+    var drawerProgress by remember { mutableFloatStateOf(0f) }
+    var drawerTab by remember { mutableStateOf(RoomDrawerTab.Queue) }
+    var drawerJob by remember { mutableStateOf<Job?>(null) }
+
+    fun stopDrawerAnimation() {
+        drawerJob?.cancel()
+        drawerJob = null
+    }
+
+    fun animateDrawerTo(target: Float, onFinished: () -> Unit = {}) {
+        stopDrawerAnimation()
+        drawerJob = scope.launch {
+            animate(
+                initialValue = drawerProgress,
+                targetValue = target,
+                animationSpec = spatialSpec,
+            ) { value, _ ->
+                drawerProgress = value
+            }
+            onFinished()
+        }
+    }
+
+    fun openDrawer(tab: RoomDrawerTab) {
+        drawerTab = tab
+        drawerMounted = true
+        drawerOpen = true
+        animateDrawerTo(1f)
+    }
+
+    fun closeDrawer() {
+        drawerOpen = false
+        animateDrawerTo(0f) {
+            if (drawerProgress <= 0f) drawerMounted = false
+        }
+    }
+
+    fun onDrawerDrag(deltaY: Float) {
+        if (!drawerMounted) drawerMounted = true
+        stopDrawerAnimation()
+        drawerProgress = (drawerProgress - deltaY / rootHeightPx).coerceIn(0f, 1f)
+    }
+
+    fun settleHeadDrag(velocityY: Float) {
+        val open = velocityY < -QUEUE_OPEN_VELOCITY ||
+            (velocityY < QUEUE_CLOSE_VELOCITY && drawerProgress >= QUEUE_SETTLE_FRACTION)
+        if (open) {
+            drawerOpen = true
+            animateDrawerTo(1f)
+        } else {
+            closeDrawer()
+        }
+    }
+
+    fun settleDrawerPull(velocityY: Float) {
+        val open = velocityY < -QUEUE_OPEN_VELOCITY ||
+            (velocityY <= QUEUE_CLOSE_VELOCITY &&
+                drawerProgress > 1f - QUEUE_SETTLE_FRACTION)
+        if (open) {
+            drawerOpen = true
+            animateDrawerTo(1f)
+        } else {
+            closeDrawer()
+        }
+    }
+
+    LaunchedEffect(snapshot == null) {
+        if (snapshot == null && drawerMounted) {
+            stopDrawerAnimation()
+            drawerMounted = false
+            drawerOpen = false
+            drawerProgress = 0f
+        }
+    }
+
+    BackHandler(enabled = drawerOpen) { closeDrawer() }
+
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface),
+            .background(MaterialTheme.colorScheme.surface)
+            .onSizeChanged { rootHeightPx = it.height.toFloat().coerceAtLeast(1f) },
     ) {
-        LiveRoomHeader(
-            roomName = roomName,
-            roomId = roomId,
-            memberCount = snapshot?.count,
-            isOwner = isOwner,
-            onBack = onBack,
-            onCopyRoomId = onCopyRoomId,
-            onOpenRename = onOpenRename,
-            onOpenPassword = onOpenPassword,
-            onOpenDelete = onOpenDelete,
-        )
-        AnimatedContent(
-            targetState = stage,
-            transitionSpec = {
-                fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
-                    fadeOut(motionScheme.defaultEffectsSpec())
-            },
-            label = "liveRoomStage",
-            modifier = Modifier.fillMaxWidth().weight(1f),
-        ) { currentStage ->
-            when (currentStage) {
-                LiveRoomStage.Error -> LiveRoomErrorContent(
-                    failure = failure ?: RoomFailure(RoomErrorKind.Unknown),
-                    onRequestUnlock = onRequestUnlock,
-                    onBack = onBack,
-                )
-                LiveRoomStage.Loading -> LiveRoomLoadingContent(
-                    connection = connection,
-                    reconnectAttempt = reconnectAttempt,
-                )
-                LiveRoomStage.Loaded -> {
-                    val currentSnapshot = snapshot ?: return@AnimatedContent
-                    LiveRoomLoadedContent(
-                        snapshot = currentSnapshot,
-                        skewMs = skewMs,
+        Column(modifier = Modifier.fillMaxSize()) {
+            LiveRoomHeader(
+                roomName = roomName,
+                roomId = roomId,
+                isOwner = isOwner,
+                onBack = onBack,
+                onCopyRoomId = onCopyRoomId,
+                onLeave = onLeave,
+                onOpenRename = onOpenRename,
+                onOpenPassword = onOpenPassword,
+                onOpenDelete = onOpenDelete,
+            )
+            AnimatedContent(
+                targetState = stage,
+                transitionSpec = {
+                    fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
+                        fadeOut(motionScheme.defaultEffectsSpec())
+                },
+                label = "liveRoomStage",
+                modifier = Modifier.fillMaxWidth().weight(1f),
+            ) { currentStage ->
+                when (currentStage) {
+                    LiveRoomStage.Error -> LiveRoomErrorContent(
+                        failure = failure ?: RoomFailure(RoomErrorKind.Unknown),
+                        onRequestUnlock = onRequestUnlock,
+                        onBack = onBack,
+                    )
+                    LiveRoomStage.Loading -> LiveRoomLoadingContent(
                         connection = connection,
                         reconnectAttempt = reconnectAttempt,
-                        selfId = selfId,
-                        ownerId = ownerId,
-                        onLeave = onLeave,
-                        onSendEvent = onSendEvent,
-                        onOpenSearch = onOpenSearch,
                     )
+                    LiveRoomStage.Loaded -> {
+                        val currentSnapshot = snapshot ?: return@AnimatedContent
+                        LiveRoomLoadedContent(
+                            snapshot = currentSnapshot,
+                            skewMs = skewMs,
+                            connection = connection,
+                            reconnectAttempt = reconnectAttempt,
+                            selfId = selfId,
+                            ownerId = ownerId,
+                            onSendEvent = onSendEvent,
+                            onOpenSearch = onOpenSearch,
+                            headSelectedTab = if (drawerMounted && drawerOpen) drawerTab else null,
+                            onOpenDrawer = { tab -> openDrawer(tab) },
+                            onDrawerDragBy = { delta -> onDrawerDrag(delta) },
+                            onDrawerDragRelease = { velocity -> settleHeadDrag(velocity) },
+                        )
+                    }
                 }
+            }
+        }
+        if (drawerMounted && snapshot != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        translationY =
+                            (1f - drawerProgress.coerceIn(0f, 1f)) * rootHeightPx
+                    }
+                    .gateInput(blocked = !drawerOpen),
+            ) {
+                RoomDrawer(
+                    snapshot = snapshot,
+                    selectedTab = drawerTab,
+                    onSelectTab = { drawerTab = it },
+                    selfId = selfId,
+                    ownerId = ownerId,
+                    onClose = { closeDrawer() },
+                    onPullBy = { delta -> onDrawerDrag(delta) },
+                    onPullRelease = { velocity -> settleDrawerPull(velocity) },
+                    onQueueProgress = { drawerProgress },
+                    onSendEvent = onSendEvent,
+                    onOpenSearch = onOpenSearch,
+                )
             }
         }
     }
@@ -377,10 +529,10 @@ internal fun LiveRoomContent(
 private fun LiveRoomHeader(
     roomName: String,
     roomId: String,
-    memberCount: Int?,
     isOwner: Boolean,
     onBack: () -> Unit,
     onCopyRoomId: () -> Unit,
+    onLeave: () -> Unit,
     onOpenRename: () -> Unit,
     onOpenPassword: () -> Unit,
     onOpenDelete: () -> Unit,
@@ -414,18 +566,8 @@ private fun LiveRoomHeader(
                         text = roomName,
                         style = MaterialTheme.typography.displaySmallEmphasized,
                     )
-                    val subtitle = if (memberCount != null) {
-                        stringResource(R.string.rooms_id_subtitle, roomId) + " · " +
-                            pluralStringResource(
-                                R.plurals.rooms_members_count,
-                                memberCount,
-                                memberCount,
-                            )
-                    } else {
-                        stringResource(R.string.rooms_id_subtitle, roomId)
-                    }
                     Text(
-                        text = subtitle,
+                        text = stringResource(R.string.rooms_id_subtitle, roomId),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -438,18 +580,18 @@ private fun LiveRoomHeader(
                         contentDescription = stringResource(R.string.rooms_copy_id),
                     )
                 }
-                if (isOwner) {
-                    Box {
-                        IconButton(onClick = { menuExpanded = true }) {
-                            Icon(
-                                imageVector = Icons.Rounded.MoreVert,
-                                contentDescription = stringResource(R.string.rooms_owner_actions),
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = menuExpanded,
-                            onDismissRequest = { menuExpanded = false },
-                        ) {
+                Box {
+                    IconButton(onClick = { menuExpanded = true }) {
+                        Icon(
+                            imageVector = Icons.Rounded.MoreVert,
+                            contentDescription = stringResource(R.string.rooms_owner_actions),
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false },
+                    ) {
+                        if (isOwner) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.rooms_rename_room)) },
                                 onClick = {
@@ -471,7 +613,21 @@ private fun LiveRoomHeader(
                                     onOpenDelete()
                                 },
                             )
+                            HorizontalDivider()
                         }
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.rooms_leave_room)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.Logout,
+                                    contentDescription = null,
+                                )
+                            },
+                            onClick = {
+                                menuExpanded = false
+                                onLeave()
+                            },
+                        )
                     }
                 }
             }
@@ -618,10 +774,16 @@ private fun LiveRoomLoadedContent(
     reconnectAttempt: Int,
     selfId: String?,
     ownerId: String?,
-    onLeave: () -> Unit,
     onSendEvent: (RoomEvent) -> Unit,
     onOpenSearch: () -> Unit,
+    headSelectedTab: RoomDrawerTab?,
+    onOpenDrawer: (RoomDrawerTab) -> Unit,
+    onDrawerDragBy: (Float) -> Unit,
+    onDrawerDragRelease: (Float) -> Unit,
 ) {
+    val listenerCount = maxOf(snapshot.count, snapshot.members.size)
+    val nextIndex = snapshot.index + 1
+    val nextTrack = snapshot.queue.getOrNull(nextIndex)
     Column(modifier = Modifier.fillMaxSize()) {
         AnimatedVisibility(
             visible = connection == RoomConnectionState.Connecting ||
@@ -662,106 +824,105 @@ private fun LiveRoomLoadedContent(
                 }
             }
         }
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .navigationBarsPadding(),
-            contentPadding = PaddingValues(
-                start = 12.dp,
-                end = 12.dp,
-                top = 12.dp,
-                bottom = 24.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item(key = "members") {
-                MembersCard(
-                    members = snapshot.members,
-                    count = snapshot.count,
-                    selfId = selfId,
-                    ownerId = ownerId,
+            NowPlayingCard(
+                snapshot = snapshot,
+                skewMs = skewMs,
+                onSendEvent = onSendEvent,
+            )
+            UpNextSection(
+                track = nextTrack,
+                onJump = {
+                    if (nextTrack != null) {
+                        onSendEvent(RoomEvent.QueueJump(nextIndex))
+                    }
+                },
+            )
+            ListenersPreview(
+                members = snapshot.members,
+                count = listenerCount,
+                selfId = selfId,
+                ownerId = ownerId,
+                onShowAll = { onOpenDrawer(RoomDrawerTab.Listeners) },
+            )
+        }
+        RoomDrawerHead(
+            selectedTab = headSelectedTab,
+            onSelectTab = onOpenDrawer,
+            onDragBy = onDrawerDragBy,
+            onDragRelease = onDrawerDragRelease,
+        )
+    }
+}
+
+@Composable
+private fun UpNextSection(
+    track: RoomTrack?,
+    onJump: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.rooms_up_next_section),
+            style = MaterialTheme.typography.titleMediumEmphasized,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
+        if (track == null) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLargeIncreased,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+            ) {
+                Text(
+                    text = stringResource(R.string.rooms_nothing_up_next),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 20.dp),
                 )
             }
-            item(key = "now_playing") {
-                NowPlayingCard(
-                    snapshot = snapshot,
-                    skewMs = skewMs,
-                    onSendEvent = onSendEvent,
-                )
-            }
-            item(key = "add_ytm") {
-                FilledTonalButton(
-                    onClick = onOpenSearch,
-                    shape = CircleShape,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.rooms_add_from_ytm),
-                        style = MaterialTheme.typography.labelLargeEmphasized,
-                    )
-                }
-            }
-            item(key = "queue_header") {
+        } else {
+            Surface(
+                onClick = onJump,
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLargeIncreased,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                    modifier = Modifier.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = stringResource(R.string.rooms_queue_section),
-                        style = MaterialTheme.typography.titleMediumEmphasized,
-                        modifier = Modifier.weight(1f),
+                    AlbumArt(
+                        song = null,
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier.size(48.dp),
+                        iconSize = 22.dp,
                     )
-                    Text(
-                        text = pluralStringResource(
-                            R.plurals.rooms_queue_count,
-                            snapshot.queue.size,
-                            snapshot.queue.size,
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            if (snapshot.queue.isEmpty()) {
-                item(key = "queue_empty") {
-                    QueueEmptyCard()
-                }
-            } else {
-                itemsIndexed(
-                    items = snapshot.queue,
-                    key = { index, _ -> "queue-$index" },
-                ) { index, track ->
-                    RoomQueueRow(
-                        index = index,
-                        track = track,
-                        isCurrent = index == snapshot.index,
-                        onJump = { onSendEvent(RoomEvent.QueueJump(index)) },
-                        onRemove = { onSendEvent(RoomEvent.QueueRemove(index)) },
-                    )
-                }
-            }
-            item(key = "leave") {
-                FilledTonalButton(
-                    onClick = onLeave,
-                    shape = CircleShape,
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.Logout,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        MarqueeText(
+                            text = track.title,
+                            style = MaterialTheme.typography.titleMediumEmphasized,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = track.artist,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = stringResource(R.string.rooms_leave_room),
-                        style = MaterialTheme.typography.labelLargeEmphasized,
+                        text = formatDuration(track.durationMs),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -769,83 +930,381 @@ private fun LiveRoomLoadedContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MembersCard(
+private fun ListenersPreview(
     members: List<RoomMember>,
     count: Int,
     selfId: String?,
     ownerId: String?,
+    onShowAll: () -> Unit,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLargeIncreased,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.rooms_members_section),
-                    style = MaterialTheme.typography.titleMediumEmphasized,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = pluralStringResource(R.plurals.rooms_members_count, count, count),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.rooms_members_section),
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = pluralStringResource(R.plurals.rooms_members_count, count, count),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            orderRoomMembers(members, selfId, ownerId).take(3).forEach { member ->
+                ListenerChip(
+                    member = member,
+                    isSelf = member.id == selfId,
+                    isOwner = member.id == ownerId,
                 )
             }
-            if (members.isNotEmpty()) {
-                Spacer(Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    members.forEach { member ->
-                        val isSelf = member.id == selfId
-                        val isOwner = member.id == ownerId
-                        Surface(
-                            shape = CircleShape,
-                            color = if (isSelf) {
-                                MaterialTheme.colorScheme.secondaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerHighest
-                            },
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Person,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                val badge = buildList {
-                                    if (isSelf) add(stringResource(R.string.rooms_you))
-                                    if (isOwner) add(stringResource(R.string.rooms_owner))
-                                }.joinToString(" · ")
-                                Text(
-                                    text = if (badge.isEmpty()) {
-                                        member.name
-                                    } else {
-                                        "${member.name} · $badge"
-                                    },
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = if (isSelf) {
-                                        MaterialTheme.colorScheme.onSecondaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                    maxLines = 1,
-                                )
-                            }
+            if (count > 3) {
+                MoreListenersChip(
+                    count = count - 3,
+                    onClick = onShowAll,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ListenerChip(
+    member: RoomMember,
+    isSelf: Boolean,
+    isOwner: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = CircleShape,
+        color = if (isSelf) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHighest
+        },
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Person,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            val badge = buildList {
+                if (isSelf) add(stringResource(R.string.rooms_you))
+                if (isOwner) add(stringResource(R.string.rooms_owner))
+            }.joinToString(" · ")
+            Text(
+                text = if (badge.isEmpty()) {
+                    member.name
+                } else {
+                    "${member.name} · $badge"
+                },
+                style = MaterialTheme.typography.labelLarge,
+                color = if (isSelf) {
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun MoreListenersChip(
+    count: Int,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    ) {
+        Text(
+            text = pluralStringResource(R.plurals.rooms_more_listeners, count, count),
+            style = MaterialTheme.typography.labelLargeEmphasized,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun RoomDrawerHead(
+    selectedTab: RoomDrawerTab?,
+    onSelectTab: (RoomDrawerTab) -> Unit,
+    onDragBy: (Float) -> Unit,
+    onDragRelease: (Float) -> Unit,
+) {
+    val dragState = rememberDraggableState { deltaY -> onDragBy(deltaY) }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .draggable(
+                    orientation = Orientation.Vertical,
+                    state = dragState,
+                    onDragStopped = { velocity -> onDragRelease(velocity) },
+                ),
+            shape = MaterialTheme.shapes.extraLargeIncreased,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            tonalElevation = 3.dp,
+        ) {
+            RoomDrawerTabs(
+                selected = selectedTab,
+                onSelect = onSelectTab,
+                modifier = Modifier.fillMaxWidth().padding(8.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun RoomDrawerTabs(
+    selected: RoomDrawerTab?,
+    onSelect: (RoomDrawerTab) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RoomDrawerTab.entries.forEach { tab ->
+            RoomDrawerTabPill(
+                selected = selected == tab,
+                label = stringResource(tab.labelRes),
+                onClick = { onSelect(tab) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun RoomDrawerTabPill(
+    selected: Boolean,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val motionScheme = MaterialTheme.motionScheme
+    val effectsSpec = remember(motionScheme) { motionScheme.defaultEffectsSpec<Color>() }
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHighest
+        },
+        animationSpec = effectsSpec,
+        label = "roomDrawerTabContainer",
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.onPrimary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        animationSpec = effectsSpec,
+        label = "roomDrawerTabContent",
+    )
+    Surface(
+        onClick = onClick,
+        modifier = modifier.semantics { this.selected = selected },
+        shape = CircleShape,
+        color = containerColor,
+        contentColor = contentColor,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLargeEmphasized,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        )
+    }
+}
+
+@Composable
+private fun RoomDrawer(
+    snapshot: RoomStateSnapshot,
+    selectedTab: RoomDrawerTab,
+    onSelectTab: (RoomDrawerTab) -> Unit,
+    selfId: String?,
+    ownerId: String?,
+    onClose: () -> Unit,
+    onPullBy: (Float) -> Unit,
+    onPullRelease: (Float) -> Unit,
+    onQueueProgress: () -> Float,
+    onSendEvent: (RoomEvent) -> Unit,
+    onOpenSearch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val pull = rememberQueuePullState(onPullBy, onPullRelease, onQueueProgress)
+    val headerDragState = rememberDraggableState { deltaY -> pull.pullBy(deltaY) }
+    val motionScheme = MaterialTheme.motionScheme
+    val queueItems = remember(snapshot.queue) {
+        snapshot.queue.mapIndexed { index, track -> RoomQueueItem(index, track) }
+    }
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
+            .navigationBarsPadding(),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .headerCurveBackground(MaterialTheme.colorScheme.surfaceContainer)
+                .draggable(
+                    orientation = Orientation.Vertical,
+                    state = headerDragState,
+                    onDragStopped = { velocity -> pull.releasePull(velocity) },
+                ),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = onClose) {
+                    Icon(
+                        imageVector = Icons.Rounded.KeyboardArrowDown,
+                        contentDescription = stringResource(R.string.action_close_queue),
+                    )
+                }
+                RoomDrawerTabs(
+                    selected = selectedTab,
+                    onSelect = onSelectTab,
+                    modifier = Modifier.weight(1f),
+                )
+                Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = selectedTab == RoomDrawerTab.Queue,
+                        enter = fadeIn(motionScheme.defaultEffectsSpec()),
+                        exit = fadeOut(motionScheme.defaultEffectsSpec()),
+                    ) {
+                        IconButton(onClick = onOpenSearch) {
+                            Icon(
+                                imageVector = Icons.Rounded.Add,
+                                contentDescription = stringResource(R.string.rooms_add_from_ytm),
+                            )
                         }
                     }
                 }
             }
+        }
+        Spacer(Modifier.height(QueueTopGap))
+        AnimatedContent(
+            targetState = selectedTab,
+            transitionSpec = {
+                fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
+                    fadeOut(motionScheme.defaultEffectsSpec())
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .clip(headerCurveContentShape()),
+            label = "roomDrawerTab",
+        ) { tab ->
+            when (tab) {
+                RoomDrawerTab.Queue -> QueueList(
+                    items = queueItems,
+                    currentIndex = snapshot.index,
+                    idOf = { it.track.id },
+                    indexOf = { it.index },
+                    titleOf = { it.track.title },
+                    artistOf = { it.track.artist },
+                    onMove = { from, to -> onSendEvent(RoomEvent.QueueMove(from, to)) },
+                    onRemove = { index -> onSendEvent(RoomEvent.QueueRemove(index)) },
+                    onPlay = { index -> onSendEvent(RoomEvent.QueueJump(index)) },
+                    artwork = { _, canLoad ->
+                        AlbumArt(
+                            song = null,
+                            shape = MaterialTheme.shapes.medium,
+                            modifier = Modifier.size(48.dp),
+                            iconSize = 22.dp,
+                            canLoad = canLoad,
+                        )
+                    },
+                    emptyTitle = stringResource(R.string.rooms_queue_empty_title),
+                    emptyBody = stringResource(R.string.rooms_queue_empty_body),
+                    pull = pull,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                RoomDrawerTab.Listeners -> RoomListenersTab(
+                    members = snapshot.members,
+                    selfId = selfId,
+                    ownerId = ownerId,
+                    pull = pull,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoomListenersTab(
+    members: List<RoomMember>,
+    selfId: String?,
+    ownerId: String?,
+    pull: QueuePullState,
+    modifier: Modifier = Modifier,
+) {
+    if (members.isEmpty()) {
+        Box(modifier = modifier, contentAlignment = Alignment.Center) {
+            QueueEmptyState(
+                title = stringResource(R.string.rooms_listeners_empty_title),
+                body = stringResource(R.string.rooms_listeners_empty_body),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        return
+    }
+    val orderedMembers = remember(members, selfId, ownerId) {
+        orderRoomMembers(members, selfId, ownerId)
+    }
+    val listState = rememberLazyListState()
+    LazyColumn(
+        state = listState,
+        modifier = modifier
+            .nestedScroll(pull.nestedScrollConnection(listState) { false })
+            .resetPullScrollInGesture(pull),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(orderedMembers, key = { it.id }) { member ->
+            ListenerChip(
+                member = member,
+                isSelf = member.id == selfId,
+                isOwner = member.id == ownerId,
+            )
         }
     }
 }
@@ -1038,104 +1497,6 @@ private fun NowPlayingCard(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun QueueEmptyCard() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLargeIncreased,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = stringResource(R.string.rooms_queue_empty_title),
-                style = MaterialTheme.typography.titleMediumEmphasized,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = stringResource(R.string.rooms_queue_empty_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
-}
-
-@Composable
-private fun RoomQueueRow(
-    index: Int,
-    track: RoomTrack,
-    isCurrent: Boolean,
-    onJump: () -> Unit,
-    onRemove: () -> Unit,
-) {
-    val rowAnimation = rememberAnimatedShape(
-        fromShape = MaterialTheme.shapes.largeIncreased,
-        toShape = CircleShape,
-        targetSelected = isCurrent,
-    )
-    val progress = rowAnimation.progress.coerceIn(0f, 1f)
-    val containerColor = lerp(
-        start = MaterialTheme.colorScheme.surfaceContainerLow,
-        stop = MaterialTheme.colorScheme.secondaryContainer,
-        fraction = progress,
-    )
-    val contentColor = lerp(
-        start = MaterialTheme.colorScheme.onSurface,
-        stop = MaterialTheme.colorScheme.onSecondaryContainer,
-        fraction = progress,
-    )
-    val secondaryColor = lerp(
-        start = MaterialTheme.colorScheme.onSurfaceVariant,
-        stop = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
-        fraction = progress,
-    )
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp)
-            .clip(rowAnimation.shape)
-            .background(containerColor)
-            .clickable(role = Role.Button, onClick = onJump)
-            .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = track.title,
-                style = MaterialTheme.typography.titleMediumEmphasized,
-                color = contentColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = track.artist,
-                style = MaterialTheme.typography.bodyMedium,
-                color = secondaryColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = formatDuration(track.durationMs),
-            style = MaterialTheme.typography.labelMedium,
-            color = secondaryColor,
-        )
-        IconButton(onClick = onRemove) {
-            Icon(
-                imageVector = Icons.Rounded.Close,
-                contentDescription = stringResource(R.string.rooms_queue_remove),
-                tint = contentColor,
-            )
         }
     }
 }
@@ -1391,10 +1752,20 @@ private fun LiveRoomPreview() {
         type = "sync",
         serverTime = System.currentTimeMillis(),
         playback = RoomPlayback(track, 42_000L, true),
-        queue = listOf(track, RoomTrack(2L, "Second", "Other", 120_000L)),
+        queue = listOf(
+            track,
+            RoomTrack(2L, "Second", "Other", 120_000L),
+            RoomTrack(3L, "Third", "Other", 120_000L),
+        ),
         index = 0,
-        members = listOf(RoomMember("1", "alice"), RoomMember("2", "bob")),
-        count = 2,
+        members = listOf(
+            RoomMember("1", "alice"),
+            RoomMember("2", "bob"),
+            RoomMember("3", "carol"),
+            RoomMember("4", "dave"),
+            RoomMember("5", "erin"),
+        ),
+        count = 5,
         self = "1",
         owner = "1",
         closed = false,

@@ -329,6 +329,14 @@
     <string name="rooms_nothing_playing_title" tools:ignore="MissingTranslation">Nothing playing</string>
     <string name="rooms_nothing_playing_body" tools:ignore="MissingTranslation">Add a track from YouTube Music or jump to a track in the queue.</string>
     <string name="rooms_queue_section" tools:ignore="MissingTranslation">Queue</string>
+    <string name="rooms_up_next_section" tools:ignore="MissingTranslation">Up next</string>
+    <string name="rooms_nothing_up_next" tools:ignore="MissingTranslation">Nothing up next</string>
+    <plurals name="rooms_more_listeners" tools:ignore="MissingTranslation">
+        <item quantity="one">%1$d more listener</item>
+        <item quantity="other">%1$d more listeners</item>
+    </plurals>
+    <string name="rooms_listeners_empty_title" tools:ignore="MissingTranslation">No listeners</string>
+    <string name="rooms_listeners_empty_body" tools:ignore="MissingTranslation">Listeners who join the room will appear here.</string>
     <string name="rooms_queue_empty_title" tools:ignore="MissingTranslation">Queue is empty</string>
     <string name="rooms_queue_empty_body" tools:ignore="MissingTranslation">Search YouTube Music to add the first track.</string>
     <string name="rooms_add_from_ytm" tools:ignore="MissingTranslation">Add from YouTube Music</string>

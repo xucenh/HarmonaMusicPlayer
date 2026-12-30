@@ -197,6 +197,11 @@ object RoomJson {
                 put("type", JsonPrimitive("queue_remove"))
                 put("index", JsonPrimitive(event.index))
             }
+            is RoomEvent.QueueMove -> {
+                put("type", JsonPrimitive("queue_move"))
+                put("from", JsonPrimitive(event.from))
+                put("to", JsonPrimitive(event.to))
+            }
             is RoomEvent.QueueAdd -> {
                 put("type", JsonPrimitive("queue_add"))
                 put("track_id", JsonPrimitive(event.trackId))

@@ -16,6 +16,8 @@ internal const val ROOM_NAME_KEY = "room_name"
 internal const val ROOM_EVENT_TYPE_KEY = "event_type"
 internal const val ROOM_POSITION_MS_KEY = "position_ms"
 internal const val ROOM_INDEX_KEY = "index"
+internal const val ROOM_FROM_INDEX_KEY = "from_index"
+internal const val ROOM_TO_INDEX_KEY = "to_index"
 internal const val ROOM_TRACK_ID_KEY = "track_id"
 
 internal fun setShuffleOrderCommand(): SessionCommand =
@@ -53,6 +55,11 @@ internal fun roomEventArgs(event: RoomEvent): Bundle = Bundle().apply {
             putString(ROOM_EVENT_TYPE_KEY, "queue_remove")
             putInt(ROOM_INDEX_KEY, event.index)
         }
+        is RoomEvent.QueueMove -> {
+            putString(ROOM_EVENT_TYPE_KEY, "queue_move")
+            putInt(ROOM_FROM_INDEX_KEY, event.from)
+            putInt(ROOM_TO_INDEX_KEY, event.to)
+        }
         is RoomEvent.QueueAdd -> {
             putString(ROOM_EVENT_TYPE_KEY, "queue_add")
             putLong(ROOM_TRACK_ID_KEY, event.trackId)
@@ -70,6 +77,10 @@ internal fun roomEventFromArgs(args: Bundle): RoomEvent? =
         "prev" -> RoomEvent.Prev
         "queue_jump" -> RoomEvent.QueueJump(args.getInt(ROOM_INDEX_KEY))
         "queue_remove" -> RoomEvent.QueueRemove(args.getInt(ROOM_INDEX_KEY))
+        "queue_move" -> RoomEvent.QueueMove(
+            args.getInt(ROOM_FROM_INDEX_KEY),
+            args.getInt(ROOM_TO_INDEX_KEY),
+        )
         "queue_add" -> RoomEvent.QueueAdd(args.getLong(ROOM_TRACK_ID_KEY))
         "leave" -> RoomEvent.Leave
         else -> null

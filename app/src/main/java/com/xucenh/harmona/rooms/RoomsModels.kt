@@ -41,6 +41,20 @@ data class RoomMember(
     val name: String,
 )
 
+internal fun orderRoomMembers(
+    members: List<RoomMember>,
+    selfId: String?,
+    ownerId: String?,
+): List<RoomMember> = members.sortedWith(
+    compareBy { member ->
+        when {
+            member.id == selfId -> 0
+            member.id == ownerId -> 1
+            else -> 2
+        }
+    },
+)
+
 data class RoomStateSnapshot(
     val type: String,
     val serverTime: Long,
@@ -82,6 +96,7 @@ sealed interface RoomEvent {
     data object Prev : RoomEvent
     data class QueueJump(val index: Int) : RoomEvent
     data class QueueRemove(val index: Int) : RoomEvent
+    data class QueueMove(val from: Int, val to: Int) : RoomEvent
     data class QueueAdd(val trackId: Long) : RoomEvent
     data object Leave : RoomEvent
 }
