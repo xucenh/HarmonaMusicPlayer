@@ -14,7 +14,8 @@ A local Android music player built with Jetpack Compose in **Material 3 Expressi
 - **Local library** — reads audio indexed by Android MediaStore (no folder picker, no cloud).
 - **System language** — follows the Android system language; no in-app language setting.
 - **App icon** — Material 3 blue pinwheel adaptive icon with a monochrome themed layer on Android 13+ and legacy launcher rasters on older devices.
-- **Top-level views and Settings** — a menu icon on the leading side of the Library header opens a popup for switching between Library and Settings (the current view is marked). Settings is grouped into **Appearance** (theme: System/Light/Dark, wallpaper colors on Android 12+, album-art player colors), **Playback** (skip silence, pause when headphones disconnect), **Library** (hide short clips under 30 s, excluded folders picker), **Diagnostics** (Share logs, ask to share logs after errors), **System** (Open Android app settings), **About** (app version, GitHub, creator website), and **Data** (reset settings and library sorting). Preferences persist locally and apply live; excluded folders and short-clip hiding only filter the views, leaving files, playlists, favorites, and the queue untouched.
+- **Top-level views and Settings** — a menu icon on the leading side of the Library header opens a popup for switching between Library, Rooms, and Settings (the current view is marked). Settings is grouped into **Appearance** (theme: System/Light/Dark, wallpaper colors on Android 12+, album-art player colors), **Playback** (skip silence, pause when headphones disconnect), **Library** (hide short clips under 30 s, excluded folders picker), **Diagnostics** (Share logs, ask to share logs after errors), **System** (Open Android app settings), **About** (app version, GitHub, creator website), and **Data** (reset settings and library sorting). Preferences persist locally and apply live; excluded folders and short-clip hiding only filter the views, leaving files, playlists, favorites, and the queue untouched.
+- **Rooms** — a top-level Rooms view between Library and Settings connects to the Harmona service with bearer-token auth. Signed-in users see their own rooms, create rooms (name and optional password), join a room by ID with a password prompt when locked, copy room IDs, and rename/set-or-remove a password/delete their rooms. Opening a room shows members, server-authoritative now playing with progress/seek and transport controls, the queue (tap to jump, remove), owner actions, Leave, and a YouTube Music search sheet that imports a track and adds it to the queue with `queue_add`. The room WebSocket and server-clock sync live in `PlaybackService`, so room playback keeps running with the Activity gone and the media notification/lock-screen transport maps to room events; the local mini/full player is hidden while a room owns playback and the local queue/position is restored paused on Leave. A locked room shows an unlock retry. Session tokens are stored locally and validated with `GET /api/me` on launch; any `401` clears them.
 - **Library views** — fixed Library header with pill tabs for Favorite, Songs, Albums, Artists, Genre, Playlists, and Folders (Songs selected by default); each tab shows its own list. Swipe horizontally between tabs and songs, and the active pill follows tab changes and scrolling.
 - **Pull to refresh** — pull down from the top of any Library tab to reload songs, albums, artists, and genres from MediaStore. The curved header stays fixed while the loader starts at the action row.
 - **Album, artist, genre, and playlist views** — artwork hero with bottom fade and overlaid marquee title/count (or a title/count header with no artwork), wavy Play at the title-row end, and Shuffle/Sort actions. Scrollable views collapse the artwork to a pinned curved Library-style header with a rotating Play at the top-right; Artist tabs stay in the header. Artists have Songs/Albums tabs; albums open album view from the artist's list. Detail sort is local (not saved) and long titles scroll like player titles.
@@ -29,7 +30,7 @@ A local Android music player built with Jetpack Compose in **Material 3 Expressi
 - **Queue drawer** — open from the player's top-right queue icon or by swiping up. Passed tracks appear dimmed above the current track, and upcoming tracks below; tap any track to play it, drag the 6-dot handle on the right to reorder the timeline, and swipe a track left to remove it (removing the current track starts the next one).
 - **Playback persistence** — the last queue (including its shuffle order), current track, position, shuffle and repeat modes are restored paused in the mini player after the app closes.
 - **Playback controls** — play/pause, next/previous, seek bar with elapsed/total time, shuffle, repeat list, and repeat track.
-- **Background playback** — Media3 `MediaSessionService` with a media notification and lock-screen controls.
+- **Background playback** — Media3 `MediaSessionService` with a media notification and lock-screen controls. In an active room, play/pause/next/previous/seek from the notification and lock screen are sent to the room as WebSocket events and the player applies the server's next sync snapshot.
 - **Album art** — thumbnails in the list, large artwork on the player, decoded off the main thread and deferred while scrolling.
 
 ## Install
@@ -37,7 +38,7 @@ A local Android music player built with Jetpack Compose in **Material 3 Expressi
 Download `Harmona-0.2.6-beta.apk` from [Releases](../../releases), open it on your phone, and allow installing from this source when prompted.
 
 - Requires **Android 7.0 (API 24)** or newer.
-- On first launch, tap **Allow access** so Harmona can read the audio files on your device. Harmona has no internet permission.
+- On first launch, tap **Allow access** so Harmona can read the audio files on your device. The local library stays offline; the **Rooms** view uses the internet permission for the Harmona account API and room audio streaming.
 
 ## Build
 
@@ -92,6 +93,18 @@ Without `just`:
 
 Release signing reads `keystore.properties` from the repo root (`storeFile`, `storePassword`, `keyAlias`, `keyPassword` — details in `AGENTS.md`); without it, release builds fall back to the debug key so the project still builds anywhere.
 
+### Local Rooms server (debug builds)
+
+Both build types default to the production base URL, `https://harmona.xycenh.ir`. Release builds always use it and only allow HTTPS. Debug builds can point at a local stub for testing (cleartext is allowed only for `localhost`, `127.0.0.1`, and `10.0.2.2` through a debug-only network security config):
+
+```sh
+HARMONA_BASE_URL=http://10.0.2.2:5050 just build-limited
+# or pass a Gradle property:
+just gradle-limited ":app:assembleDebug" "-Pharmona.baseUrl=http://127.0.0.1:5050"
+```
+
+Use `http://127.0.0.1:PORT` when the app shares the host network (tinydroid `--net`) or `http://10.0.2.2:PORT` when the device reaches the host through the emulator gateway. A leading/trailing slash is normalized; release ignores the override.
+
 ## Diagnostics
 
 Harmona records playback failures, library/load errors, and uncaught crashes with stack traces. Entries are mirrored to logcat under the `Harmona` tag and kept in a size-capped file on the device (rotated when it reaches 512 KiB).
@@ -101,14 +114,16 @@ Harmona records playback failures, library/load errors, and uncaught crashes wit
 - Saved log: `adb shell cat /sdcard/Android/data/com.xucenh.harmona/files/logs/harmona.log`
 - Pull saved log: `adb pull /sdcard/Android/data/com.xucenh.harmona/files/logs/harmona.log`
 
-Shared log content is copied to an app-private cache snapshot exposed read-only through a `FileProvider` URI; diagnostic data only leaves the device when the user completes the Android share action. The app has no internet permission.
+Shared log content is copied to an app-private cache snapshot exposed read-only through a `FileProvider` URI; diagnostic data only leaves the device when the user completes the Android share action. Sharing logs is user-initiated; the Rooms feature's network permission is not used by diagnostics or the local library.
 
 ## Stack
 
 - Kotlin 2.2, Jetpack Compose (BOM 2026.12.00), Material 3 Expressive
 - Media3 ExoPlayer + Media Session, Room for likes and playlists
+- OkHttp (HTTP + WebSocket), kotlinx.serialization JSON for the Rooms API
 - minSdk 24 · target/compile SDK 37
 
 ## Known beta limitations
 
 - Device MediaStore playlists are not shown; only app playlists are supported.
+- Rooms require the Harmona service (the production URL by default, or a debug-only local stub override). Room playback sync lives in memory in `PlaybackService`; leaving a room restores the local queue paused. Background/lock-screen behavior cannot be verified on tinydroid (no background execution/lock screen) and needs the manual physical-phone check in `docs/superpowers/specs/2026-12-30-rooms-design.md`.
