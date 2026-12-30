@@ -196,6 +196,14 @@ class RoomJsonTest {
         assertEquals("vid", import["video_id"]!!.jsonPrimitive.content)
     }
 
+    @Test
+    fun serializesQueueMoveWithFromAndTo() {
+        val move = parseObject(RoomJson.eventBody(RoomEvent.QueueMove(from = 3, to = 1)))
+        assertEquals("queue_move", move["type"]!!.jsonPrimitive.content)
+        assertEquals(3, move["from"]!!.jsonPrimitive.int)
+        assertEquals(1, move["to"]!!.jsonPrimitive.int)
+    }
+
     private fun assertEvent(json: String, type: String) {
         val obj = parseObject(json)
         assertEquals(type, obj["type"]!!.jsonPrimitive.content)
