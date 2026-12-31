@@ -54,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -74,6 +75,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.xucenh.harmona.R
 import com.xucenh.harmona.ui.components.ScrollbarListEndPadding
+import com.xucenh.harmona.ui.components.lerpCornerShape
 import com.xucenh.harmona.ui.components.rememberAnimatedShape
 import com.xucenh.harmona.ui.components.rememberScrollbarDragState
 import com.xucenh.harmona.ui.components.rememberScrollbarVisible
@@ -228,7 +230,7 @@ internal fun <T> QueueList(
     onMove: (from: Int, to: Int) -> Unit,
     onRemove: (index: Int) -> Unit,
     onPlay: (index: Int) -> Unit,
-    artwork: @Composable (item: T, canLoad: () -> Boolean) -> Unit,
+    artwork: @Composable (item: T, shape: Shape, canLoad: () -> Boolean) -> Unit,
     emptyTitle: String,
     emptyBody: String,
     modifier: Modifier = Modifier,
@@ -464,7 +466,7 @@ internal fun <T> QueueList(
                                 canLoadArtwork = canLoadArtwork,
                                 onPlay = { currentOnPlay(row.index) },
                                 onRemove = { currentOnRemove(row.index) },
-                                artwork = { canLoad -> artwork(row.item, canLoad) },
+                                artwork = { shape, canLoad -> artwork(row.item, shape, canLoad) },
                             )
                         }
                     }
@@ -550,7 +552,7 @@ internal fun QueueRow(
     onPlay: () -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
-    artwork: @Composable (canLoad: () -> Boolean) -> Unit,
+    artwork: @Composable (shape: Shape, canLoad: () -> Boolean) -> Unit,
 ) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -570,6 +572,15 @@ internal fun QueueRow(
     var deleting by remember { mutableStateOf(false) }
     var swipeJob by remember { mutableStateOf<Job?>(null) }
     val rowProgress = rowAnimation.progress.coerceIn(0f, 1f)
+    // The artwork morphs with the row: rounded square -> circle in lockstep with the pill.
+    val artworkBaseShape = MaterialTheme.shapes.medium
+    val artworkShape = remember(rowProgress, artworkBaseShape) {
+        lerpCornerShape(
+            fromShape = artworkBaseShape,
+            toShape = CircleShape,
+            fraction = rowProgress,
+        )
+    }
     val containerColor = if (isDragging) {
         MaterialTheme.colorScheme.surfaceContainerHigh
     } else {
@@ -693,7 +704,7 @@ internal fun QueueRow(
                     .padding(start = 8.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                artwork(canLoadArtwork)
+                artwork(artworkShape, canLoadArtwork)
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(

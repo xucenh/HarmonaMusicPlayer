@@ -1459,10 +1459,10 @@ private fun RoomDrawer(
                     onMove = { from, to -> onSendEvent(RoomEvent.QueueMove(from, to)) },
                     onRemove = { index -> onSendEvent(RoomEvent.QueueRemove(index)) },
                     onPlay = { index -> onSendEvent(RoomEvent.QueueJump(index)) },
-                    artwork = { _, canLoad ->
+                    artwork = { _, shape, canLoad ->
                         AlbumArt(
                             song = null,
-                            shape = MaterialTheme.shapes.medium,
+                            shape = shape,
                             modifier = Modifier.size(48.dp),
                             iconSize = 22.dp,
                             canLoad = canLoad,

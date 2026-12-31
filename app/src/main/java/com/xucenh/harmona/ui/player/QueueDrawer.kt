@@ -80,10 +80,10 @@ fun QueueDrawer(
                 onMove = onMove,
                 onRemove = onRemove,
                 onPlay = onPlay,
-                artwork = { track, canLoad ->
+                artwork = { track, shape, canLoad ->
                     AlbumArt(
                         song = track.song,
-                        shape = MaterialTheme.shapes.medium,
+                        shape = shape,
                         modifier = Modifier.size(48.dp),
                         iconSize = 22.dp,
                         canLoad = canLoad,
