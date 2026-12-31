@@ -80,6 +80,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -87,6 +88,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -147,7 +149,6 @@ import com.xucenh.harmona.ui.components.animatedBounds
 import com.xucenh.harmona.ui.components.headerCurveBackground
 import com.xucenh.harmona.ui.components.headerCurveContentShape
 import com.xucenh.harmona.ui.components.lerpRect
-import com.xucenh.harmona.ui.components.morphExpandedContentAlpha
 import com.xucenh.harmona.ui.formatDuration
 import com.xucenh.harmona.ui.player.QueueEmptyState
 import com.xucenh.harmona.ui.player.QueueList
@@ -525,10 +526,6 @@ internal fun LiveRoomContent(
             val local = coords.rootLocalBounds(rootOrigin)
             if (headTabsRect != local) headTabsRect = local
         }
-        val headerTabsBoundsModifier = Modifier.onGloballyPositioned { coords ->
-            val local = coords.rootLocalBounds(rootOrigin)
-            if (headerTabsRect != local) headerTabsRect = local
-        }
         Column(modifier = Modifier.fillMaxSize()) {
             LiveRoomHeader(
                 roomName = roomName,
@@ -616,11 +613,12 @@ internal fun LiveRoomContent(
                     },
             )
 
-            // 2. Expanded drawer content: clipped to the morphing container and faded in later.
+            // 2. Expanded drawer content: one panel (header + list) translated up from below
+            // the screen with the drawer progress, like the library queue drawer, and clipped
+            // to the morphing container (no fade: it moves into place as the container grows).
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .graphicsLayer { alpha = morphExpandedContentAlpha(drawerProgress) }
                     .drawWithContent {
                         val p = drawerProgress.coerceIn(0f, 1f)
                         val rect = lerpRect(head, fullRect, p)
@@ -644,7 +642,13 @@ internal fun LiveRoomContent(
                     onQueueProgress = { drawerProgress },
                     onSendEvent = onSendEvent,
                     onOpenSearch = onOpenSearch,
-                    tabsBoundsModifier = headerTabsBoundsModifier,
+                    onHeaderTabsBounds = { rect ->
+                        if (headerTabsRect != rect) headerTabsRect = rect
+                    },
+                    modifier = Modifier.graphicsLayer {
+                        val p = drawerProgress.coerceIn(0f, 1f)
+                        translationY = (1f - p) * rootHeight
+                    },
                 )
             }
 
@@ -1363,17 +1367,32 @@ private fun RoomDrawer(
     onQueueProgress: () -> Float,
     onSendEvent: (RoomEvent) -> Unit,
     onOpenSearch: () -> Unit,
-    tabsBoundsModifier: Modifier = Modifier,
+    onHeaderTabsBounds: (Rect) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val pull = rememberQueuePullState(onPullBy, onPullRelease, onQueueProgress)
+    // Header tab-slot bounds measured in the drawer panel's own coordinate space, so the
+    // panel's slide translation never affects the settled slot position used by the shared
+    // tab row.
+    var panelCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    var headerTabsCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val currentOnHeaderTabsBounds by rememberUpdatedState(onHeaderTabsBounds)
+    SideEffect {
+        val panel = panelCoords
+        val tabs = headerTabsCoords
+        if (panel != null && tabs != null && panel.isAttached && tabs.isAttached) {
+            currentOnHeaderTabsBounds(panel.localBoundingBoxOf(tabs, clipBounds = false))
+        }
+    }
     val headerDragState = rememberDraggableState { deltaY -> pull.pullBy(deltaY) }
     val motionScheme = MaterialTheme.motionScheme
     val queueItems = remember(snapshot.queue) {
         snapshot.queue.mapIndexed { index, track -> RoomQueueItem(index, track) }
     }
     Column(
-        modifier = modifier
+        modifier = Modifier
+            .then(modifier)
+            .onGloballyPositioned { panelCoords = it }
             .fillMaxSize()
             .navigationBarsPadding(),
     ) {
@@ -1410,7 +1429,7 @@ private fun RoomDrawer(
                         .weight(1f)
                         .graphicsLayer { alpha = 0f }
                         .clearAndSetSemantics {}
-                        .then(tabsBoundsModifier),
+                        .onGloballyPositioned { headerTabsCoords = it },
                 )
                 Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                     androidx.compose.animation.AnimatedVisibility(
@@ -1438,14 +1457,7 @@ private fun RoomDrawer(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .clip(headerCurveContentShape())
-                // The tab list rides the drawer's open/close progress: it starts a full list
-                // height below its resting slot and slides up into place as the drawer
-                // expands (and back down as it closes), clipped by the list's own shape.
-                .graphicsLayer {
-                    val progress = onQueueProgress().coerceIn(0f, 1f)
-                    translationY = (1f - progress) * size.height
-                },
+                .clip(headerCurveContentShape()),
             label = "roomDrawerTab",
         ) { tab ->
             when (tab) {
