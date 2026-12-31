@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -80,7 +82,6 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -109,6 +110,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
@@ -124,6 +126,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.xucenh.harmona.R
@@ -170,6 +173,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.roundToInt
 
 private enum class LiveRoomDialog {
     Rename,
@@ -647,7 +651,9 @@ internal fun LiveRoomContent(
                     },
                     modifier = Modifier.graphicsLayer {
                         val p = drawerProgress.coerceIn(0f, 1f)
-                        translationY = (1f - p) * rootHeight
+                        // The panel's top edge stays glued to the morph container's top edge
+                        // while the container grows from the tabs pill to full screen.
+                        translationY = (1f - p) * head.top
                     },
                 )
             }
@@ -662,7 +668,16 @@ internal fun LiveRoomContent(
                 Box(
                     modifier = Modifier
                         .animatedBounds(rootWidth, rootHeight) {
-                            lerpRect(headTabs, targetTabs, drawerProgress.coerceIn(0f, 1f))
+                            val p = drawerProgress.coerceIn(0f, 1f)
+                            // Ride the sliding panel's header slot, with a decaying correction
+                            // that starts the row exactly at the collapsed pill slot.
+                            val top = targetTabs.top +
+                                (1f - p) * head.top +
+                                (1f - p) * (headTabs.top - targetTabs.top - head.top)
+                            val left = lerp(headTabs.left, targetTabs.left, p)
+                            val width = lerp(headTabs.width, targetTabs.width, p)
+                            val height = lerp(headTabs.height, targetTabs.height, p)
+                            Rect(left, top, left + width, top + height)
                         }
                         .gateInput(blocked = !(drawerOpen && drawerSettled)),
                 ) {
@@ -674,6 +689,24 @@ internal fun LiveRoomContent(
                 }
             }
         }
+    }
+}
+
+/** Top padding that follows a per-frame value read during measure (no recomposition). */
+private fun Modifier.animatedTopInset(topPx: () -> Float): Modifier = layout { measurable, constraints ->
+    val top = topPx().roundToInt().coerceAtLeast(0)
+    val placeable = measurable.measure(
+        constraints.copy(
+            minHeight = (constraints.minHeight - top).coerceAtLeast(0),
+            maxHeight = if (constraints.maxHeight == Constraints.Infinity) {
+                Constraints.Infinity
+            } else {
+                (constraints.maxHeight - top).coerceAtLeast(0)
+            },
+        ),
+    )
+    layout(placeable.width, placeable.height + top) {
+        placeable.place(0, top)
     }
 }
 
@@ -1371,13 +1404,18 @@ private fun RoomDrawer(
     modifier: Modifier = Modifier,
 ) {
     val pull = rememberQueuePullState(onPullBy, onPullRelease, onQueueProgress)
+    val density = LocalDensity.current
+    val statusBarTopPx = WindowInsets.statusBars.getTop(density).toFloat()
     // Header tab-slot bounds measured in the drawer panel's own coordinate space, so the
     // panel's slide translation never affects the settled slot position used by the shared
     // tab row.
     var panelCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var headerTabsCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val currentOnHeaderTabsBounds by rememberUpdatedState(onHeaderTabsBounds)
-    SideEffect {
+    // Keyed on the measured coordinates: the reads subscribe this scope to the state written
+    // from onGloballyPositioned, so the effect runs once both coordinates exist. A SideEffect
+    // would not recompose when those states change outside composition.
+    LaunchedEffect(panelCoords, headerTabsCoords) {
         val panel = panelCoords
         val tabs = headerTabsCoords
         if (panel != null && tabs != null && panel.isAttached && tabs.isAttached) {
@@ -1406,10 +1444,14 @@ private fun RoomDrawer(
                     onDragStopped = { velocity -> pull.releasePull(velocity) },
                 ),
         ) {
+            // Top inset grows with the drawer progress so the header does not carry an empty
+            // status-bar band while it is still sliding up from the bottom tabs.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .statusBarsPadding()
+                    .animatedTopInset {
+                        onQueueProgress().coerceIn(0f, 1f) * statusBarTopPx
+                    }
                     .padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
