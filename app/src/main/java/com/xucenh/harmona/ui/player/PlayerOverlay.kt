@@ -101,6 +101,8 @@ import com.xucenh.harmona.ui.components.MarqueeText
 import com.xucenh.harmona.ui.components.TrackCarousel
 import com.xucenh.harmona.ui.components.animatedBounds
 import com.xucenh.harmona.ui.components.lerpRect
+import com.xucenh.harmona.ui.components.morphCollapsedContentAlpha
+import com.xucenh.harmona.ui.components.morphExpandedContentAlpha
 import com.xucenh.harmona.ui.formatDuration
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
@@ -516,7 +518,7 @@ fun PlayerOverlay(
                     .graphicsLayer {
                         val revealValue = reveal.value.coerceIn(0f, 1f)
                         val p = progress.value.coerceIn(0f, 1f)
-                        alpha = revealValue * miniContentAlpha(p)
+                        alpha = revealValue * morphCollapsedContentAlpha(p)
                     }
                     .gateInput(blocked = !miniInteractive),
             ) {
@@ -609,7 +611,7 @@ fun PlayerOverlay(
                         },
                     )
                     .graphicsLayer {
-                        alpha = fullContentAlpha(progress.value.coerceIn(0f, 1f))
+                        alpha = morphExpandedContentAlpha(progress.value.coerceIn(0f, 1f))
                     }
                     .drawWithContent {
                         val p = progress.value.coerceIn(0f, 1f)
@@ -767,12 +769,6 @@ private fun morphContainerRect(
 
 private fun lerp(start: Float, stop: Float, fraction: Float): Float =
     start + (stop - start) * fraction
-
-private fun miniContentAlpha(progress: Float): Float =
-    (1f - progress / MINI_FADE_END).coerceIn(0f, 1f)
-
-private fun fullContentAlpha(progress: Float): Float =
-    ((progress - FULL_FADE_START) / (1f - FULL_FADE_START)).coerceIn(0f, 1f)
 
 @Composable
 private fun PlayerContent(
@@ -1262,5 +1258,3 @@ private fun SegmentButton(
 
 private const val MORPH_VELOCITY = 1_100f
 private const val MORPH_FRACTION = 0.22f
-private const val MINI_FADE_END = 0.25f
-private const val FULL_FADE_START = 0.35f

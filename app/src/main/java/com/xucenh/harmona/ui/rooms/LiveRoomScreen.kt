@@ -15,6 +15,7 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -37,6 +38,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -86,17 +88,32 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -104,6 +121,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import com.xucenh.harmona.R
 import com.xucenh.harmona.rooms.ApiError
 import com.xucenh.harmona.rooms.LiveRoomTarget
@@ -123,8 +141,11 @@ import com.xucenh.harmona.rooms.orderRoomMembers
 import com.xucenh.harmona.rooms.targetPositionMs
 import com.xucenh.harmona.ui.components.AlbumArt
 import com.xucenh.harmona.ui.components.MarqueeText
+import com.xucenh.harmona.ui.components.animatedBounds
 import com.xucenh.harmona.ui.components.headerCurveBackground
 import com.xucenh.harmona.ui.components.headerCurveContentShape
+import com.xucenh.harmona.ui.components.lerpRect
+import com.xucenh.harmona.ui.components.morphExpandedContentAlpha
 import com.xucenh.harmona.ui.formatDuration
 import com.xucenh.harmona.ui.player.QueueEmptyState
 import com.xucenh.harmona.ui.player.QueueList
@@ -134,13 +155,18 @@ import com.xucenh.harmona.ui.player.QUEUE_CLOSE_VELOCITY
 import com.xucenh.harmona.ui.player.QUEUE_OPEN_VELOCITY
 import com.xucenh.harmona.ui.player.QUEUE_SETTLE_FRACTION
 import com.xucenh.harmona.ui.player.gateInput
+import com.xucenh.harmona.ui.player.morphProgressAfterDrag
+import com.xucenh.harmona.ui.player.playerMorphTravel
 import com.xucenh.harmona.ui.player.rememberQueuePullState
 import com.xucenh.harmona.ui.player.resetPullScrollInGesture
 import com.xucenh.harmona.ui.theme.HarmonaTheme
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 private enum class LiveRoomDialog {
     Rename,
@@ -360,9 +386,14 @@ internal fun LiveRoomContent(
     val motionScheme = MaterialTheme.motionScheme
     val spatialSpec = remember(motionScheme) { motionScheme.defaultSpatialSpec<Float>() }
     val scope = rememberCoroutineScope()
-    var rootHeightPx by remember { mutableFloatStateOf(1f) }
+    val density = LocalDensity.current
+    var rootOrigin by remember { mutableStateOf(Offset.Zero) }
+    var headRect by remember { mutableStateOf<Rect?>(null) }
+    var headTabsRect by remember { mutableStateOf<Rect?>(null) }
+    var headerTabsRect by remember { mutableStateOf<Rect?>(null) }
     var drawerMounted by remember { mutableStateOf(false) }
     var drawerOpen by remember { mutableStateOf(false) }
+    var drawerSettled by remember { mutableStateOf(false) }
     var drawerProgress by remember { mutableFloatStateOf(0f) }
     var drawerTab by remember { mutableStateOf(RoomDrawerTab.Queue) }
     var drawerJob by remember { mutableStateOf<Job?>(null) }
@@ -375,6 +406,16 @@ internal fun LiveRoomContent(
     fun animateDrawerTo(target: Float, onFinished: () -> Unit = {}) {
         stopDrawerAnimation()
         drawerJob = scope.launch {
+            if (target > drawerProgress) {
+                // The shared tabs and the morphing drawer both need the drawer header's tab
+                // slot position; wait for its first layout (like the player waits for its
+                // full-screen artwork and text slots).
+                withTimeoutOrNull(1_000) {
+                    snapshotFlow { headerTabsRect != null }
+                        .filter { it }
+                        .first()
+                }
+            }
             animate(
                 initialValue = drawerProgress,
                 targetValue = target,
@@ -386,32 +427,44 @@ internal fun LiveRoomContent(
         }
     }
 
+    fun expandDrawer() {
+        drawerOpen = true
+        animateDrawerTo(1f) {
+            if (drawerOpen) drawerSettled = true
+        }
+    }
+
     fun openDrawer(tab: RoomDrawerTab) {
         drawerTab = tab
         drawerMounted = true
-        drawerOpen = true
-        animateDrawerTo(1f)
+        expandDrawer()
     }
 
     fun closeDrawer() {
         drawerOpen = false
+        drawerSettled = false
         animateDrawerTo(0f) {
-            if (drawerProgress <= 0f) drawerMounted = false
+            if (drawerProgress <= 0f) {
+                drawerMounted = false
+                headerTabsRect = null
+            }
         }
     }
 
     fun onDrawerDrag(deltaY: Float) {
         if (!drawerMounted) drawerMounted = true
         stopDrawerAnimation()
-        drawerProgress = (drawerProgress - deltaY / rootHeightPx).coerceIn(0f, 1f)
+        // Same drag travel as the mini player -> full player morph: the expansion spans the
+        // distance from the tabs' top edge to the top of the room view.
+        val travel = playerMorphTravel(headRect?.top ?: 1f)
+        drawerProgress = morphProgressAfterDrag(drawerProgress, deltaY, travel)
     }
 
     fun settleHeadDrag(velocityY: Float) {
         val open = velocityY < -QUEUE_OPEN_VELOCITY ||
             (velocityY < QUEUE_CLOSE_VELOCITY && drawerProgress >= QUEUE_SETTLE_FRACTION)
         if (open) {
-            drawerOpen = true
-            animateDrawerTo(1f)
+            expandDrawer()
         } else {
             closeDrawer()
         }
@@ -422,8 +475,7 @@ internal fun LiveRoomContent(
             (velocityY <= QUEUE_CLOSE_VELOCITY &&
                 drawerProgress > 1f - QUEUE_SETTLE_FRACTION)
         if (open) {
-            drawerOpen = true
-            animateDrawerTo(1f)
+            expandDrawer()
         } else {
             closeDrawer()
         }
@@ -434,18 +486,41 @@ internal fun LiveRoomContent(
             stopDrawerAnimation()
             drawerMounted = false
             drawerOpen = false
+            drawerSettled = false
             drawerProgress = 0f
+            headTabsRect = null
+            headerTabsRect = null
         }
     }
 
     BackHandler(enabled = drawerOpen) { closeDrawer() }
 
-    Box(
+    val head = headRect
+    val headActive = drawerMounted && head != null
+    val headSelectedTab = if (drawerMounted && drawerOpen) drawerTab else null
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
-            .onSizeChanged { rootHeightPx = it.height.toFloat().coerceAtLeast(1f) },
+            .onGloballyPositioned { coords ->
+                val position = coords.positionInRoot()
+                if (rootOrigin != position) rootOrigin = position
+            },
     ) {
+        val rootWidth = constraints.maxWidth
+        val rootHeight = constraints.maxHeight
+        val headBoundsModifier = Modifier.onGloballyPositioned { coords ->
+            val local = coords.rootLocalBounds(rootOrigin)
+            if (headRect != local) headRect = local
+        }
+        val headTabsBoundsModifier = Modifier.onGloballyPositioned { coords ->
+            val local = coords.rootLocalBounds(rootOrigin)
+            if (headTabsRect != local) headTabsRect = local
+        }
+        val headerTabsBoundsModifier = Modifier.onGloballyPositioned { coords ->
+            val local = coords.rootLocalBounds(rootOrigin)
+            if (headerTabsRect != local) headerTabsRect = local
+        }
         Column(modifier = Modifier.fillMaxSize()) {
             LiveRoomHeader(
                 roomName = roomName,
@@ -488,27 +563,68 @@ internal fun LiveRoomContent(
                             ownerId = ownerId,
                             onSendEvent = onSendEvent,
                             onOpenSearch = onOpenSearch,
-                            headSelectedTab = if (drawerMounted && drawerOpen) drawerTab else null,
+                            headSelectedTab = headSelectedTab,
                             onOpenDrawer = { tab -> openDrawer(tab) },
                             onDrawerDragBy = { delta -> onDrawerDrag(delta) },
                             onDrawerDragRelease = { velocity -> settleHeadDrag(velocity) },
+                            headVisible = !headActive,
+                            headBoundsModifier = headBoundsModifier,
+                            headTabsBoundsModifier = headTabsBoundsModifier,
                         )
                     }
                 }
             }
         }
-        if (drawerMounted && snapshot != null) {
+        val activeSnapshot = snapshot
+        if (headActive && activeSnapshot != null) {
+            val fullRect = Rect(0f, 0f, rootWidth.toFloat(), rootHeight.toFloat())
+            val headRadiusPx = with(density) {
+                MaterialTheme.shapes.extraLargeIncreased.topStart.toPx(
+                    Size(rootWidth.toFloat(), rootHeight.toFloat()),
+                    density,
+                )
+            }
+            val drawerSurfaceColor = MaterialTheme.colorScheme.surface
+            val headSurfaceColor = MaterialTheme.colorScheme.surfaceContainer
+
+            // 1. Morphing container: the bottom tabs pill rect -> full screen, rounded -> square,
+            // head surface color -> drawer surface color. The same single-progress morph the
+            // mini player uses when it expands into the full player.
+            Box(
+                modifier = Modifier
+                    .animatedBounds(rootWidth, rootHeight) {
+                        lerpRect(head, fullRect, drawerProgress.coerceIn(0f, 1f))
+                    }
+                    .graphicsLayer {
+                        val p = drawerProgress.coerceIn(0f, 1f)
+                        shape = RoundedCornerShape(lerp(headRadiusPx, 0f, p))
+                        clip = true
+                    }
+                    .drawBehind {
+                        drawRect(drawerSurfaceColor)
+                        val p = drawerProgress.coerceIn(0f, 1f)
+                        if (p < 1f) drawRect(headSurfaceColor, alpha = 1f - p)
+                    },
+            )
+
+            // 2. Expanded drawer content: clipped to the morphing container and faded in later.
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .graphicsLayer {
-                        translationY =
-                            (1f - drawerProgress.coerceIn(0f, 1f)) * rootHeightPx
+                    .graphicsLayer { alpha = morphExpandedContentAlpha(drawerProgress) }
+                    .drawWithContent {
+                        val p = drawerProgress.coerceIn(0f, 1f)
+                        val rect = lerpRect(head, fullRect, p)
+                        val radius = lerp(headRadiusPx, 0f, p)
+                        val path = Path().apply {
+                            addRoundRect(RoundRect(rect, CornerRadius(radius, radius)))
+                        }
+                        clipPath(path) { this@drawWithContent.drawContent() }
                     }
-                    .gateInput(blocked = !drawerOpen),
+                    .gateInput(blocked = !(drawerOpen && drawerSettled)),
             ) {
                 RoomDrawer(
-                    snapshot = snapshot,
+                    snapshot = activeSnapshot,
                     selectedTab = drawerTab,
                     onSelectTab = { drawerTab = it },
                     selfId = selfId,
@@ -519,10 +635,44 @@ internal fun LiveRoomContent(
                     onQueueProgress = { drawerProgress },
                     onSendEvent = onSendEvent,
                     onOpenSearch = onOpenSearch,
+                    tabsBoundsModifier = headerTabsBoundsModifier,
                 )
+            }
+
+            // 3. Shared tabs: one row travels from the collapsed pill slot to the drawer
+            // header slot as the drawer expands (the tab slot itself stays a layout placeholder
+            // in the drawer header, hidden so the two copies never overlap).
+            val headTabs = headTabsRect
+            val headerTabs = headerTabsRect
+            if (headTabs != null) {
+                val targetTabs = headerTabs ?: headTabs
+                Box(
+                    modifier = Modifier
+                        .animatedBounds(rootWidth, rootHeight) {
+                            lerpRect(headTabs, targetTabs, drawerProgress.coerceIn(0f, 1f))
+                        }
+                        .gateInput(blocked = !(drawerOpen && drawerSettled)),
+                ) {
+                    RoomDrawerTabs(
+                        selected = headSelectedTab,
+                        onSelect = { tab -> drawerTab = tab },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
         }
     }
+}
+
+/** Converts layout bounds in root coordinates into this room root's coordinates. */
+private fun LayoutCoordinates.rootLocalBounds(origin: Offset): Rect {
+    val bounds = boundsInRoot()
+    return Rect(
+        left = bounds.left - origin.x,
+        top = bounds.top - origin.y,
+        right = bounds.right - origin.x,
+        bottom = bounds.bottom - origin.y,
+    )
 }
 
 @Composable
@@ -780,6 +930,9 @@ private fun LiveRoomLoadedContent(
     onOpenDrawer: (RoomDrawerTab) -> Unit,
     onDrawerDragBy: (Float) -> Unit,
     onDrawerDragRelease: (Float) -> Unit,
+    headVisible: Boolean,
+    headBoundsModifier: Modifier,
+    headTabsBoundsModifier: Modifier,
 ) {
     val listenerCount = maxOf(snapshot.count, snapshot.members.size)
     val nextIndex = snapshot.index + 1
@@ -858,6 +1011,9 @@ private fun LiveRoomLoadedContent(
             onSelectTab = onOpenDrawer,
             onDragBy = onDrawerDragBy,
             onDragRelease = onDrawerDragRelease,
+            visible = headVisible,
+            boundsModifier = headBoundsModifier,
+            tabsBoundsModifier = headTabsBoundsModifier,
         )
     }
 }
@@ -1051,30 +1207,52 @@ private fun RoomDrawerHead(
     onSelectTab: (RoomDrawerTab) -> Unit,
     onDragBy: (Float) -> Unit,
     onDragRelease: (Float) -> Unit,
+    visible: Boolean,
+    boundsModifier: Modifier = Modifier,
+    tabsBoundsModifier: Modifier = Modifier,
 ) {
     val dragState = rememberDraggableState { deltaY -> onDragBy(deltaY) }
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .graphicsLayer { alpha = if (visible) 1f else 0f }
             .navigationBarsPadding()
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
-        Surface(
+        RoomDrawerHeadSurface(
+            selectedTab = selectedTab,
+            onSelectTab = onSelectTab,
             modifier = Modifier
                 .fillMaxWidth()
                 .draggable(
                     orientation = Orientation.Vertical,
                     state = dragState,
                     onDragStopped = { velocity -> onDragRelease(velocity) },
-                ),
-            shape = MaterialTheme.shapes.extraLargeIncreased,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            tonalElevation = 3.dp,
-        ) {
+                )
+                .then(boundsModifier),
+            tabsBoundsModifier = tabsBoundsModifier,
+        )
+    }
+}
+
+@Composable
+private fun RoomDrawerHeadSurface(
+    selectedTab: RoomDrawerTab?,
+    onSelectTab: (RoomDrawerTab) -> Unit,
+    modifier: Modifier = Modifier,
+    tabsBoundsModifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.extraLargeIncreased,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        tonalElevation = 3.dp,
+    ) {
+        Box(modifier = Modifier.padding(8.dp)) {
             RoomDrawerTabs(
                 selected = selectedTab,
                 onSelect = onSelectTab,
-                modifier = Modifier.fillMaxWidth().padding(8.dp),
+                modifier = Modifier.fillMaxWidth().then(tabsBoundsModifier),
             )
         }
     }
@@ -1161,6 +1339,7 @@ private fun RoomDrawer(
     onQueueProgress: () -> Float,
     onSendEvent: (RoomEvent) -> Unit,
     onOpenSearch: () -> Unit,
+    tabsBoundsModifier: Modifier = Modifier,
     modifier: Modifier = Modifier,
 ) {
     val pull = rememberQueuePullState(onPullBy, onPullRelease, onQueueProgress)
@@ -1172,7 +1351,6 @@ private fun RoomDrawer(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
             .navigationBarsPadding(),
     ) {
         Box(
@@ -1198,10 +1376,17 @@ private fun RoomDrawer(
                         contentDescription = stringResource(R.string.action_close_queue),
                     )
                 }
+                // Layout slot for the shared tab row that travels between the collapsed pill
+                // and this header; the host draws the real, interactive tabs at the animated
+                // bounds so the row moves instead of cross-fading.
                 RoomDrawerTabs(
                     selected = selectedTab,
-                    onSelect = onSelectTab,
-                    modifier = Modifier.weight(1f),
+                    onSelect = {},
+                    modifier = Modifier
+                        .weight(1f)
+                        .graphicsLayer { alpha = 0f }
+                        .clearAndSetSemantics {}
+                        .then(tabsBoundsModifier),
                 )
                 Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                     androidx.compose.animation.AnimatedVisibility(

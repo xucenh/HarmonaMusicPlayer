@@ -6,6 +6,17 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import kotlin.math.roundToInt
 
+// Shared morph choreography: the collapsed surface's content fades out over the first quarter
+// of the morph, then the expanded content fades in once the surface is a third of the way open.
+internal const val MorphCollapsedFadeEnd = 0.25f
+internal const val MorphExpandedFadeStart = 0.35f
+
+internal fun morphCollapsedContentAlpha(progress: Float): Float =
+    (1f - progress / MorphCollapsedFadeEnd).coerceIn(0f, 1f)
+
+internal fun morphExpandedContentAlpha(progress: Float): Float =
+    ((progress - MorphExpandedFadeStart) / (1f - MorphExpandedFadeStart)).coerceIn(0f, 1f)
+
 internal fun lerpRect(start: Rect, stop: Rect, fraction: Float): Rect = Rect(
     left = start.left + (stop.left - start.left) * fraction,
     top = start.top + (stop.top - start.top) * fraction,
