@@ -82,6 +82,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -107,6 +108,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -451,6 +453,12 @@ internal fun LiveRoomContent(
         }
     }
 
+    fun onHeadDragStart(tab: RoomDrawerTab) {
+        // Dragging up from a specific pill opens that tab, so grabbing the Listeners pill
+        // lands on Listeners instead of whatever tab was last open.
+        drawerTab = tab
+    }
+
     fun onDrawerDrag(deltaY: Float) {
         if (!drawerMounted) drawerMounted = true
         stopDrawerAnimation()
@@ -565,6 +573,7 @@ internal fun LiveRoomContent(
                             onOpenSearch = onOpenSearch,
                             headSelectedTab = headSelectedTab,
                             onOpenDrawer = { tab -> openDrawer(tab) },
+                            onHeadDragStart = { tab -> onHeadDragStart(tab) },
                             onDrawerDragBy = { delta -> onDrawerDrag(delta) },
                             onDrawerDragRelease = { velocity -> settleHeadDrag(velocity) },
                             headVisible = !headActive,
@@ -928,6 +937,7 @@ private fun LiveRoomLoadedContent(
     onOpenSearch: () -> Unit,
     headSelectedTab: RoomDrawerTab?,
     onOpenDrawer: (RoomDrawerTab) -> Unit,
+    onHeadDragStart: (RoomDrawerTab) -> Unit,
     onDrawerDragBy: (Float) -> Unit,
     onDrawerDragRelease: (Float) -> Unit,
     headVisible: Boolean,
@@ -1009,6 +1019,7 @@ private fun LiveRoomLoadedContent(
         RoomDrawerHead(
             selectedTab = headSelectedTab,
             onSelectTab = onOpenDrawer,
+            onDragStart = onHeadDragStart,
             onDragBy = onDrawerDragBy,
             onDragRelease = onDrawerDragRelease,
             visible = headVisible,
@@ -1205,6 +1216,7 @@ private fun MoreListenersChip(
 private fun RoomDrawerHead(
     selectedTab: RoomDrawerTab?,
     onSelectTab: (RoomDrawerTab) -> Unit,
+    onDragStart: (RoomDrawerTab) -> Unit,
     onDragBy: (Float) -> Unit,
     onDragRelease: (Float) -> Unit,
     visible: Boolean,
@@ -1212,6 +1224,7 @@ private fun RoomDrawerHead(
     tabsBoundsModifier: Modifier = Modifier,
 ) {
     val dragState = rememberDraggableState { deltaY -> onDragBy(deltaY) }
+    var headWidthPx by remember { mutableIntStateOf(0) }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -1224,9 +1237,20 @@ private fun RoomDrawerHead(
             onSelectTab = onSelectTab,
             modifier = Modifier
                 .fillMaxWidth()
+                .onSizeChanged { headWidthPx = it.width }
                 .draggable(
                     orientation = Orientation.Vertical,
                     state = dragState,
+                    onDragStarted = { offset ->
+                        // The two pills split the surface at its midpoint; the drag started
+                        // on the right half means the Listeners pill.
+                        val tab = if (offset.x >= headWidthPx / 2f) {
+                            RoomDrawerTab.Listeners
+                        } else {
+                            RoomDrawerTab.Queue
+                        }
+                        onDragStart(tab)
+                    },
                     onDragStopped = { velocity -> onDragRelease(velocity) },
                 )
                 .then(boundsModifier),
