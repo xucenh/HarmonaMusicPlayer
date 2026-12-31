@@ -92,7 +92,12 @@ The project root is the user's folder; **all development happens in an ovnfs che
 
 - Version lives in `app/build.gradle.kts` (`versionName`, e.g. `0.1.0-beta`; bump `versionCode` each release). Git tags use `v<versionName>`.
 - Release APK is signed with `keystore.properties` (repo root, gitignored): `storeFile`, `storePassword`, `keyAlias`, `keyPassword`. The keystore itself lives outside the repo (`~/.android/harmona-release.keystore`). Without the file, release builds fall back to debug signing.
-- GitHub release asset name: `Harmona-<versionName>.apk`.
+- **Every release ships two ABI-split APKs** — one for 32-bit ARM (`armeabi-v7a`, "ARMv7") and one for 64-bit ARM (`arm64-v8a`, "ARM64"). `splits.abi` in `app/build.gradle.kts` enables the split, includes only those two ABIs, and sets `isUniversalApk = false`; never ship a universal APK. `just release-limited` builds both:
+  - `app/build/outputs/apk/release/app-armeabi-v7a-release.apk`
+  - `app/build/outputs/apk/release/app-arm64-v8a-release.apk`
+- GitHub release asset names: `Harmona-<versionName>-armeabi-v7a.apk` and `Harmona-<versionName>-arm64-v8a.apk` (copy/rename the Gradle outputs when attaching). Attach both assets to every GitHub release and list both SHA-256 hashes in the release notes.
+- Verify each APK carries only its own ABI's native libs (`unzip -l <apk> | grep lib/`): `armeabi-v7a` has `lib/armeabi-v7a/` only, `arm64-v8a` has `lib/arm64-v8a/` only.
+- Install a release build on a device with `just install-release <serial>`; it reads `ro.product.cpu.abi` and installs the matching APK (`arm64-v8a` or `armeabi-v7a`).
 
 ## Device testing (agents)
 

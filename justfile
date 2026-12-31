@@ -4,7 +4,8 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 app_id := "com.xucenh.harmona"
 debug_apk := "app/build/outputs/apk/debug/app-debug.apk"
-release_apk := "app/build/outputs/apk/release/app-release.apk"
+release_apk_arm64 := "app/build/outputs/apk/release/app-arm64-v8a-release.apk"
+release_apk_armv7 := "app/build/outputs/apk/release/app-armeabi-v7a-release.apk"
 # Target device for adb recipes; defaults to tinydroid.
 device := env("ANDROID_SERIAL", "localhost:5555")
 
@@ -86,9 +87,15 @@ emulator *args:
 install serial=device:
     adb -s {{ serial }} install -r {{ debug_apk }}
 
-# Install the release APK on the device
+# Install the release APK matching the device ABI
 install-release serial=device:
-    adb -s {{ serial }} install -r {{ release_apk }}
+    abi=$(adb -s {{ serial }} shell getprop ro.product.cpu.abi | tr -d '\r'); \
+    case "$abi" in \
+        arm64-v8a) apk="{{ release_apk_arm64 }}" ;; \
+        armeabi-v7a|armeabi) apk="{{ release_apk_armv7 }}" ;; \
+        *) echo "Unsupported device ABI: $abi" >&2; exit 1 ;; \
+    esac; \
+    adb -s {{ serial }} install -r "$apk"
 
 # Uninstall the app from the device
 uninstall serial=device:

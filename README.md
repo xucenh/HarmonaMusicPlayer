@@ -2,7 +2,7 @@
 
 A local Android music player built with Jetpack Compose in **Material 3 Expressive**.
 
-> **0.2.6-beta** — early beta. Expect rough edges.
+> **0.3.0-beta** — early beta. Expect rough edges.
 
 <p>
   <img src="docs/screenshots/library.png" alt="Library screen with view tabs, sort controls, and mini player" width="240">
@@ -35,7 +35,12 @@ A local Android music player built with Jetpack Compose in **Material 3 Expressi
 
 ## Install
 
-Download `Harmona-0.2.6-beta.apk` from [Releases](../../releases), open it on your phone, and allow installing from this source when prompted.
+Download from [Releases](../../releases), open it on your phone, and allow installing from this source when prompted:
+
+- `Harmona-0.3.0-beta-arm64-v8a.apk` — 64-bit ARM phones (most devices from the last several years).
+- `Harmona-0.3.0-beta-armeabi-v7a.apk` — 32-bit ARM phones (older devices).
+
+Pick the APK that matches your phone's CPU architecture; installing the wrong one fails with `INSTALL_FAILED_NO_MATCHING_ABIS`.
 
 - Requires **Android 7.0 (API 24)** or newer.
 - On first launch, tap **Allow access** so Harmona can read the audio files on your device. The local library stays offline; the **Rooms** view uses the internet permission for the Harmona account API and room audio streaming.
@@ -46,7 +51,7 @@ Download `Harmona-0.2.6-beta.apk` from [Releases](../../releases), open it on yo
 
 ```sh
 just build             # debug APK (unrestricted Gradle)
-just release           # signed release APK (debug-signed if no keystore.properties)
+just release           # signed release APKs, arm64-v8a + armeabi-v7a (debug-signed if no keystore.properties)
 just test              # unit tests
 just lint              # Android lint
 just check             # debug build + unit tests + lint
@@ -68,7 +73,7 @@ Device recipes target tinydroid (`localhost:5555`) unless `ANDROID_SERIAL` or a 
 just emulator          # start tinydroid (screen: http://localhost:8080)
 just connect           # adb connect localhost:5555
 just install           # install debug APK
-just install-release   # install release APK
+just install-release   # install the release APK matching the device ABI
 just uninstall         # uninstall app
 just launch            # launch MainActivity
 just stop              # force-stop
@@ -86,7 +91,7 @@ Without `just`:
 
 ```sh
 ./gradlew :app:assembleDebug        # debug APK
-./gradlew :app:assembleRelease      # signed release APK (debug-signed if no keystore.properties)
+./gradlew :app:assembleRelease      # signed release APKs, arm64-v8a + armeabi-v7a (debug-signed if no keystore.properties)
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:lintDebug
 ```

@@ -31,8 +31,8 @@ android {
         applicationId = "com.xucenh.harmona"
         minSdk = 24
         targetSdk = 37
-        versionCode = 9
-        versionName = "0.2.6-beta"
+        versionCode = 10
+        versionName = "0.3.0-beta"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -66,6 +66,14 @@ android {
                 // an IllegalAccessError in release (package-private superclass in default package).
                 packageScope = setOf("com.xucenh.harmona.**", "androidx.**", "kotlinx.**")
             }
+        }
+    }
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a")
+            isUniversalApk = false
         }
     }
     compileOptions {
