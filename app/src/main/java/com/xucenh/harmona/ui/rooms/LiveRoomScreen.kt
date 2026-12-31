@@ -1419,7 +1419,15 @@ private fun RoomDrawer(
         val panel = panelCoords
         val tabs = headerTabsCoords
         if (panel != null && tabs != null && panel.isAttached && tabs.isAttached) {
-            currentOnHeaderTabsBounds(panel.localBoundingBoxOf(tabs, clipBounds = false))
+            val measured = panel.localBoundingBoxOf(tabs, clipBounds = false)
+            // The header's top inset grows with the drawer progress, so a measurement taken
+            // while the drawer is still sliding lacks the rest of the status-bar inset; offset
+            // it to the settled (progress = 1) slot the shared tab row targets.
+            val remainingInset =
+                (1f - onQueueProgress().coerceIn(0f, 1f)) * statusBarTopPx
+            currentOnHeaderTabsBounds(
+                measured.translate(0f, remainingInset.coerceAtLeast(0f)),
+            )
         }
     }
     val headerDragState = rememberDraggableState { deltaY -> pull.pullBy(deltaY) }
