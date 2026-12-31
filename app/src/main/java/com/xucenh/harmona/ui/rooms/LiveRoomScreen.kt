@@ -1414,7 +1414,14 @@ private fun RoomDrawer(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .clip(headerCurveContentShape()),
+                .clip(headerCurveContentShape())
+                // The tab list rides the drawer's open/close progress: it starts a full list
+                // height below its resting slot and slides up into place as the drawer
+                // expands (and back down as it closes), clipped by the list's own shape.
+                .graphicsLayer {
+                    val progress = onQueueProgress().coerceIn(0f, 1f)
+                    translationY = (1f - progress) * size.height
+                },
             label = "roomDrawerTab",
         ) { tab ->
             when (tab) {
