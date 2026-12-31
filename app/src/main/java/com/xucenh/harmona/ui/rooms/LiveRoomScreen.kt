@@ -1070,7 +1070,7 @@ private fun UpNextSection(
                 ) {
                     AlbumArt(
                         song = null,
-                        shape = MaterialTheme.shapes.medium,
+                        shape = CircleShape,
                         modifier = Modifier.size(48.dp),
                         iconSize = 22.dp,
                     )
