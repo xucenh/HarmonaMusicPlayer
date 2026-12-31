@@ -68,12 +68,67 @@ class RoomSyncTest {
     }
 
     @Test
-    fun driftThresholdIsFourHundredMilliseconds() {
-        assertEquals(400L, ROOM_DRIFT_THRESHOLD_MS)
+    fun normalPipelineLatencyDoesNotExceedDriftThreshold() {
+        assertEquals(1_000L, ROOM_DRIFT_THRESHOLD_MS)
         assertFalse(driftExceedsThreshold(1_000L, 1_400L))
+        assertFalse(driftExceedsThreshold(1_000L, 1_700L))
         assertFalse(driftExceedsThreshold(1_000L, 600L))
-        assertTrue(driftExceedsThreshold(1_000L, 1_401L))
-        assertTrue(driftExceedsThreshold(1_401L, 1_000L))
+        assertFalse(driftExceedsThreshold(1_000L, 2_000L))
+        assertTrue(driftExceedsThreshold(1_000L, 2_001L))
+        assertTrue(driftExceedsThreshold(2_001L, 1_000L))
+    }
+
+    @Test
+    fun driftCorrectionIsSuppressedDuringSettleWindow() {
+        assertEquals(2_000L, ROOM_DRIFT_SETTLE_MS)
+        assertEquals(12_000L, driftSettleUntilMs(10_000L))
+        // Just corrected or started a track: even large drift waits for settling.
+        assertFalse(
+            shouldCorrectDrift(
+                currentPositionMs = 1_000L,
+                targetPositionMs = 5_000L,
+                nowMs = 11_000L,
+                settleUntilMs = 12_000L,
+            ),
+        )
+        // Once settled, a large drift is corrected.
+        assertTrue(
+            shouldCorrectDrift(
+                currentPositionMs = 1_000L,
+                targetPositionMs = 5_000L,
+                nowMs = 12_000L,
+                settleUntilMs = 12_000L,
+            ),
+        )
+        // Once settled, ordinary pipeline latency still does not seek.
+        assertFalse(
+            shouldCorrectDrift(
+                currentPositionMs = 1_000L,
+                targetPositionMs = 1_600L,
+                nowMs = 15_000L,
+                settleUntilMs = 12_000L,
+            ),
+        )
+    }
+
+    @Test
+    fun settledDriftAboveThresholdTriggersAndBelowDoesNot() {
+        assertTrue(
+            shouldCorrectDrift(
+                currentPositionMs = 1_000L,
+                targetPositionMs = 2_001L,
+                nowMs = 10_000L,
+                settleUntilMs = 0L,
+            ),
+        )
+        assertFalse(
+            shouldCorrectDrift(
+                currentPositionMs = 1_000L,
+                targetPositionMs = 1_700L,
+                nowMs = 10_000L,
+                settleUntilMs = 0L,
+            ),
+        )
     }
 
     @Test
@@ -126,9 +181,19 @@ class RoomSyncTest {
         assertFalse(smallDrift.trackChanged)
         assertFalse(smallDrift.seekRequired)
 
+        val pipelineLatencyDrift = planRoomApply(
+            currentTrackId = 1L,
+            currentPositionMs = 850L,
+            previousPlaying = true,
+            snapshot = snap,
+            localNowMs = 100_500L,
+            skewMs = 0L,
+        )
+        assertFalse(pipelineLatencyDrift.seekRequired)
+
         val largeDrift = planRoomApply(
             currentTrackId = 1L,
-            currentPositionMs = 1_050L,
+            currentPositionMs = 400L,
             previousPlaying = true,
             snapshot = snap,
             localNowMs = 100_500L,

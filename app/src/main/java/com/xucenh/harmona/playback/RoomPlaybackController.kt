@@ -21,8 +21,9 @@ import com.xucenh.harmona.rooms.RoomStateSnapshot
 import com.xucenh.harmona.rooms.RoomSyncState
 import com.xucenh.harmona.rooms.RoomTrack
 import com.xucenh.harmona.rooms.applyRoomSnapshot
-import com.xucenh.harmona.rooms.driftExceedsThreshold
+import com.xucenh.harmona.rooms.driftSettleUntilMs
 import com.xucenh.harmona.rooms.planRoomApply
+import com.xucenh.harmona.rooms.shouldCorrectDrift
 import com.xucenh.harmona.rooms.targetPositionMs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -65,6 +66,7 @@ internal class RoomPlaybackController(
     private var savedLocal: LocalPlaybackState? = null
     private var previousPlaying: Boolean? = null
     private var roomToken: String? = null
+    private var monitorSettleUntilMs = 0L
     @Volatile
     private var roomMode = false
 
@@ -92,6 +94,7 @@ internal class RoomPlaybackController(
         activeRoomId = roomId
         activeRoomName = roomName
         syncState = RoomSyncState()
+        monitorSettleUntilMs = 0L
         previousPlaying = null
         reconnectAttempt = 0
         val token = authStore.session.value?.token
@@ -130,6 +133,7 @@ internal class RoomPlaybackController(
         activeRoomName = null
         roomToken = null
         syncState = RoomSyncState()
+        monitorSettleUntilMs = 0L
         previousPlaying = null
         reconnectAttempt = 0
         if (hadRoom) {
@@ -308,26 +312,34 @@ internal class RoomPlaybackController(
         }
         val targetPosition = plan.targetPositionMs.coerceAtLeast(0L)
         val sameTrack = player.currentMediaItem?.mediaId == track.id.toString()
+        var restartedPlayback = false
         if (!sameTrack) {
             player.setMediaSource(roomMediaSource(track), targetPosition)
             player.prepare()
             if (plan.playing) player.play() else player.pause()
+            restartedPlayback = true
         } else {
             when (player.playbackState) {
                 Player.STATE_IDLE -> {
                     player.seekTo(targetPosition)
                     player.prepare()
+                    restartedPlayback = true
                 }
                 Player.STATE_ENDED -> {
                     if (plan.seekRequired || plan.playing) player.seekTo(targetPosition)
                     player.prepare()
+                    restartedPlayback = true
                 }
                 else -> {
-                    if (plan.seekRequired) player.seekTo(targetPosition)
+                    if (plan.seekRequired) {
+                        player.seekTo(targetPosition)
+                        restartedPlayback = true
+                    }
                 }
             }
             if (plan.playing) player.play() else player.pause()
         }
+        if (restartedPlayback) monitorSettleUntilMs = driftSettleUntilMs(nowMs)
         prefetchUpNext(snapshot, track.id)
         previousPlaying = plan.playing
         onPlayerUpdated()
@@ -379,15 +391,23 @@ internal class RoomPlaybackController(
                             }
                             player.prepare()
                             if (playback.playing) player.play() else player.pause()
+                            monitorSettleUntilMs = driftSettleUntilMs(now)
                         }
                         else -> {
-                            if (driftExceedsThreshold(player.currentPosition, target)) {
+                            if (shouldCorrectDrift(
+                                    currentPositionMs = player.currentPosition,
+                                    targetPositionMs = target,
+                                    nowMs = now,
+                                    settleUntilMs = monitorSettleUntilMs,
+                                )
+                            ) {
                                 AppLog.info(
                                     "Room",
                                     "Correcting room drift: local=${player.currentPosition}ms " +
                                         "target=${target}ms",
                                 )
                                 player.seekTo(target)
+                                monitorSettleUntilMs = driftSettleUntilMs(now)
                             }
                         }
                     }

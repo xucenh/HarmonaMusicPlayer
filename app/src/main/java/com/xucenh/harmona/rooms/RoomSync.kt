@@ -2,7 +2,9 @@ package com.xucenh.harmona.rooms
 
 import kotlin.math.abs
 
-const val ROOM_DRIFT_THRESHOLD_MS = 400L
+const val ROOM_DRIFT_THRESHOLD_MS = 1_000L
+
+const val ROOM_DRIFT_SETTLE_MS = 2_000L
 
 data class RoomSyncState(
     val snapshot: RoomStateSnapshot? = null,
@@ -46,6 +48,18 @@ fun driftExceedsThreshold(
     targetPositionMs: Long,
     thresholdMs: Long = ROOM_DRIFT_THRESHOLD_MS,
 ): Boolean = abs(targetPositionMs - currentPositionMs) > thresholdMs
+
+fun driftSettleUntilMs(nowMs: Long, settleMs: Long = ROOM_DRIFT_SETTLE_MS): Long =
+    nowMs + settleMs
+
+fun shouldCorrectDrift(
+    currentPositionMs: Long,
+    targetPositionMs: Long,
+    nowMs: Long,
+    settleUntilMs: Long,
+    thresholdMs: Long = ROOM_DRIFT_THRESHOLD_MS,
+): Boolean = nowMs >= settleUntilMs &&
+    driftExceedsThreshold(currentPositionMs, targetPositionMs, thresholdMs)
 
 fun applyRoomSnapshot(
     state: RoomSyncState,
