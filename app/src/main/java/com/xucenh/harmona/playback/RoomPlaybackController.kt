@@ -1,9 +1,13 @@
 package com.xucenh.harmona.playback
 
+import android.net.Uri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.xucenh.harmona.diagnostics.AppLog
 import com.xucenh.harmona.rooms.AuthSessionStore
 import com.xucenh.harmona.rooms.HarmonaApi
@@ -38,6 +42,7 @@ private data class LocalPlaybackState(
     val shuffleModeEnabled: Boolean,
 )
 
+@androidx.annotation.OptIn(UnstableApi::class)
 internal class RoomPlaybackController(
     private val player: ExoPlayer,
     private val store: RoomPlaybackStore,
@@ -45,6 +50,7 @@ internal class RoomPlaybackController(
     baseUrl: String,
     private val okHttpClient: OkHttpClient,
     private val scope: CoroutineScope,
+    private val trackCache: RoomTrackCache,
     private val onPlayerUpdated: () -> Unit,
 ) {
     private val api = HarmonaApi(baseUrl, okHttpClient)
@@ -291,6 +297,7 @@ internal class RoomPlaybackController(
         )
         val track = plan.track
         if (track == null) {
+            trackCache.cancelAll(deletePartials = true)
             if (player.mediaItemCount > 0 || player.playbackState != Player.STATE_IDLE) {
                 player.stop()
                 player.clearMediaItems()
@@ -302,7 +309,7 @@ internal class RoomPlaybackController(
         val targetPosition = plan.targetPositionMs.coerceAtLeast(0L)
         val sameTrack = player.currentMediaItem?.mediaId == track.id.toString()
         if (!sameTrack) {
-            player.setMediaItem(roomMediaItem(track), targetPosition)
+            player.setMediaSource(roomMediaSource(track), targetPosition)
             player.prepare()
             if (plan.playing) player.play() else player.pause()
         } else {
@@ -321,20 +328,35 @@ internal class RoomPlaybackController(
             }
             if (plan.playing) player.play() else player.pause()
         }
+        prefetchUpNext(snapshot, track.id)
         previousPlaying = plan.playing
         onPlayerUpdated()
     }
 
-    private fun roomMediaItem(track: RoomTrack): MediaItem {
+    private fun roomMediaSource(track: RoomTrack): MediaSource {
+        val handle = trackCache.preparePlayback(track.id, api.audioUrl(track.id))
         val metadata = MediaMetadata.Builder()
             .setTitle(track.title)
             .setArtist(track.artist)
             .build()
-        return MediaItem.Builder()
+        val item = MediaItem.Builder()
             .setMediaId(track.id.toString())
-            .setUri(api.audioUrl(track.id))
+            .setUri(Uri.fromFile(handle.playbackFile))
             .setMediaMetadata(metadata)
             .build()
+        val dataSourceFactory = GrowingFileDataSource.Factory(handle) {
+            trackCache.onPrefetchUnderrun(track.id)
+        }
+        return ProgressiveMediaSource.Factory(dataSourceFactory).createMediaSource(item)
+    }
+
+    private fun prefetchUpNext(snapshot: RoomStateSnapshot, currentTrackId: Long) {
+        val next = snapshot.queue.getOrNull(snapshot.index + 1)
+        if (next != null && next.id != currentTrackId) {
+            trackCache.prefetch(next.id, api.audioUrl(next.id))
+        } else {
+            trackCache.cancelPrefetch(deletePartials = true)
+        }
     }
 
     private fun startMonitor() {
@@ -497,6 +519,7 @@ internal class RoomPlaybackController(
                 socket.close(1000, if (sendLeave) "left room" else null)
             }
         }
+        trackCache.cancelAll(deletePartials = true)
     }
 
     private fun publish(

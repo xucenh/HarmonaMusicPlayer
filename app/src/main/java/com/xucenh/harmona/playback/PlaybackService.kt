@@ -47,6 +47,7 @@ import com.xucenh.harmona.R
 import com.xucenh.harmona.data.AppSettingsRepository
 import com.xucenh.harmona.diagnostics.AppLog
 import com.xucenh.harmona.rooms.RoomEvent
+import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -128,6 +129,11 @@ class PlaybackService : MediaSessionService() {
             },
         )
         val app = application as HarmonaApplication
+        val roomTrackCache = RoomTrackCache(
+            dir = File(filesDir, "room_tracks"),
+            client = app.api.okHttpClient,
+            scope = roomScope,
+        )
         val roomController = RoomPlaybackController(
             player = player,
             store = app.roomPlaybackStore,
@@ -135,6 +141,7 @@ class PlaybackService : MediaSessionService() {
             baseUrl = BuildConfig.BASE_URL,
             okHttpClient = app.api.okHttpClient,
             scope = roomScope,
+            trackCache = roomTrackCache,
             onPlayerUpdated = { mediaSession?.let(::updateNotification) },
         )
         roomPlaybackController = roomController
