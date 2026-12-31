@@ -243,6 +243,8 @@
     <string name="rooms_leave_room" tools:ignore="MissingTranslation">Leave room</string>
     <string name="rooms_copy_id" tools:ignore="MissingTranslation">Copy room ID</string>
     <string name="rooms_id_copied" tools:ignore="MissingTranslation">Room ID copied</string>
+    <string name="rooms_share_room" tools:ignore="MissingTranslation">Share room</string>
+    <string name="rooms_share_message" tools:ignore="MissingTranslation">Join “%1$s” on Harmona: %2$s</string>
     <string name="rooms_id_subtitle" tools:ignore="MissingTranslation">Room %1$s</string>
     <string name="rooms_password_protected" tools:ignore="MissingTranslation">Password protected</string>
     <string name="rooms_open_room" tools:ignore="MissingTranslation">Open %1$s</string>

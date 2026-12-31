@@ -2,6 +2,7 @@ package com.xucenh.harmona.ui.rooms
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -73,6 +74,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.xucenh.harmona.BuildConfig
 import com.xucenh.harmona.R
 import com.xucenh.harmona.rooms.ApiError
 import com.xucenh.harmona.rooms.AuthSession
@@ -149,6 +151,23 @@ fun RoomsScreen(
         scope.launch { snackbarHostState.showSnackbar(copiedMessage) }
     }
 
+    fun shareRoom(roomId: String, roomName: String) {
+        // The web client joins a room at /room/:id, so the shared link opens the room page
+        // (and the system share sheet's Copy action copies the invite text).
+        val link = "${BuildConfig.BASE_URL.trimEnd('/')}/room/$roomId"
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, roomName)
+            putExtra(
+                Intent.EXTRA_TEXT,
+                context.getString(R.string.rooms_share_message, roomName, link),
+            )
+        }
+        context.startActivity(
+            Intent.createChooser(sendIntent, context.getString(R.string.rooms_share_room)),
+        )
+    }
+
     val liveTarget = state.liveRoom
     val showLive = state.liveRoomVisible && liveTarget != null && state.session != null
 
@@ -215,7 +234,7 @@ fun RoomsScreen(
                 },
                 onSearchRemote = viewModel::searchRemote,
                 onImportRemote = viewModel::importRemote,
-                onCopyRoomId = ::copyRoomId,
+                onShareRoom = { roomId, roomName -> shareRoom(roomId, roomName) },
             )
         } else {
             RoomsContent(

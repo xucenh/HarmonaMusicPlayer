@@ -46,7 +46,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Lock
@@ -56,6 +55,7 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.Button
@@ -208,7 +208,7 @@ fun LiveRoomScreen(
     onDeleteRoom: (onResult: (ApiError?) -> Unit) -> Unit,
     onSearchRemote: (query: String, onResult: (List<RemoteSearchResult>?, ApiError?) -> Unit) -> Unit,
     onImportRemote: (videoId: String, onResult: (RemoteTrackResult?, ApiError?) -> Unit) -> Unit,
-    onCopyRoomId: (String) -> Unit,
+    onShareRoom: (roomId: String, roomName: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val attached = roomPlayback.activeRoomId == target.summary.id
@@ -239,7 +239,7 @@ fun LiveRoomScreen(
         selfId = selfId,
         ownerId = ownerId,
         onBack = onBack,
-        onCopyRoomId = { onCopyRoomId(target.summary.id) },
+        onShareRoom = { onShareRoom(target.summary.id, target.summary.name) },
         onLeave = onLeave,
         onSendEvent = onSendEvent,
         onOpenSearch = { searchSheetOpen = true },
@@ -370,7 +370,7 @@ internal fun LiveRoomContent(
     selfId: String?,
     ownerId: String?,
     onBack: () -> Unit,
-    onCopyRoomId: () -> Unit,
+    onShareRoom: () -> Unit,
     onLeave: () -> Unit,
     onSendEvent: (RoomEvent) -> Unit,
     onOpenSearch: () -> Unit,
@@ -535,7 +535,7 @@ internal fun LiveRoomContent(
                 roomId = roomId,
                 isOwner = isOwner,
                 onBack = onBack,
-                onCopyRoomId = onCopyRoomId,
+                onShareRoom = onShareRoom,
                 onLeave = onLeave,
                 onOpenRename = onOpenRename,
                 onOpenPassword = onOpenPassword,
@@ -690,7 +690,7 @@ private fun LiveRoomHeader(
     roomId: String,
     isOwner: Boolean,
     onBack: () -> Unit,
-    onCopyRoomId: () -> Unit,
+    onShareRoom: () -> Unit,
     onLeave: () -> Unit,
     onOpenRename: () -> Unit,
     onOpenPassword: () -> Unit,
@@ -733,10 +733,10 @@ private fun LiveRoomHeader(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                IconButton(onClick = onCopyRoomId) {
+                IconButton(onClick = onShareRoom) {
                     Icon(
-                        imageVector = Icons.Rounded.ContentCopy,
-                        contentDescription = stringResource(R.string.rooms_copy_id),
+                        imageVector = Icons.Rounded.Share,
+                        contentDescription = stringResource(R.string.rooms_share_room),
                     )
                 }
                 Box {
@@ -1999,7 +1999,7 @@ private fun LiveRoomPreview() {
             selfId = "1",
             ownerId = "1",
             onBack = {},
-            onCopyRoomId = {},
+            onShareRoom = {},
             onLeave = {},
             onSendEvent = {},
             onOpenSearch = {},
